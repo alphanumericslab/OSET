@@ -1,0 +1,158 @@
+% The introduction of the OSET user's manual: what OSET is, its history, the redesign of
+% version 5, the layout of the repository and the experimental code.
+\chapter{Introduction}
+\label{chap:introduction}
+
+The Open-Source Electrophysiological Toolbox (\oset{}) is a collection of open-source tools
+and data for the generation, modeling, processing and filtering of biosignals: the
+electrocardiogram (ECG), including the fetal ECG, the electroencephalogram (EEG), the
+electromyogram (EMG), the photoplethysmogram (PPG), acoustic and mechanical cardiac signals,
+and the methods they share (blind source separation, signal quality indexes, Kalman filters
+and smoothers, statistics, machine learning). It is developed and maintained by Reza Sameni,
+with contributions from his students and colleagues (\cref{chap:contributors}).
+
+\oset{} \osetversion{} has two implementations, for MATLAB and for Python, with the same
+function names, the same argument order, the same defaults and the same outputs. Their
+agreement is checked by tests (\cref{chap:testing}).
+
+This manual describes \oset{} \osetversion{}. \Cref{part:concepts} gives the concepts shared by
+the two implementations: installation (\cref{chap:installation}), the conventions of the
+functions (\cref{chap:conventions}), the sample data (\cref{chap:datasets}) and the tests
+(\cref{chap:testing}). \Cref{part:toolboxes} presents the toolboxes, one chapter per domain,
+with the main functions and paired MATLAB and Python examples. \Cref{part:reference} gives the
+index of every function (\cref{chap:function-index}), the third-party tools and their licences
+(\cref{chap:third-party}), the benchmarks (\cref{chap:benchmarks}), the migration from earlier
+versions (\cref{chap:migration}) and how to cite \oset{} (\cref{chap:contributors}). The help of
+each function (\code{help} in MATLAB, \code{help()} or the docstring in Python) is the
+detailed reference: this manual gives the overview, and copies the call syntax and the
+references of the main functions from their help.
+
+% ==========================================================================================
+\section{History}
+\label{sec:history}
+
+\oset{} was developed by Reza Sameni as part of his PhD thesis research (2003--2008), and it
+was first released in June 2006, as the Open Source ECG Toolbox, a set of MATLAB functions for
+ECG generation and processing. After several years of maintenance on local platforms and servers,
+it was moved to GitLab and later to GitHub for version control. Its main versions were:
+\begin{itemize}
+\item version 1.0 (June 2006): the initial release;
+\item version 2.0 (May 2008): source separation algorithms added;
+\item version 3.0 (September 2012): fetal ECG data and fetal ECG extraction code added;
+\item version 3.14 (June 2018): public release of the Git repository on GitHub,
+  \url{https://github.com/alphanumericslab/OSET};
+\item version 4.0 (December 2023): revision of the code base initiated;
+\item version 5.0 (December 2026): the redesign described in this manual
+  (\cref{sec:v5}).
+\end{itemize}
+Over the years, \oset{} grew from ECG tools to a toolbox of electrophysiological signal
+processing, and it took in toolboxes written with its authors: the EMG, ERP and EEG
+connectivity toolbox of E.~Seraj and K.~Mahalingam, the EEG phase analysis toolbox of
+E.~Seraj and R.~Sameni, and the LSIM functions of S.~Karimi (\cref{chap:contributors}).
+
+The code of version 4 and earlier is kept, frozen, on the branch \code{v4-archived} of the
+repository. It is not maintained; version 5 replaces it.
+
+% ==========================================================================================
+\section{The redesign of version 5}
+\label{sec:v5}
+
+Version 5 is a fundamental redesign of \oset{}:
+\begin{itemize}
+\item \textbf{Two implementations, one behaviour.} The main toolbox functions exist in MATLAB
+  and in Python, with the same name and, as far as each language allows, the same argument order,
+  defaults and outputs; the functions available in one language only are listed with their
+  reasons in the function index (\cref{chap:function-index}) and in
+  \file{docs/language\_gaps.csv}, and the two signatures of each function show the differences
+  of optional arguments (\cref{sec:calling}). The agreement is checked by unit tests in each
+  language and by parity tests, which compare the Python outputs with reference outputs computed
+  and stored by MATLAB for the inputs and options that the shared reference cases cover; the
+  match level of each function states how closely they agree (\cref{sec:parity},
+  \cref{chap:testing}). Most renamed functions of version~4 have compatibility wrappers; the
+  changes of behaviour and the retired functions are listed in the migration guide
+  (\cref{chap:migration}).
+\item \textbf{One organization.} The functions are organized by modality (\code{ecg},
+  \code{eeg}, \code{emg}, \code{ppg}, \code{acoustic}), by method family shared across
+  modalities (\code{generic}, \code{bss}, \code{sqi}), plus \code{io} and \code{plot}; large
+  domains are split into subpackages by task. The Python package and the MATLAB toolbox have the
+  same tree: \code{oset.ecg.peak\_detection} is \file{python/src/oset/ecg/peak\_detection/} and
+  \file{matlab/tools/ecg/peak\_detection/}.
+\item \textbf{Names that say what a function does.} Function names are \code{snake\_case}, task
+  first and method last (\code{notch\_filter\_kalman}, \code{adaptive\_filter\_lms},
+  \code{peak\_det\_likelihood}). The names of earlier versions keep working, as deprecated
+  wrappers that warn and call the new function (\cref{sec:deprecations,chap:migration}).
+\item \textbf{Explicit units and conventions.} Every help states the unit of every physical
+  quantity; no unit, sampling frequency or scale is assumed (\cref{chap:conventions}).
+\item \textbf{Documented, tested and benchmarked.} Every function has a help with its method,
+  inputs, outputs and units, and its sources when it has any; every function has a test and is
+  used in a notebook; the ECG delineators and
+  R-peak detectors are scored on public annotated databases (\cref{chap:benchmarks}).
+\item \textbf{Clear licensing.} \oset{} is under the GNU Affero General Public License, version~3
+  or later (AGPL-3.0-or-later), and is also available under commercial licences; the few
+  third-party tools that \oset{} calls are separate packages under their own licences, and the
+  GPL-2.0 wavedet delineator is optional (\cref{chap:third-party}).
+\end{itemize}
+
+Version 5 was built with AI-assisted development: the translation between the two languages,
+the tests, the documentation and much of the verification were written with the help of AI
+coding assistants, under the review and the decisions of the maintainer, and every function is
+held to the tests described in \cref{chap:testing}. Implementations in other languages may be
+added later.
+
+% ==========================================================================================
+\section{The repository}
+\label{sec:layout}
+
+\oset{} is distributed as a Git repository, \url{https://github.com/alphanumericslab/OSET}; its
+web site is \url{https://sameni.org/OSET/}. Each language has its own folder with the same
+structure; what both languages share is at the top level (\cref{tab:layout}). The paths in this
+manual are relative to the root of the repository.
+
+\begin{table}[htbp]
+\centering
+\caption{The folders of the repository}
+\label{tab:layout}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Folder & \tabhead Content \\
+\midrule
+\file{matlab/tools/} & The MATLAB toolbox, one folder per domain, and \file{deprecated/} (the
+  old names); \file{matlab/setup\_oset.m} puts it on the path \\
+\file{matlab/examples/}, \file{matlab/tests/} & The MATLAB examples (paired with the Python
+  examples) and the MATLAB tests \\
+\file{python/src/oset/} & The Python package \code{oset} (\file{python/pyproject.toml}) \\
+\file{python/examples/}, \file{python/notebooks/}, \file{python/tests/} & The Python examples,
+  the notebooks (which use every Python function) and the Python tests \\
+\file{tests/reference/} & The parity cases, their inputs and the MATLAB reference outputs \\
+\file{datasets/} & The sample records and the data used by the examples
+  (\cref{chap:datasets}) \\
+\file{third\_party/} & The third-party tools, each under its own licence
+  (\cref{chap:third-party}) \\
+\file{benchmarks/} & The benchmark suite and its results (\cref{chap:benchmarks}) \\
+\file{cpp/} & C/C++ sources (no binaries are distributed) \\
+\file{docs/} & Guides of some toolboxes (LSIM-Deli, GMM-Deli, the ECG beat fitter, the EMG and
+  EEG phase toolboxes) and this manual \\
+\file{under-development/} & Experimental code (\cref{sec:under-development}) \\
+\file{tools/} & Developer tools of the repository \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Each toolbox folder (\file{matlab/tools/<domain>/[<subpackage>/]} and
+\file{python/src/oset/<domain>/[<subpackage>/]}) has a README that lists its functions, with a
+one-line description, the languages, the level of agreement between the two versions and the
+authors.
+
+% ==========================================================================================
+\section{Experimental code}
+\label{sec:under-development}
+
+The folder \file{under-development/} holds research code and work in progress, grouped by
+application (one folder per application, e.g.\ \file{under-development/saturation-recovery/},
+with its MATLAB and Python files side by side): functions that
+are not finished, not validated, not yet ported to both languages, or that depend on unresolved
+issues, and research scripts and notebooks. It ships with the repository as experimental code:
+it is not part of the MATLAB toolbox or of the Python package, \code{setup\_oset} does not put it
+on the MATLAB path, and it is not covered by this manual or by the guarantees of
+\cref{chap:testing}. It is used at the user's own risk. A function moves to the toolbox once it
+is finished, documented, ported to both languages and tested.

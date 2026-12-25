@@ -1,0 +1,38 @@
+{
+  "function": "baseline_sliding_window",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "median_ecg",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        301,
+        "md"
+      ],
+      "outputs": [
+        {
+          "name": "b",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "mean_matrix",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        51,
+        "mn"
+      ],
+      "outputs": [
+        {
+          "name": "b",
+          "compare": "close"
+        }
+      ]
+    }
+  ]
+}

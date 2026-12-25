@@ -1,0 +1,208 @@
+---
+---
+
+@import "{{ site.theme }}";
+
+// The site's own styles, over the jekyll-theme-minimal theme: light, and dark when the reader's
+// system asks for it (the block at the end).
+
+$accent: #12324a;
+$line: #e5e5e5;
+$muted: #555;
+
+// The tabs above every page, and the second row on a section's pages (_layouts/default.html).
+nav.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid $line;
+}
+
+nav.tabs a {
+  padding: 4px 10px;
+  border: 1px solid $line;
+  border-radius: 4px;
+  color: $muted;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+nav.tabs a:hover,
+nav.tabs a:focus-visible {
+  border-color: $accent;
+  color: $accent;
+}
+
+nav.tabs a:focus-visible {
+  outline: 2px solid $accent;
+  outline-offset: 1px;
+}
+
+nav.tabs a.active {
+  background: $accent;
+  border-color: $accent;
+  color: #fff;
+  font-weight: bold;
+}
+
+// The second row: lighter, so that it reads as part of the section above it.
+nav.subtabs {
+  gap: 4px 14px;
+  margin-top: -2px;
+  padding-bottom: 6px;
+}
+
+nav.subtabs a {
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  font-size: 13px;
+}
+
+nav.subtabs a:hover,
+nav.subtabs a:focus-visible {
+  border-bottom-color: $accent;
+}
+
+nav.subtabs a.active {
+  background: none;
+  border-bottom-color: $accent;
+  color: $accent;
+}
+
+// Room between the tabs and the page's first heading.
+nav.tabs + h1,
+nav.tabs + h2,
+nav.tabs + p {
+  margin-top: 24px;
+}
+
+// The sidebar.
+header p.notice {
+  color: $muted;
+}
+
+// Wide tables scroll instead of overflowing.
+table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+// More room for the content on large screens (the theme's section is 500px).
+@media print, screen and (min-width: 961px) {
+  .wrapper { width: 1100px; }
+  section { width: 760px; }
+}
+
+// Narrow screens: the sidebar becomes a short header above the tabs (the tabs lead to what its
+// other links lead to), without the room the theme keeps at its right for buttons this site
+// does not have; on phones the tabs are slightly smaller, so that they take fewer rows.
+@media screen and (max-width: 960px) {
+  header { padding-right: 0; }
+  header p.links, header p.notice { display: none; }
+}
+
+@media screen and (max-width: 480px) {
+  nav.tabs { gap: 5px; }
+  nav.tabs a { padding: 3px 8px; font-size: 13px; }
+  nav.subtabs { gap: 4px 14px; }
+  nav.subtabs a { padding: 2px 0; }
+}
+
+// GitHub's alerts, made into boxes by _layouts/default.html: upright text, a coloured bar and title.
+blockquote.alert {
+  font-style: normal;
+  margin: 0 0 20px;
+  padding: 2px 0 2px 16px;
+  border-left: 4px solid #0969da;
+}
+blockquote.alert p { margin-bottom: 8px; }
+blockquote.alert p:last-child { margin-bottom: 0; }
+blockquote.alert .alert-title { font-weight: bold; color: #0969da; }
+blockquote.alert-tip { border-left-color: #1a7f37; }
+blockquote.alert-tip .alert-title { color: #1a7f37; }
+blockquote.alert-important { border-left-color: #8250df; }
+blockquote.alert-important .alert-title { color: #8250df; }
+blockquote.alert-warning { border-left-color: #9a6700; }
+blockquote.alert-warning .alert-title { color: #9a6700; }
+blockquote.alert-caution { border-left-color: #cf222e; }
+blockquote.alert-caution .alert-title { color: #cf222e; }
+
+// Dark mode, following the reader's system setting (prefers-color-scheme). The theme's colours are
+// replaced one for one; the figures keep their white background in a frame, as they are drawn
+// for paper; a <picture> with a dark source (the logo) shows it.
+$d-bg: #0d1117;
+$d-panel: #161b22;
+$d-line: #30363d;
+$d-text: #c9d1d9;
+$d-strong: #e6edf3;
+$d-muted: #8b949e;
+$d-link: #58a6ff;
+$d-link-hover: #79c0ff;
+$d-accent: #1f6feb;
+
+@media screen and (prefers-color-scheme: dark) {
+  body { background-color: $d-bg; color: $d-text; }
+  h1, h2, h3, h4, h5, h6, strong, dt, th { color: $d-strong; }
+  a { color: $d-link; }
+  a:hover, a:focus { color: $d-link-hover; }
+  a small, a:hover small, small, header p.notice { color: $d-muted; }
+  blockquote { border-left-color: $d-line; color: $d-muted; }
+  code, pre { color: $d-strong; }
+  pre, .highlight { background: $d-panel; border-color: $d-line; }
+  th, td { border-bottom-color: $d-line; }
+  hr { background: $d-line; }
+  kbd { background-color: $d-panel; border-color: $d-line; color: $d-text; box-shadow: none; }
+  section { border-color: $d-line; }
+  blockquote.alert { color: $d-text; border-left-color: #4493f8; }
+  blockquote.alert .alert-title { color: #4493f8; }
+  blockquote.alert-tip { border-left-color: #3fb950; }
+  blockquote.alert-tip .alert-title { color: #3fb950; }
+  blockquote.alert-important { border-left-color: #ab7df8; }
+  blockquote.alert-important .alert-title { color: #ab7df8; }
+  blockquote.alert-warning { border-left-color: #d29922; }
+  blockquote.alert-warning .alert-title { color: #d29922; }
+  blockquote.alert-caution { border-left-color: #f85149; }
+  blockquote.alert-caution .alert-title { color: #f85149; }
+
+  nav.tabs { border-bottom-color: $d-line; }
+  nav.tabs a { border-color: $d-line; color: $d-muted; }
+  nav.tabs a:hover, nav.tabs a:focus-visible { border-color: $d-link; color: $d-link; }
+  nav.tabs a:focus-visible { outline-color: $d-link; }
+  nav.tabs a.active { background: $d-accent; border-color: $d-accent; color: #fff; }
+  nav.subtabs a { border-bottom-color: transparent; }
+  nav.subtabs a:hover, nav.subtabs a:focus-visible { border-bottom-color: $d-link; }
+  nav.subtabs a.active { background: none; border-bottom-color: $d-link; color: $d-link; }
+
+  section img { background: #fff; border-radius: 4px; }
+  section picture img { background: none; border-radius: 0; }
+
+  // Code colours (the theme's rouge-github, in GitHub's dark palette).
+  .highlight { color: $d-strong; }
+  .highlight .c, .highlight .cd, .highlight .cm, .highlight .c1, .highlight .cs, .highlight .cp { color: $d-muted; }
+  .highlight .k, .highlight .kc, .highlight .kd, .highlight .kn, .highlight .kp, .highlight .kr,
+  .highlight .kt, .highlight .o, .highlight .ow { color: #ff7b72; }
+  .highlight .s, .highlight .s1, .highlight .s2, .highlight .sb, .highlight .sc, .highlight .sd,
+  .highlight .se, .highlight .sh, .highlight .si, .highlight .sx, .highlight .sr, .highlight .ss { color: #a5d6ff; }
+  .highlight .m, .highlight .mf, .highlight .mh, .highlight .mi, .highlight .il, .highlight .mo,
+  .highlight .na, .highlight .no { color: #79c0ff; }
+  .highlight .nf, .highlight .fm, .highlight .ne { color: #d2a8ff; }
+  .highlight .nc, .highlight .nn, .highlight .nb, .highlight .bp, .highlight .nv, .highlight .vc,
+  .highlight .vg, .highlight .vi { color: #ffa657; }
+  .highlight .nt { color: #7ee787; }
+  .highlight .n, .highlight .nx, .highlight .p, .highlight .w { color: $d-strong; }
+  .highlight .err { color: #ffa198; background-color: transparent; }
+  .highlight .gd { color: #ffa198; background-color: #490202; }
+  .highlight .gi { color: #aff5b4; background-color: #04260f; }
+  .highlight .gh, .highlight .gu, .highlight .gs { color: $d-strong; }
+}

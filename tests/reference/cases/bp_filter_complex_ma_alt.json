@@ -1,0 +1,44 @@
+{
+  "function": "bp_filter_complex_ma_alt",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "order1",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "row": 1
+        },
+        0.05,
+        0.02,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "order3",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "row": 1
+        },
+        0.05,
+        0.02,
+        3
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

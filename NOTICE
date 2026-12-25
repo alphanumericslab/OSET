@@ -1,0 +1,30 @@
+OSET: The Open-Source Electrophysiological Toolbox
+Copyright (C) 2006-2026 Reza Sameni and the OSET contributors (CONTRIBUTORS.md)
+https://github.com/alphanumericslab/OSET
+
+OSET is free software: you can redistribute it and/or modify it under the terms of the GNU Affero
+General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version (SPDX: AGPL-3.0-or-later). The full licence text is
+in the LICENSE file at the root of this repository.
+
+OSET is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General
+Public License for more details.
+
+Commercial licences of OSET, for uses that cannot meet the terms of the AGPL, are available from
+the copyright holder by separate written agreement; see COMMERCIAL.md. Contributions are accepted
+under the Contributor License Agreement of CLA.md.
+
+The folder third_party/ holds tools and code of other authors. Each of them keeps its own terms,
+stated in its own folder and summarized in third_party/README.md; neither the LICENSE of the
+repository nor a commercial licence of OSET applies to them. OSET developers may have contributed
+to porting or maintaining them. The ones OSET calls (wavedet, JADE, the BDF reader) are separate
+packages, called through OSET functions that hold none of their code; see third_party/README.md.
+
+The Tokarev noninvasive fetal ECG dataset (datasets/tokarev-fetal-ecg-dataset/) was donated to OSET
+by A. Tokarev and is distributed under the GNU General Public License, as stated by the donor in
+datasets/tokarev-fetal-ecg-dataset/README.md. It is not covered by OSET's licence or by a
+commercial licence of OSET.
+
+The sample records of datasets/ come from the public databases and collections named in
+datasets/README.md and datasets/sample-data/README.md; cite their sources when you use them.

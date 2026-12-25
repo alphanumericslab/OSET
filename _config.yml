@@ -1,0 +1,127 @@
+# The website of OSET (https://sameni.org/OSET/): the README of each folder is its page.
+# (Settings > Pages: deploy from the main branch, folder / (root). The site is served under
+# the domain of the alphanumericslab account, sameni.org, so it needs no CNAME file here;
+# GitHub sets url and baseurl from those settings, and the values below are the same.)
+
+title: OSET
+description: >-
+  The Open-Source Electrophysiological Toolbox: biosignal generation, modeling, processing and
+  filtering, in MATLAB and Python.
+repository: alphanumericslab/OSET
+url: "https://sameni.org"
+baseurl: "/OSET"
+theme: jekyll-theme-minimal
+
+plugins:
+  - jekyll-seo-tag                # {% seo %} in _layouts/default.html
+  - jekyll-readme-index           # a folder's README.md is its page
+  - jekyll-relative-links         # links such as docs/lsim-deli/README.md keep working
+  - jekyll-optional-front-matter  # Markdown files need no front matter
+  - jekyll-titles-from-headings   # page titles come from the first heading
+
+# Publish each Markdown file as its page only, not also as itself.
+optional_front_matter:
+  remove_originals: true
+readme_index:
+  remove_originals: true
+
+# Tabs above every page (_layouts/default.html). `url` is where a tab leads; `match` (default:
+# url) is the URL prefix of its pages, and `also` lists further prefixes that belong to it. A
+# page belongs to the tab whose prefix is the longest one that starts the page's URL; any other
+# page belongs to Overview. A tab with `sub` shows a second row of tabs on its pages, chosen the
+# same way (Benchmarks: the overview, the protocol and one sub-tab per application chapter). The User's manual tab leads to the PDF of the manual,
+# docs/user-manual/oset-user-manual.pdf, built from docs/user-manual/ (whose README page, with the
+# build instructions, also belongs to the tab).
+tabs:
+  - { title: Overview,        url: / }
+  - { title: Install,         url: /docs/install.html }
+  - { title: MATLAB,          url: /matlab/ }
+  - { title: Python,          url: /python/ }
+  - { title: C++,             url: /cpp/ }
+  - { title: Datasets,        url: /datasets/ }
+  - title: Benchmarks
+    url: /benchmarks/
+    sub:
+      - { title: Overview,              url: /benchmarks/ }
+      - { title: Results,               url: /benchmarks/OVERVIEW.html }
+      - { title: How to read,           url: /benchmarks/HOW-TO-READ.html }
+      - { title: Protocol,              url: /benchmarks/PROTOCOL.html }
+      - { title: Fiducial points,       url: /benchmarks/ecg-fiducial-points/ }
+      - { title: R-peak detection,      url: /benchmarks/ecg-r-peak-detection/ }
+      - { title: 12-lead measurements,  url: /benchmarks/ecg-12lead-measurements/ }
+      - { title: ST level,              url: /benchmarks/ecg-st-level/ }
+      - { title: Wavedet variants,      url: /benchmarks/ecg-wavedet-variants/ }
+  - { title: Tests,           url: /tests/ }
+  - title: Docs
+    url: /docs/
+    also: [/CHANGELOG.html, /devtools/, /third_party/]
+  - { title: "User's manual", url: /docs/user-manual/oset-user-manual.pdf, match: /docs/user-manual/ }
+
+# Publish the documentation (the READMEs and the guides, with their pictures and PDFs), not the
+# code, the tests, the data, the notebooks, the caches or the sources of the manual. A pattern
+# with * matches across folders (Jekyll matches the paths without File::FNM_PATHNAME), so
+# "*.m" leaves out every MATLAB file. Links from a page to a file that is not published lead
+# to it on GitHub (_layouts/default.html).
+exclude:
+  # data and reference outputs: the folders without a page, so that they are not read at all,
+  # then the data files of every other folder (the sample data, the benchmark results)
+  - tests/reference/+oset_ref/
+  - tests/reference/cases/
+  - tests/reference/data/
+  - tests/reference/ecg_diagnosis_data/
+  - tests/reference/examples/
+  - tests/reference/inputs/
+  - tests/reference/rng_recorder/
+  - benchmarks/.cache/
+  - benchmarks/config/
+  - "*.mat"
+  - "*.dat"
+  - "*.hea"
+  - "*.bdf"
+  - "*.edf"
+  - "*.bin"
+  - "*.fda"
+  - "*.out"
+  # sources, tests and notebooks (MATLAB, Python, C/C++, scripts, settings, tables)
+  - "*.m"
+  - "*.py"
+  - "*.pyc"
+  - "*.ipynb"
+  - "*.c"
+  - "*.h"
+  - "*.cpp"
+  - "*.o"
+  - "*.sh"
+  - "*.toml"
+  - "*.json"
+  - "*.csv"
+  - "*.txt"
+  - "*.cff"
+  - "*LICENSE"
+  - NOTICE
+  - "**/__pycache__/"
+  - "**/.ipynb_checkpoints/"
+  - .ruff_cache/
+  - .pytest_cache/
+  - devtools/headers/
+  - devtools/notebook_text/
+  # the programs of the mutual-information ICA package (binaries without an extension)
+  - third_party/mutual-information-ica/ICAtests
+  - third_party/mutual-information-ica/MIClustering
+  - third_party/mutual-information-ica/MIhigherdim
+  - third_party/mutual-information-ica/MIxnyn
+  - third_party/mutual-information-ica/makefile
+  - third_party/mutual-information-ica/milca
+  - third_party/mutual-information-ica/milcadelay
+  # the sources of the user's manual (its PDF and README are published)
+  - docs/user-manual/chapters/
+  - docs/user-manual/*.tex
+  - docs/user-manual/*.bib
+  - docs/user-manual/latexmkrc
+  # repository files that are not pages (jekyll-optional-front-matter does not publish
+  # CONTRIBUTING.md and CODE_OF_CONDUCT.md as pages: links to them lead to GitHub)
+  - CONTRIBUTING.md
+  - CODE_OF_CONDUCT.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor/

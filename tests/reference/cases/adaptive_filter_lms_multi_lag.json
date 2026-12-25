@@ -1,0 +1,30 @@
+{
+  "function": "adaptive_filter_lms_multi_lag",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "lags_3_6",
+      "args": [
+        {
+          "input": "ecg_mains_1k"
+        },
+        3,
+        6,
+        8,
+        0.005
+      ],
+      "outputs": [
+        {
+          "name": "e",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "n",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    }
+  ]
+}

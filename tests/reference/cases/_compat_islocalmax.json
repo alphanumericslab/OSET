@@ -1,0 +1,122 @@
+{
+  "function": "_compat_islocalmax",
+  "domain": "_compat",
+  "matlab": "islocalmax",
+  "python": "oset._compat.islocalmax",
+  "cases": [
+    {
+      "name": "plain",
+      "args": [
+        {
+          "input": "smooth_plateau_600"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tf",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "min_prominence",
+      "args": [
+        {
+          "input": "smooth_plateau_600"
+        },
+        "MinProminence",
+        0.3
+      ],
+      "outputs": [
+        {
+          "name": "tf",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "min_separation",
+      "args": [
+        {
+          "input": "smooth_plateau_600"
+        },
+        "MinSeparation",
+        25
+      ],
+      "outputs": [
+        {
+          "name": "tf",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "sep_and_prom",
+      "args": [
+        {
+          "input": "smooth_plateau_600"
+        },
+        "MinSeparation",
+        40,
+        "MinProminence",
+        0.2
+      ],
+      "outputs": [
+        {
+          "name": "tf",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "max_num_1",
+      "args": [
+        {
+          "input": "smooth_plateau_600"
+        },
+        "MaxNumExtrema",
+        1
+      ],
+      "outputs": [
+        {
+          "name": "tf",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "max_num_5",
+      "args": [
+        {
+          "input": "smooth_plateau_600"
+        },
+        "MaxNumExtrema",
+        5
+      ],
+      "outputs": [
+        {
+          "name": "tf",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "ecg_sep_prom",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        "MinSeparation",
+        300,
+        "MinProminence",
+        0.1
+      ],
+      "outputs": [
+        {
+          "name": "tf",
+          "compare": "exact"
+        }
+      ]
+    }
+  ]
+}

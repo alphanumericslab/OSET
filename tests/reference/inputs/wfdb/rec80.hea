@@ -1,0 +1,4 @@
+rec80 2 250 60
+rec80.dat 80 10(0)/mV 12 0 776 0 0 ch1
+rec80.dat 80 10(2)/mV 12 0 -755 0 0 ch2
+# test record

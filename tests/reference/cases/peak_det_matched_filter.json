@@ -1,0 +1,75 @@
+{
+  "function": "peak_det_matched_filter",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "ecg_template",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000,
+        {
+          "input": "ecg_1k",
+          "slice": [
+            160,
+            259
+          ]
+        },
+        0.3,
+        2.5
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "mn",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "r",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "odd_template",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000,
+        {
+          "input": "ecg_1k",
+          "slice": [
+            160,
+            260
+          ]
+        },
+        0.3,
+        2.5
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "mn",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "r",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ],
+      "note": "Odd template length: the stored beat segments have the template length (2026 fix; before, the mn output failed)."
+    }
+  ]
+}

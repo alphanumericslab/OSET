@@ -1,0 +1,114 @@
+{
+  "function": "ecg_features_time_domain",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "default_width",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_peak_train"
+        },
+        {
+          "struct": {
+            "BEAT_AVG_METHOD": "MEAN"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "ECG_mean",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "ECG_median",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "ECG_cov",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "ECG_mean_robust",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "ECG_median_robust",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "stacked_beats",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "beats_sqi",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "hamming_robust",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "peaks_maternal_250"
+        },
+        {
+          "struct": {
+            "width": 120,
+            "window": true,
+            "BEAT_AVG_METHOD": "ROBUST_MEDIAN"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "ECG_mean",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "ECG_median",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "ECG_cov",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "ECG_mean_robust",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "ECG_median_robust",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "stacked_beats",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "beats_sqi",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    }
+  ]
+}

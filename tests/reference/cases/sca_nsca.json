@@ -1,0 +1,74 @@
+{
+  "function": "sca_nsca",
+  "domain": "bss",
+  "cases": [
+    {
+      "name": "forward",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        0.004,
+        0.06,
+        {
+          "range": [
+            500,
+            1500
+          ]
+        },
+        "forward"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    },
+    {
+      "name": "backward",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        0.004,
+        0.06,
+        {
+          "range": [
+            500,
+            1500
+          ]
+        },
+        "backward"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    }
+  ]
+}

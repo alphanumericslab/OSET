@@ -1,0 +1,322 @@
+% The input and output chapter of the OSET user's manual: matlab/tools/io and
+% python/src/oset/io (oset.io). Signatures checked by check_manual.py.
+\chapter{Input and output}
+\label{chap:io}
+
+The domain \code{io} reads and writes data files: the MATLAB level 4 MAT-files of the sample
+records, a simple binary format for multichannel signals, BioSemi BDF files (through a
+third-party reader) and multi-task session files. WFDB (PhysioNet) records are read with
+WFDB-x, an optional package installed separately (\cref{sec:io-wfdb}). The MATLAB functions
+are in \file{matlab/tools/io/}, the Python functions in \code{oset.io}
+(\file{python/src/oset/io/}).
+
+\begin{table}[htbp]
+\centering
+\caption{The input and output functions (\code{io})}
+\label{tab:io-functions}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\code{load\_mat\_v4} & Reads the first matrix of a MATLAB level 4 MAT-file, without
+  \code{load} or SciPy \cite{mathworks_matfile} \\
+\code{write\_binary\_signal} & Saves a multichannel signal and its sampling frequency as a
+  binary file readable by \code{read\_binary\_signal} \\
+\code{read\_binary\_signal} & Reads a multichannel signal from a binary file written by
+  \code{write\_binary\_signal} \\
+\code{eeg\_read\_bdf} & Reads EEG data and header information from a BioSemi BDF file (OSET
+  entry point of a third-party reader) \cite{kemp1992simple,seraj2019essential} \\
+\code{task\_separator} & Splits a multi-task data file into one file per task \cite{seraj2019essential} \\
+\code{require\_wfdbx} & MATLAB only: stops with a clear error when WFDB-x for MATLAB is not
+  on the path \\
+\code{require\_eeg\_read\_bdf} & MATLAB only: stops with a clear error when the BDF reader
+  is not on the path \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The scaling and quantization of data to integers, for example before writing 16-bit samples,
+is done by \code{data\_scaling\_quantization} of \code{generic.quantization}
+(\cref{sec:generic-quantization}).
+
+% ==========================================================================================
+\section{The sample records: MATLAB v4 MAT-files}
+\label{sec:io-mat}
+
+The sample records of \oset{} (\cref{chap:datasets,sec:sample-data}) are MATLAB level 4
+MAT-files with at least the variables \code{data} (channels $\times$ samples), \code{fs} (the
+sampling frequency, in Hz) and \code{description}; records kept as integer ADC samples also
+have \code{adc\_gain} and \code{adc\_zero}, and the physical value is
+\code{(data - adc\_zero) ./ adc\_gain} per channel, in the unit given by \code{units}. The
+format is read by MATLAB's \code{load}, by Octave and by \code{scipy.io.loadmat}; the
+examples of \oset{} read the records with \code{load} in MATLAB and with
+\code{load\_sample}, the helper of the Python examples (\file{python/examples/oset\_examples.py},
+not part of the package), which returns the same variables. \code{load\_mat\_v4} parses the
+format itself, for code that does not want \code{load} or SciPy.
+
+\apientry{load\_mat\_v4}{Read the first matrix of a level 4 MAT-file}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[data, name, T] = load_mat_v4(filename)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+load_mat_v4(filename)
+\end{lstlisting}
+Parses the level 4 MAT-file format directly: a sequence of matrices, each with a 20-byte
+header (type code, rows, columns, imaginary flag, name length), its name and its data in
+column-major order. Little-endian and big-endian files are read; the stored types double,
+single, int32, int16, uint16 and uint8 are converted to double. Only the first matrix of the
+file is read.
+\begin{params}
+\item[filename] Name of the MAT-file (level 4 format).
+\end{params}
+\returns{\code{data}, the matrix (double, complex if the file holds an imaginary part),
+\code{name}, its name, and \code{T}, the matrix type code (0 full numeric, 1 text, 2
+sparse; text is returned as character codes and sparse matrices as their stored triplets).
+In Python, the tuple \code{(data, name, T)}.}
+\references{\cite{mathworks_matfile}}
+
+% ==========================================================================================
+\section{Binary signal files}
+\label{sec:io-binary}
+
+\code{write\_binary\_signal} and \code{read\_binary\_signal} exchange long multichannel
+recordings between MATLAB, Python and C/C++ code in a compact format, all little endian: the
+sampling frequency (8 bytes, double), the number of rows (8 bytes, uint64), the number of
+columns (8 bytes, stored as a double for compatibility with existing files), then the samples
+as doubles, column by column (MATLAB order). No amplitude unit is stored.
+
+\apientry{write\_binary\_signal}{Save a multichannel signal as a binary file}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[status, count] = write_binary_signal(x, fs, ofname)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+write_binary_signal(x, fs, ofname)
+\end{lstlisting}
+\begin{params}
+\item[x] Data matrix (channels $\times$ samples by convention; written with its own size);
+  any amplitude unit.
+\item[fs] Sampling frequency (Hz).
+\item[ofname] Output file name; an existing file is overwritten.
+\end{params}
+\returns{\code{status} (0 written, $-1$ file not closed, $-2$ file not opened) and
+\code{count}, the number of 8-byte values written ($3 + $ the number of samples).}
+
+\apientry{read\_binary\_signal}{Read a binary signal file}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[x, fs, status] = read_binary_signal(ifname)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+read_binary_signal(ifname)
+\end{lstlisting}
+\returns{\code{x}, the matrix as written (empty if \code{status} is not 0), \code{fs}, the
+sampling frequency (Hz), and \code{status}: 0 read, $-1$ the file size does not match its
+header (the file must be exactly $24 + 8 \times \mathit{rows} \times \mathit{cols}$ bytes long, with
+\code{cols} a finite non-negative integer), $-2$ file not opened.}
+
+\subsection{Example: writing and reading a binary signal}
+\label{sec:io-example-binary}
+
+From \file{matlab/examples/generic/example\_binary\_signal\_io.m} and
+\file{python/examples/generic/example\_binary\_signal\_io.py}: a random five-channel signal at
+1200\,Hz is written to a temporary file and read back unchanged.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+fs = 1200.0;                                   % Hz
+x = randn(5, 500);                             % 5 channels x 500 samples
+fname = fullfile(tempdir, 'oset_sample_binary_file.bin');
+[status1, count] = write_binary_signal(x, fs, fname);
+[xx, ffs, status2] = read_binary_signal(fname);
+same_fs = isequal(fs, ffs)                     % true
+same_data = isequal(x, xx)                     % true
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+import os
+import tempfile
+import numpy as np
+from oset.io import read_binary_signal, write_binary_signal
+
+fs = 1200.0                                    # Hz
+x = np.random.default_rng(0).standard_normal((5, 500))
+fname = os.path.join(tempfile.gettempdir(), "oset_sample_binary_file.bin")
+status1, count = write_binary_signal(x, fs, fname)
+xx, ffs, status2 = read_binary_signal(fname)
+print(fs == ffs, np.array_equal(x, xx))        # True True
+\end{lstlisting}
+
+The shipped Python example replays MATLAB's \code{randn} draws through a private
+compatibility module, so that both languages write the same file.
+
+% ==========================================================================================
+\section{WFDB records: WFDB-x}
+\label{sec:io-wfdb}
+
+Many public databases (PhysioNet) distribute their records in the WFDB format: a text header
+(\file{.hea}) and binary signal files (\file{.dat}). \oset{} reads them with WFDB-x
+(\url{https://wfdb-x.org}), an implementation of the WFDB library in MATLAB/Octave, Python and
+other languages, under the GNU LGPL 2.1 or later. WFDB-x is not bundled with \oset{}, and
+\oset{} installs and runs without it; only the functions that read WFDB records need it, and
+only for WFDB records (\code{load\_and\_preprocess\_ecg}, and \code{extract\_ecg\_features}
+through it, also read \oset{} MAT-file records without it; \cref{sec:ecg-features}).
+It replaces \oset{}'s former readers \code{wfdb\_desc} and \code{read\_samp}, now deprecated
+wrappers (\cref{chap:migration}).
+
+\paragraph{Python.} WFDB-x is the optional extra \code{wfdb-x} of the package (the Python package
+\code{wfdb-x}, imported as \code{wfdbx}); from the root of a clone of the repository
+(\cref{sec:install-extras}):
+\begin{lstlisting}[style=shell]
+pip install "./python[wfdb-x]"    # OSET and WFDB-x
+pip install wfdb-x                # or WFDB-x alone, next to an installed OSET
+\end{lstlisting}
+It is imported only when a function reads a WFDB record; without it that function raises a
+\code{ModuleNotFoundError} (an \code{ImportError}) whose message gives the install command.
+
+\paragraph{MATLAB.} WFDB-x for MATLAB is plain MATLAB code (R2019b or later, no toolbox), the
+package \code{wfdbx}: a copy of \url{https://github.com/alphanumericslab/wfdb-x}, whose
+\file{matlab} folder (the one that contains \file{+wfdbx}) is added to the path with
+\code{addpath} (and \code{savepath}, to keep it). Without it, the functions that read WFDB
+records stop, through \code{require\_wfdbx}, with the error \code{OSET:missingDependency},
+whose message names the function and how to install WFDB-x. The MATLAB tests that read WFDB
+records are skipped when \code{wfdbx} is not on the path; they also add the folder named by
+the environment variable \code{WFDBX\_MATLAB}.
+
+\apientry{require\_wfdbx}{Stop when WFDB-x for MATLAB is missing}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+require_wfdbx(feature)
+\end{lstlisting}
+Returns without output when \code{wfdbx.read\_record} is on the MATLAB path, and otherwise
+raises \code{OSET:missingDependency}, naming \code{feature} (the calling function or
+feature, a char or string). The functions of \oset{} that read WFDB records call it before
+their first \code{wfdbx} call. Its Python counterpart is private
+(\code{oset.\_optional.require\_wfdbx}).
+
+\subsection{Example: reading a WFDB record and converting it to an OSET record}
+\label{sec:io-example-wfdb}
+
+The paired examples \file{matlab/examples/io/example\_read\_wfdb\_record.m} and
+\file{python/examples/io/example\_read\_wfdb\_record.py} write the 12-lead sample record
+\code{ecg\_0006} (500\,Hz, 16-bit samples, \code{adc\_gain} ADC units per mV) as a WFDB record
+of format 16 in a temporary folder, read its header and its signals back with WFDB-x, check
+that the physical values (mV) equal those of the MAT-file record, and convert the WFDB record
+back to an \oset{} record. WFDB-x takes and returns signals as samples $\times$ channels,
+\oset{} as channels $\times$ samples. Without WFDB-x, the examples print a message and stop.
+The listings below are the reading part.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('ecg_0006.mat');
+data = double(rec.data); fs = rec.fs;               % ADC units; Hz
+x_mat = (data - rec.adc_zero') ./ rec.adc_gain';    % mV
+folder = tempname; mkdir(folder);
+wfdbx.write_record(fullfile(folder, 'rec'), data', fs, 'fmt', 16, 'gains', rec.adc_gain, ...
+    'adczeros', rec.adc_zero, 'adcres', 16, 'units', strsplit(rec.units, ','), ...
+    'names', strsplit(rec.channel_names, ','));
+hdr = wfdbx.read_header(fullfile(folder, 'rec'));   % hdr.nsig, hdr.nsamples, hdr.fs
+wf = wfdbx.read_record(fullfile(folder, 'rec'), 'physical', true);
+x = wf.signals';                                    % channels x samples, mV
+same_data = isequal(x, x_mat)                       % true
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+import tempfile
+from pathlib import Path
+import numpy as np
+import wfdbx                                        # pip install wfdb-x
+from oset_examples import load_sample
+
+rec = load_sample("ecg_0006")
+data, fs = rec["data"], rec["fs"]                   # ADC units; Hz
+x_mat = (data - rec["adc_zero"].T) / rec["adc_gain"].T   # mV
+folder = Path(tempfile.mkdtemp())
+wfdbx.write_record(str(folder / "rec"), data.T, fs, fmt=16, gains=rec["adc_gain"].ravel(),
+                   adczeros=rec["adc_zero"].ravel().astype(int), adcres=16,
+                   units=rec["units"].split(","), names=rec["channel_names"])
+hdr = wfdbx.read_header(str(folder / "rec"))        # hdr.nsig, hdr.nsamples, hdr.fs
+wf = wfdbx.read_record(str(folder / "rec"), physical=True)
+x = wf.signals.T                                    # channels x samples, mV
+print(np.array_equal(x, x_mat))                     # True
+\end{lstlisting}
+
+% ==========================================================================================
+\section{BioSemi BDF files}
+\label{sec:io-bdf}
+
+\code{eeg\_read\_bdf} reads EEG data and header information from a BioSemi BDF file (24-bit
+samples). It is the \oset{} entry point of the BDF reader of G. Tcheslavski, which is kept
+under its author's terms (``Copyleft'') in \file{third\_party/eeg-read-bdf/}, with \oset{}'s
+fixes and a Python port, as a package of its own (\cref{chap:third-party}): the \oset{}
+function holds none of its code and passes its arguments to it. In MATLAB, \code{setup\_oset}
+adds the package \code{oset\_eeg\_read\_bdf} to the path; without it the error
+\code{OSET:missingDependency} is raised (through \code{require\_eeg\_read\_bdf}). In Python
+it is the optional extra \code{bdf} (package \code{oset-eeg-read-bdf}, imported as
+\code{oset\_eeg\_read\_bdf}), installed from a clone of the repository
+(\cref{sec:install-extras}):
+\begin{lstlisting}[style=shell]
+pip install ./third_party/eeg-read-bdf/python
+\end{lstlisting}
+Without it, \code{eeg\_read\_bdf} raises a \code{ModuleNotFoundError} (an \code{ImportError}) that gives this command. The
+EMG function \code{emg\_trials\_from\_bdf} reads its files through it
+(\cref{chap:other-modalities}).
+
+\apientry{eeg\_read\_bdf}{Read a BioSemi BDF file}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+varargout = eeg_read_bdf(varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+eeg_read_bdf(filename, SecLoad, reshape)
+\end{lstlisting}
+The MATLAB call is
+\code{[data, numChan, labels, txt, fs, gain, prefiltering, ChanDim] = eeg\_read\_bdf(filename, SecLoad, reshape)}.
+\begin{params}
+\item[filename] BDF file name.
+\item[SecLoad] Duration to read (s), or \code{'all'} for the whole file.
+\item[reshape] \code{'y'} reorders the 65 channels of a BioSemi ActiveTwo recording into the
+  10-20 order; \code{'n'} keeps the order of the file.
+\end{params}
+\returns{\code{data}, numChan $\times$ samples, the raw 24-bit values (ADC units, no gain
+applied: multiply by \code{gain} for the physical unit \code{ChanDim}); the number of
+channels (with the status channel); the labels; the recording text; the sampling frequency
+(Hz), the gain (physical units per ADC unit), the prefiltering and the physical dimension
+(for example \textmu V) of the first channel.}
+\references{\cite{kemp1992simple,seraj2019essential}}
+\raises{\code{OSET:missingDependency} (MATLAB) or \code{ModuleNotFoundError} (Python) when the
+reader is not installed.}
+
+% ==========================================================================================
+\section{Multi-task session files}
+\label{sec:io-tasks}
+
+\apientry{task\_separator}{Split a multi-task data file}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+sep_file_names = task_separator(filename)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+task_separator(filename)
+\end{lstlisting}
+Splits a whole-session recording file, for example the EEG and EMG of several motor tasks
+recorded in one session, into one MAT-file per task, so that each task can be analysed
+separately (ERP, time-frequency or connectivity analysis; \cref{chap:eeg}). The input
+MAT-file holds a variable \code{data}, a cell array of task structs, each with a field
+\code{dataname} (\code{'<task>.<ext>'}). Task $i$ is saved in the current folder as
+\file{data\_<task>.mat} (variable \code{task}), and the list of the new file names is saved
+to \file{<filename>-filenames.mat} (variable \code{sep\_file\_names}). Tasks with the same name
+prefix overwrite each other's file. Adapted from the ERP\_Connectivity\_EMG\_Analysis toolbox
+(E. Seraj and K. Mahalingam) \cite{seraj2019essential}.
+\begin{params}
+\item[filename] Name of the session MAT-file (the extension \file{.mat} may be omitted).
+\end{params}
+\returns{The names of the saved files (\code{'data\_<task>'}, without extension), in task
+order: a cell array in MATLAB, a list of str in Python.}
+\references{\cite{seraj2019essential}}

@@ -1,0 +1,57 @@
+{
+ "function": "sqi_fetal_band_energy",
+ "domain": "sqi",
+ "cases": [
+  {
+   "name": "fetal",
+   "args": [
+    {
+     "input": "fecg_5ch"
+    },
+    1000
+   ],
+   "outputs": [
+    {
+     "name": "ind",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "fetal_resampled_from_500_hz",
+   "args": [
+    {
+     "input": "fecg_5ch"
+    },
+    500
+   ],
+   "outputs": [
+    {
+     "name": "ind",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "fetal_resampled_from_2000_hz",
+   "args": [
+    {
+     "input": "fecg_5ch"
+    },
+    2000
+   ],
+   "outputs": [
+    {
+     "name": "ind",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

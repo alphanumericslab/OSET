@@ -1,0 +1,54 @@
+{
+  "function": "lp_filter_zero_phase_2nd",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "vector",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        0.02
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-11
+        }
+      ]
+    },
+    {
+      "name": "matrix",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        0.1
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-11
+        }
+      ]
+    },
+    {
+      "name": "bad_fc",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        1.2
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close"
+        }
+      ],
+      "expect_error": true
+    }
+  ]
+}

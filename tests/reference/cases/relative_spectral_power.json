@@ -1,0 +1,58 @@
+{
+  "function": "relative_spectral_power",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "mains",
+      "args": [
+        {
+          "input": "mains_2x600"
+        },
+        500,
+        {
+          "value": [
+            50,
+            100,
+            25
+          ]
+        },
+        30
+      ],
+      "outputs": [
+        {
+          "name": "ratios",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "q_vector",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        250,
+        {
+          "value": [
+            1.3,
+            2.4
+          ]
+        },
+        {
+          "value": [
+            5,
+            10
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "ratios",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

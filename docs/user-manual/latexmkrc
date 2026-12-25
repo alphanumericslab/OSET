@@ -1,0 +1,7 @@
+# latexmk settings of the OSET user's manual: pdfLaTeX, and biber for the bibliography.
+# (Overleaf reads this file too: it sets only the engine and the bibliography tool, and keeps
+# the pdflatex command and options of Overleaf. For a local build that stops at the first
+# error: latexmk -halt-on-error.)
+$pdf_mode = 1;
+$bibtex_use = 2;
+@default_files = ('oset-user-manual.tex');

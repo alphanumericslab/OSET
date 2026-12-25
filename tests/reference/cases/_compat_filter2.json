@@ -1,0 +1,64 @@
+{
+  "function": "_compat_filter2",
+  "domain": "_compat",
+  "matlab": "filter2",
+  "python": "oset._compat.filter2",
+  "cases": [
+    {
+      "name": "filter2_odd",
+      "args": [
+        {
+          "value": [
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "input": "randn_3x500"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "filter2_even",
+      "args": [
+        {
+          "value": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "input": "randn_3x500"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    }
+  ]
+}

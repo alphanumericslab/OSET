@@ -1,0 +1,56 @@
+{
+  "function": "sqi_power_level_crossing",
+  "domain": "sqi",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        25,
+        0.3
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        },
+        {
+          "name": "yy",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "raw_count",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        10,
+        0.5,
+        "descend",
+        0
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        },
+        {
+          "name": "yy",
+          "compare": "close"
+        }
+      ]
+    }
+  ]
+}

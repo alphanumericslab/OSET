@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "oset-eeg-read-bdf"
+version = "1.0.0.dev0"
+description = "The BioSemi BDF reader eeg_read_bdf of Gleb Tcheslavski, ported to Python; an optional extra of OSET (oset[bdf])"
+readme = "README.md"
+license = { file = "LICENSE" }  # "Copyleft by Gleb Tcheslavski" (the original's only licence statement)
+authors = [{ name = "Gleb Tcheslavski" }, { name = "Reza Sameni" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.23"]
+classifiers = ["Programming Language :: Python :: 3", "Topic :: Scientific/Engineering :: Medical Science Apps."]
+
+[project.urls]
+Homepage = "https://github.com/alphanumericslab/OSET"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oset_eeg_read_bdf"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/oset_eeg_read_bdf", "README.md", "LICENSE", "pyproject.toml"]

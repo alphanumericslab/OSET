@@ -1,0 +1,26 @@
+{
+  "function": "preprocess_for_ecg_angle_features",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "mc",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        250,
+        0.5,
+        40,
+        0.2,
+        0.3
+      ],
+      "outputs": [
+        {
+          "name": "data_filtered",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

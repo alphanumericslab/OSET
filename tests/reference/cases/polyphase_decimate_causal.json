@@ -1,0 +1,89 @@
+{
+  "function": "polyphase_decimate_causal",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "zero_state",
+      "args": [
+        {
+          "input": "randn_1x997"
+        },
+        {
+          "input": "fir_lp31"
+        },
+        4
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "final_cond",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "with_state",
+      "args": [
+        {
+          "input": "randn_1x2000"
+        },
+        {
+          "input": "fir_lp31"
+        },
+        3,
+        {
+          "input": "randn_1x1000",
+          "slice": [
+            1,
+            30
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "final_cond",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "rate_exceeds_taps",
+      "args": [
+        {
+          "input": "randn_1x1000"
+        },
+        {
+          "value": [
+            0.25,
+            0.5,
+            0.25
+          ]
+        },
+        5
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "final_cond",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    }
+  ]
+}

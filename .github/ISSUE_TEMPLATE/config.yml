@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/alphanumericslab/OSET#readme
+    about: Installation, the layout of the toolbox, the conventions and the guides of docs/.
+  - name: Contributing
+    url: https://github.com/alphanumericslab/OSET/blob/main/CONTRIBUTING.md
+    about: How to add or change a function, in MATLAB and Python, with its tests.

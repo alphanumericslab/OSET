@@ -1,0 +1,341 @@
+{
+  "function": "qt_params_gaus_fit_cl",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "synthetic_bounded",
+      "args": [
+        {
+          "input": "qt_ecg"
+        },
+        500,
+        {
+          "input": "qt_rpeaks",
+          "as_index": true
+        },
+        [],
+        {
+          "struct": {
+            "q": [
+              -0.08,
+              -0.02
+            ],
+            "t": [
+              0.05,
+              0.5
+            ]
+          }
+        },
+        {
+          "struct": {
+            "q": [
+              -10,
+              0.001,
+              -0.08
+            ],
+            "t": [
+              -10,
+              0.005,
+              0.05
+            ]
+          }
+        },
+        {
+          "struct": {
+            "q": [
+              10,
+              0.05,
+              -0.02
+            ],
+            "t": [
+              10,
+              0.2,
+              0.5
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gauss_params",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        },
+        {
+          "name": "rpeaks",
+          "compare": "index"
+        },
+        {
+          "name": "soi",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 1e-12
+        },
+        {
+          "name": "wave_params",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        },
+        {
+          "name": "qt_int",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        }
+      ]
+    },
+    {
+      "name": "ptb_lead_v5",
+      "args": [
+        {
+          "input": "qt_ptb",
+          "row": 2
+        },
+        1000,
+        {
+          "input": "qt_ptb_rpeaks",
+          "as_index": true
+        },
+        [],
+        {
+          "struct": {
+            "q": [
+              -0.08,
+              -0.02
+            ],
+            "t": [
+              0.1,
+              0.5
+            ]
+          }
+        },
+        [],
+        [],
+        2.5
+      ],
+      "outputs": [
+        {
+          "name": "gauss_params",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        },
+        {
+          "name": "rpeaks",
+          "compare": "index"
+        },
+        {
+          "name": "soi",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 1e-12
+        },
+        {
+          "name": "wave_params",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        },
+        {
+          "name": "qt_int",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        }
+      ]
+    },
+    {
+      "name": "ptb_two_leads_p0_bounds",
+      "args": [
+        {
+          "input": "qt_ptb"
+        },
+        1000,
+        {
+          "input": "qt_ptb_rpeaks",
+          "as_index": true
+        },
+        {
+          "struct": {
+            "q": [
+              -0.05,
+              0.01,
+              -0.04
+            ],
+            "t": [
+              0.2,
+              0.05,
+              0.27
+            ]
+          }
+        },
+        {
+          "struct": {
+            "q": [
+              -0.08,
+              -0.02
+            ],
+            "t": [
+              0.1,
+              0.5
+            ]
+          }
+        },
+        [],
+        [],
+        {
+          "struct": {
+            "q": 2.1,
+            "t": 2.8
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gauss_params",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        },
+        {
+          "name": "rpeaks",
+          "compare": "index"
+        },
+        {
+          "name": "soi",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 1e-12
+        },
+        {
+          "name": "wave_params",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        },
+        {
+          "name": "qt_int",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        }
+      ]
+    },
+    {
+      "name": "ptb_bayesian",
+      "args": [
+        {
+          "input": "qt_ptb",
+          "row": 2
+        },
+        1000,
+        {
+          "input": "qt_ptb_rpeaks",
+          "as_index": true
+        },
+        [],
+        {
+          "struct": {
+            "q": [
+              -0.08,
+              -0.02
+            ],
+            "t": [
+              0.1,
+              0.5
+            ]
+          }
+        },
+        [],
+        [],
+        3,
+        {
+          "struct": {
+            "q": [
+              -0.02,
+              0.012,
+              -0.045
+            ],
+            "t": [
+              0.25,
+              0.045,
+              0.27
+            ]
+          }
+        },
+        {
+          "struct": {
+            "q": [
+              [
+                0.0001,
+                0,
+                0
+              ],
+              [
+                0,
+                1e-05,
+                0
+              ],
+              [
+                0,
+                0,
+                1e-05
+              ]
+            ],
+            "t": [
+              [
+                0.001,
+                0,
+                0
+              ],
+              [
+                0,
+                1e-05,
+                0
+              ],
+              [
+                0,
+                0,
+                1e-05
+              ]
+            ]
+          }
+        },
+        0.0001
+      ],
+      "outputs": [
+        {
+          "name": "gauss_params",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        },
+        {
+          "name": "rpeaks",
+          "compare": "index"
+        },
+        {
+          "name": "soi",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 1e-12
+        },
+        {
+          "name": "wave_params",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        },
+        {
+          "name": "qt_int",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        }
+      ]
+    }
+  ],
+  "note": "MATLAB lsqnonlin vs scipy least_squares (see docs/language_gaps.csv): bounded, Bayesian or level-corrected fits agree within the solver tolerances; unbounded fits of segments that a single kernel does not describe (raw segments, a Q window that includes the R upstroke) are ill-posed and converge to different solutions"
+}

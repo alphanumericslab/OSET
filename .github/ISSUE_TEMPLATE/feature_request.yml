@@ -1,0 +1,29 @@
+name: Feature request
+description: A new function, method or option, or a change of behaviour.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        OSET functions exist in MATLAB and in Python with the same name, arguments and outputs
+        (see CONTRIBUTING.md). Never attach patient data.
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need, and why
+      description: The task, the signal (modality, sampling frequency, units) and what stops you today.
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: The method
+      description: The method or algorithm, with its reference (paper, DOI) if there is one.
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you contribute it?
+      options:
+        - "Yes, with a pull request (MATLAB and Python, with tests)"
+        - "Yes, in one language"
+        - "No"

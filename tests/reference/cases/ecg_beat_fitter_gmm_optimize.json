@@ -1,0 +1,48 @@
+{
+ "function": "ecg_beat_fitter_gmm_optimize",
+ "domain": "ecg",
+ "cases": [
+  {
+   "name": "seven_kernels",
+   "args": [
+    {
+     "input": "ecg_beat_mean"
+    },
+    {
+     "index": [
+      40,
+      90,
+      120,
+      125,
+      130,
+      170,
+      200
+     ]
+    },
+    {
+     "input": "ecg_beat_phase"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "params",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-09
+    },
+    {
+     "name": "model",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-09
+    },
+    {
+     "name": "error_pct",
+     "compare": "close",
+     "rtol": 1e-05,
+     "atol": 1e-09
+    }
+   ]
+  }
+ ]
+}

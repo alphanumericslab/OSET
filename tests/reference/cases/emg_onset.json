@@ -1,0 +1,10 @@
+{
+  "function": "emg_onset",
+  "domain": "emg",
+  "cases": [
+    {"name": "burst", "args": [{"input": "emg_burst_2048hz"}, 2048, 30],
+     "outputs": [{"name": "onset_sampl", "compare": "index"}, {"name": "onset_time", "compare": "exact"}]},
+    {"name": "trial_and_threshold", "args": [{"input": "emg_burst_2048hz"}, 2048, 64, 3, 2.5],
+     "outputs": [{"name": "onset_sampl", "compare": "index"}, {"name": "onset_time", "compare": "exact"}]}
+  ]
+}

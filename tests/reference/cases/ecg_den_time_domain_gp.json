@@ -1,0 +1,178 @@
+{
+  "function": "ecg_den_time_domain_gp",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "defaults",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        {
+          "input": "ecg_1k_peak_train",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        {
+          "struct": {
+            "BEAT_AVG_METHOD": "MEAN"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data_posterior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "data_prior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "n_var",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "median_avglower",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "slice": [
+            1,
+            1200
+          ]
+        },
+        {
+          "input": "peaks_maternal_250",
+          "slice": [
+            1,
+            1200
+          ]
+        },
+        {
+          "struct": {
+            "BEAT_AVG_METHOD": "MEDIAN",
+            "NOISE_VAR_EST_METHOD": "AVGLOWER"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data_posterior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "data_prior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "n_var",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "best_beat_shaping",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "row": 1,
+          "slice": [
+            1,
+            1500
+          ]
+        },
+        {
+          "input": "peaks_maternal_250",
+          "slice": [
+            1,
+            1500
+          ]
+        },
+        {
+          "struct": {
+            "BEAT_AVG_METHOD": "BEST-BEAT",
+            "NOISE_VAR_EST_METHOD": "PERCENTILE",
+            "p": 20,
+            "Q_onset_lead": 10,
+            "T_offset_lag": 40,
+            "nvar": 0.5
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data_posterior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "data_prior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "n_var",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "percentile_default_p",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        {
+          "input": "ecg_1k_peak_train",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        {
+          "struct": {
+            "BEAT_AVG_METHOD": "MEAN",
+            "NOISE_VAR_EST_METHOD": "PERCENTILE"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data_posterior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "data_prior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "n_var",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "function": "sqi_multi_matched_filter",
+  "domain": "sqi",
+  "cases": [
+    {
+      "name": "fetal_templates",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        2.3,
+        250
+      ],
+      "outputs": [
+        {
+          "name": "score1",
+          "compare": "close"
+        },
+        {
+          "name": "score2",
+          "compare": "close"
+        },
+        {
+          "name": "peaks1",
+          "compare": "exact"
+        },
+        {
+          "name": "peaks2",
+          "compare": "exact"
+        },
+        {
+          "name": "rank1",
+          "compare": "index"
+        },
+        {
+          "name": "rank2",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "adult_templates",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        1,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "score1",
+          "compare": "close"
+        },
+        {
+          "name": "score2",
+          "compare": "close"
+        },
+        {
+          "name": "peaks1",
+          "compare": "exact"
+        },
+        {
+          "name": "peaks2",
+          "compare": "exact"
+        },
+        {
+          "name": "rank1",
+          "compare": "index"
+        },
+        {
+          "name": "rank2",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "custom_default_params",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        2,
+        2
+      ],
+      "outputs": [
+        {
+          "name": "score1",
+          "compare": "close"
+        },
+        {
+          "name": "score2",
+          "compare": "close"
+        },
+        {
+          "name": "peaks1",
+          "compare": "exact"
+        },
+        {
+          "name": "peaks2",
+          "compare": "exact"
+        },
+        {
+          "name": "rank1",
+          "compare": "index"
+        },
+        {
+          "name": "rank2",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "custom_templates",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        1,
+        2,
+        {
+          "value": [
+            0.08,
+            0.015
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        }
+      ]
+    }
+  ]
+}

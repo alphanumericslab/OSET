@@ -1,0 +1,74 @@
+{
+  "function": "_compat_gausswin",
+  "domain": "_compat",
+  "matlab": "gausswin",
+  "python": "oset._compat.gausswin",
+  "cases": [
+    {
+      "name": "L1",
+      "args": [
+        1
+      ],
+      "outputs": [
+        {
+          "name": "w",
+          "compare": "close",
+          "rtol": 1e-15
+        }
+      ]
+    },
+    {
+      "name": "L2",
+      "args": [
+        2
+      ],
+      "outputs": [
+        {
+          "name": "w",
+          "compare": "close",
+          "rtol": 1e-15
+        }
+      ]
+    },
+    {
+      "name": "L31",
+      "args": [
+        31
+      ],
+      "outputs": [
+        {
+          "name": "w",
+          "compare": "close",
+          "rtol": 1e-15
+        }
+      ]
+    },
+    {
+      "name": "L64",
+      "args": [
+        64,
+        3.5
+      ],
+      "outputs": [
+        {
+          "name": "w",
+          "compare": "close",
+          "rtol": 1e-15
+        }
+      ]
+    },
+    {
+      "name": "L281",
+      "args": [
+        281
+      ],
+      "outputs": [
+        {
+          "name": "w",
+          "compare": "close",
+          "rtol": 1e-15
+        }
+      ]
+    }
+  ]
+}

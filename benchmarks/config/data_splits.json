@@ -1,0 +1,195 @@
+{
+ "description": "The data splits of the benchmark pages, one entry per database, in the order the pages list them: which stored list (config/splits/<split>.json, <list>) trains (fits or tunes) a method, which one validates, and which one is the unseen test set, with what each was used for. The record counts are read from the lists, the subject counts from config/split_subjects.json (python -m benchmarks.config.count_subjects) and the database totals (records, subjects, counts_source) are those its source states; benchmarks/common/splits.py writes the table every benchmark page opens with. A database without an unseen test set says so (test: null, with the reason).",
+ "databases": {
+  "ludb": {
+   "records": 200,
+   "subjects": null,
+   "counts_source": "PhysioNet page: 200 10-second 12-lead records; no subject count stated",
+   "reference": "human annotations, 12 leads",
+   "training": [
+    {
+     "split": "ludb",
+     "list": "tune",
+     "use": "to fit the shipped cardiologist-trained fusion and develop OSET's delineators"
+    },
+    {
+     "split": "ludb_crossfit",
+     "list": "*",
+     "use": "for the cross-fitted fusion, each fold scored by the calibration fitted on the other four",
+     "folds": true
+    }
+   ],
+   "validation": {
+    "split": "ludb",
+    "list": "validation",
+    "use": "seen during development"
+   },
+   "test": null,
+   "no_test": "every record was seen during development",
+   "disjoint": "the tuning and validation halves are record-disjoint (the database does not name its subjects); the cross-fitted fusion is the only method fitted on validation records, by 5-fold cross-validation, never on the fold it scores"
+  },
+  "qtdb": {
+   "records": 105,
+   "subjects": null,
+   "counts_source": "PhysioNet page: 105 records; no subject count stated",
+   "reference": "human annotations (q1c), 2 leads",
+   "training": [
+    {
+     "split": "qtdb",
+     "list": "tune",
+     "use": "to develop OSET's delineators"
+    }
+   ],
+   "validation": {
+    "split": "qtdb",
+    "list": "validation",
+    "use": "seen during development"
+   },
+   "test": null,
+   "no_test": "every record was seen during development",
+   "disjoint": "the tuning and validation halves are record-disjoint (the database does not name its subjects)"
+  },
+  "ptbxl": {
+   "records": 21799,
+   "subjects": 18869,
+   "counts_source": "ptbxl_database.csv: 21799 records (ecg_id) of 18869 patients (patient_id)",
+   "reference": "GE 12SL and Uni-G (PTB-XL+)",
+   "training": [
+    {
+     "split": "ptbxl_legacy",
+     "list": "tune",
+     "use": "to fit the shipped 12SL-trained fusion"
+    },
+    {
+     "split": "ptbxl_patient_v2",
+     "list": "tune",
+     "use": "folds 1-8, for the benchmark-only refits (12SL refit, Uni-G fusion)"
+    }
+   ],
+   "validation": {
+    "split": "ptbxl_patient_v2",
+    "list": "validation",
+    "use": "fold 9, not seen during development"
+   },
+   "test": {
+    "split": "ptbxl_patient_v2",
+    "list": "test",
+    "use": "fold 10"
+   },
+   "disjoint": "patient-disjoint: no patient has records in two of the training, validation and test lists, and every patient with a record used during development (the legacy and ecg-diagnosis lists) is left out of folds 9 and 10"
+  },
+  "mitdb": {
+   "records": 48,
+   "subjects": 47,
+   "counts_source": "PhysioNet page: 48 recordings from 47 subjects (records 201 and 202 from the same subject)",
+   "reference": "human beat labels",
+   "training": [
+    {
+     "split": "mitdb",
+     "list": "tune",
+     "use": "DS1, to develop OSET's R-peak detectors"
+    }
+   ],
+   "validation": {
+    "split": "mitdb",
+    "list": "validation",
+    "use": "DS1 again, not a separate validation set"
+   },
+   "test": {
+    "split": "mitdb",
+    "list": "test",
+    "use": "DS2; reported during development by ecg-diagnosis, so not untouched"
+   },
+   "disjoint": "DS1 and DS2 are record-disjoint (de Chazal et al. 2004); records 201 and 202 come from the same subject, 201 in DS1 and 202 in DS2",
+   "same_subject": [
+    [
+     "201",
+     "202"
+    ]
+   ]
+  },
+  "nstdb": {
+   "records": 12,
+   "subjects": 2,
+   "counts_source": "PhysioNet page: 12 ECG records (plus 3 noise records) built from the clean MIT-BIH records 118 and 119",
+   "reference": "beats of the clean records",
+   "training": [],
+   "validation": {
+    "split": "nstdb",
+    "list": "validation",
+    "use": "every noisy record, seen during development; its two clean records are in MIT-BIH DS1"
+   },
+   "test": null,
+   "no_test": "every record was seen during development",
+   "subjects_of_every_list": 2
+  },
+  "edb": {
+   "records": 90,
+   "subjects": 79,
+   "counts_source": "PhysioNet page: 90 excerpts from 79 subjects",
+   "reference": "human ST annotations",
+   "training": [],
+   "validation": {
+    "split": "edb",
+    "list": "validation",
+    "use": "every record, seen during development"
+   },
+   "test": null,
+   "no_test": "every record was seen during development"
+  },
+  "butpdb": {
+   "records": 50,
+   "subjects": null,
+   "counts_source": "PhysioNet page: 50 2-minute 2-lead records; no subject count stated",
+   "reference": "human P-wave annotations",
+   "training": [],
+   "validation": {
+    "split": "butpdb",
+    "list": "validation",
+    "use": "every record, seen during development"
+   },
+   "test": null,
+   "no_test": "every record was seen during development"
+  },
+  "pwave": {
+   "records": 12,
+   "subjects": null,
+   "counts_source": "PhysioNet page: twelve signals from the MIT-BIH arrhythmia database; no subject count stated",
+   "reference": "human P-wave annotations",
+   "training": [],
+   "validation": {
+    "split": "pwave",
+    "list": "validation",
+    "use": "every record, seen during development"
+   },
+   "test": null,
+   "no_test": "every record was seen during development"
+  }
+ },
+ "applications": {
+  "ecg-fiducial-points": [
+   "ludb",
+   "qtdb",
+   "ptbxl",
+   "nstdb",
+   "butpdb",
+   "pwave"
+  ],
+  "ecg-r-peak-detection": [
+   "mitdb",
+   "ludb",
+   "nstdb"
+  ],
+  "ecg-12lead-measurements": [
+   "ptbxl"
+  ],
+  "ecg-st-level": [
+   "edb"
+  ],
+  "ecg-wavedet-variants": [
+   "ludb",
+   "qtdb",
+   "ptbxl"
+  ]
+ }
+}

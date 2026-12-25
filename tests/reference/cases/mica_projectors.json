@@ -1,0 +1,26 @@
+{
+  "function": "mica_projectors",
+  "domain": "bss",
+  "cases": [
+    {
+      "name": "mat",
+      "args": [
+        {
+          "input": "mat_4x4"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "P_tilde",
+          "compare": "cell",
+          "rtol": 1e-10
+        },
+        {
+          "name": "P",
+          "compare": "cell",
+          "rtol": 1e-12
+        }
+      ]
+    }
+  ]
+}

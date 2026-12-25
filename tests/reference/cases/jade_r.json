@@ -1,0 +1,12 @@
+{
+  "function": "jade_r",
+  "domain": "bss",
+  "cases": [
+    {"name": "mains_2ch", "args": [{"input": "mains_2x600"}],
+     "outputs": [{"name": "B", "compare": "close", "rtol": 1e-8}]},
+    {"name": "eeg_blinks_8ch", "args": [{"input": "eeg_blinks_8x2500"}],
+     "outputs": [{"name": "B", "compare": "close", "rtol": 1e-8}]},
+    {"name": "eeg_blinks_3_sources", "args": [{"input": "eeg_blinks_8x2500"}, 3],
+     "outputs": [{"name": "B", "compare": "close", "rtol": 1e-8}]}
+  ]
+}

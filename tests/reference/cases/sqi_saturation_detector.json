@@ -1,0 +1,64 @@
+{
+  "function": "sqi_saturation_detector",
+  "domain": "sqi",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "saturation_4x5000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "options",
+      "args": [
+        {
+          "input": "saturation_4x5000"
+        },
+        37,
+        "descend",
+        3
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "ecg",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        64
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,390 @@
+{
+ "schema_version": 1,
+ "reference": "cardiologists",
+ "fs_hz": [
+  250.0,
+  500.0
+ ],
+ "description": "Calibration of the fused features of oset.ecg.features.ecg_features_12lead (PR, P duration, QRS duration and QT fused across delineators with oset.generic.statistics.fusion_blue) against the cardiologists' marks (LUDB across the 12 leads; QTDB q1c), on the training records only (benchmarks/config/splits/ludb.json 'tune' (100 records) and qtdb.json 'tune' (52 records)); one generic calibration (fusion_blue_fit schema) per interval, aggregate parameters only. Fitted by benchmarks/delineation/features_calibrate.py from the training values stored next to it in ecg_features_12lead_fusion_cardiologists_training_values.json; the fit reproduces this calibration exactly from them (--from-values). The methods are those of the point fusion of the same reference (ecg_delineate_fusion_bayes_cardiologists.json).",
+ "source": "OSET benchmarks/delineation/features_calibrate.py",
+ "script_version": "1.0",
+ "sd_floor_ms": 2.3094010767585034,
+ "n_units": 152,
+ "provenance": {
+  "dataset": "LUDB 1.0.1 (the cardiologists' marks across the 12 leads, 500 Hz) and the QT Database 1.0.0 (annotator q1c, 250 Hz, two leads)",
+  "split": "benchmarks/config/splits/ludb.json 'tune' (100 records) and qtdb.json 'tune' (52 records)",
+  "oset_commit": "19e5fb8",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "python": "3.15.2"
+ },
+ "methods": {
+  "ours": {
+   "fiducial_source": "per_beat_median",
+   "delineator": {
+    "t_end_rule": "fusion",
+    "p_end_edge_rule": "knee"
+   }
+  },
+  "wavedet": {
+   "fiducial_source": "wavedet",
+   "delineator": {
+    "t_end_rule": "fusion",
+    "p_end_edge_rule": "knee"
+   }
+  },
+  "third:P_hann": {
+   "fiducial_source": "average",
+   "delineator": {
+    "t_end_rule": "zhang",
+    "p_end_edge_rule": null,
+    "p_bound_rule": "half_gaussian",
+    "hg_shape": "hann"
+   }
+  },
+  "third:E_wd_Kron": {
+   "fiducial_source": "wavedet",
+   "delineator": {
+    "t_end_rule": "fusion",
+    "p_end_edge_rule": "knee"
+   },
+   "wavedet_params": {
+    "Kron": 28.2843
+   }
+  },
+  "third:A_mean": {
+   "fiducial_source": "average",
+   "delineator": {
+    "t_end_rule": "zhang",
+    "p_end_edge_rule": null
+   },
+   "avg_kind": "mean"
+  }
+ },
+ "quantities": {
+  "PR_interval_ms": {
+   "schema_version": 1,
+   "quantity": "PR_interval_ms",
+   "units": "ms",
+   "reference": "the cardiologists' marks (LUDB across the 12 leads; QTDB q1c)",
+   "method_names": [
+    "ours",
+    "wavedet",
+    "third:P_hann",
+    "third:E_wd_Kron",
+    "third:A_mean"
+   ],
+   "bias": [
+    -4.0,
+    4.0,
+    2.0,
+    3.5,
+    -4.0
+   ],
+   "sd": [
+    10.3782,
+    11.119499999999999,
+    11.8608,
+    11.119499999999999,
+    8.8956
+   ],
+   "cov": [
+    [
+     107.70703524,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     123.64328024999998,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     140.67857664,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     123.64328024999998,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     79.13169936
+    ]
+   ],
+   "mode": "univariate",
+   "n_records": [
+    135,
+    136,
+    130,
+    136,
+    137
+   ],
+   "n_covariance": 113,
+   "n_needed": 150,
+   "trim_sd": 3.0,
+   "sd_floor": 2.3094010767585034,
+   "provenance": {
+    "dataset": "LUDB 1.0.1 (the cardiologists' marks across the 12 leads, 500 Hz) and the QT Database 1.0.0 (annotator q1c, 250 Hz, two leads)",
+    "split": "benchmarks/config/splits/ludb.json 'tune' (100 records) and qtdb.json 'tune' (52 records)",
+    "oset_commit": "19e5fb8"
+   }
+  },
+  "P_dur_ms": {
+   "schema_version": 1,
+   "quantity": "P_dur_ms",
+   "units": "ms",
+   "reference": "the cardiologists' marks (LUDB across the 12 leads; QTDB q1c)",
+   "method_names": [
+    "ours",
+    "wavedet",
+    "third:P_hann",
+    "third:E_wd_Kron",
+    "third:A_mean"
+   ],
+   "bias": [
+    -18.0,
+    -14.0,
+    1.0,
+    -14.0,
+    -18.0
+   ],
+   "sd": [
+    14.825999999999999,
+    15.5673,
+    22.238999999999997,
+    17.7912,
+    17.7912
+   ],
+   "cov": [
+    [
+     219.81027599999996,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     242.34082929,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     494.5731209999999,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     316.52679744,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     316.52679744
+    ]
+   ],
+   "mode": "univariate",
+   "n_records": [
+    135,
+    136,
+    130,
+    136,
+    137
+   ],
+   "n_covariance": 116,
+   "n_needed": 150,
+   "trim_sd": 3.0,
+   "sd_floor": 2.3094010767585034,
+   "provenance": {
+    "dataset": "LUDB 1.0.1 (the cardiologists' marks across the 12 leads, 500 Hz) and the QT Database 1.0.0 (annotator q1c, 250 Hz, two leads)",
+    "split": "benchmarks/config/splits/ludb.json 'tune' (100 records) and qtdb.json 'tune' (52 records)",
+    "oset_commit": "19e5fb8"
+   }
+  },
+  "QRS_dur_ms": {
+   "schema_version": 1,
+   "quantity": "QRS_dur_ms",
+   "units": "ms",
+   "reference": "the cardiologists' marks (LUDB across the 12 leads; QTDB q1c)",
+   "method_names": [
+    "ours",
+    "wavedet",
+    "third:P_hann",
+    "third:E_wd_Kron",
+    "third:A_mean"
+   ],
+   "bias": [
+    -14.0,
+    -10.0,
+    -16.0,
+    -9.5,
+    -16.0
+   ],
+   "sd": [
+    17.7912,
+    11.8608,
+    19.273799999999998,
+    12.6021,
+    20.7564
+   ],
+   "cov": [
+    [
+     316.52679744,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     140.67857664,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     371.4793664399999,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     158.81292441,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     430.82814096
+    ]
+   ],
+   "mode": "univariate",
+   "n_records": [
+    152,
+    152,
+    152,
+    152,
+    152
+   ],
+   "n_covariance": 142,
+   "n_needed": 150,
+   "trim_sd": 3.0,
+   "sd_floor": 2.3094010767585034,
+   "provenance": {
+    "dataset": "LUDB 1.0.1 (the cardiologists' marks across the 12 leads, 500 Hz) and the QT Database 1.0.0 (annotator q1c, 250 Hz, two leads)",
+    "split": "benchmarks/config/splits/ludb.json 'tune' (100 records) and qtdb.json 'tune' (52 records)",
+    "oset_commit": "19e5fb8"
+   }
+  },
+  "QT_interval_ms": {
+   "schema_version": 1,
+   "quantity": "QT_interval_ms",
+   "units": "ms",
+   "reference": "the cardiologists' marks (LUDB across the 12 leads; QTDB q1c)",
+   "method_names": [
+    "ours",
+    "wavedet",
+    "third:P_hann",
+    "third:E_wd_Kron",
+    "third:A_mean"
+   ],
+   "bias": [
+    -15.0,
+    -12.0,
+    -3.0,
+    -10.0,
+    -4.0
+   ],
+   "sd": [
+    22.238999999999997,
+    17.7912,
+    16.3086,
+    14.825999999999999,
+    17.7912
+   ],
+   "cov": [
+    [
+     494.5731209999999,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     316.52679744,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     265.9704339599999,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     219.81027599999996,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     316.52679744
+    ]
+   ],
+   "mode": "univariate",
+   "n_records": [
+    151,
+    151,
+    151,
+    151,
+    149
+   ],
+   "n_covariance": 121,
+   "n_needed": 150,
+   "trim_sd": 3.0,
+   "sd_floor": 2.3094010767585034,
+   "provenance": {
+    "dataset": "LUDB 1.0.1 (the cardiologists' marks across the 12 leads, 500 Hz) and the QT Database 1.0.0 (annotator q1c, 250 Hz, two leads)",
+    "split": "benchmarks/config/splits/ludb.json 'tune' (100 records) and qtdb.json 'tune' (52 records)",
+    "oset_commit": "19e5fb8"
+   }
+  }
+ }
+}

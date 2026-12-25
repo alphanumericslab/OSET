@@ -1,0 +1,255 @@
+{
+ "args": {
+  "ecg_axis_angle": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "ecg_frontal_axis": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "ecg_qrs_wave_labels": {
+   "args": [
+    2,
+    3,
+    "5/1"
+   ],
+   "kinds": {},
+   "kwargs": [
+    "onset",
+    "offset",
+    "ref/1"
+   ]
+  },
+  "ecg_rate": {
+   "args": [
+    0
+   ],
+   "conditions": {
+    "0": {
+     "default": "interval",
+     "equals": "count",
+     "param": "kind"
+    },
+    "x": {
+     "default": "interval",
+     "equals": "count",
+     "param": "kind"
+    }
+   },
+   "kinds": {},
+   "kwargs": [
+    "x"
+   ]
+  },
+  "ecg_reference_level": {
+   "args": [
+    2,
+    3
+   ],
+   "kinds": {},
+   "kwargs": [
+    "start",
+    "end"
+   ]
+  },
+  "ecg_wave_amplitude": {
+   "args": [
+    2,
+    3,
+    "5/1"
+   ],
+   "kinds": {},
+   "kwargs": [
+    "start",
+    "end",
+    "ref/1"
+   ]
+  },
+  "ecg_wave_area": {
+   "args": [
+    2,
+    3,
+    "5/1"
+   ],
+   "kinds": {},
+   "kwargs": [
+    "start",
+    "end",
+    "ref/1"
+   ]
+  },
+  "ecg_wave_peaks": {
+   "args": [
+    2,
+    3,
+    "5/1"
+   ],
+   "kinds": {},
+   "kwargs": [
+    "start",
+    "end",
+    "ref/1"
+   ]
+  },
+  "ecg_wave_point": {
+   "args": [
+    1,
+    2,
+    "9/1"
+   ],
+   "kinds": {},
+   "kwargs": [
+    "start",
+    "end",
+    "ref/1"
+   ]
+  },
+  "ecg_wave_slope": {
+   "args": [
+    2,
+    3
+   ],
+   "conditions": {
+    "2": {
+     "default": null,
+     "not": null,
+     "param": "ecg"
+    },
+    "3": {
+     "default": null,
+     "not": null,
+     "param": "ecg"
+    },
+    "end": {
+     "default": null,
+     "not": null,
+     "param": "ecg"
+    },
+    "start": {
+     "default": null,
+     "not": null,
+     "param": "ecg"
+    }
+   },
+   "kinds": {},
+   "kwargs": [
+    "start",
+    "end"
+   ]
+  },
+  "ecg_wave_timing": {
+   "args": [
+    1,
+    2,
+    4
+   ],
+   "kinds": {},
+   "kwargs": [
+    "start",
+    "end",
+    "origin"
+   ]
+  },
+  "p_qrs_pairing": {
+   "args": [
+    0,
+    1
+   ],
+   "kinds": {},
+   "kwargs": [
+    "p_times",
+    "qrs_times"
+   ]
+  },
+  "qt_correction": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "rhythm_regularity": {
+   "args": [
+    0,
+    1
+   ],
+   "kinds": {},
+   "kwargs": [
+    "r_peaks",
+    "atrial_peaks"
+   ]
+  },
+  "rhythm_repeat_period": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "rhythm_runs": {
+   "args": [
+    4,
+    "7/0"
+   ],
+   "kinds": {
+    "4": "position",
+    "7/0": "position",
+    "index": "position",
+    "runs/0": "position"
+   },
+   "kwargs": [
+    "index",
+    "runs/0"
+   ]
+  },
+  "rr_interval_series": {
+   "args": [
+    0,
+    3
+   ],
+   "kinds": {},
+   "kwargs": [
+    "x",
+    "y"
+   ]
+  }
+ },
+ "outputs": {
+  "ecg_axis_angle": {},
+  "ecg_frontal_axis": {},
+  "ecg_qrs_wave_labels": {
+   "offset": "sample",
+   "onset": "sample",
+   "peak": "sample"
+  },
+  "ecg_rate": {},
+  "ecg_reference_level": {
+   "1": "sample"
+  },
+  "ecg_wave_amplitude": {},
+  "ecg_wave_area": {},
+  "ecg_wave_peaks": {
+   "1": "sample"
+  },
+  "ecg_wave_point": {
+   "": "sample"
+  },
+  "ecg_wave_slope": {},
+  "ecg_wave_timing": {},
+  "p_qrs_pairing": {
+   "beats_without_p": "position",
+   "p_of_beat": "position",
+   "p_per_rr_beat": "position",
+   "pr_beat": "position",
+   "unpaired_p": "position"
+  },
+  "qt_correction": {},
+  "rhythm_regularity": {},
+  "rhythm_repeat_period": {},
+  "rhythm_runs": {
+   "0": "position"
+  },
+  "rr_interval_series": {
+   "1": "position"
+  }
+ }
+}

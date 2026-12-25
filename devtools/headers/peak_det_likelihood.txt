@@ -1,0 +1,60 @@
+=== matlab/tools/ecg/peak_detection/peak_det_likelihood.m
+peak_det_likelihood - Probabilistic R-peak detector with multi-criteria peak refinement.
+
+  The ECG is filtered to enhance the QRS complexes (wavelet denoising by
+  default), its power envelope is computed, and local peaks of the envelope
+  are detected as R-peak candidates. The candidates are refined by several
+  morphology and rhythm criteria (beat power, correlation with the average
+  beat, amplitude percentiles, HRV and SNR changes), which vote for keeping
+  or omitting each peak, and an R-peak likelihood signal is formed from the
+  retained peaks. Multichannel inputs are combined by consensus.
+
+Syntax:
+  [peaks, peak_indexes, peak_indexes_consensus, qrs_likelihood] = peak_det_likelihood(data, fs)
+  [peaks, peak_indexes, peak_indexes_consensus, qrs_likelihood] = peak_det_likelihood(data, fs, params)
+
+Inputs:
+  data: Single or multichannel ECG (channels x samples). Records longer than
+      60 s are better processed by peak_det_likelihood_long_recs.
+  fs: Sampling frequency (Hz).
+  params (optional): Structure of algorithm parameters; missing fields take
+      their defaults. Main fields:
+      verbose: Display the default settings. Default: false.
+      PLOT_DIAGNOSTIC: Plot the intermediate peak refinement steps.
+          Default: false.
+      PLOT_RESULTS: Plot the detected peaks. Default: false.
+      filter_type: Preprocessing filter, 'WAVELET' (default), 'MDMN',
+          'MD3MN', 'BANDPASS_FILTER', 'GAUSSIAN_MATCHED_FILTER',
+          'MULT_MATCHED_FILTER_ENV' or 'BYPASS'.
+      bp_lower_cutoff, bp_upper_cutoff: Band of 'BANDPASS_FILTER' (Hz).
+          Defaults: 8 and 40.
+      wden_type: Mother wavelet of 'WAVELET'. Default: 'sym4'.
+      f_baseline_cutoff: Baseline wander cut-off frequency (Hz). Default: 0.5.
+      saturate: Saturate the channels (tanh saturation at sat_k_sigma = 8
+          standard deviations) before detection. Default: true.
+      power_env_wlen: Power envelope window (s). Default: 0.025.
+      min_peak_distance: Minimum distance between R-peaks (s). Default: 0.2.
+      RETURN_SIGNAL_PEAKS: Move the envelope peaks to the closest ECG peaks
+          (within envelope_to_peak_search_wlen = 0.1 s, polarity PEAK_SIGN,
+          default 'AUTO'). Default: true.
+      REFINE_PEAKS: Apply the peak refinement criteria (the OMIT_* flags and
+          their weight_OMIT_* votes). Default: true.
+      likelihood_sigma, max_likelihood_span: Width and maximum span (s) of
+          the Gaussian likelihood around each peak. Defaults: 0.01 and 0.1.
+      left_pad, right_pad: Signal paddings (e.g. the end of the previous
+          segment). Default: 1 s of zeros.
+
+Outputs:
+  peaks: Impulse train of the signal length with ones at the R-peaks.
+  peak_indexes: R-peak sample indexes.
+  peak_indexes_consensus: R-peak indexes of the multichannel consensus.
+  qrs_likelihood: R-peak likelihood signal (maxima at the R-peaks), for
+      scoring and classification.
+
+Revision History:
+  2021: First release
+  2023: Replaced deprecated function PeakDetectionProbabilistic
+  2023: Expanded excess peak rejection functions
+
+Authors:
+  Reza Sameni, 2009-2023

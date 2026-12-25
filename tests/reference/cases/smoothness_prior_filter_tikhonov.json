@@ -1,0 +1,63 @@
+{
+  "function": "smoothness_prior_filter_tikhonov",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "order2_matrix",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        2,
+        100
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "order1_ecg",
+      "args": [
+        {
+          "input": "ecg_mains_1k"
+        },
+        1,
+        50
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "filter_coefs",
+      "args": [
+        {
+          "input": "randn_1x1000"
+        },
+        {
+          "value": [
+            1,
+            -2,
+            1
+          ]
+        },
+        10
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    }
+  ]
+}

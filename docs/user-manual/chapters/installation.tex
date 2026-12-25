@@ -1,0 +1,161 @@
+% Installation of OSET for Python and MATLAB, and of its optional dependencies.
+\chapter{Installation}
+\label{chap:installation}
+
+\oset{} is installed from a copy (a clone) of its repository:
+\begin{lstlisting}[style=shell]
+git clone https://github.com/alphanumericslab/OSET.git
+cd OSET
+\end{lstlisting}
+The commands of this chapter are run from the root of that copy, the folder that holds
+\file{matlab/}, \file{python/} and \file{third\_party/}. The Python package is installed from
+the clone.
+
+% ==========================================================================================
+\section{Python}
+\label{sec:install-python}
+
+\subsection{Requirements}
+
+The Python package \code{oset} needs Python 3.10 or later, and four packages, installed with it:
+NumPy (1.23 or later), SciPy (1.9 or later), PyWavelets (1.4 or later) and Matplotlib (3.5 or
+later). It is pure Python and needs no compiler.
+
+\subsection{Installing the package}
+
+\begin{lstlisting}[style=shell]
+pip install ./python                  # the package oset
+pip install -e ./python               # or: editable, for development
+python -c "import oset; print(oset.__version__)"
+\end{lstlisting}
+
+The package is imported as \code{oset}. Its subpackages follow the folders of the toolbox, and
+every function of a subpackage is also available at the level of its domain:
+\begin{lstlisting}[language=Python,style=example]
+from oset.ecg.peak_detection import peak_det_likelihood   # a subpackage
+from oset.ecg import peak_det_likelihood                  # the same function, domain level
+from oset.generic.filters import notch_filter_kalman      # every filter is in generic.filters
+\end{lstlisting}
+The domain-level import (\code{from oset.ecg import peak\_det\_likelihood}) is the stable
+interface: it stays the same if a later release moves a function to another subpackage. MATLAB
+functions are called by name, so such a move does not affect MATLAB code either.
+
+\subsection{Optional dependencies}
+\label{sec:install-extras}
+
+\oset{} installs and runs without its optional dependencies; only the functions that need one
+import it, when they are called. Without it, such a function raises a
+\code{ModuleNotFoundError} whose message names the function and the install command; \oset{}
+never falls back silently to another implementation. The optional dependencies are declared as
+extras in \file{python/pyproject.toml} (\cref{tab:install-extras}).
+
+\begin{table}[htbp]
+\centering
+\caption{The optional dependencies of the Python package}
+\label{tab:install-extras}
+\begin{tabularx}{\linewidth}{@{}lP{3.2cm}L@{}}
+\toprule
+\tabhead Extra & \tabhead Package (licence) & \tabhead Needed by \\
+\midrule
+\code{wfdb-x} & \code{wfdb-x} (LGPL-2.1-or-later), installed by pip & the functions that read WFDB
+  (PhysioNet) records, such as \code{load\_and\_preprocess\_ecg} (\cref{chap:io}) \\
+\code{wavedet} & \code{oset-wavedet} (GPL-2.0), from \file{third\_party/wavedet/python} &
+  \code{ecg\_delineate\_wavedet}, and the default 12-lead delineation and features
+  (\cref{sec:ecg-wavedet}) \\
+\code{bdf} & \code{oset-eeg-read-bdf} (the author's copyleft terms), from
+  \file{third\_party/eeg-read-bdf/python} & \code{eeg\_read\_bdf} and
+  \code{emg\_trials\_from\_bdf} (\cref{chap:io}) \\
+\code{dev} & all of the above, with pytest, nbmake and ruff & the tests, the notebooks and the
+  linter \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The extra \code{wfdb-x} installs \href{https://wfdb-x.org}{WFDB-x} with pip:
+\begin{lstlisting}[style=shell]
+pip install "./python[wfdb-x]"        # oset and WFDB-x
+\end{lstlisting}
+The two third-party packages, \code{oset-wavedet} and \code{oset-eeg-read-bdf}, are installed
+from the clone, before or after \code{oset}:
+\begin{lstlisting}[style=shell]
+pip install ./third_party/wavedet/python          # wavedet (GPL-2.0), optional
+pip install ./third_party/eeg-read-bdf/python     # the BDF reader, optional
+pip install -e "./python[dev]"                    # development: tests and every extra
+\end{lstlisting}
+The extra \code{dev} names the two third-party packages, so they are installed first, as above.
+
+\begin{note}[wavedet is GPL-2.0]
+The wavedet delineator is distributed under the GNU General Public License, version 2, and is
+kept apart from \oset{} for that reason, so that an installation without it holds no GPL-2.0 code
+(\cref{sec:wavedet-licence}). The default 12-lead
+delineation (\code{ecg\_delineate\_12lead}) and features (\code{ecg\_features\_12lead}) run it in
+their fusion; without the package, they stop with an error that gives the install command and
+names the option \code{wavedet='exclude'}, which runs the fusion on the other methods only, with
+a warning that the results differ (\cref{sec:ecg-wavedet}).
+\end{note}
+
+The JADE port \code{jade\_r} (BSD-like licence) is part of the package, in
+\file{python/src/oset/\_third\_party/jade/} with its licence file, and needs no extra.
+
+% ==========================================================================================
+\section{MATLAB}
+\label{sec:install-matlab}
+
+\subsection{Setup}
+
+The MATLAB toolbox is plain MATLAB code. After cloning the repository, \code{setup\_oset} is run
+once, from any folder:
+\begin{lstlisting}[language=Matlab,style=example]
+run('matlab/setup_oset.m')     % from the repository root, once (the path is saved)
+setup_oset('nosave')           % or: for this session only
+help peak_det_likelihood       % the help of any function
+\end{lstlisting}
+\code{setup\_oset} adds to the MATLAB path the toolbox (\file{matlab/tools/} and its subfolders,
+including \file{matlab/tools/deprecated/} for the old names), the examples
+(\file{matlab/examples/}), the datasets (\file{datasets/}) and the MATLAB folders of the
+third-party tools (every \file{third\_party/<tool>/matlab} and \file{third\_party/<tool>/<part>/matlab} folder: the wavedet port, the JADE port
+and the BDF reader), and saves the path (\code{savepath}). When the path cannot be saved, it
+explains how to add \oset{} in \file{startup.m} instead. It warns about \oset{} functions shadowed
+by other folders on the path, such as an older \oset{} installation; \code{setup\_oset('remove')}
+removes \oset{} from the path. MATLAB has a single namespace: once on the path, every function is
+called by its name, whatever its folder.
+
+\subsection{MathWorks toolboxes}
+
+\oset{} installs and runs without any MathWorks toolbox, and most functions need only base
+MATLAB. The functions that call toolbox functions (most often the Signal Processing Toolbox,
+then the Wavelet, the Statistics and Machine Learning, the Optimization and the DSP System
+toolboxes) state it in a \code{Requirements:} section of their help; the full table is in
+\file{matlab/README.md}. Without the toolbox, such a function stops with MATLAB's own error
+(\code{Undefined function ...}) when it reaches the call. The Parallel Computing Toolbox only
+speeds up \code{parfor} loops, which run serially without it. The Python package needs none of
+these.
+
+\subsection{Optional dependencies}
+
+As in Python, the optional dependencies are needed only by the functions that use them; without
+them, these functions stop with the error \code{OSET:missingDependency}, whose message gives the
+installation:
+\begin{itemize}
+\item \textbf{WFDB-x} (WFDB records): a copy of \url{https://github.com/alphanumericslab/wfdb-x}
+  (plain MATLAB code, MATLAB R2019b or later), whose \file{matlab} folder, the one that holds the
+  package \code{+wfdbx}, is added to the path (\code{addpath}, then \code{savepath}).
+\item \textbf{wavedet} and the \textbf{BDF reader}: their MATLAB packages are in the clone
+  (\file{third\_party/wavedet/matlab}, \file{third\_party/eeg-read-bdf/matlab}) and are put on
+  the path by \code{setup\_oset}, which adds each of them when it is present. Without the
+  wavedet package on the path, \code{ecg\_delineate\_wavedet} and the default 12-lead
+  functions stop with \code{OSET:missingDependency}, and the 12-lead functions run with the
+  option \code{'wavedet', 'exclude'} (\cref{sec:ecg-wavedet}).
+\end{itemize}
+
+% ==========================================================================================
+\section{Checking the installation}
+\label{sec:install-check}
+
+The test suites check an installation (\cref{chap:testing}):
+\begin{lstlisting}[style=shell]
+pytest python/tests                                       # Python (no MATLAB needed)
+matlab -batch "run('matlab/tests/run_matlab_tests.m')"    # MATLAB
+\end{lstlisting}
+The Python tests that need an optional dependency that is not installed are skipped; the MATLAB
+tests that read WFDB records are skipped when \code{wfdbx} is not on the path.

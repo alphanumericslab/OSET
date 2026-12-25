@@ -1,0 +1,728 @@
+{
+  "function": "_compat_wden",
+  "domain": "_compat",
+  "matlab": "wden",
+  "python": "oset._compat.wden",
+  "cases": [
+    {
+      "name": "coif2_L5",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        5,
+        "coif2"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "coif2_L7",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        7,
+        "coif2"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "coif2_L9",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        9,
+        "coif2"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "coif3_L5",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        5,
+        "coif3"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "coif3_L7",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        7,
+        "coif3"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "coif3_L9",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        9,
+        "coif3"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "coif4_L5",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        5,
+        "coif4"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "coif4_L7",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        7,
+        "coif4"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "coif4_L9",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        9,
+        "coif4"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "coif5_L5",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        5,
+        "coif5"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "coif5_L7",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        7,
+        "coif5"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "coif5_L9",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        9,
+        "coif5"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "sym5_L5",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        5,
+        "sym5"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "sym5_L7",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        7,
+        "sym5"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "sym5_L9",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        9,
+        "sym5"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "sym6_L5",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        5,
+        "sym6"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "sym6_L7",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        7,
+        "sym6"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "sym6_L9",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        9,
+        "sym6"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "sym7_L5",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        5,
+        "sym7"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "sym7_L7",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        7,
+        "sym7"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "sym7_L9",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        9,
+        "sym7"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "sym8_L5",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        5,
+        "sym8"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "sym8_L7",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        7,
+        "sym8"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "sym8_L9",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        9,
+        "sym8"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "db2_L5",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        5,
+        "db2"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "db2_L7",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        7,
+        "db2"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "db2_L9",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "rigrsure",
+        "s",
+        "sln",
+        9,
+        "db2"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "heursure_h_mln",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "heursure",
+        "h",
+        "mln",
+        6,
+        "db4"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "sqtwolog_s_one",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "sqtwolog",
+        "s",
+        "one",
+        6,
+        "db4"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "minimaxi_h_sln",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "minimaxi",
+        "h",
+        "sln",
+        6,
+        "db4"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    }
+  ]
+}

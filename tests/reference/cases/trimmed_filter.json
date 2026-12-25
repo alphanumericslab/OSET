@@ -1,0 +1,15 @@
+{
+  "function": "trimmed_filter",
+  "domain": "generic",
+  "cases": [
+    {"name": "doc_example_trmean", "args": [{"value": [5.7, 7.5, 8, 8, 9, 17, -1, 22, 32, 1.5, 2, 9, -18, 7]}, "trmean", 5, 2], "outputs": [{"name": "y", "compare": "exact"}]},
+    {"name": "median_odd", "args": [{"input": "spiky_3x400", "row": 1}, "median", 9], "outputs": [{"name": "y", "compare": "exact"}]},
+    {"name": "median_even", "args": [{"input": "spiky_3x400", "row": 2}, "median", 10], "outputs": [{"name": "y", "compare": "exact"}]},
+    {"name": "mean", "args": [{"input": "randn_1x997"}, "mean", 31], "outputs": [{"name": "y", "compare": "exact"}]},
+    {"name": "mean_even", "args": [{"input": "randn_1x997"}, "mean", 30], "outputs": [{"name": "y", "compare": "exact"}]},
+    {"name": "wmedian", "args": [{"input": "randn_1x1000"}, "wmedian", 7, 1, {"value": [0, 0.1, 0.2, 0.4, 0.2, 0.1, 0]}], "outputs": [{"name": "y", "compare": "exact"}]},
+    {"name": "max_min", "args": [{"input": "plateaus_1x400"}, "max", 6], "outputs": [{"name": "y", "compare": "exact"}]},
+    {"name": "min", "args": [{"input": "plateaus_1x400"}, "min", 5], "outputs": [{"name": "y", "compare": "exact"}]},
+    {"name": "window_too_long", "args": [{"value": [1, 2, 3]}, "median", 5], "outputs": [{"name": "y", "compare": "exact"}], "expect_error": true}
+  ]
+}

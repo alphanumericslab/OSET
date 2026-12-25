@@ -1,0 +1,542 @@
+% The EEG chapter of the OSET user's manual: oset.eeg (Python) and matlab/tools/eeg (MATLAB).
+% The signatures are copied from the code (check_manual.py --print-signature NAME).
+\chapter{Electroencephalogram (EEG)}
+\label{chap:eeg}
+
+The EEG domain (\file{matlab/tools/eeg/} in MATLAB, the package \code{oset.eeg} in Python)
+groups the functions that are specific to the electroencephalogram. It has five
+subpackages, the same in both languages:
+\begin{itemize}
+\item \code{artifacts}: removal of ocular (EOG) artifacts by nonstationary component
+  analysis (\cref{sec:eeg-artifacts});
+\item \code{erp}: event-related potentials (ERP): robust synchronous averaging, trigger
+  synchronization and the quantification of event-related desynchronization and
+  synchronization (\cref{sec:eeg-erp});
+\item \code{phase}: instantaneous phase, frequency and amplitude of EEG rhythms, and phase
+  features (the Cerebral Signal Phase Analysis toolbox, \cref{sec:eeg-phase});
+\item \code{connectivity}: phase locking values and coherence between channels
+  (\cref{sec:eeg-connectivity});
+\item \code{modeling}: synthetic EEG from piecewise-stationary autoregressive models
+  (\cref{sec:eeg-modeling}).
+\end{itemize}
+Every function is also available at the domain level in Python
+(\code{from oset.eeg import plv\_raw\_sig}); MATLAB has a single namespace once
+\code{setup\_oset} has run (\cref{chap:installation}).
+
+Multichannel EEG is \emph{channels $\times$ samples} in both languages, and the sampling
+frequency \code{fs} is in Hz and need not be an integer (\cref{chap:conventions}). Most EEG
+functions accept any amplitude unit (typically \textmu V); their outputs are in the unit of
+the input, or dimensionless where stated (phases in rad, phase locking values between 0 and
+1). Sample indexes are 1-based in MATLAB and 0-based in Python (\cref{sec:parity}).
+
+Two groups of functions come from toolboxes included in \oset{} with their authors'
+permission, under the \oset{} licence:
+\begin{itemize}
+\item the \emph{Cerebral Signal Phase Analysis toolbox} of E.~Seraj and R.~Sameni
+  \cite{seraj2016cerebral,seraj2017robust,sameni2017robust}: the
+  functions of \code{eeg.phase}, \code{plv\_raw\_sig} and \code{eeg\_gen\_ar}. Its guide is
+  \file{docs/eeg-phase-toolbox/README.md}, with the original user guide
+  (\file{docs/eeg-phase-toolbox/User\_Guide\_Ver2.3.pdf});
+\item the \emph{ERP\_Connectivity\_EMG\_Analysis toolbox} of E.~Seraj and K.~Mahalingam
+  \cite{seraj2019essential}: the
+  ERP functions \code{trigger\_synch}, \code{trigger\_avg\_erp}, \code{trigger\_avg\_tf\_erp},
+  \code{erp\_quantification}, the connectivity functions \code{phase\_est},
+  \code{plv\_phase\_seq}, \code{pw\_coherence}, \code{pw\_plv}, \code{tc\_plv}, and the EMG
+  functions (\cref{chap:other-modalities}). Its guide is \file{docs/emg-toolbox/README.md}.
+\end{itemize}
+The help of each of these functions has a Source section that names the original function
+and lists the changes made in \oset{}; the papers to cite are listed in the two guides. The
+BioSemi BDF reader \code{eeg\_read\_bdf}, distributed with the second toolbox, is a
+third-party tool documented in \cref{chap:io}.
+
+\begin{table}[htbp]
+\centering
+\caption{The functions of the EEG domain}
+\label{tab:eeg-functions}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small artifacts} \\
+\code{eog\_canceller\_nsca} & Removes ocular (EOG) artifacts from multichannel EEG by
+  iterative nonstationary component analysis (NSCA) \cite{sameni2014iterative,sameni2010deflation} \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small erp} \\
+\code{erp\_extractor\_rwa} & ERP extraction by robust weighted synchronous averaging \cite{leski2002robust,sameni2010deflation} \\
+\code{erp\_quantification} & Areas of the event-related desynchronization (ERD) and
+  synchronization (ERS) events relative to a reference period \cite{seraj2019essential,pfurtscheller1999event} \\
+\code{trigger\_avg\_erp} & Trigger-averaged ERP time course (band power) of an EEG rhythm
+  around the movement onset \cite{seraj2019essential,pfurtscheller1999event} \\
+\code{trigger\_avg\_tf\_erp} & Trigger-averaged time-frequency power map of the EEG around
+  the movement onset (STFT, CWT or narrow-band channels) \cite{seraj2019essential,pfurtscheller1999event} \\
+\code{trigger\_synch} & Synchronizes EEG (and EMG) trials on their movement onsets \cite{seraj2019essential} \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small phase} \\
+\code{phase\_est} & Instantaneous phase, frequency and envelope in one band by the transfer
+  function perturbation (TFP) method, with fixed perturbation ranges \cite{seraj2017robust,sameni2017robust} \\
+\code{phase\_est\_tfp} & Instantaneous phase, frequency and amplitude in one band by the TFP
+  method \cite{seraj2017robust,sameni2017robust,seraj2016cerebral} \\
+\code{phase\_est\_trad} & Instantaneous phase, frequency and amplitude in 1-Hz-spaced narrow
+  bands (1 to \code{max\_f} Hz) by the conventional analytic-signal approach \cite{seraj2017robust,sameni2017robust,seraj2016cerebral} \\
+\code{phase\_est\_zppp} & The same, by the zero-pole perturbation phase estimation method
+  (Z-PPP) \cite{seraj2017robust,sameni2017robust,seraj2016cerebral} \\
+\code{phase\_features} & Phase features of one or two phase sequences: instantaneous
+  frequency and phase resetting, phase shift and phase locking events \cite{seraj2017robust,sameni2017robust,seraj2016cerebral} \\
+\code{phase\_features\_single\_ch} & Phase features of a signal at one frequency \cite{seraj2017robust,sameni2017robust,seraj2016cerebral} \\
+\code{phase\_features\_multi\_ch} & Phase difference features of two signals at one
+  frequency \cite{seraj2017robust,sameni2017robust,seraj2016cerebral} \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small connectivity} \\
+\code{plv\_phase\_seq} & Pairwise phase locking value (PLV) of instantaneous phase
+  sequences \cite{lachaux1999measuring,seraj2017robust,seraj2019essential,sameni2017robust} \\
+\code{plv\_raw\_sig} & PLV of multichannel signals (or of two signals) at one frequency,
+  from the raw signals \cite{seraj2017robust,sameni2017robust,lachaux1999measuring,seraj2016cerebral} \\
+\code{pw\_coherence} & Pairwise magnitude squared coherence (MSC) of EEG channels in 1-s
+  steps around the movement onset \cite{seraj2019essential} \\
+\code{pw\_plv} & Pairwise PLV of EEG channels in 1-s steps around the movement onset \cite{lachaux1999measuring,seraj2019essential,sameni2017robust} \\
+\code{tc\_plv} & Time course of the PLV between EEG channels in 1-s steps around the movement
+  onset \cite{lachaux1999measuring,seraj2019essential,sameni2017robust} \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small modeling} \\
+\code{eeg\_gen\_ar} & Synthetic EEG from the autoregressive (AR) models of consecutive
+  windows of a real EEG \cite{seraj2017robust,sameni2017robust,seraj2016cerebral} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The removal of the ECG from the EEG is not a function of this domain: the example
+\file{matlab/examples/eeg/example\_ecg\_removal\_from\_eeg.m} (and its Python twin) combines
+the ECG tools of \cref{chap:ecg} with the filters of \cref{chap:generic}.
+
+% ==========================================================================================
+\section{Ocular artifacts}
+\label{sec:eeg-artifacts}
+
+Eye blinks and eye movements add large, transient and spatially correlated artifacts to the
+EEG. Their power is concentrated in short segments, which can be located on an EOG
+reference. \code{eog\_canceller\_nsca} implements the method of Sameni and Gouy-Pailler
+(2014) \cite{sameni2014iterative}: at each iteration, the power envelope of the reference is thresholded to find the
+high-EOG-power segments; nonstationary component analysis (\code{nsca},
+\cref{chap:bss}) separates the components whose energy is concentrated in these segments;
+the number of ocular components is fixed or estimated from the eigenvalue spectrum; and the
+ocular components are removed or replaced by their residual after wavelet denoising.
+
+\apientry{eog\_canceller\_nsca}{Remove EOG artifacts from multichannel EEG by iterative NSCA}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[eeg_refined, Delta, delta] = eog_canceller_nsca(eeg, eog, fs, power_env_wlen, num_itr, th_method, th_value, num_comp_est_method, shrinkage_method, shrinkage_params, adapt_reference, flagplot)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+eog_canceller_nsca(eeg, eog, fs, power_env_wlen, num_itr, th_method, th_value, num_comp_est_method, shrinkage_method, shrinkage_params, adapt_reference, flagplot=0)
+\end{lstlisting}
+The iterations stop after \code{num\_itr} steps, or earlier when the threshold leaves no
+high-power (or no low-power) sample.
+\begin{params}
+\item[eeg] Noisy EEG, channels $\times$ samples (any amplitude unit).
+\item[eog] EOG reference(s), channels $\times$ samples or a vector (any amplitude unit); the
+  reference is the RMS over the EOG channels at each sample. Empty (\code{None}) uses the
+  first EEG channel, which is not recommended.
+\item[fs] Sampling frequency (Hz).
+\item[power\_env\_wlen] Length of the moving-average window of the power envelope (s).
+\item[num\_itr] Maximum number of iterations (1 for the shrinkage method \code{'remove'}).
+\item[th\_method] Threshold of the high-power segments: \code{'absolute'} (\code{th\_value}
+  in the units of the reference), \code{'envelope-mean-fraction'},
+  \code{'envelope-median-fraction'} or \code{'envelope-prctile'} (relative to the envelope,
+  independent of the units).
+\item[th\_value] Threshold value, interpreted according to \code{th\_method}.
+\item[num\_comp\_est\_method] \code{'fixed'} (the number of components
+  \code{shrinkage\_params.num\_noise\_gevds}) or \code{'opt'} (estimated).
+\item[shrinkage\_method] \code{'remove'} or \code{'wden'} (wavelet denoising of the ocular
+  components, with the wavelet parameters \code{TPTR}, \code{SORH}, \code{SCAL}, \code{NUM}
+  and \code{WNAME} of \code{shrinkage\_params}).
+\item[adapt\_reference] Update of the reference across iterations: \code{'no'},
+  \code{'top-gevd'} or \code{'top-few-gevd'}. An absolute threshold needs \code{'no'} when
+  \code{num\_itr} $> 1$, since the later references are dimensionless components.
+\item[flagplot] Plotting level (0: no plots).
+\end{params}
+\returns{The cleaned EEG (channels $\times$ samples, units of \code{eeg}), and \code{Delta}
+and \code{delta}, the fraction of the EEG energy in the high-power segments at each
+iteration, which monitor the artifact reduction.}
+\references{\cite{sameni2014iterative,sameni2010deflation}}
+
+% ==========================================================================================
+\section{Event-related potentials}
+\label{sec:eeg-erp}
+
+ERPs are small responses, of a few \textmu V, buried in the ongoing EEG. They are recovered
+by aligning the trials on the event triggers and averaging them. \code{erp\_extractor\_rwa}
+offers robust weighted averaging (RWA), which weights each trial by the inverse of its
+residual variance so that a few noisy trials do not dominate the mean, with optional baseline
+removal, a zero-phase enhancement filter and an NSCA enhancement. The functions of the
+ERP\_Connectivity\_EMG\_Analysis toolbox handle motor-task trials synchronized on the
+movement onset (detected on the EMG, \cref{chap:other-modalities}): \code{trigger\_synch}
+aligns the trials, \code{trigger\_avg\_erp} and \code{trigger\_avg\_tf\_erp} compute
+trigger-averaged band power and time-frequency maps, and \code{erp\_quantification} measures
+the ERD and ERS areas.
+
+\apientry{erp\_extractor\_rwa}{ERP extraction by robust weighted synchronous averaging}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[erps_rwa, erps_mean, erps_rwmd, erps_median, erps_var, stacked_targets] = erp_extractor_rwa(data, fs, target_indexes, erp_wlen, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+erp_extractor_rwa(data, fs, target_indexes, erp_wlen, params=None)
+\end{lstlisting}
+\begin{params}
+\item[data] EEG, channels $\times$ samples (any amplitude unit, e.g. \textmu V).
+\item[fs] Sampling frequency (Hz).
+\item[target\_indexes] Sample indexes of the event triggers (1-based in MATLAB, 0-based in
+  Python); each ERP window starts at its trigger.
+\item[erp\_wlen] Length of the ERP window (samples).
+\item[params] Options (a structure in MATLAB, given as the fifth argument; a dict in
+  Python): \code{baseline\_filter} (\code{'NONE'}, \code{'DC'}, the default, \code{'MDMN'}
+  or \code{'SINGLE-ORDER-IIR'}), \code{baseline\_wlen1} and \code{baseline\_wlen2} (s),
+  \code{hp\_cuttoff} (Hz), \code{enhancer\_filter} with its coefficients
+  \code{enhancer\_filt\_b} and \code{enhancer\_filt\_a}, \code{enhancer\_nsca},
+  \code{nsca\_max\_components}, \code{erp\_vertical\_offset\_alignment} (\code{'NONE'},
+  \code{'ZERO-MEAN'} or \code{'ZERO-MEAN-FRACTION'}) with \code{erp\_vertical\_offset\_fraction},
+  \code{verbose}, \code{plot\_results} and \code{plots\_per\_figure}. A missing or empty entry
+  takes its default.
+\end{params}
+\returns{The robust weighted average, the mean, the robust weighted median, the median and
+the variance of the trials (channels $\times$ \code{erp\_wlen}, units of \code{data}; the
+variance in squared units), and the stacked trials.}
+\references{\cite{leski2002robust,sameni2010deflation}}
+
+\apientry{trigger\_synch}{Synchronize EEG (and EMG) trials on their movement onsets}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[ensemble_eeg, synch_eeg, trigger_time_sec, time_vec, varargout] = trigger_synch(eeg, fs, onset_time, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+trigger_synch(eeg, fs, onset_time, duration=None, emg=None)
+\end{lstlisting}
+Aligns the trials on their onsets: \code{eeg} is a list of trials (a cell array in MATLAB),
+each a vector of the EEG channel of interest; \code{onset\_time} gives the onset of each
+trial (s from its start; a trial with a NaN onset is skipped with a warning); \code{duration}
+is the time kept after the onset (s, default 2); the EMG trials \code{emg}, when given, are
+cut in the same way. Returns the synchronized trials (trials $\times$ samples and as a
+list), the onset time on the synchronized axis (s) and the common time vector (s).
+\references{\cite{seraj2019essential}}
+
+\apientry{erp\_quantification}{ERD and ERS areas of an ERP relative to a reference period}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[erd_area, ers_area, quant_erp] = erp_quantification(erp, fs, trigger_time, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+erp_quantification(erp, fs, trigger_time, ref_per=None, cof_intv=None)
+\end{lstlisting}
+Detects the ERD and ERS events of an ERP time course (a vector, such as the band-power
+envelope of \code{trigger\_avg\_erp}) as the excursions outside a confidence band of
+$\pm$\code{cof\_intv} standard deviations (default 3) around the mean of the reference
+period \code{ref\_per} (s relative to the trigger at \code{trigger\_time} s; default
+$[-1.3, -0.3]$\,s). Returns the areas of the events (units of \code{erp}) and
+\code{quant\_erp}, the ERP in percent of its reference-period mean (meaningful only for a
+positive quantity such as a band power).
+\references{\cite{seraj2019essential,pfurtscheller1999event}}
+
+% ==========================================================================================
+\section{Phase analysis}
+\label{sec:eeg-phase}
+
+The instantaneous phase of a narrow-band EEG rhythm, the angle of its analytic signal,
+depends on the band-pass filter that isolates the band and on the background noise, and is
+unreliable where the envelope is low. The phase estimators of \code{eeg.phase} address this
+in three ways:
+\begin{itemize}
+\item \code{phase\_est\_trad}: the conventional analytic-signal approach, in 1-Hz-spaced
+  bands from 1 to \code{max\_f} Hz;
+\item \code{phase\_est\_zppp}: the zero-pole perturbation method (Z-PPP), which averages the
+  phase over \code{pertnum} randomly perturbed filters, in the same bands;
+\item \code{phase\_est\_tfp} (and \code{phase\_est}, the same method with fixed perturbation
+  ranges and dither): the transfer function perturbation (TFP) method in one band, a Monte
+  Carlo estimate over band-pass filters with perturbed center frequency and bandwidth.
+\end{itemize}
+The phases are in rad (unwrapped), the instantaneous frequencies in Hz and the amplitudes in
+the unit of the input. The perturbation methods draw random numbers: \oset{} replays
+MATLAB's random streams in Python, so that both languages give identical results for the
+same seed (\cref{sec:parity}). \code{phase\_features}, \code{phase\_features\_single\_ch} and
+\code{phase\_features\_multi\_ch} derive the instantaneous frequency, phase resetting, phase
+shift and phase locking events from the phases, for one signal or the phase difference of
+two.
+
+\apientry{phase\_est\_tfp}{Phase, frequency and amplitude in one band by TFP}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[phase_avg, freq_avg, amp_avg] = phase_est_tfp(x1, fs, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+phase_est_tfp(x, fs, f0=None, bw_base=None, f0_dev=None, bw_base_dev=None, dither_std=None, pertnum=None)
+\end{lstlisting}
+The MATLAB optional inputs are positional, in the order of the Python keyword arguments; an
+empty input (\code{[]}, \code{None}) takes its default.
+\begin{params}
+\item[x] Single-channel signal, a vector of any orientation (any amplitude unit).
+\item[fs] Sampling frequency (Hz).
+\item[f0] Center frequency of the band (Hz). Default 10.
+\item[bw\_base] Bandwidth (Hz): the null-to-null width of the \code{bp\_filter\_complex\_ma} pass band; the $-3$~dB width is about \code{bw\_base}/5 (4~Hz: about \code{f0} $\pm$ 0.4~Hz). Default 4.
+\item[f0\_dev] Center frequency perturbation range (Hz). Default $10^{-6}$.
+\item[bw\_base\_dev] Bandwidth perturbation range (Hz). Default 0.1.
+\item[dither\_std] Standard deviation of the narrow-band dither, relative to that of the
+  band signal (dimensionless). Default $10^{-4}$.
+\item[pertnum] Number of perturbed filters. Default 100.
+\end{params}
+\returns{The average unwrapped instantaneous phase (rad), instantaneous frequency (Hz; the
+first sample is 0) and instantaneous amplitude (units of \code{x}).}
+\references{\cite{seraj2017robust,sameni2017robust,seraj2016cerebral}}
+
+\apientry{phase\_est\_zppp}{Phase, frequency and amplitude in 1-Hz bands by Z-PPP}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[phase, inst_freq, amp] = phase_est_zppp(x1, fs, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+phase_est_zppp(x, fs, WS=None, max_f=None, ndft=None, pertnum=None, pert_size=None)
+\end{lstlisting}
+Returns one row per frequency of interest, from 1 to \code{max\_f} Hz in steps of 1 Hz.
+\code{WS} is the stop-band edge (Hz) of the lowpass prototype of the band filters;
+\code{phase\_est\_trad(x, fs, WS, max\_f, ndft)} has the same outputs without the
+perturbations.
+\references{\cite{seraj2017robust,sameni2017robust,seraj2016cerebral}}
+
+\apientry{phase\_features\_single\_ch}{Phase features of a signal at one frequency}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[IF, PR, PS, PL] = phase_features_single_ch(meth, sig, fs, f0, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+phase_features_single_ch(meth, sig, fs, f0, WS=None, ndft=None, pertnum=None, Th=None)
+\end{lstlisting}
+Estimates the phase of \code{sig} at \code{f0} Hz with the method \code{meth}, and returns
+the instantaneous frequency (\code{IF}, Hz) and the phase resetting (\code{PR}), phase shift
+(\code{PS}) and phase locking (\code{PL}) events. \code{phase\_features\_multi\_ch} does the
+same for the phase difference of two signals.
+\references{\cite{seraj2017robust,sameni2017robust,seraj2016cerebral}}
+
+\paragraph{Example: phase estimation.} The example
+\file{matlab/examples/eeg/example\_eeg\_phase\_estimation.m} (and
+\file{python/examples/eeg/example\_eeg\_phase\_estimation.py}) estimates the instantaneous
+parameters of a 23.6-s EEG segment of the sample record \code{eeg\_0002} (Bonn EEG database,
+set Z, 173.61\,Hz; \cref{chap:datasets}) with the three estimators. In Python, the examples
+load the sample records with \code{load\_sample}, a helper of the examples
+(\file{python/examples/oset\_examples.py}, not part of the \code{oset} package) that returns
+the record as MATLAB's \code{load} does.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('eeg_0002.mat');      % Bonn EEG database, set Z
+sig = rec.data(1, :);
+fs = rec.fs;                     % 173.61 Hz
+max_f = 30;                      % frequencies of interest: 1 to 30 Hz
+[phase_trad, freq_trad, amp_trad] = phase_est_trad(sig, fs, 4, max_f, []);
+[phase_zppp, freq_zppp, amp_zppp] = phase_est_zppp(sig, fs, [], max_f, [], 20);
+% alpha rhythm: 10 Hz center frequency, 4 Hz bandwidth
+[phase_tfp, freq_tfp, amp_tfp] = phase_est_tfp(sig, fs, 10, 4, [], [], 1e-4, []);
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+from oset_examples import load_sample   # helper of python/examples
+from oset.eeg import phase_est_tfp, phase_est_trad, phase_est_zppp
+
+rec = load_sample("eeg_0002")           # Bonn EEG database, set Z
+sig, fs = rec["data"][0], rec["fs"]     # 173.61 Hz
+max_f = 30                              # frequencies of interest: 1 to 30 Hz
+phase_trad, freq_trad, amp_trad = phase_est_trad(sig, fs, 4, max_f, None)
+phase_zppp, freq_zppp, amp_zppp = phase_est_zppp(sig, fs, None, max_f, None, 20)
+# alpha rhythm: 10 Hz center frequency, 4 Hz bandwidth
+phase_tfp, freq_tfp, amp_tfp = phase_est_tfp(sig, fs, 10, 4, None, None, 1e-4, None)
+\end{lstlisting}
+\code{phase\_trad} and \code{phase\_zppp} have one row per frequency (row 8 is the 8\,Hz
+band); \code{phase\_tfp} is the phase of the alpha rhythm.
+
+% ==========================================================================================
+\section{Connectivity}
+\label{sec:eeg-connectivity}
+
+The phase locking value (PLV) of two signals is the modulus of the mean phasor of their
+phase difference, $\mathrm{PLV} = \left|\frac{1}{L}\sum_n e^{j(\phi_1(n)-\phi_2(n))}\right|$:
+1 for a constant phase lag, near 0 for unrelated phases. \code{plv\_phase\_seq} computes the
+pairwise PLVs of given phase sequences, and \code{plv\_raw\_sig} estimates the phases of the
+channels at one frequency first (\code{'Trad'} or \code{'ZPPP'}, \cref{sec:eeg-phase}). The
+motor-task functions \code{pw\_plv}, \code{tc\_plv} and \code{pw\_coherence} compute the
+pairwise PLV, its time course and the magnitude squared coherence in 1-s steps around the
+movement onset.
+
+\apientry{plv\_raw\_sig}{PLV of multichannel signals at one frequency}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+PLV = plv_raw_sig(meth, sig1, fs, f0, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+plv_raw_sig(meth, sig1, fs, f0, WS=None, ndft=None, pertnum=None, sig2=None)
+\end{lstlisting}
+\begin{params}
+\item[meth] Phase estimation method: \code{'Trad'} (\code{phase\_est\_trad}) or
+  \code{'ZPPP'} (\code{phase\_est\_zppp}).
+\item[sig1] Multichannel signal, channels $\times$ samples (at least two channels), or a
+  single channel when \code{sig2} is given (any amplitude unit: only the phase is used).
+\item[fs] Sampling frequency (Hz).
+\item[f0] Frequency of interest (Hz, a positive integer; \code{f0 + WS} must be below
+  $\code{fs}/2$).
+\item[WS] Stop-band edge (Hz) of the lowpass prototype of the phase estimators; the band is
+  $\code{f0} \pm \code{WS}/2$\,Hz. Default 1.
+\item[ndft] Ignored, kept for compatibility.
+\item[pertnum] Number of perturbed filters (\code{'ZPPP'}). Default 100.
+\item[sig2] Second single-channel signal, of the length of \code{sig1}.
+\end{params}
+\returns{The PLV matrix (dimensionless, 0 to 1), channels $\times$ channels, symmetric with
+ones on the diagonal; for two signals, their PLV (a scalar).}
+\references{\cite{seraj2017robust,sameni2017robust,lachaux1999measuring,seraj2016cerebral}}
+\raises{For a single channel without \code{sig2}, a multichannel \code{sig1} with
+\code{sig2}, signals of different lengths or an unknown method (MATLAB \code{error},
+Python \code{ValueError}).}
+
+\apientry{plv\_phase\_seq}{Pairwise PLV of instantaneous phase sequences}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+PLV = plv_phase_seq(varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+plv_phase_seq(*phase_sig)
+\end{lstlisting}
+Takes one matrix of phase sequences (rad, one sequence per row, at least two rows) or two
+or more phase vectors (rad) of the same length, and returns their PLV matrix
+(dimensionless, 0 to 1), or their PLV (a scalar) for two sequences.
+\references{\cite{lachaux1999measuring,seraj2017robust,seraj2019essential,sameni2017robust}}
+
+\apientry{pw\_plv}{Pairwise PLV of EEG channels in 1-s steps around the movement onset}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+pwplv = pw_plv(eeg, fs, onset_time, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+pw_plv(eeg, fs, onset_time, freq_rng=None, duration=None, pertnum=None, plot_flag=None)
+\end{lstlisting}
+\code{eeg} is a list of trials (a cell array in MATLAB), each channels $\times$ samples,
+synchronized on the movement onset \code{onset\_time} (s from the start of each trial). The
+phases are estimated by the TFP method of \code{phase\_est} in the band \code{freq\_rng}
+(Hz; default $[12, 32]$, the beta band) and the PLV matrices (dimensionless) of the 1-s steps
+of the time range \code{duration} around the onset (s; default $[-3, 2]$) are averaged over
+the trials. Each PLV is estimated from about \code{fs}+1 samples, and is biased upwards for
+narrow-band phases.
+\references{\cite{lachaux1999measuring,seraj2019essential,sameni2017robust}}
+
+\paragraph{Example: phase locking values.} The example
+\file{matlab/examples/eeg/example\_plv.m} (and \file{python/examples/eeg/example\_plv.py})
+computes the pairwise PLVs of the three EEG segments of the sample record \code{eeg\_0002},
+from their precomputed phases (the variable \code{phase\_legacy} of the record) and from the
+raw signals, with the Z-PPP estimator at 8\,Hz, a 4\,Hz stop band and 20 perturbations.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('eeg_0002.mat');
+fs = rec.fs;
+PLV_phase = plv_phase_seq(rec.phase_legacy);              % from the precomputed phases
+PLV_raw = plv_raw_sig('ZPPP', rec.data, fs, 8, 4, [], 20); % 8 Hz, from the raw signals
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+from oset_examples import load_sample
+from oset.eeg import plv_phase_seq, plv_raw_sig
+
+rec = load_sample("eeg_0002")
+fs = rec["fs"]
+PLV_phase = plv_phase_seq(rec["phase_legacy"])                    # from the precomputed phases
+PLV_raw = plv_raw_sig("ZPPP", rec["data"], fs, 8, 4, None, 20)    # 8 Hz, from the raw signals
+\end{lstlisting}
+Both matrices are $3 \times 3$, symmetric, with a unit diagonal; they differ because the
+phases are estimated with different filters.
+
+% ==========================================================================================
+\section{EEG modeling}
+\label{sec:eeg-modeling}
+
+\apientry{eeg\_gen\_ar}{Synthetic EEG from piecewise-stationary AR models}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+eeg_synth = eeg_gen_ar(sig, fs, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+eeg_gen_ar(sig, fs, duration=None, win=None, AR_ord=None, power=None)
+\end{lstlisting}
+Cuts a real EEG into consecutive windows of \code{win} seconds, fits an AR model of order
+\code{AR\_ord} to each window (Burg method) and filters white noise with these models. The
+synthetic EEG has, window by window, the spectral shape of the real EEG with an independent
+random phase; the filter state is carried across the windows, so the windows join without
+transients.
+\begin{params}
+\item[sig] Real single-channel EEG, a vector (any orientation and amplitude unit, e.g.
+  \textmu V), at least \code{duration*fs} samples.
+\item[fs] Sampling frequency (Hz); need not be an integer.
+\item[duration] Duration of the synthetic EEG (s), a multiple of \code{win}. Default: the
+  duration of \code{sig}.
+\item[win] Window length (s), a divisor of \code{duration}. Default: the largest divisor of
+  \code{duration} among 3 to 9\,s.
+\item[AR\_ord] AR model order. Default 20.
+\item[power] \code{'stationary-power'} (default: the overall level of \code{sig} in every
+  window), \code{'track-power'} (the power follows that of \code{sig} window by window) or
+  \code{'unit-variance'} (the legacy behaviour of the deprecated \code{Synth\_EEG}).
+\end{params}
+\returns{The synthetic EEG, in the unit of \code{sig}.}
+\references{\cite{seraj2017robust,sameni2017robust,seraj2016cerebral}}
+\raises{If \code{win} does not divide \code{duration}, no default window divides it,
+\code{fs}, \code{duration} or \code{win} is not positive, or \code{power} is unknown.}
+
+The example \file{matlab/examples/eeg/example\_eeg\_gen\_ar.m} (and its Python twin) generates
+32\,s of synthetic EEG from the sample record \code{eeg\_0001} (250\,Hz), with 4-s windows
+and order-20 models, and compares the Welch spectra of the real and the synthetic EEG.
+
+% ==========================================================================================
+\section{Example: EOG removal}
+\label{sec:eeg-example-eog}
+
+The example \file{matlab/examples/eeg/example\_eog\_removal.m} (and
+\file{python/examples/eeg/example\_eog\_removal.py}) removes the ocular artifacts from 20\,s of
+the EEG of the sample record \code{eeg\_ecg\_0002} (250\,Hz), with its EOG channel as the
+reference. The channels are normalized to zero mean and a standard deviation of 0.1
+(dimensionless). Three NSCA iterations are run, with 0.3-s envelope windows, the 75th
+percentile of the envelope as threshold, the estimated number of components, wavelet
+shrinkage and the adaptation of the reference.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('eeg_ecg_0002.mat');
+fs = rec.fs;                                   % 250 Hz
+data = rec.data(1:25, 1:fs*20);                % 20 s
+data = 0.1*(data - mean(data, 2))./std(data, [], 2);   % normalized (dimensionless)
+EEG = data([1:23 25], :);
+EOG = data(24, :);
+shrinkage_params = struct('TPTR', 'heursure', 'SORH', 's', 'SCAL', 'mln', ...
+    'NUM', 5, 'WNAME', 'sym5');
+EEG_cleaned = eog_canceller_nsca(EEG, EOG, fs, 0.3, 3, 'envelope-prctile', 75.0, ...
+    'opt', 'wden', shrinkage_params, 'top-few-gevd', 0);
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+from oset_examples import load_sample
+from oset.eeg.artifacts import eog_canceller_nsca
+
+rec = load_sample("eeg_ecg_0002")
+fs = int(rec["fs"])                            # 250 Hz
+data = rec["data"][:25, :fs * 20]              # 20 s
+data = 0.1 * (data - data.mean(axis=1, keepdims=True)) / data.std(axis=1, ddof=1, keepdims=True)
+EEG = data[list(range(23)) + [24]]
+EOG = data[23]
+shrinkage = {"TPTR": "heursure", "SORH": "s", "SCAL": "mln", "NUM": 5, "WNAME": "sym5"}
+EEG_cleaned, _, _ = eog_canceller_nsca(EEG, EOG, fs, 0.3, 3, "envelope-prctile", 75.0, "opt",
+                                       "wden", shrinkage, "top-few-gevd", 0)
+\end{lstlisting}
+The shipped example sets \code{flagplot} to 3, which plots the intermediate results of each
+iteration; it also compares the Welch spectra of a channel before and after the removal.

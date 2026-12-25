@@ -1,0 +1,479 @@
+{
+ "application": "ecg-fiducial-points",
+ "benchmark": "timing",
+ "date": "2026-12-24",
+ "oset_commit": "93b9d5c",
+ "diff_sha256": null,
+ "review": "the benchmark review of 2026-12-20 (OSET development records)",
+ "protocol": {
+  "description": "The scoring protocol of the OSET benchmarks (benchmarks/PROTOCOL.md defines every term). The open decisions are named switches; the maintainer's answer changes only this file. Review: the benchmark review of 2026-12-20 (OSET development records), and the peer reviewers' protocol changes of 2026-12-23 (protocol_version 2).",
+  "protocol_version": 2,
+  "protocol_version_note": "2 (2026-12-23): robust bias and robust SD of the per-record median errors as the headline statistics, a record bootstrap of 4000 resamples, the bold rule (paired interval against the reference row excluding 0), Se within the CSE tolerance as the headline sensitivity, the data-use labels, the PTB-XL split by patient v2 with frozen lists, the LUDB cross-fitting; a stored run of version 1 keeps its report and its leaderboard entry withholds its headline until it is rerun",
+  "test_set": "validation_disclosed",
+  "test_set_options": {
+   "validation_disclosed": "score the record lists used during development (config/splits/<db>.json, list 'validation'), and print their history of use: they are validation numbers, not untouched test numbers (OSET pending decision 25; ecg-diagnosis RQ-947)",
+   "locked": "score the fresh list 'test' of each split; while its 'test_locked' flag is true the scores are computed but not printed (OSET pending decision 25; ecg-diagnosis RQ-947)"
+  },
+  "ptbxl_split": "by_patient_v2",
+  "ptbxl_split_options": {
+   "by_patient_v2": "the split by patient of config/splits/ptbxl_patient_v2.json: strat_fold 10 the test pool (locked), 9 the validation pool, 1-8 the training pool, every patient of a previously used list left out, each list every eligible record of its pool (500 Hz record, 12SL global points); its lists are frozen (frozen_lists)"
+  },
+  "ptbxl_split_withdrawn": {
+   "legacy_lists": "withdrawn 2026-12-23: the ecg-diagnosis id lists (config/splits/ptbxl_legacy.json) are split by record, not by patient, were all used during development, and its test list is spent (scored by features_fusion while locked)",
+   "by_patient": "withdrawn 2026-12-23: config/splits/ptbxl_by_patient.json's test list is the spent legacy test list, and its validation list was drawn without leaving out the patients of the development lists"
+  },
+  "frozen_lists": {
+   "ptbxl_patient_v2/tune": "6d62ef41185ba14c3b87d0f8463b2f2dc66493dd44da26ee061839cccc8ad15d",
+   "ptbxl_patient_v2/validation": "a738f078ede11f50ad12db8a7d16d823d440a103f84f6a859880bf7356d95b34",
+   "ptbxl_patient_v2/test": "4a223bf705a8be2a42e59e691d2ebb17a14b19d8c74e95c3cc69328987026c8e",
+   "ludb_crossfit/fold_1": "fc9dbb8bd91ae756e37f9d5f664e732d225a8820b91f58e175a6e0f1f4c84ece",
+   "ludb_crossfit/fold_2": "38f808ba4868fa7b2eb47a8aa79f21ebd53e1311dc9c9779ed7ae6ac19bf2370",
+   "ludb_crossfit/fold_3": "d67c3a9847f64cfcee82e2a9235070989f11684b48a299c8682227d7d4e9d711",
+   "ludb_crossfit/fold_4": "b8609e16a790cc7a39982ce147b559dba0dec048776525c64eb0b2250d893c1f",
+   "ludb_crossfit/fold_5": "5101bff8b0bd2c62ff871549b110c733e7b21522f4c2521a25edc80c3f177c29"
+  },
+  "frozen_lists_note": "split/list -> sha256 of the list's canonical JSON (benchmarks.common.config.list_sha256: the list as stored, ids as strings, separators ',' ':'); config.split refuses a split whose list does not match",
+  "crossfit": {
+   "folds": 5,
+   "seed": 0,
+   "split": "ludb_crossfit",
+   "reference": "cardiologists"
+  },
+  "crossfit_note": "5-fold record-level cross-fitting of a method trained against the cardiologists when it is scored on LUDB: folds from a seeded permutation of the sorted record names (config/splits/ludb_crossfit.json, built by benchmarks.config.build_splits), each fold scored with a calibration fitted on the other 4 (benchmarks/ecg-fiducial-points/bayes_calibrate.py), written under the benchmark's results folder, never under python/src",
+  "refit_12sl": {
+   "split": "ptbxl_patient_v2",
+   "list": "tune",
+   "max_records": null,
+   "out": "ecg-fiducial-points/ptbxl_12sl/results/refit_12sl"
+  },
+  "refit_12sl_note": "the benchmark-only refit of the 12SL calibration of the Bayesian fusion on the PTB-XL v2 training pool (benchmarks.ecg_fiducial_points.ptbxl_12sl.refit_12sl; max_records null: every record of the list), written under the benchmark's results folder, so that the final run can compare 'shipped' with 'refit on the training pool'; the shipped calibration is never changed",
+  "refit_unig": {
+   "split": "ptbxl_patient_v2",
+   "list": "tune",
+   "max_records": null,
+   "out": "ecg-fiducial-points/ptbxl_unig/results/refit_unig"
+  },
+  "refit_unig_note": "the benchmark-only calibration of the Bayesian fusion against Uni-G (route (a): the 12SL procedure, with the methods and third methods of the shipped 12SL calibration, Uni-G's global points of PTB-XL+ and the median-beat alignment of ptbxl_unig) on the PTB-XL v2 training pool (benchmarks.ecg_fiducial_points.ptbxl_unig.refit_unig; max_records null: every record of the list), written under the benchmark's results folder and scored as bayes_unig (config/methods.json, unig_calibration_methods) by ptbxl_12sl, ptbxl_unig, ludb_lead, ludb_across and qtdb, so that the calibration x reference grid is complete; never shipped",
+  "shipped_calibrations": [
+   "python/src/oset/data/ecg_delineate_fusion_bayes_12sl.json",
+   "python/src/oset/data/ecg_delineate_fusion_bayes_cardiologists.json"
+  ],
+  "shipped_calibrations_note": "the calibrations every delineation benchmark uses, as shipped; each report's metadata.json records their sha256",
+  "qtdb_beats_note": "QTDB (OSET decision 27, 2026-12-20): every q1c beat (3623 in 105 records, sel232 included) is scored; the results are given on the validation list (records seen during development; the headline), on the tuning list (appendix, never bold) and on every record (all 3623 beats, Mart\u00ednez et al. 2004's beat set, holding the tuning half, never bold), each overall and by AAMI EC57 class; a beat's class is that of the source database's beat label (.atr) matched to it within beat_match_ms, else (the 23 records without .atr) of its q1c label",
+  "bootstrap": {
+   "resamples": 4000,
+   "seed": 0,
+   "unit": "record",
+   "interval": "percentile",
+   "paired": "against the reference_method row on the same resampled records"
+  },
+  "alpha": 0.05,
+  "beat_match_ms": 150.0,
+  "point_tolerance_ms": {
+   "p_onset": 150.0,
+   "p_peak": 150.0,
+   "p_offset": 150.0,
+   "qrs_onset": 150.0,
+   "qrs_offset": 150.0,
+   "t_peak": 150.0,
+   "t_offset": 150.0,
+   "PR": 150.0,
+   "Pdur": 150.0,
+   "QRSdur": 150.0,
+   "QT": 150.0
+  },
+  "cse_tolerance_ms": {
+   "p_onset": 10.2,
+   "p_offset": 12.7,
+   "qrs_onset": 6.5,
+   "qrs_offset": 11.6,
+   "t_offset": 30.6
+  },
+  "cse_tolerance_source": "2 s_CSE (ms): Mart\u00ednez et al. 2004, Table III, last row 'Tolerances (2s_CSE)', from CSE Working Party, Eur Heart J 1985;6:815-825 (ref. 48)",
+  "point_tolerance_note": "point_tolerance_ms is the pairing bound only: it defines TP, FP and FN of the error statistics (a method point beyond it on a matched beat is an FN and an FP, outside the error statistics). The Se at the pairing tolerance is not a performance claim; the headline sensitivity of a point is its Se within cse_tolerance_ms",
+  "tolerance_curve_ms": [
+   5,
+   10,
+   15,
+   20,
+   25,
+   30,
+   40,
+   50,
+   60,
+   80,
+   100,
+   125,
+   150,
+   200
+  ],
+  "gross_error_ms": 100.0,
+  "pwave_match_ms": 60.0,
+  "peak_match_ms": 150.0,
+  "ec57_learning_period_s": 300.0,
+  "ec57_learning_period_note": "bxb's default (-f 5:0): the beat-by-beat comparison starts 5 minutes into the record; 0 scores the whole record",
+  "pan_tompkins_warmup_s": 2.0,
+  "pan_tompkins_warmup_note": "s: the start of a record while peak_det_modified_pan_tompkins learns its thresholds; the LUDB R-peak report gives a secondary Pan-Tompkins row with this warm-up left out (beats and detections), labelled as such; the headline keeps it",
+  "ec57_exclude_vf": true,
+  "ec57_exclude_vf_note": "ANSI/AAMI EC57 and bxb: ventricular flutter and fibrillation episodes ('[' to ']', rhythm (VFL / (VF) are not scored; false scores them like the rest",
+  "window_s": 10.0,
+  "window_overlap_s": 1.0,
+  "commercial_references": {
+   "12sl": {
+    "label": "GE 12SL",
+    "features": "12sl_features.csv",
+    "median_beats": "median_beats/12sl",
+    "benchmark": "ecg-fiducial-points/ptbxl_12sl"
+   },
+   "unig": {
+    "label": "Uni-G (University of Glasgow)",
+    "features": "unig_features.csv",
+    "median_beats": "median_beats/unig",
+    "p_found": "P_Found_Global",
+    "benchmark": "ecg-fiducial-points/ptbxl_unig"
+   }
+  },
+  "commercial_references_note": "the commercial programs of PTB-XL+ used as references on PTB-XL (500 Hz records), second in the reference order after the cardiologists: each is scored in its own benchmark and its scores are reported apart, never pooled (benchmarks/PROTOCOL.md, Rules of the suite); features: the file of features/ read; median_beats: the median beats the global points are aligned on (export.median_alignment); p_found: the column whose 0 voids the reference's P values (Uni-G writes a PR interval and a P duration where it found no P wave). No calibration of the fusion is trained against Uni-G.",
+  "reference_method": "per_beat_median",
+  "reference_method_by_scenario": {
+   "ptbxl_12sl": "bayes",
+   "ptbxl_unig": "bayes_unig"
+  },
+  "reference_method_by_scenario_note": "the reference row of the paired comparisons of a benchmark (both its interval and its point scenarios), pre-registered for the locked PTB-XL test (benchmarks/PROTOCOL.md, The locked test): against GE 12SL the shipped 12SL-trained fusion, against Uni-G the fusion calibrated to Uni-G on the training pool. It is used by the suite's tables (scores.csv paired columns, Holm families, the bold rule) and by the patient-clustered bootstrap (archive_analyses, patient_bootstrap.csv), so both intervals share the row. A benchmark not named here uses reference_method. A table without the mapped row (e.g. a run without bayes_unig) falls back to reference_method, and the row used is written in the table (reference_row) and in the report",
+  "iec_60601_2_25": {
+   "tolerance_ms": {
+    "Pdur": [
+     10.0,
+     15.0
+    ],
+    "PR": [
+     10.0,
+     10.0
+    ],
+    "QRSdur": [
+     10.0,
+     10.0
+    ],
+    "QT": [
+     25.0,
+     30.0
+    ]
+   },
+   "trim_fraction": 0.08
+  },
+  "iec_60601_2_25_note": "secondary metrics (never bold, never in a headline): IEC 60601-2-25:2011, the global durations and intervals measured on biological ECGs (the CSE database), Table 201.105 'Acceptable mean differences and standard deviations for global durations and intervals for biological ECGs': tolerance_ms {interval: [|mean difference|, SD]} (ms). The values are those ecg-diagnosis used (tools/ptbxl_delineation_check.py, quoted from an electrocardiograph manual's Table 6-1-3) and agree with a test-equipment vendor's application note; the standard's own text (paywalled) was not read, so the clause and the outlier rule are unverified (benchmarks/PROTOCOL.md). trim_fraction: the share of the largest deviations left out before the mean and SD are compared, as ecg-diagnosis applied it (8 of 100). Against 12SL or a cardiologist this is not a compliance test: the standard's reference is the CSE expert set",
+  "strata": {
+   "heart_rate_bpm": [
+    60.0,
+    100.0
+   ],
+   "wide_qrs_ms": 120.0,
+   "qt_bins": 5
+  },
+  "strata_note": "the record strata of the appendix tables (benchmarks/PROTOCOL.md, Strata): heart_rate_bpm, the bradycardia and tachycardia limits of the resting ECG (bpm; below the first, between, above the second), plus the rate above which the average beat's default window after the R peak (ecg_delineate_12lead avg_post_ms, 700 ms) reaches the next beat, 60000 / avg_post_ms bpm (read from the installed oset); wide_qrs_ms: a reference QRS of at least this is wide (ms; complete bundle branch block, Surawicz et al. 2009); qt_bins: the count of equal-count bins of the records' reference QT (quantiles of the scored records). Labels (diagnoses, SCP codes) only group records; they never select or tune a method",
+  "st_level": {
+   "database": "edb",
+   "peak_window_s": 10.0,
+   "baseline_window_s": 30.0,
+   "baseline_window_alt_s": 10.0,
+   "at_ms": 80.0,
+   "at_fast_ms": 60.0,
+   "fast_rate_bpm": 120.0,
+   "reference_step_uv": 50.0,
+   "reference_row": "pbm_st_edb"
+  },
+  "st_level_note": "benchmarks.ecg_st_level.edb (European ST-T database): the reference is the cardiologists' peak ST deviation of each ST episode (the 'AST<signal><sign><uV>' annotations of the .atr files), measured J + 80 ms after the J point (J + 60 ms above 120 bpm) against the record's reference waveform, usually from its first 30 s (EDB annotations.shtml); at_ms, at_fast_ms and fast_rate_bpm are that rule; baseline_window_s the record's first 30 s (the headline), baseline_window_alt_s the first 10 s of the ecg-diagnosis test (an appendix); peak_window_s the window delineated around each peak annotation (window_s); reference_step_uv the resolution of the annotated deviations (every value a multiple of 50 uV, checked by the benchmark); reference_row the paired comparisons' reference row (config/methods.json, st_level_methods)",
+  "measurements": {
+   "reference_row": "oset_default",
+   "reference": "12sl",
+   "zero_not_measured": [
+    "PR_Int_Global",
+    "P_Dur_Global",
+    "QRS_Dur_Global",
+    "QT_Int_Global",
+    "P_DurFull"
+   ]
+  },
+  "measurements_note": "benchmarks.ecg_12lead_measurements.ptbxl_12sl: the measurements of oset.ecg.features.ecg_features_12lead against GE 12SL's (PTB-XL+ features/12sl_features.csv) on the PTB-XL v2 validation list; reference_row the paired comparisons' reference row (config/methods.json, measurement_methods); zero_not_measured the 12SL entries (per-lead entries by their base name) whose value 0 means 'not measured': the global intervals (as in ecg-fiducial-points/ptbxl_12sl) and the per-lead P duration, 0 in the leads without a P wave (no duration to compare)"
+ },
+ "method_set": {
+  "path": "benchmarks/config/methods.json",
+  "sha256": "289299143d42c64f1011b34f6cb8a92ddc888909128f5a9f12772f026992e11d",
+  "last_commit": "5825a28b 2026-12-24"
+ },
+ "command": "python -m benchmarks.ecg_fiducial_points.timing --workers 11",
+ "data_root": "$OSET_DATA_ROOT",
+ "databases": {
+  "ptbxl": {
+   "folder": "ptb-xl",
+   "version": "1.0.3",
+   "licence": "CC BY 4.0",
+   "page": "https://physionet.org/content/ptb-xl/1.0.3/",
+   "licence_file": true
+  }
+ },
+ "split": null,
+ "methods": {
+  "methods": {
+   "bayes": {
+    "label": "Bayesian fusion, 12SL-trained (OSET)",
+    "function": "oset.ecg.delineation.ecg_delineate_12lead",
+    "points_by": "oset.ecg.delineation.ecg_delineate_fusion_bayes",
+    "kwargs": {
+     "fiducial_source": "bayes",
+     "bayes_reference": "12sl"
+    },
+    "trained": "trained against GE 12SL on the 400 PTB-XL tuning records of ecg-diagnosis (config/sources/ptbxl_tune_ids.json)",
+    "calibration": {
+     "path": "python/src/oset/data/ecg_delineate_fusion_bayes_12sl.json",
+     "sha256": "bd892a911f2623f12e08e484cbab56129b446da4a7ba36652d8c04f0aa6d3517",
+     "last_commit": "b4f986a1 2026-12-23"
+    },
+    "training_split": "ptbxl_legacy:tune"
+   },
+   "per_beat_median": {
+    "label": "Per-beat median (OSET)",
+    "function": "oset.ecg.delineation.ecg_delineate_12lead",
+    "points_by": "oset.ecg.delineation.ecg_delineate_per_beat_median",
+    "kwargs": {
+     "fiducial_source": "per_beat_median"
+    },
+    "trained": null
+   },
+   "average": {
+    "label": "Average beat (OSET)",
+    "function": "oset.ecg.delineation.ecg_delineate_12lead",
+    "points_by": "oset.ecg.delineation.ecg_delineate_avg_beat",
+    "kwargs": {
+     "fiducial_source": "average"
+    },
+    "trained": null
+   },
+   "wavedet": {
+    "label": "wavedet reimplementation (OSET)",
+    "function": "oset.ecg.delineation.ecg_delineate_12lead",
+    "points_by": "oset.ecg.delineation.ecg_delineate_wavedet",
+    "kwargs": {
+     "fiducial_source": "wavedet"
+    },
+    "trained": null
+   },
+   "lsim": {
+    "label": "LSIM (OSET)",
+    "function": "oset.ecg.delineation.ecg_delineate_12lead",
+    "points_by": "oset.ecg.delineation.ecg_delineate_lsim",
+    "kwargs": {
+     "fiducial_source": "lsim"
+    },
+    "trained": null,
+    "random_state": "numpy.random.seed(0) before every record"
+   }
+  },
+  "ecg_delineate_12lead_defaults": {
+   "fiducial_source": null,
+   "hp_cutoff_hz": 0.5,
+   "baseline_method": "highpass",
+   "baseline_lp_hz": 0.5,
+   "baseline_median_ms": 200,
+   "baseline_median2_ms": 600,
+   "mains": "auto",
+   "remove_pace_spikes": true,
+   "pace_spike_half_width_ms": 10.0,
+   "paced_onset_at_spike": true,
+   "paced_onset_max_ms": 40.0,
+   "paced_spike_extra_ms": 100.0,
+   "rpeak_search_ms": 100.0,
+   "rpeak_refractory_ms": 200.0,
+   "rpeak_min_energy_frac": 0.02,
+   "rpeak_gap_factor": 1.6,
+   "cluster_corr": 0.9,
+   "cluster_amp_ratio": 2.0,
+   "cluster_width_tol_ms": null,
+   "cluster_tie_beats": 1,
+   "avg_kind": "median",
+   "avg_pre_ms": 500.0,
+   "avg_post_ms": 700.0,
+   "avg_post_rr_margin_ms": 60.0,
+   "delineator_params": null,
+   "global_points": "multilead",
+   "global_curve_leads": "independent",
+   "t_end_global": "per_beat",
+   "wavedet_params": null,
+   "wavedet_slr_leads": null,
+   "bayes_reference": "12sl",
+   "bayes_calibration": null,
+   "bayes_gate_ms": 40.0,
+   "wavedet": "required",
+   "beat_min_corr": 0.6,
+   "beat_lag_ms": null,
+   "beat_p_min_corr_other": 0.8,
+   "p_sync_min": 0.5
+  },
+  "ecg_delineate_avg_beat_DEFAULTS": {
+   "lp_qrs_hz": 40.0,
+   "lp_wave_hz": 25.0,
+   "qrs_on_frac": 0.02,
+   "qrs_off_frac": 0.035,
+   "lead_on_frac": 0.03,
+   "lead_off_frac": 0.025,
+   "qrs_off_floor": "after_min",
+   "qrs_valley_frac": 0.12,
+   "lead_valley_frac": 0.12,
+   "qrs_resume_frac": 0.1,
+   "qrs_resume_ms": 40.0,
+   "qrs_resume_edge_frac": 0.2,
+   "valley_min_after_peak_ms": 20.0,
+   "valley_rise_ms": 40.0,
+   "lead_off_ext_ms": 40.0,
+   "global_lead_off_frac": 0.1,
+   "qrs_off_lead_k": 2,
+   "lead_off_return_uv": 20.0,
+   "lead_off_return_global": false,
+   "iso_ms": 8.0,
+   "qrs_peak_search_ms": 60.0,
+   "qrs_max_before_r_ms": 160.0,
+   "qrs_max_after_r_ms": 220.0,
+   "st_min_ms": 40.0,
+   "t_end_max_ms": 650.0,
+   "t_end_before_next_ms": 20.0,
+   "next_qrs_frac": 0.5,
+   "next_qrs_skip_ms": 100.0,
+   "t_window_ms": 160.0,
+   "t_window_rr_exp": null,
+   "t_tail_rr_scaled": true,
+   "t_lead_window_ms": null,
+   "t_off_lead_k": 0,
+   "t_off_lead_rule": "aha4",
+   "t_off_lead_outlier_ms": 40.0,
+   "t_end_rule": "fusion",
+   "t_end_fusion": [
+    "zhang",
+    "hann",
+    "tan_poly"
+   ],
+   "hg_k": 3.0,
+   "hg_shape": "gauss",
+   "tan_slope": "raw",
+   "tan_baseline": "hg_level",
+   "hg_fit": "grid",
+   "hg_segment": "range",
+   "hg_peak_rule": "detected",
+   "hg_poly_order": 4,
+   "hg_p_half_ms": 80.0,
+   "t_min_uv": 20.0,
+   "curve_stat": "rms",
+   "p_curve_leads": null,
+   "t_curve_leads": null,
+   "t_tail_ms": 120.0,
+   "t_lead_slack_ms": 60.0,
+   "t_lead_off_slack_ms": 30.0,
+   "t_lead_low_frac": 0.2,
+   "t_lead_low_slack_ms": 0.0,
+   "t_lead_edge_rule": "window",
+   "t2_max_ms": 100.0,
+   "t2_frac": 0.3,
+   "u_gap_ms": 20.0,
+   "u_search_ms": 250.0,
+   "u_min_uv": 25.0,
+   "u_noise_k": 4.0,
+   "u_window_ms": 60.0,
+   "u_concordant": true,
+   "p_search_ms": 300.0,
+   "p_onset_max_before_peak_ms": null,
+   "p_reference": "qrs_onset",
+   "next_p_min_rr_ms": 600.0,
+   "p_rr_frac": 0.5,
+   "p_gap_ms": 10.0,
+   "p_window_ms": 80.0,
+   "p_off_window_ms": 60.0,
+   "p_min_uv": 20.0,
+   "p_lead_min_uv": 30.0,
+   "p_bound_rule": "zhang",
+   "p_level_frac": 0.2,
+   "p_slope_frac": 0.2,
+   "p_slope_search_ms": 60.0,
+   "p_slope_sides": "end",
+   "p_end_edge_rule": "knee",
+   "p_onset_edge_rule": null,
+   "p_hump_frac": 0.5,
+   "zhang_clip": true,
+   "t_peak_max_corr_ms": 480.0,
+   "t_next_p_zone_ms": 300.0,
+   "qrs_resume_max_count": 3,
+   "ref_level_ms": 10.0,
+   "p_min_search_ms": 40.0,
+   "next_p_tol_ms": 40.0,
+   "t_min_search_ms": 40.0,
+   "t_lead_min_search_ms": 20.0,
+   "p_after_t_ms": 20.0,
+   "p_lead_slack_ms": 20.0,
+   "u_before_next_p_ms": 10.0,
+   "u_min_search_ms": 40.0,
+   "floor_pct": 10,
+   "p_line_level_ms": 10
+  }
+ },
+ "shipped_calibrations": {
+  "python/src/oset/data/ecg_delineate_fusion_bayes_12sl.json": {
+   "path": "python/src/oset/data/ecg_delineate_fusion_bayes_12sl.json",
+   "sha256": "bd892a911f2623f12e08e484cbab56129b446da4a7ba36652d8c04f0aa6d3517",
+   "last_commit": "b4f986a1 2026-12-23"
+  },
+  "python/src/oset/data/ecg_delineate_fusion_bayes_cardiologists.json": {
+   "path": "python/src/oset/data/ecg_delineate_fusion_bayes_cardiologists.json",
+   "sha256": "04f7a9ec126efa89c0ed5bc45388a6886147c5c009b0185f24578bbbebbb4fe5",
+   "last_commit": "b4f986a1 2026-12-23"
+  }
+ },
+ "environment": {
+  "python": "3.10.13",
+  "platform": "macOS-26.6.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "cpu": "Apple M2 Max",
+  "cpu_count": 12,
+  "oset": "source tree (python/src)",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "matplotlib": "3.10.9"
+ },
+ "run_id": "20261224T162447Z_93b9d5c",
+ "regenerated_from_archive": true,
+ "records": [
+  10,
+  30,
+  41,
+  47,
+  48,
+  49,
+  51,
+  62,
+  69,
+  72,
+  91,
+  134,
+  144,
+  152,
+  155,
+  170,
+  171,
+  186,
+  204,
+  205,
+  233,
+  234,
+  238,
+  262,
+  287,
+  293,
+  303,
+  354,
+  360,
+  365
+ ],
+ "title": "Delineation: time per record (PTB-XL, 10 s, 12 leads)",
+ "headline": [
+  "Median time per record (s; one machine, compared within this run only): Average beat (OSET) 0.13 s, wavedet reimplementation (OSET) 0.17 s, Per-beat median (OSET) 0.18 s, Bayesian fusion, 12SL-trained (OSET) 0.81 s, LSIM (OSET) 16.26 s"
+ ],
+ "data_use": "validation (records not seen during development; fold 9)",
+ "protocol_version": 2
+}

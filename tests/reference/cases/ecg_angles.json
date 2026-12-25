@@ -1,0 +1,50 @@
+{
+  "function": "ecg_angles",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "q1",
+      "args": [
+        1.0,
+        2.0
+      ],
+      "outputs": [
+        {
+          "name": "angle",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    },
+    {
+      "name": "q3",
+      "args": [
+        -1.0,
+        -0.5
+      ],
+      "outputs": [
+        {
+          "name": "angle",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    },
+    {
+      "name": "nan",
+      "args": [
+        {
+          "special": "nan"
+        },
+        1.0
+      ],
+      "outputs": [
+        {
+          "name": "angle",
+          "compare": "close",
+          "rtol": 0
+        }
+      ]
+    }
+  ]
+}

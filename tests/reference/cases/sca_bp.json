@@ -1,0 +1,91 @@
+{
+  "function": "sca_bp",
+  "domain": "bss",
+  "cases": [
+    {
+      "name": "dft",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        0.004,
+        0.06
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    },
+    {
+      "name": "design_filter_python_gap",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        0.004,
+        0.06,
+        "BOGUS"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ],
+      "expect_error": true
+    },
+    {
+      "name": "dft_legacy",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        0.004,
+        0.06,
+        [],
+        true
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    }
+  ]
+}

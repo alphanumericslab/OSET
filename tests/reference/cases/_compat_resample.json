@@ -1,0 +1,95 @@
+{
+  "function": "_compat_resample",
+  "domain": "_compat",
+  "matlab": "resample",
+  "python": "oset._compat.resample",
+  "cases": [
+    {
+      "name": "p1_q5",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1,
+        5
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "p5_q1",
+      "args": [
+        {
+          "input": "randn_1x997"
+        },
+        5,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "p4_q5",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "row": 1
+        },
+        4,
+        5
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "p5_q4",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "row": 1
+        },
+        5,
+        4
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "p3_q7",
+      "args": [
+        {
+          "input": "randn_1x997"
+        },
+        3,
+        7
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+ "function": "cartesian_spherical_transform",
+ "domain": "generic",
+ "cases": [
+  {
+   "name": "cart_to_sphr",
+   "args": [
+    {
+     "input": "mat_6x3_a"
+    },
+    "CARTtoSPHR"
+   ],
+   "outputs": [
+    {
+     "name": "y",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "sphr_to_cart",
+   "args": [
+    {
+     "input": "mat_6x3_a"
+    },
+    "SPHRtoCART"
+   ],
+   "outputs": [
+    {
+     "name": "y",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "cart_to_sphr_iso",
+   "args": [
+    {
+     "input": "mat_6x3_a"
+    },
+    "CARTtoSPHR-ISO"
+   ],
+   "outputs": [
+    {
+     "name": "y",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "four_dimensions",
+   "args": [
+    {
+     "input": "mat_4x4"
+    },
+    "CARTtoSPHR"
+   ],
+   "outputs": [
+    {
+     "name": "y",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

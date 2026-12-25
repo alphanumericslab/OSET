@@ -1,0 +1,281 @@
+{
+  "function": "erp_extractor_rwa",
+  "domain": "eeg",
+  "cases": [
+    {
+      "name": "dc",
+      "args": [
+        {
+          "input": "erp_4x3000"
+        },
+        250,
+        {
+          "input": "erp_targets",
+          "as_index": true
+        },
+        150,
+        {
+          "struct": {
+            "verbose": false
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "erps_rwa",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "erps_mean",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "erps_rwmd",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "erps_median",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "erps_var",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "stacked_targets",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "mdmn_zero_mean",
+      "args": [
+        {
+          "input": "erp_4x3000"
+        },
+        250,
+        {
+          "input": "erp_targets",
+          "as_index": true
+        },
+        150,
+        {
+          "struct": {
+            "verbose": false,
+            "baseline_filter": "MDMN",
+            "erp_vertical_offset_alignment": "ZERO-MEAN"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "erps_rwa",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "erps_mean",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "erps_rwmd",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "erps_median",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "erps_var",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "stacked_targets",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "iir_fraction",
+      "args": [
+        {
+          "input": "erp_4x3000"
+        },
+        250,
+        {
+          "input": "erp_targets",
+          "as_index": true
+        },
+        160,
+        {
+          "struct": {
+            "verbose": false,
+            "baseline_filter": "SINGLE-ORDER-IIR",
+            "hp_cuttoff": 1.0,
+            "erp_vertical_offset_alignment": "ZERO-MEAN-FRACTION",
+            "erp_vertical_offset_fraction": 0.25
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "erps_rwa",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "erps_mean",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "erps_rwmd",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "erps_median",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "erps_var",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "stacked_targets",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "enhancer_filter",
+      "args": [
+        {
+          "input": "erp_4x3000"
+        },
+        250,
+        {
+          "input": "erp_targets",
+          "as_index": true
+        },
+        150,
+        {
+          "struct": {
+            "verbose": false,
+            "baseline_filter": "NONE",
+            "enhancer_filter": true,
+            "enhancer_filt_b": [
+              0.2,
+              0.2,
+              0.2,
+              0.2,
+              0.2
+            ],
+            "enhancer_filt_a": [
+              1.0
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "erps_rwa",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "erps_mean",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "erps_rwmd",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "erps_median",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "erps_var",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "stacked_targets",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "enhancer_nsca",
+      "args": [
+        {
+          "input": "erp_4x3000"
+        },
+        250,
+        {
+          "input": "erp_targets",
+          "as_index": true
+        },
+        150,
+        {
+          "struct": {
+            "verbose": false,
+            "enhancer_nsca": true,
+            "nsca_max_components": 2
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "erps_rwa",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "erps_mean",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "erps_rwmd",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "erps_median",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "erps_var",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "stacked_targets",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    }
+  ]
+}

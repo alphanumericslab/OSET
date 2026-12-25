@@ -1,0 +1,365 @@
+% The signal quality chapter of the OSET user's manual: oset.sqi (Python) and matlab/tools/sqi
+% (MATLAB). The signatures are copied from the code (check_manual.py --print-signature NAME).
+\chapter{Signal quality indexes}
+\label{chap:sqi}
+
+The domain \code{sqi} (\file{matlab/tools/sqi/}, \code{oset.sqi}) computes signal quality
+indexes (SQI) of single and multichannel signals, mostly ECG and fetal ECG. Every function
+takes the data as channels $\times$ samples (a vector is one channel) and computes one
+index per channel, so that the channels of a recording, or the components of a source
+separation (\cref{chap:bss}), can be compared and ranked. The functions fall into four
+groups:
+\begin{itemize}
+\item \emph{signal-level indexes} (\cref{sec:sqi-indexes}): amplitude distribution
+  (negentropy, saturation, level and zero crossings), power (fluctuation, deviation, level
+  crossings of the power envelope), flat and clipped segments, muscle artifact strokes,
+  baseline slope, periodic interference and the energy in the fetal ECG band;
+\item \emph{beat-based indexes}, which need the R-peaks (\cref{sec:ecg-peaks}): the
+  ensemble SNR of the beats, the beat-shape variability, pseudo-periodicity, the deviation
+  of the heart rate from its expected value and the regularity of the RR intervals of
+  matched filters;
+\item \emph{channel rankings} (\cref{sec:sqi-ranking}): the \code{sqi\_rank\_*} functions,
+  which rank channels by one criterion, \code{sqi\_rank\_voting}, which combines several
+  rankings, and \code{sqi\_rank\_channels}, a weighted vote between several indexes with
+  optional pass/fail thresholds;
+\item the \emph{12-lead ECG quality} of a delineated record, \code{sqi\_ecg\_12lead}
+  (\cref{sec:sqi-12lead}).
+\end{itemize}
+
+Each index has its own unit, stated in the help of its function (a percentage, dB, a
+count, a slope in amplitude units per second, or a dimensionless number). The functions
+that return a ranking give channel numbers, 1-based in MATLAB and 0-based in Python, best
+first (\cref{sec:parity}). The ranks of \code{sqi\_rank\_spectral\_energy} can differ
+between MATLAB and Python, since its index depends on the spectrum estimator; every other
+function of the domain gives the same results in both languages.
+
+\begin{table}[htbp]
+\centering
+\caption{The signal quality indexes}
+\label{tab:sqi-functions}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small Signal-level indexes} \\
+\code{sqi\_baseline\_slope} & Slope of the baseline wander in consecutive windows of each
+  channel \cite{dechazal2004automatic,philips2025dxl} \\
+\code{sqi\_fetal\_band\_energy} & Percentage of the channel energy in the fetal ECG
+  frequency band \\
+\code{sqi\_flat\_segments} & Windows in which the signal is flat (lead off, disconnected
+  electrode, missing channel) or clipped at a constant value \cite{clifford2012signal} \\
+\code{sqi\_level\_crossing} & Percentage of samples within lower and upper thresholds \\
+\code{sqi\_negentropy} & Negentropy (non-Gaussianity) of each channel \cite{hyvarinen2001independent} \\
+\code{sqi\_periodic\_noise\_detector} & Channels saturated or modulated by a periodic (sine
+  or square wave) interference \\
+\code{sqi\_power\_deviation} & Deviation of the local power envelope of each normalized
+  channel \\
+\code{sqi\_power\_fluctuation} & Fluctuation of the signal power over a sliding window \\
+\code{sqi\_power\_level\_crossing} & Number of level crossings of the power envelope \\
+\code{sqi\_saturation\_detector} & Saturation detection from the amplitude histogram \\
+\code{sqi\_stroke\_count} & Number of up and down strokes larger than a given amplitude in
+  consecutive windows (muscle artifact) \cite{philips2025dxl} \\
+\code{sqi\_zero\_crossing} & Percentage of zero crossings \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small Beat-based indexes} \\
+\code{sqi\_beat\_snr} & Signal-to-noise ratio (dB) of the ensemble of beats of each
+  channel, with the beats given \cite{clifford2012signal,sornmo2005bioelectrical} \\
+\code{sqi\_beat\_shape\_variability} & Beat-to-beat consistency of the ECG beat shape \\
+\code{sqi\_envelope\_periodicity} & Periodicity of the local energy envelope \\
+\code{sqi\_hr\_deviation} & Deviation of the heart rate of the detected peaks from the
+  expected heart rate \\
+\code{sqi\_matched\_filter\_rr\_regularity} & Regularity of the RR intervals of the peaks of
+  fixed-template matched filters \\
+\code{sqi\_multi\_matched\_filter} & Output envelope of three fixed-template matched filters
+  and its beat-to-beat variability \cite{biglari2016fetal} \\
+\code{sqi\_pseudo\_periodicity} & Pseudo-periodicity measures \cite{sameni2008multichannel,sameni2010deflation} \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small Channel rankings} \\
+\code{sqi\_rank\_channels} & Channel ranking by a weighted vote between several SQIs \\
+\code{sqi\_rank\_non\_gaussianity} & Ranking by non-Gaussianity (a negentropy
+  approximation) \cite{hyvarinen2001independent} \\
+\code{sqi\_rank\_periodicity} & Ranking by periodicity (the PiCA measure) \cite{sameni2008multichannel} \\
+\code{sqi\_rank\_power\_variability} & Ranking by the variability of the local power \\
+\code{sqi\_rank\_pseudo\_periodicity} & Ranking by the mean squared deviation of the beats
+  from their robust weighted average \\
+\code{sqi\_rank\_rpeak\_amplitude} & Ranking by the constancy of the R-peak amplitudes \\
+\code{sqi\_rank\_spectral\_energy} & Ranking by the energy ratio in the 1--70\,Hz band \\
+\code{sqi\_rank\_voting} & Ranking by voting between several channel rankings \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small 12-lead ECG} \\
+\code{sqi\_ecg\_12lead} & Lead presence, artifact and baseline wander grades, the ensemble
+  SNR of every lead, identical first three channels and the technical problem of a
+  delineated 12-lead ECG \cite{philips2025dxl,aric1987protocol,clifford2012signal} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==========================================================================================
+\section{Signal quality indexes}
+\label{sec:sqi-indexes}
+
+Many indexes return the index of each channel and the channel numbers sorted by it, for
+example \code{[index, rank] = sqi\_negentropy(x)}; several of them replace older \oset{}
+functions, whose names are deprecated wrappers (\code{SQI1} to \code{SQI6} and
+\code{ECGChannelRanking} among them, \cref{chap:migration}). The indexes written for the
+12-lead quality of \cref{sec:sqi-12lead} (\code{sqi\_flat\_segments},
+\code{sqi\_stroke\_count}, \code{sqi\_baseline\_slope}, \code{sqi\_beat\_snr}) take their
+durations as keyword arguments (name-value arguments in MATLAB) in ms or s, as their names
+say (\code{window\_ms}, \code{window\_s}), and their amplitudes in the unit of the data.
+
+\apientry{sqi\_negentropy}{SQI based on negentropy estimation}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[index, rank] = sqi_negentropy(x, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+sqi_negentropy(x, ranking_mode=None, method=None)
+\end{lstlisting}
+Negentropy is zero for Gaussian data and positive otherwise. An ECG channel is strongly
+non-Gaussian (sparse R peaks over a quiet baseline) whereas broadband noise is close to
+Gaussian, so a larger index indicates a channel richer in cardiac activity. Each channel is
+standardized, then one of the negentropy approximations of Hyv\"arinen et al.\ (2001) \cite{hyvarinen2001independent} is
+evaluated (\code{method}).
+\begin{params}
+\item[x] Data, channels $\times$ samples (any amplitude unit: the channels are
+  standardized).
+\item[ranking\_mode] \code{'ascend'} or \code{'descend'}: the order of \code{rank}.
+\item[method] The negentropy approximation (listed in the help).
+\end{params}
+\returns{The index of each channel (dimensionless) and the channel numbers sorted by index.}
+\references{\cite{hyvarinen2001independent}}
+
+\apientry{sqi\_beat\_snr}{Ensemble-average SNR (dB) of each channel, with the beats given}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[snr_db, n_beats] = sqi_beat_snr(x, peaks, fs, opts)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+sqi_beat_snr(x, peaks, fs, pre_ms=250.0, post_ms=450.0)
+\end{lstlisting}
+The beats (windows from \code{pre\_ms} before to \code{post\_ms} after each R peak) are
+stacked; the mean beat is the signal and the deviations of the beats from it the noise
+(each with the degrees-of-freedom corrections stated in the help). In MATLAB, \code{pre\_ms}
+and \code{post\_ms} are name-value arguments.
+\begin{params}
+\item[x] Channels $\times$ samples, baseline wander removed (any amplitude unit: the SNR
+  does not depend on it).
+\item[peaks] R-peak samples of the beats to use (1-based in MATLAB, 0-based in Python), for
+  example the beats of the dominant shape; beats whose window leaves the signal are
+  skipped.
+\item[fs] Sampling frequency (Hz).
+\item[pre\_ms, post\_ms] Window of each beat before and after its R peak (ms). Defaults 250
+  and 450.
+\end{params}
+\returns{The SNR of each channel (dB): NaN with fewer than 3 beats, $-\infty$ when the mean
+beat carries no power above the noise; and the number of beats used.}
+\references{\cite{clifford2012signal,sornmo2005bioelectrical}}
+
+\apientry{sqi\_flat\_segments}{Flat or clipped windows of each channel}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[flat, starts] = sqi_flat_segments(x, fs, opts)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+sqi_flat_segments(x, fs, window_ms=300.0, flat_range=10.0)
+\end{lstlisting}
+A window of \code{window\_ms} (ms) whose peak-to-peak range is at most \code{flat\_range}
+(in the amplitude unit of \code{x}; the default, 10, is 10\,\textmu V for data in \textmu V) is flat.
+Returns the flat flags of the windows of each channel and the first sample of each window.
+\references{\cite{clifford2012signal}}
+
+\apientry{sqi\_hr\_deviation}{Deviation of the heart rate from the expected heart rate}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+ind = sqi_hr_deviation(x, ff, fs, th)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+sqi_hr_deviation(x, ff, fs, th)
+\end{lstlisting}
+Works on $|x|$, so that positive and negative R peaks are both accepted: the local maxima
+within a search window of about one expected beat period are kept when they exceed the
+threshold \code{th}, relative to the channel maximum (0 to 1), and the index is the deviation
+of their heart rate from the expected heart rate \code{ff} (Hz; not normalized by
+\code{fs}). The index of each channel is in Hz and does not depend on the amplitude unit.
+
+% ==========================================================================================
+\section{Channel ranking}
+\label{sec:sqi-ranking}
+
+\apientry{sqi\_rank\_channels}{Rank channels by a weighted vote between several SQIs}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[ranking, score, details] = sqi_rank_channels(x, sqis)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+sqi_rank_channels(x, sqis)
+\end{lstlisting}
+Each index ranks the channels (by sorting, or by a pass/fail threshold, which gives the
+failing channels the worst rank); the score of a channel is the weighted mean of its ranks
+minus one, and the channels are ranked by increasing score.
+\begin{params}
+\item[x] Multichannel signal, channels $\times$ samples, in the unit expected by the SQI
+  functions of the list.
+\item[sqis] One entry per index: a structure array in MATLAB, a list of dicts in Python,
+  with the fields \code{name} (an SQI function of \code{sqi}, by name, or a function handle /
+  callable, called as \code{name(x, args\{:\})}; its first output is the index of each
+  channel), \code{args} (the extra arguments, in the units of that function, e.g.\ a window
+  length in samples), \code{weight} (positive), \code{better} (\code{'higher'} or
+  \code{'lower'}), and optionally \code{threshold} (in the unit of the index) and
+  \code{threshold\_side} (\code{'above'} or \code{'below'}: the side on which a channel
+  fails).
+\end{params}
+\returns{The channel numbers from best to worst, the score of each channel (dimensionless,
+from 0 for the best possible channel to the number of channels minus 1) and the details:
+\code{index} (channels $\times$ entries) and \code{rank} (channels $\times$ entries, 1 for
+the best, in both languages).}
+
+\apientry{sqi\_rank\_voting}{Ranking by voting between several channel rankings}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[ranking, score] = sqi_rank_voting(rankings)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+sqi_rank_voting(rankings)
+\end{lstlisting}
+Combines several rankings of the same channels (one ranking per row, channel numbers best
+first, as returned by the \code{sqi\_rank\_*} functions) by a Borda count: the score of a
+channel is its mean position over the rankings (1 for the best). Returns the channel numbers
+ranked by the vote and their scores.
+
+\paragraph{Example: channel selection.} The example
+\file{matlab/examples/sqi/example\_channel\_selection.m} (and
+\file{python/examples/sqi/example\_channel\_selection.py}) ranks the 15 leads of 10\,s of the
+sample record \code{ecg\_0011} (PTB database, 1000\,Hz, mV) with the indexes and weights of
+the former \code{ECGChannelRanking}. The preprocessing removes the mean and the baseline (a
+lowpass at 0.7\,Hz subtracted), lowpass filters at 200\,Hz and normalizes the channels; the
+shipped example also applies a 60\,Hz notch filter, left out here. The saturation test is
+computed on the raw data: a channel with more than 30\,\% of its samples within 5\,\% of its
+maximum or minimum fails.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('ecg_0011.mat');
+data = rec.data(:, 1:10000);                    % 10 s, mV
+fs = rec.fs;                                    % 1000 Hz
+x = data - mean(data, 2);
+x = x - lp_filter_zero_phase(x, 0.7/fs);        % baseline removed
+x = lp_filter_zero_phase(x, 200/fs);
+x = (x - mean(x, 2))./std(x, [], 2);            % unit variance (dimensionless)
+% saturation (percent of the samples): upwards and downwards
+ind0 = sqi_level_crossing(data, 0.95*max(data, [], 2), max(data, [], 2)) ...
+    + sqi_level_crossing(data, min(data, [], 2), 0.95*min(data, [], 2));
+sqis = struct( ...
+    'name', {@(~) ind0, 'sqi_fetal_band_energy', 'sqi_power_fluctuation', ...
+             'sqi_power_fluctuation', 'sqi_negentropy', 'sqi_zero_crossing'}, ...
+    'args', {{}, {fs}, {0.2*fs}, {3*fs}, {}, {}}, ...   % windows of 0.2 s and 3 s, in samples
+    'weight', {1, 2, 1, 0.5, 0.5, 0.5}, ...
+    'better', {'', 'higher', 'higher', 'lower', 'higher', 'lower'}, ...
+    'threshold', {30, [], [], [], [], []}, ...          % percent
+    'threshold_side', {'above', '', '', '', '', ''});
+[I, score, details] = sqi_rank_channels(x, sqis);
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+from oset_examples import load_sample
+from oset.generic.filters import lp_filter_zero_phase
+from oset.sqi import sqi_level_crossing, sqi_rank_channels
+
+rec = load_sample("ecg_0011")
+data = rec["data"][:, :10000]                   # 10 s, mV
+fs = rec["fs"]                                  # 1000 Hz
+x = data - data.mean(axis=1, keepdims=True)
+x = x - lp_filter_zero_phase(x, 0.7 / fs)       # baseline removed
+x = lp_filter_zero_phase(x, 200 / fs)
+x = (x - x.mean(axis=1, keepdims=True)) / x.std(axis=1, ddof=1, keepdims=True)
+# saturation (percent of the samples): upwards and downwards
+ind0 = (sqi_level_crossing(data, 0.95 * data.max(axis=1), data.max(axis=1))[0]
+        + sqi_level_crossing(data, data.min(axis=1), 0.95 * data.min(axis=1))[0])
+sqis = [   # windows of 0.2 s and 3 s, in samples; the threshold in percent
+    {"name": lambda _x: ind0, "weight": 1, "threshold": 30, "threshold_side": "above"},
+    {"name": "sqi_fetal_band_energy", "args": [fs], "weight": 2, "better": "higher"},
+    {"name": "sqi_power_fluctuation", "args": [0.2 * fs], "weight": 1, "better": "higher"},
+    {"name": "sqi_power_fluctuation", "args": [3 * fs], "weight": 0.5, "better": "lower"},
+    {"name": "sqi_negentropy", "weight": 0.5, "better": "higher"},
+    {"name": "sqi_zero_crossing", "weight": 0.5, "better": "lower"},
+]
+I, score, details = sqi_rank_channels(x, sqis)
+\end{lstlisting}
+\code{I} is the order of the leads from best to worst (1-based in MATLAB, 0-based in
+Python); \code{details.rank} (\code{details["rank"]}) holds the rank of each lead for each
+index.
+
+The example \file{matlab/examples/sqi/example\_sqi\_channel\_ranking.m} (and its Python twin)
+ranks, segment by segment, the independent components (\code{jade\_r}) of four fetal ECG
+channels of the sample record \code{fetal\_ecg\_0024} (1000\,Hz) with six
+\code{sqi\_rank\_*} functions, and combines the rankings with \code{sqi\_rank\_voting}.
+
+% ==========================================================================================
+\section{12-lead ECG quality}
+\label{sec:sqi-12lead}
+
+\apientry{sqi\_ecg\_12lead}{Lead status, quality index and technical problems of a 12-lead ECG}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+out = sqi_ecg_12lead(ecg, fs, delineation, lead_names, opts)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+sqi_ecg_12lead(ecg, fs, delineation, lead_names=None, *, pacing=None, stroke_uv=100.0, strokes_per_s=16, stroke_counts_as='cycle', artifact_marked_frac=0.5, mains_hz=(50.0, 60.0), mains_q=30.0, wander_uv_per_s=1000.0, wander_marked_factor=2.0, flat_window_ms=300.0, flat_range_uv=10.0, absent_frac=0.95, partial_min_s=1.0, identical_tol_uv=1e-06, sqi_pre_ms=250.0, sqi_post_ms=450.0, sqi_clip_db=(-40.0, 100.0), missing_leads_interfere=3, marked_leads_interfere=3)
+\end{lstlisting}
+Grades each lead of a delineated 12-lead ECG on the recorded signal (before the filters of
+the delineation, which would hide the artifacts) by four measures, then grades the record:
+\begin{enumerate}
+\item presence: the share of flat windows (\code{sqi\_flat\_segments}, after notching the
+  mains); a lead nearly all flat is not present, one with some flat seconds is partial;
+\item muscle artifact: the up-and-down strokes of more than \code{stroke\_uv} (\textmu V) in
+  1-s windows (\code{sqi\_stroke\_count}), after the pace spikes are removed and the mains
+  notched; the Philips criterion is more than 16 strokes in 1\,s;
+\item baseline wander: the largest slope of the baseline over 1-s windows
+  (\code{sqi\_baseline\_slope}), against 1000\,\textmu V/s (10\,mm/s at 10\,mm/mV);
+\item signal quality index: the ensemble SNR (dB) of the beats of each lead
+  (\code{sqi\_beat\_snr}) on the filtered signals of the delineation.
+\end{enumerate}
+The record grades are whether the first three channels are identical and the Minnesota Code
+technical problem (none, interferes or does not interfere).
+\begin{params}
+\item[ecg] The recorded ECG given to \code{ecg\_delineate\_12lead}, leads $\times$ samples,
+  in \textmu V.
+\item[fs] Sampling frequency (Hz).
+\item[delineation] The result of \code{ecg\_delineate\_12lead} (\cref{sec:ecg-fiducial-points}).
+\item[lead\_names] The lead names given with \code{ecg}; without them, \code{ecg} has one
+  row per delineated lead, in the order of the delineation's leads.
+\item[pacing] The result of \code{pacing\_analysis\_12lead}: its spikes are removed before
+  the strokes are counted.
+\item[stroke\_uv] Smallest stroke (\textmu V). Default 100 (1\,mm at 10\,mm/mV).
+\item[strokes\_per\_s] A 1-s window with more strokes than this has artifact. Default 16.
+\item[mains\_hz, mains\_q] Mains frequencies (Hz) notched before the strokes are counted and
+  the flat windows tested, and the quality factor of the notches. Defaults 50 and 60\,Hz,
+  30.
+\item[wander\_uv\_per\_s] Baseline slope above which wander is present (\textmu V/s).
+  Default 1000.
+\item[flat\_window\_ms, flat\_range\_uv] Window (ms) and largest peak-to-peak range
+  (\textmu V) of a flat window. Defaults 300 and 10.
+\item[sqi\_pre\_ms, sqi\_post\_ms] Beat window of the SNR before and after the R peak (ms).
+  Defaults 250 and 450.
+\end{params}
+The other parameters are described in the help. In MATLAB they are name-value arguments
+(\code{opts}).
+\returns{A structure (MATLAB) or dict (Python), always with the same fields: the leads,
+their presence, partial flags, artifact and wander grades (\code{'none'}, \code{'moderate'}
+or \code{'marked'}), the numbers behind the grades (the flat and artifact shares, the
+largest stroke count and the largest baseline slope in \textmu V/s), the signal quality
+index of every lead (dB), the number of beats in the ensemble, whether the first three
+channels are identical, and the technical problem.}
+\references{\cite{philips2025dxl,aric1987protocol,clifford2012signal}}
+
+\begin{note}
+The amplitude thresholds of \code{sqi\_ecg\_12lead} are in \textmu V: the ECG must be given
+in \textmu V (\cref{sec:units}).
+\end{note}

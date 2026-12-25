@@ -1,0 +1,43 @@
+# Text files are stored with LF line endings and checked out with the platform's
+* text=auto eol=lf
+
+# Source and documents
+*.m      text diff=matlab
+*.py     text diff=python
+*.cpp    text diff=cpp
+*.h      text diff=cpp
+*.md     text diff=markdown
+*.json   text
+*.yml    text
+*.toml   text
+*.cff    text
+*.csv    text
+*.txt    text
+*.sh     text eol=lf
+*.bat    text eol=crlf
+
+# Notebooks: text, compared as text (their outputs are part of the repository)
+*.ipynb  text eol=lf
+
+# WFDB headers are text; the signal and annotation files are binary
+*.hea    text eol=lf
+*.dat    binary
+*.atr    binary
+*.qrs    binary
+
+# Binary data and documents (never converted or merged)
+*.mat    binary
+*.edf    binary
+*.bdf    binary
+*.pdf    binary
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.fig    binary
+*.mltbx  binary
+*.mlx    binary
+*.zip    binary
+*.fda    binary
+*.bin    binary
+*.o      binary

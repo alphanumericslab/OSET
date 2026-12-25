@@ -1,0 +1,2 @@
+# Lint settings of the whole repository: those of the Python package (python/pyproject.toml)
+extend = "python/pyproject.toml"

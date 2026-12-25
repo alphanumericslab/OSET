@@ -1,0 +1,37 @@
+{
+  "function": "adaptive_filter_rls",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "system_id",
+      "args": [
+        {
+          "input": "rls_x"
+        },
+        {
+          "input": "rls_d"
+        },
+        3,
+        0.99,
+        0.01
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "e",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    }
+  ]
+}

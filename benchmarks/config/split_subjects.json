@@ -1,0 +1,43 @@
+{
+ "description": "Count the subjects of every stored list whose database names them (config/split_subjects.json).",
+ "database": "ptbxl",
+ "source": "ptbxl_database.csv (patient_id)",
+ "lists": {
+  "ptbxl_legacy/tune": {
+   "records": 400,
+   "subjects": 399,
+   "shared_subjects": {
+    "ptbxl_patient_v2/tune": 0,
+    "ptbxl_patient_v2/validation": 0,
+    "ptbxl_patient_v2/test": 0
+   }
+  },
+  "ptbxl_patient_v2/tune": {
+   "records": 15409,
+   "subjects": 13538,
+   "shared_subjects": {
+    "ptbxl_legacy/tune": 0,
+    "ptbxl_patient_v2/validation": 0,
+    "ptbxl_patient_v2/test": 0
+   }
+  },
+  "ptbxl_patient_v2/validation": {
+   "records": 1420,
+   "subjects": 1318,
+   "shared_subjects": {
+    "ptbxl_legacy/tune": 0,
+    "ptbxl_patient_v2/tune": 0,
+    "ptbxl_patient_v2/test": 0
+   }
+  },
+  "ptbxl_patient_v2/test": {
+   "records": 1341,
+   "subjects": 1233,
+   "shared_subjects": {
+    "ptbxl_legacy/tune": 0,
+    "ptbxl_patient_v2/tune": 0,
+    "ptbxl_patient_v2/validation": 0
+   }
+  }
+ }
+}

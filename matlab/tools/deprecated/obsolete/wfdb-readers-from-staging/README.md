@@ -1,0 +1,3 @@
+# WFDB readers from the OSET staging branch (archived)
+
+`rddat_wfdb.m` and `rdmat_wfdb.m` read WFDB records (`.dat` and `.mat` signal files; `.SIG` support was added on staging in 2025-11). They were written by Sajjad Karimi on the `staging` branch of https://github.com/alphanumericslab/OSET (`matlab/tools/ecg/ecg-feature-extraction/`) and are archived here unchanged: WFDB reading and writing is handled by the maintainer's separate WFDB toolbox. The staging scripts that called them (`process_ecg_wfdb.m`, `demo_wfdb_process_ecg.m`) were not adopted (2026-12-22). This folder is not on the MATLAB path and is not part of the API.

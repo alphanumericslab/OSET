@@ -1,0 +1,44 @@
+{
+ "function": "hr_from_peaks",
+ "domain": "ecg",
+ "cases": [
+  {
+   "name": "trmean",
+   "args": [
+    {
+     "input": "ecg_1k_hp_peaks"
+    },
+    1000,
+    1,
+    "trmean"
+   ],
+   "outputs": [
+    {
+     "name": "HR",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "median",
+   "args": [
+    {
+     "input": "ecg_1k_hp_peaks"
+    },
+    1000,
+    0,
+    "median"
+   ],
+   "outputs": [
+    {
+     "name": "HR",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

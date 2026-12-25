@@ -1,0 +1,55 @@
+{
+  "function": "double_to_binary",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "scalar",
+      "args": [
+        -3.14159,
+        "double"
+      ],
+      "outputs": [
+        {
+          "name": "sign",
+          "compare": "exact"
+        },
+        {
+          "name": "exponent",
+          "compare": "exact"
+        },
+        {
+          "name": "mantissa",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "vector",
+      "args": [
+        {
+          "value": [
+            0.1,
+            1.5,
+            -1024.25,
+            6.02e+23
+          ]
+        },
+        "double"
+      ],
+      "outputs": [
+        {
+          "name": "sign",
+          "compare": "exact"
+        },
+        {
+          "name": "exponent",
+          "compare": "exact"
+        },
+        {
+          "name": "mantissa",
+          "compare": "exact"
+        }
+      ]
+    }
+  ]
+}

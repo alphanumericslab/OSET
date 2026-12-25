@@ -1,0 +1,73 @@
+{
+  "function": "polynomial_fit",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "ls_order2",
+      "args": [
+        {
+          "input": "poly_trend"
+        },
+        100,
+        2
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "p",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "pinv_order3",
+      "args": [
+        {
+          "input": "poly_trend"
+        },
+        100,
+        3,
+        "PINV"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "p",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    },
+    {
+      "name": "order0",
+      "args": [
+        {
+          "input": "poly_trend"
+        },
+        100,
+        0
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "p",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    }
+  ]
+}

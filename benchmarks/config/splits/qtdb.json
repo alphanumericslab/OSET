@@ -1,0 +1,20 @@
+{
+ "database": "qtdb",
+ "derivation": "RECORDS names sorted as strings, permuted with numpy.random.default_rng(96).permutation; first half tune, rest validation (ecg-diagnosis physionet_check.py, R95; config/sources/annotated_split.json)",
+ "lists": {
+  "tune": ["sel49", "sel310", "sel891", "sele0166", "sel104", "sel45", "sele0203", "sel14046", "sel51", "sel840", "sel16273", "sel302", "sel14172", "sele0704", "sele0136", "sel38", "sel16420", "sele0129", "sel213", "sel231", "sele0111", "sel16786", "sel44", "sel308", "sel39", "sel16539", "sel33", "sel43", "sel100", "sele0303", "sel36", "sel803", "sel35", "sele0603", "sel306", "sel46", "sel820", "sel301", "sele0411", "sel48", "sel233", "sel32", "sel873", "sele0106", "sel102", "sele0210", "sel16795", "sel40", "sel221", "sel232", "sel42", "sele0211"],
+  "validation": ["sel847", "sel883", "sel872", "sele0609", "sele0110", "sel871", "sele0170", "sel15814", "sel34", "sele0126", "sele0116", "sele0124", "sel14157", "sele0121", "sel114", "sel47", "sele0104", "sel116", "sel853", "sel16265", "sele0133", "sele0112", "sele0406", "sel50", "sele0122", "sel30", "sel811", "sel103", "sel230", "sele0405", "sel31", "sele0509", "sel123", "sel117", "sel223", "sele0409", "sel16773", "sele0612", "sele0114", "sel37", "sel808", "sele0607", "sel307", "sele0604", "sel16272", "sel17453", "sel52", "sel17152", "sele0107", "sele0606", "sel16483", "sel41", "sel821"],
+  "test": []
+ },
+ "test_locked": true,
+ "data_use": {
+  "tune": "tuning (records used to fit or select the methods)",
+  "validation": "validation (records seen during development)",
+  "test": "no fresh records (every record was seen during development)"
+ },
+ "history": {
+  "tune": "tuning half of ecg-diagnosis",
+  "validation": "used in ecg-diagnosis to choose and tune methods: the R98 default was chosen on all records; rounds R99-R107 were judged on this list (review item A1)",
+  "test": "no fresh records: every record was used during development"
+ }
+}

@@ -1,0 +1,279 @@
+{
+ "application": "ecg-wavedet-variants",
+ "benchmark": "implementations",
+ "date": "2026-12-25",
+ "oset_commit": "37980e6+dirty",
+ "diff_sha256": "bacbae213573",
+ "review": "the benchmark review of 2026-12-20 (OSET development records)",
+ "protocol": {
+  "description": "The scoring protocol of the OSET benchmarks (benchmarks/PROTOCOL.md defines every term). The open decisions are named switches; the maintainer's answer changes only this file. Revised after the benchmark review of 2026-12-20 and the peer reviewers' protocol changes of 2026-12-23 (protocol_version 2).",
+  "protocol_version": 2,
+  "protocol_version_note": "2 (2026-12-23): robust bias and robust SD of the per-record median errors as the headline statistics, a record bootstrap of 4000 resamples, the bold rule (paired interval against the reference row excluding 0), Se within the CSE tolerance as the headline sensitivity, the data-use labels, the PTB-XL split by patient v2 with frozen lists, the LUDB cross-fitting; a stored run of version 1 keeps its report and its leaderboard entry withholds its headline until it is rerun",
+  "test_set": "validation_disclosed",
+  "test_set_options": {
+   "validation_disclosed": "score the record lists used during development (config/splits/<db>.json, list 'validation'), and print their history of use: they are validation numbers, not untouched test numbers",
+   "locked": "score the fresh list 'test' of each split; while its 'test_locked' flag is true the scores are computed but not printed"
+  },
+  "ptbxl_split": "by_patient_v2",
+  "ptbxl_split_options": {
+   "by_patient_v2": "the split by patient of config/splits/ptbxl_patient_v2.json: strat_fold 10 the test pool (locked), 9 the validation pool, 1-8 the training pool, every patient of a previously used list left out, each list every eligible record of its pool (500 Hz record, 12SL global points); its lists are frozen (frozen_lists)"
+  },
+  "ptbxl_split_withdrawn": {
+   "legacy_lists": "withdrawn 2026-12-23: the ecg-diagnosis id lists (config/splits/ptbxl_legacy.json) are split by record, not by patient, were all used during development, and its test list is spent (scored by features_fusion while locked)",
+   "by_patient": "withdrawn 2026-12-23: config/splits/ptbxl_by_patient.json's test list is the spent legacy test list, and its validation list was drawn without leaving out the patients of the development lists"
+  },
+  "frozen_lists": {
+   "ptbxl_patient_v2/tune": "6d62ef41185ba14c3b87d0f8463b2f2dc66493dd44da26ee061839cccc8ad15d",
+   "ptbxl_patient_v2/validation": "a738f078ede11f50ad12db8a7d16d823d440a103f84f6a859880bf7356d95b34",
+   "ptbxl_patient_v2/test": "4a223bf705a8be2a42e59e691d2ebb17a14b19d8c74e95c3cc69328987026c8e",
+   "ludb_crossfit/fold_1": "fc9dbb8bd91ae756e37f9d5f664e732d225a8820b91f58e175a6e0f1f4c84ece",
+   "ludb_crossfit/fold_2": "38f808ba4868fa7b2eb47a8aa79f21ebd53e1311dc9c9779ed7ae6ac19bf2370",
+   "ludb_crossfit/fold_3": "d67c3a9847f64cfcee82e2a9235070989f11684b48a299c8682227d7d4e9d711",
+   "ludb_crossfit/fold_4": "b8609e16a790cc7a39982ce147b559dba0dec048776525c64eb0b2250d893c1f",
+   "ludb_crossfit/fold_5": "5101bff8b0bd2c62ff871549b110c733e7b21522f4c2521a25edc80c3f177c29"
+  },
+  "frozen_lists_note": "split/list -> sha256 of the list's canonical JSON (benchmarks.common.config.list_sha256: the list as stored, ids as strings, separators ',' ':'); config.split refuses a split whose list does not match",
+  "crossfit": {
+   "folds": 5,
+   "seed": 0,
+   "split": "ludb_crossfit",
+   "reference": "cardiologists"
+  },
+  "crossfit_note": "5-fold record-level cross-fitting of a method trained against the cardiologists when it is scored on LUDB: folds from a seeded permutation of the sorted record names (config/splits/ludb_crossfit.json, built by benchmarks.config.build_splits), each fold scored with a calibration fitted on the other 4 (benchmarks/ecg-fiducial-points/bayes_calibrate.py), written under the benchmark's results folder, never under python/src",
+  "refit_12sl": {
+   "split": "ptbxl_patient_v2",
+   "list": "tune",
+   "max_records": null,
+   "out": "ecg-fiducial-points/ptbxl_12sl/results/refit_12sl"
+  },
+  "refit_12sl_note": "the benchmark-only refit of the 12SL calibration of the Bayesian fusion on the PTB-XL v2 training pool (benchmarks.ecg_fiducial_points.ptbxl_12sl.refit_12sl; max_records null: every record of the list), written under the benchmark's results folder, so that the final run can compare 'shipped' with 'refit on the training pool'; the shipped calibration is never changed",
+  "refit_unig": {
+   "split": "ptbxl_patient_v2",
+   "list": "tune",
+   "max_records": null,
+   "out": "ecg-fiducial-points/ptbxl_unig/results/refit_unig"
+  },
+  "refit_unig_note": "the benchmark-only calibration of the Bayesian fusion against Uni-G (route (a): the 12SL procedure, with the methods and third methods of the shipped 12SL calibration, Uni-G's global points of PTB-XL+ and the median-beat alignment of ptbxl_unig) on the PTB-XL v2 training pool (benchmarks.ecg_fiducial_points.ptbxl_unig.refit_unig; max_records null: every record of the list), written under the benchmark's results folder and scored as bayes_unig (config/methods.json, unig_calibration_methods) by ptbxl_12sl, ptbxl_unig, ludb_lead, ludb_across and qtdb, so that the calibration x reference grid is complete; never shipped",
+  "shipped_calibrations": [
+   "python/src/oset/data/ecg_delineate_fusion_bayes_12sl.json",
+   "python/src/oset/data/ecg_delineate_fusion_bayes_cardiologists.json"
+  ],
+  "shipped_calibrations_note": "the calibrations every delineation benchmark uses, as shipped; each report's metadata.json records their sha256",
+  "qtdb_beats_note": "QTDB (OSET decision 27, 2026-12-20): every q1c beat (3623 in 105 records, sel232 included) is scored; the results are given on the validation list (records seen during development; the headline), on the tuning list (appendix, never bold) and on every record (all 3623 beats, Mart\u00ednez et al. 2004's beat set, holding the tuning half, never bold), each overall and by AAMI EC57 class; a beat's class is that of the source database's beat label (.atr) matched to it within beat_match_ms, else (the 23 records without .atr) of its q1c label",
+  "bootstrap": {
+   "resamples": 4000,
+   "seed": 0,
+   "unit": "record",
+   "interval": "percentile",
+   "paired": "against the reference_method row on the same resampled records"
+  },
+  "alpha": 0.05,
+  "beat_match_ms": 150.0,
+  "point_tolerance_ms": {
+   "p_onset": 150.0,
+   "p_peak": 150.0,
+   "p_offset": 150.0,
+   "qrs_onset": 150.0,
+   "qrs_offset": 150.0,
+   "t_peak": 150.0,
+   "t_offset": 150.0,
+   "PR": 150.0,
+   "Pdur": 150.0,
+   "QRSdur": 150.0,
+   "QT": 150.0
+  },
+  "cse_tolerance_ms": {
+   "p_onset": 10.2,
+   "p_offset": 12.7,
+   "qrs_onset": 6.5,
+   "qrs_offset": 11.6,
+   "t_offset": 30.6
+  },
+  "cse_tolerance_source": "2 s_CSE (ms): Mart\u00ednez et al. 2004, Table III, last row 'Tolerances (2s_CSE)', from CSE Working Party, Eur Heart J 1985;6:815-825 (ref. 48)",
+  "point_tolerance_note": "point_tolerance_ms is the pairing bound only: it defines TP, FP and FN of the error statistics (a method point beyond it on a matched beat is an FN and an FP, outside the error statistics). The Se at the pairing tolerance is not a performance claim; the headline sensitivity of a point is its Se within cse_tolerance_ms",
+  "tolerance_curve_ms": [
+   5,
+   10,
+   15,
+   20,
+   25,
+   30,
+   40,
+   50,
+   60,
+   80,
+   100,
+   125,
+   150,
+   200
+  ],
+  "gross_error_ms": 100.0,
+  "pwave_match_ms": 60.0,
+  "peak_match_ms": 150.0,
+  "ec57_learning_period_s": 300.0,
+  "ec57_learning_period_note": "bxb's default (-f 5:0): the beat-by-beat comparison starts 5 minutes into the record; 0 scores the whole record",
+  "pan_tompkins_warmup_s": 2.0,
+  "pan_tompkins_warmup_note": "s: the start of a record while peak_det_modified_pan_tompkins learns its thresholds; the LUDB R-peak report gives a secondary Pan-Tompkins row with this warm-up left out (beats and detections), labelled as such; the headline keeps it",
+  "ec57_exclude_vf": true,
+  "ec57_exclude_vf_note": "ANSI/AAMI EC57 and bxb: ventricular flutter and fibrillation episodes ('[' to ']', rhythm (VFL / (VF) are not scored; false scores them like the rest",
+  "window_s": 10.0,
+  "window_overlap_s": 1.0,
+  "commercial_references": {
+   "12sl": {
+    "label": "GE 12SL",
+    "features": "12sl_features.csv",
+    "median_beats": "median_beats/12sl",
+    "benchmark": "ecg-fiducial-points/ptbxl_12sl"
+   },
+   "unig": {
+    "label": "Uni-G (University of Glasgow)",
+    "features": "unig_features.csv",
+    "median_beats": "median_beats/unig",
+    "p_found": "P_Found_Global",
+    "benchmark": "ecg-fiducial-points/ptbxl_unig"
+   }
+  },
+  "commercial_references_note": "the commercial programs of PTB-XL+ used as references on PTB-XL (500 Hz records), second in the reference order after the cardiologists: each is scored in its own benchmark and its scores are reported apart, never pooled (benchmarks/PROTOCOL.md, Rules of the suite); features: the file of features/ read; median_beats: the median beats the global points are aligned on (export.median_alignment); p_found: the column whose 0 voids the reference's P values (Uni-G writes a PR interval and a P duration where it found no P wave). No calibration of the fusion is trained against Uni-G.",
+  "reference_method": "per_beat_median",
+  "reference_method_by_scenario": {
+   "ptbxl_12sl": "bayes",
+   "ptbxl_unig": "bayes_unig"
+  },
+  "reference_method_by_scenario_note": "the reference row of the paired comparisons of a benchmark (both its interval and its point scenarios), pre-registered for the locked PTB-XL test (benchmarks/PROTOCOL.md, The locked test): against GE 12SL the shipped 12SL-trained fusion, against Uni-G the fusion calibrated to Uni-G on the training pool. It is used by the suite's tables (scores.csv paired columns, Holm families, the bold rule) and by the patient-clustered bootstrap (archive_analyses, patient_bootstrap.csv), so both intervals share the row. A benchmark not named here uses reference_method. A table without the mapped row (e.g. a run without bayes_unig) falls back to reference_method, and the row used is written in the table (reference_row) and in the report",
+  "iec_60601_2_25": {
+   "tolerance_ms": {
+    "Pdur": [
+     10.0,
+     15.0
+    ],
+    "PR": [
+     10.0,
+     10.0
+    ],
+    "QRSdur": [
+     10.0,
+     10.0
+    ],
+    "QT": [
+     25.0,
+     30.0
+    ]
+   },
+   "trim_fraction": 0.08
+  },
+  "iec_60601_2_25_note": "secondary metrics (never bold, never in a headline): IEC 60601-2-25:2011, the global durations and intervals measured on biological ECGs (the CSE database), Table 201.105 'Acceptable mean differences and standard deviations for global durations and intervals for biological ECGs': tolerance_ms {interval: [|mean difference|, SD]} (ms). The values are those ecg-diagnosis used (tools/ptbxl_delineation_check.py, quoted from an electrocardiograph manual's Table 6-1-3) and agree with a test-equipment vendor's application note; the standard's own text (paywalled) was not read, so the clause and the outlier rule are unverified (benchmarks/PROTOCOL.md). trim_fraction: the share of the largest deviations left out before the mean and SD are compared, as ecg-diagnosis applied it (8 of 100). Against 12SL or a cardiologist this is not a compliance test: the standard's reference is the CSE expert set",
+  "strata": {
+   "heart_rate_bpm": [
+    60.0,
+    100.0
+   ],
+   "wide_qrs_ms": 120.0,
+   "qt_bins": 5
+  },
+  "strata_note": "the record strata of the appendix tables (benchmarks/PROTOCOL.md, Strata): heart_rate_bpm, the bradycardia and tachycardia limits of the resting ECG (bpm; below the first, between, above the second), plus the rate above which the average beat's default window after the R peak (ecg_delineate_12lead avg_post_ms, 700 ms) reaches the next beat, 60000 / avg_post_ms bpm (read from the installed oset); wide_qrs_ms: a reference QRS of at least this is wide (ms; complete bundle branch block, Surawicz et al. 2009); qt_bins: the count of equal-count bins of the records' reference QT (quantiles of the scored records). Labels (diagnoses, SCP codes) only group records; they never select or tune a method",
+  "st_level": {
+   "database": "edb",
+   "peak_window_s": 10.0,
+   "baseline_window_s": 30.0,
+   "baseline_window_alt_s": 10.0,
+   "at_ms": 80.0,
+   "at_fast_ms": 60.0,
+   "fast_rate_bpm": 120.0,
+   "reference_step_uv": 50.0,
+   "reference_row": "pbm_st_edb"
+  },
+  "st_level_note": "benchmarks.ecg_st_level.edb (European ST-T database): the reference is the cardiologists' peak ST deviation of each ST episode (the 'AST<signal><sign><uV>' annotations of the .atr files), measured J + 80 ms after the J point (J + 60 ms above 120 bpm) against the record's reference waveform, usually from its first 30 s (EDB annotations.shtml); at_ms, at_fast_ms and fast_rate_bpm are that rule; baseline_window_s the record's first 30 s (the headline), baseline_window_alt_s the first 10 s of the ecg-diagnosis test (an appendix); peak_window_s the window delineated around each peak annotation (window_s); reference_step_uv the resolution of the annotated deviations (every value a multiple of 50 uV, checked by the benchmark); reference_row the paired comparisons' reference row (config/methods.json, st_level_methods)",
+  "measurements": {
+   "reference_row": "oset_default",
+   "reference": "12sl",
+   "zero_not_measured": [
+    "PR_Int_Global",
+    "P_Dur_Global",
+    "QRS_Dur_Global",
+    "QT_Int_Global",
+    "P_DurFull"
+   ]
+  },
+  "measurements_note": "benchmarks.ecg_12lead_measurements.ptbxl_12sl: the measurements of oset.ecg.features.ecg_features_12lead against GE 12SL's (PTB-XL+ features/12sl_features.csv) on the PTB-XL v2 validation list; reference_row the paired comparisons' reference row (config/methods.json, measurement_methods); zero_not_measured the 12SL entries (per-lead entries by their base name) whose value 0 means 'not measured': the global intervals (as in ecg-fiducial-points/ptbxl_12sl) and the per-lead P duration, 0 in the leads without a P wave (no duration to compare)"
+ },
+ "method_set": {
+  "path": "benchmarks/config/methods.json",
+  "sha256": "a972a49e9cbea74865bc92d5334d20e72ed770382503fd1e0438019579ff2b33",
+  "last_commit": "b39375ca 2026-12-24"
+ },
+ "command": "python -m benchmarks.ecg_wavedet_variants.implementations --run $OSET_BENCH_ARCHIVE/20261224T162447Z_93b9d5c --test-run $OSET_BENCH_ARCHIVE/sealed/20261225T052637Z_edffcce",
+ "data_root": "datasets/test-data",
+ "databases": {
+  "ludb": {
+   "folder": "ludb/1.0.1",
+   "version": "1.0.1",
+   "licence": "ODC-By 1.0",
+   "page": "https://physionet.org/content/ludb/1.0.1/",
+   "licence_file": false
+  },
+  "qtdb": {
+   "folder": "qt-database-1.0.0",
+   "version": "1.0.0",
+   "licence": "ODC-By 1.0",
+   "page": "https://physionet.org/content/qtdb/1.0.0/",
+   "licence_file": false
+  },
+  "ptbxl": {
+   "folder": "ptb-xl",
+   "version": "1.0.3",
+   "licence": "CC BY 4.0",
+   "page": "https://physionet.org/content/ptb-xl/1.0.3/",
+   "licence_file": false
+  }
+ },
+ "split": null,
+ "methods": {
+  "oset": "wavedet",
+  "ecgkit": [
+   "ecgkit_wavedet",
+   "ecgkit_wavedet_baseline"
+  ]
+ },
+ "shipped_calibrations": {
+  "python/src/oset/data/ecg_delineate_fusion_bayes_12sl.json": {
+   "path": "python/src/oset/data/ecg_delineate_fusion_bayes_12sl.json",
+   "sha256": "bd892a911f2623f12e08e484cbab56129b446da4a7ba36652d8c04f0aa6d3517",
+   "last_commit": "b4f986a1 2026-12-23"
+  },
+  "python/src/oset/data/ecg_delineate_fusion_bayes_cardiologists.json": {
+   "path": "python/src/oset/data/ecg_delineate_fusion_bayes_cardiologists.json",
+   "sha256": "04f7a9ec126efa89c0ed5bc45388a6886147c5c009b0185f24578bbbebbb4fe5",
+   "last_commit": "b4f986a1 2026-12-23"
+  }
+ },
+ "environment": {
+  "python": "3.10.13",
+  "platform": "macOS-26.6.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "cpu": "Apple M2 Max",
+  "cpu_count": 12,
+  "oset": "source tree (python/src)",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "matplotlib": "3.10.9"
+ },
+ "run_id": null,
+ "regenerated_from_archive": null,
+ "source_run": "20261224T162447Z_93b9d5c",
+ "test_run": "20261225T052637Z_edffcce",
+ "chapter": {
+  "blocks": {
+   "wavedet_implementations": "## Data: training, validation and unseen test\n\nTraining, validation and the unseen test set, per database, never mixed. **Training**: records used to fit or tune a method; **validation**: records the numbers on these pages come from; **unseen test set**: records held out of every fit, tuning and choice, scored once. A database without an unseen test set gives validation numbers only, never test numbers. Subjects are given where the database names them (PTB-XL: patients).\n\n| Database | Reference | In the database | Training (fit or tuning) | Validation | Unseen test set |\n|---|---|---|---|---|---|\n| LUDB | human annotations, 12 leads | 200 records | 100 records, to fit the shipped cardiologist-trained fusion and develop OSET's delineators; 200 records in 5 folds, for the cross-fitted fusion, each fold scored by the calibration fitted on the other four | 100 records, seen during development | **none**: every record was seen during development |\n| QTDB | human annotations (q1c), 2 leads | 105 records | 52 records, to develop OSET's delineators | 53 records, seen during development | **none**: every record was seen during development |\n| PTB-XL | GE 12SL and Uni-G (PTB-XL+) | 21,799 records (18,869 subjects) | 400 records (399 subjects), to fit the shipped 12SL-trained fusion; 15,409 records (13,538 subjects), folds 1-8, for the benchmark-only refits (12SL refit, Uni-G fusion) | 1,420 records (1,318 subjects), fold 9, not seen during development | 1,341 records (1,233 subjects), fold 10, **scored once** |\n\n- LUDB: The tuning and validation halves are record-disjoint (the database does not name its subjects); the cross-fitted fusion is the only method fitted on validation records, by 5-fold cross-validation, never on the fold it scores.\n- QTDB: The tuning and validation halves are record-disjoint (the database does not name its subjects).\n- PTB-XL: Patient-disjoint: no patient has records in two of the training, validation and test lists, and every patient with a record used during development (the legacy and ecg-diagnosis lists) is left out of folds 9 and 10 (0 subjects shared between any two of its 4 lists, config/split_subjects.json).\n\n## Result\n\n**Against the original ecg-kit wavedet (as recorded), on validation, OSET's RMS is lower on 8, higher on 0 and tied on 18 of 26 measures; on the unseen test set, OSET's RMS is lower on 0, higher on 0 and tied on 8 of 8 measures.**\n\n**How to read Figures 1 and 2.** Each row is one measure (a boundary, or an interval made of two boundaries). The marker is the difference of the RMS errors of the two implementations on the same beats, OSET's minus ecg-kit's, against the same reference; the line through it is its 95 % interval. If the two implementations were equally accurate, every marker would sit near the dashed zero line with its interval crossing it (drawn faded: no difference detected). A strong marker whose interval lies left of the line means OSET's error is smaller on that measure; right of it, ecg-kit's. The two markers of a row compare OSET with ecg-kit run on the signal as recorded (triangle) and after a median baseline removal (200 then 600 ms; hexagon), so that a difference due to the input alone can be told apart. The size of a difference is read against the errors themselves (the tables below give the RMS of both): a difference of 1 ms on an RMS of 20 ms is small.\n\n**Figure 1. Against human annotations, OSET's wavedet RMS is never higher than the original's (LUDB: no difference detected at any of 9 measures; QTDB: lower at 6 of 9 measures; as-recorded variant)**\n\n![\u0394 RMS against human annotations](figures/delta_rms_human.png)\n\n*\u0394 RMS = RMS of the error of OSET wavedet \u2212 RMS of the error of ecg-kit wavedet (ms), on the beats both score (error: method \u2212 reference), with its 95 % bootstrap interval; per measure, the two ecg-kit variants (as recorded; median baseline removed, 200 then 600 ms) one above the other. Hollow markers: ecg-kit is the external method; faded: the interval includes 0 after Holm's correction over the measures of a panel. Dashed line: no difference. (a) LUDB, validation half (seen during development): 12 leads, 500 Hz, the annotations taken across the leads, records resampled. (b) QTDB, validation half (seen): q1c, 2 leads, 250 Hz, records resampled. Each panel has its own scale.*\n\n**Figure 2. Against GE 12SL and Uni-G on PTB-XL, the two implementations differ by less than 1 ms in RMS on most intervals (validation: against GE 12SL: lower at 1 of 4 measures; against Uni-G: lower at 1 of 4 measures; unseen test set: against GE 12SL: no difference detected at any of 4 measures; against Uni-G: no difference detected at any of 4 measures; as-recorded variant)**\n\n![\u0394 RMS on PTB-XL](figures/delta_rms_ptbxl.png)\n\n*\u0394 RMS = RMS of the error of OSET wavedet \u2212 RMS of the error of ecg-kit wavedet (ms), on the beats both score (error: method \u2212 reference), with its 95 % bootstrap interval; per measure, the two ecg-kit variants (as recorded; median baseline removed, 200 then 600 ms) one above the other. Hollow markers: ecg-kit is the external method; faded: the interval includes 0 after Holm's correction over the measures of a panel. Dashed line: no difference. PTB-XL, the validation list (fold 9) and the unseen test set (fold 10) side by side on a shared axis: 500 Hz, one global value per record, patients resampled (records.csv patient_id). One row per reference.*\n\n### Validation: OSET wavedet \u2212 ecg-kit wavedet, as recorded\n\n| Database | Measure | Pairs | RMS OSET / ecg-kit (ms) | \u0394 RMS (ms) [95 % CI] | Verdict (Holm) | \u0394 SD (ms) [95 % CI] | Same sample | Within 10 ms | Only ecg-kit / only OSET |\n|---|---|---|---|---|---|---|---|---|---|\n| LUDB, human annotations | P onset | 625 | 19.6 / 20.0 | -0.4 [-2.2, +1.0] | no difference detected | -1.1 [-3.1, +0.4] | 21 % | 93 % | 9 / 33 |\n| LUDB, human annotations | P end | 628 | 21.7 / 22.8 | -1.1 [-2.7, +0.4] | no difference detected | -0.6 [-2.1, +0.7] | 35 % | 94 % | 15 / 31 |\n| LUDB, human annotations | QRS onset | 907 | 11.7 / 11.7 | -0.0 [-0.6, +0.5] | no difference detected | -0.4 [-0.9, +0.1] | 30 % | 95 % | 0 / 0 |\n| LUDB, human annotations | QRS end | 907 | 14.0 / 14.2 | -0.2 [-0.7, +0.3] | no difference detected | -0.5 [-1.0, -0.1] | 33 % | 97 % | 0 / 0 |\n| LUDB, human annotations | T end | 797 | 33.2 / 34.7 | -1.5 [-3.7, +0.7] | no difference detected | -1.9 [-5.0, +1.0] | 18 % | 84 % | 3 / 8 |\n| LUDB, human annotations | PR interval | 625 | 18.6 / 19.9 | -1.3 [-3.2, +0.2] | no difference detected | -1.3 [-3.2, +0.1] | 16 % | 88 % | 9 / 33 |\n| LUDB, human annotations | P duration | 597 | 32.4 / 32.2 | +0.2 [-1.2, +1.6] | no difference detected | -0.5 [-2.3, +0.9] | 17 % | 89 % | 9 / 60 |\n| LUDB, human annotations | QRS duration | 907 | 22.1 / 22.0 | +0.1 [-0.7, +1.0] | no difference detected | -0.7 [-1.4, -0.0] | 17 % | 90 % | 0 / 0 |\n| LUDB, human annotations | QT interval | 792 | 35.2 / 36.7 | -1.5 [-3.4, +0.1] | no difference detected | -2.6 [-5.2, -0.5] | 14 % | 80 % | 3 / 8 |\n| QTDB, human annotations (q1c) | P onset | 1527 | 30.2 / 37.0 | -6.8 [-12.8, -2.0] | **lower by 6.8 ms [-12.8, -2.0]** | -6.6 [-12.7, -1.9] | 34 % | 78 % | 18 / 125 |\n| QTDB, human annotations (q1c) | P end | 1562 | 17.1 / 21.8 | -4.7 [-7.3, -2.4] | **lower by 4.7 ms [-7.3, -2.4]** | -4.3 [-6.7, -2.3] | 46 % | 90 % | 16 / 92 |\n| QTDB, human annotations (q1c) | QRS onset | 1760 | 16.3 / 18.7 | -2.4 [-5.6, -0.3] | **lower by 2.4 ms [-5.6, -0.3]** | -3.2 [-7.1, -0.6] | 44 % | 88 % | 0 / 0 |\n| QTDB, human annotations (q1c) | QRS end | 1759 | 14.9 / 15.9 | -1.0 [-1.9, -0.2] | **lower by 1.0 ms [-1.9, -0.2]** | -1.0 [-2.0, -0.2] | 49 % | 90 % | 0 / 1 |\n| QTDB, human annotations (q1c) | T end | 1673 | 34.7 / 35.8 | -1.1 [-4.5, +1.7] | no difference detected | -0.9 [-4.3, +2.3] | 41 % | 87 % | 6 / 24 |\n| QTDB, human annotations (q1c) | PR interval | 1514 | 32.6 / 37.1 | -4.5 [-9.9, +0.5] | no difference detected | -4.0 [-8.9, +0.4] | 24 % | 73 % | 16 / 136 |\n| QTDB, human annotations (q1c) | P duration | 1543 | 33.3 / 37.7 | -4.5 [-8.4, -1.3] | **lower by 4.5 ms [-8.4, -1.3]** | -4.5 [-8.7, -1.3] | 28 % | 75 % | 17 / 110 |\n| QTDB, human annotations (q1c) | QRS duration | 1759 | 22.3 / 24.6 | -2.3 [-4.4, -0.9] | **lower by 2.3 ms [-4.4, -0.9]** | -2.9 [-5.1, -1.2] | 30 % | 80 % | 0 / 1 |\n| QTDB, human annotations (q1c) | QT interval | 1670 | 38.3 / 40.1 | -1.8 [-5.3, +1.0] | no difference detected | -1.6 [-5.6, +2.4] | 26 % | 75 % | 6 / 26 |\n| PTB-XL, GE 12SL | PR interval | 1047 | 10.8 / 10.8 | +0.1 [-0.5, +0.6] | no difference detected | +0.3 [-0.2, +0.8] | 30 % | 96 % | 3 / 233 |\n| PTB-XL, GE 12SL | P duration | 1043 | 16.6 / 16.3 | +0.3 [-0.5, +1.1] | no difference detected | +0.4 [-0.3, +1.2] | 31 % | 95 % | 3 / 232 |\n| PTB-XL, GE 12SL | QRS duration | 1419 | 18.7 / 19.5 | -0.8 [-1.4, -0.4] | **lower by 0.8 ms [-1.4, -0.4]** | +0.2 [-0.7, +1.0] | 48 % | 96 % | 0 / 1 |\n| PTB-XL, GE 12SL | QT interval | 1402 | 23.5 / 24.1 | -0.5 [-1.7, +0.7] | no difference detected | -0.2 [-1.6, +1.1] | 32 % | 92 % | 5 / 6 |\n| PTB-XL, Uni-G | PR interval | 1041 | 15.0 / 15.1 | -0.2 [-0.6, +0.3] | no difference detected | +0.1 [-0.3, +0.6] | 30 % | 96 % | 4 / 229 |\n| PTB-XL, Uni-G | P duration | 1041 | 17.1 / 17.0 | +0.1 [-0.4, +0.6] | no difference detected | +0.2 [-0.3, +0.7] | 31 % | 95 % | 4 / 230 |\n| PTB-XL, Uni-G | QRS duration | 1418 | 16.8 / 17.6 | -0.8 [-1.4, -0.4] | **lower by 0.8 ms [-1.4, -0.4]** | +0.1 [-0.8, +0.9] | 48 % | 96 % | 0 / 1 |\n| PTB-XL, Uni-G | QT interval | 1404 | 22.4 / 23.0 | -0.7 [-1.9, +0.6] | no difference detected | -0.4 [-1.8, +0.9] | 32 % | 92 % | 5 / 7 |\n\n### Validation: OSET wavedet \u2212 ecg-kit wavedet, baseline removed\n\n| Database | Measure | Pairs | RMS OSET / ecg-kit (ms) | \u0394 RMS (ms) [95 % CI] | Verdict (Holm) | \u0394 SD (ms) [95 % CI] | Same sample | Within 10 ms | Only ecg-kit / only OSET |\n|---|---|---|---|---|---|---|---|---|---|\n| LUDB, human annotations | P onset | 615 | 19.5 / 20.1 | -0.6 [-2.7, +1.1] | no difference detected | -1.4 [-3.6, +0.3] | 20 % | 92 % | 7 / 43 |\n| LUDB, human annotations | P end | 628 | 21.9 / 23.1 | -1.2 [-3.0, +0.4] | no difference detected | -0.5 [-2.3, +0.8] | 32 % | 93 % | 14 / 31 |\n| LUDB, human annotations | QRS onset | 907 | 11.7 / 11.8 | -0.1 [-0.6, +0.4] | no difference detected | -0.4 [-0.9, +0.1] | 29 % | 95 % | 0 / 0 |\n| LUDB, human annotations | QRS end | 907 | 14.0 / 14.4 | -0.4 [-0.9, +0.1] | no difference detected | -0.6 [-1.0, -0.2] | 30 % | 96 % | 0 / 0 |\n| LUDB, human annotations | T end | 794 | 32.4 / 35.7 | -3.4 [-6.8, +0.2] | no difference detected | -3.8 [-8.7, +1.2] | 14 % | 82 % | 3 / 11 |\n| LUDB, human annotations | PR interval | 615 | 18.5 / 20.4 | -1.9 [-4.1, -0.1] | no difference detected | -1.9 [-4.1, -0.2] | 15 % | 89 % | 7 / 43 |\n| LUDB, human annotations | P duration | 591 | 32.7 / 32.1 | +0.6 [-1.0, +2.2] | no difference detected | -0.5 [-2.7, +1.2] | 15 % | 88 % | 6 / 66 |\n| LUDB, human annotations | QRS duration | 907 | 22.1 / 22.1 | -0.0 [-0.8, +0.9] | no difference detected | -0.6 [-1.3, +0.1] | 15 % | 90 % | 0 / 0 |\n| LUDB, human annotations | QT interval | 791 | 35.0 / 38.8 | -3.9 [-6.5, -1.6] | **lower by 3.9 ms [-6.5, -1.6]** | -5.0 [-9.1, -1.4] | 12 % | 77 % | 4 / 9 |\n| QTDB, human annotations (q1c) | P onset | 1520 | 30.0 / 38.2 | -8.1 [-15.3, -2.1] | **lower by 8.1 ms [-15.3, -2.1]** | -7.8 [-15.1, -2.0] | 31 % | 75 % | 18 / 132 |\n| QTDB, human annotations (q1c) | P end | 1562 | 17.2 / 21.6 | -4.5 [-7.1, -2.2] | **lower by 4.5 ms [-7.1, -2.2]** | -4.2 [-6.6, -2.0] | 42 % | 90 % | 17 / 92 |\n| QTDB, human annotations (q1c) | QRS onset | 1760 | 16.3 / 18.8 | -2.5 [-5.9, -0.3] | no difference detected | -3.3 [-7.4, -0.5] | 43 % | 88 % | 0 / 0 |\n| QTDB, human annotations (q1c) | QRS end | 1758 | 14.9 / 15.8 | -0.8 [-1.7, -0.1] | no difference detected | -0.8 [-1.7, -0.1] | 47 % | 90 % | 0 / 2 |\n| QTDB, human annotations (q1c) | T end | 1667 | 34.6 / 37.2 | -2.6 [-6.7, +0.6] | no difference detected | -2.1 [-6.0, +1.4] | 32 % | 81 % | 6 / 30 |\n| QTDB, human annotations (q1c) | PR interval | 1514 | 33.0 / 39.5 | -6.5 [-12.9, -0.8] | no difference detected | -5.6 [-11.2, -0.7] | 23 % | 69 % | 16 / 136 |\n| QTDB, human annotations (q1c) | P duration | 1540 | 33.7 / 40.4 | -6.7 [-12.4, -2.1] | **lower by 6.7 ms [-12.4, -2.1]** | -6.8 [-12.6, -2.2] | 25 % | 72 % | 17 / 113 |\n| QTDB, human annotations (q1c) | QRS duration | 1758 | 22.3 / 24.5 | -2.2 [-4.4, -0.6] | **lower by 2.2 ms [-4.4, -0.6]** | -2.7 [-5.2, -0.9] | 29 % | 80 % | 0 / 2 |\n| QTDB, human annotations (q1c) | QT interval | 1663 | 38.0 / 41.7 | -3.7 [-8.1, -0.2] | no difference detected | -2.7 [-7.5, +1.9] | 22 % | 72 % | 7 / 33 |\n| PTB-XL, GE 12SL | PR interval | 1036 | 10.5 / 10.7 | -0.2 [-0.8, +0.4] | no difference detected | +0.1 [-0.5, +0.6] | 27 % | 93 % | 1 / 244 |\n| PTB-XL, GE 12SL | P duration | 1034 | 15.1 / 15.9 | -0.8 [-1.7, -0.0] | no difference detected | -0.7 [-1.5, +0.1] | 24 % | 92 % | 1 / 241 |\n| PTB-XL, GE 12SL | QRS duration | 1418 | 18.6 / 19.1 | -0.5 [-1.0, +0.0] | no difference detected | +0.5 [-0.5, +1.4] | 38 % | 95 % | 0 / 2 |\n| PTB-XL, GE 12SL | QT interval | 1403 | 23.7 / 26.2 | -2.5 [-3.8, -1.2] | **lower by 2.5 ms [-3.8, -1.2]** | -2.5 [-3.9, -1.1] | 24 % | 89 % | 5 / 5 |\n| PTB-XL, Uni-G | PR interval | 1029 | 13.7 / 14.2 | -0.4 [-0.9, +0.0] | no difference detected | -0.1 [-0.6, +0.4] | 27 % | 93 % | 2 / 241 |\n| PTB-XL, Uni-G | P duration | 1030 | 16.2 / 16.9 | -0.7 [-1.5, +0.1] | no difference detected | -0.5 [-1.3, +0.2] | 24 % | 93 % | 2 / 241 |\n| PTB-XL, Uni-G | QRS duration | 1418 | 16.8 / 17.7 | -0.9 [-1.9, -0.1] | **lower by 0.9 ms [-1.9, -0.1]** | -0.3 [-1.9, +1.0] | 38 % | 95 % | 0 / 1 |\n| PTB-XL, Uni-G | QT interval | 1404 | 22.5 / 25.2 | -2.8 [-4.1, -1.5] | **lower by 2.8 ms [-4.1, -1.5]** | -2.8 [-4.2, -1.5] | 24 % | 89 % | 5 / 7 |\n\n### Unseen test set: OSET wavedet \u2212 ecg-kit wavedet, as recorded\n\n| Database | Measure | Pairs | RMS OSET / ecg-kit (ms) | \u0394 RMS (ms) [95 % CI] | Verdict (Holm) | \u0394 SD (ms) [95 % CI] | Same sample | Within 10 ms | Only ecg-kit / only OSET |\n|---|---|---|---|---|---|---|---|---|---|\n| PTB-XL, GE 12SL | PR interval | 1002 | 11.1 / 10.4 | +0.7 [-0.2, +1.9] | no difference detected | +0.9 [+0.0, +2.1] | 32 % | 95 % | 5 / 209 |\n| PTB-XL, GE 12SL | P duration | 1004 | 17.6 / 17.4 | +0.3 [-0.6, +1.2] | no difference detected | +0.3 [-0.5, +1.3] | 30 % | 95 % | 5 / 212 |\n| PTB-XL, GE 12SL | QRS duration | 1340 | 18.8 / 19.0 | -0.1 [-0.4, +0.1] | no difference detected | +0.9 [+0.2, +1.8] | 50 % | 98 % | 0 / 1 |\n| PTB-XL, GE 12SL | QT interval | 1326 | 21.7 / 21.3 | +0.4 [-0.8, +1.6] | no difference detected | +0.7 [-0.5, +2.0] | 35 % | 95 % | 5 / 4 |\n| PTB-XL, Uni-G | PR interval | 993 | 14.5 / 13.7 | +0.8 [-0.2, +1.9] | no difference detected | +1.1 [+0.1, +2.3] | 32 % | 95 % | 4 / 200 |\n| PTB-XL, Uni-G | P duration | 994 | 17.2 / 16.7 | +0.5 [-0.4, +1.5] | no difference detected | +0.6 [-0.3, +1.6] | 30 % | 95 % | 4 / 199 |\n| PTB-XL, Uni-G | QRS duration | 1340 | 17.3 / 17.5 | -0.2 [-0.6, +0.1] | no difference detected | +0.6 [-0.2, +1.5] | 50 % | 98 % | 0 / 1 |\n| PTB-XL, Uni-G | QT interval | 1328 | 21.0 / 20.4 | +0.5 [-0.7, +1.8] | no difference detected | +0.9 [-0.4, +2.2] | 35 % | 95 % | 4 / 3 |\n\n## OSET's reimplementation and the original ecg-kit code\n\nwavedet is the delineator of Mart\u00ednez et al. (IEEE TBME 2004, [doi:10.1109/TBME.2003.821031](https://doi.org/10.1109/TBME.2003.821031)); the code compared here is its reference implementation in ecg-kit 1.0 (Demski and Llamedo Soria, J. Open Res. Softw. 2016, [doi:10.5334/jors.86](https://doi.org/10.5334/jors.86); [https://github.com/marianux/ecg-kit](https://github.com/marianux/ecg-kit)). Each change of OSET's reimplementation (`third_party/wavedet/`) is a parameter, on by default; `params.faithful = true` turns every one of them off and restores ecg-kit's behaviour. The list below is read from the reimplementation's source, where each one is documented next to its parameter, with the ecg-kit file and line it concerns; the tables after it show what they change on QTDB.\n\n**Table 1. The 20 changes of OSET's reimplementation, each switchable**\n\n| Parameter | ecg-kit 1.0 | OSET's reimplementation |\n|---|---|---|\n| `fix_pa2_reference` | qrswavef.m:251 counts the peak before pa from pp, so pa2 lands inside the QRS when the two main WT peaks have the same sign | counted from pa (as pp2 from pp, qrswavef.m:246) |\n| `fix_rprima_restriction2` | qrswavef.m:198 reads Rprimarestriction1 (0.12 s) for the R'-to-QRS-end limit | Rprimarestriction2 |\n| `fix_onset_k_after_r_restriction` | qrswavef.m:716 searches the onset of a re-labelled first wave with Ks, an end factor | Kron for S, Kq for Q, as qrswavef.m:618-625 assigns them |\n| `fix_offset_k_after_rprima_restriction` | qrswavef.m:738 keeps Kroff (of R') when the last wave becomes S | Ks |\n| `fix_negative_qrs_zc_scale` | qrswavef.m:517,542 search zp/zpp of a negative QRS at scale 2 | scale 1, as every other QRS zero crossing (the QRS waves are zero crossings at the finest scale, Martinez 2004 sec. II-D.2) |\n| `fix_t5_tprima` | t5.m:106,108,161,212,214 (scale-5 T search) put T' and the T end on the wrong side of the wave | the formulas of the scale-4 code (twavef.m) |\n| `fix_tscale` | twavef.m:551 reports scale 4 also when the scale-5 search found the T wave | the scale of the search that found it |\n| `fix_rrant_clamp` | twavef.m:124-127 replaces any initial RR outside [0.5, 1.5] s by 0.5 s, also a long one, which cuts the T window short | the RR clamped to [0.5, 1.5] s |\n| `fix_sample_constants_fs` | the minimum of 2 samples between the two WT extrema of a wave is for 250 Hz | 2 fs/250 |\n| `fix_p_rms_first_beat` | pwave_task1.m:43,48 take \\|mean\\| for the RMS at an excerpt's first beat, so its P threshold is near 0 (the WT has zero mean) | the RMS |\n| `fix_p_prev_beat_guard` | pwavef.m:107 (> 1) leaves the P window of beat 2 unlimited by the T end of beat 1 | >= 1 |\n| `fix_intervalo_nan_piconset` | wavedet_3D.m:1587-1599 shorten the beat interval by a beat's position, so the last mark handed to the next excerpt comes from a wrong beat | the interval kept |\n| `fix_qrsoff_typo` | wavedet_3D.m:1665 writes a new field qrsoff, so the overlapping QRS end is kept | QRSoff |\n| `fix_slr_ton` | SLR.m:151 onsets = [1 4 6] (6 is the QRS end), so the multilead T onset is always NaN | [1 4 7] |\n| `fix_wt_roundoff` | on a flat (quantised) stretch the WT is 0 +/- 1e-15 and the zero crossings there depend on rounding | WT values below the FIR error bound set to 0 (platform-independent results) |\n| `fix_flat_beat` | qrswavef.m:232 with no slope around the R peak (dermax = 0) returns QRSon = R-2, QRSoff = R+2 | the beat's QRS marks are NaN |\n| `fix_lead_order_rules` | wavedet_3D.m:1766 tests the QRS onset only against the lead's R wave (NaN for a QS complex) | also QRSon >= qrs -> NaN per lead (the multilead rule of wavedet_interface.m:155) |\n| `fix_qs_wt_delay` | qs_wt.m:104 drops 2D+2 samples of a two-stage cascade of delay D (2D+1 taps), so the WT of the cached banks is one sample early | 2D+1 |\n| `pad_edges` | the first l5 + 0.05 fs and last d5 samples have no WT (filter transient), so a beat there is not delineated | the record is extended with its edge value (flat: zero WT, no wave created) |\n| `multilead_order_rules` | the SLR picks onsets and ends of different leads independently, so Poff >= QRSon or QRSoff >= Ton can occur | the per-lead consistency rules are applied to the multilead marks |\n\n**Table 2. With every change off, OSET's reimplementation gives ecg-kit's marks; its changes move mainly the T-wave marks (QTDB, every q1c beat, the protocol of Mart\u00ednez et al. 2004)**\n\n| Point | ecg-kit 1.0, as recorded | OSET, every change off, as recorded | ecg-kit 1.0, baseline removed | OSET, every change off, baseline removed | OSET, with its changes, baseline removed |\n|---|---|---|---|---|---|\n| P onset | -6.3 \u00b1 20.4 (Se 96.5 %) | -6.3 \u00b1 20.4 (Se 96.5 %) | -7.1 \u00b1 21.7 (Se 97.4 %) | -7.1 \u00b1 21.7 (Se 97.4 %) | -7.3 \u00b1 22.2 (Se 97.4 %) |\n| P peak | -5.2 \u00b1 18.2 (Se 96.5 %) | -5.2 \u00b1 18.2 (Se 96.5 %) | -6.6 \u00b1 19.3 (Se 97.4 %) | -6.6 \u00b1 19.3 (Se 97.4 %) | -6.8 \u00b1 20.0 (Se 97.4 %) |\n| P end | -10.1 \u00b1 15.4 (Se 96.5 %) | -10.1 \u00b1 15.4 (Se 96.5 %) | -10.2 \u00b1 15.6 (Se 97.4 %) | -10.2 \u00b1 15.6 (Se 97.4 %) | -10.5 \u00b1 16.0 (Se 97.4 %) |\n| QRS onset | -0.4 \u00b1 8.6 (Se 100.0 %) | -0.4 \u00b1 8.6 (Se 100.0 %) | -0.5 \u00b1 8.7 (Se 100.0 %) | -0.5 \u00b1 8.7 (Se 100.0 %) | -0.8 \u00b1 8.8 (Se 100.0 %) |\n| QRS end | -1.4 \u00b1 9.2 (Se 99.9 %) | -1.4 \u00b1 9.2 (Se 99.9 %) | -1.2 \u00b1 9.3 (Se 99.9 %) | -1.2 \u00b1 9.3 (Se 99.9 %) | -0.2 \u00b1 9.1 (Se 99.9 %) |\n| T peak | -4.4 \u00b1 14.2 (Se 99.2 %) | -4.4 \u00b1 14.2 (Se 99.2 %) | -6.1 \u00b1 15.2 (Se 99.3 %) | -6.1 \u00b1 15.2 (Se 99.3 %) | -0.2 \u00b1 14.3 (Se 99.9 %) |\n| T end | -5.9 \u00b1 19.1 (Se 99.6 %) | -5.9 \u00b1 19.1 (Se 99.6 %) | -7.7 \u00b1 21.9 (Se 99.5 %) | -7.7 \u00b1 21.9 (Se 99.5 %) | -0.7 \u00b1 21.4 (Se 99.9 %) |\n\n*Error, method \u2212 q1c annotation (ms): mean \u00b1 s (the average within-record SD, the paper's statistic) and Se (the share of annotations given a value), on the better of the two leads per point and beat (the paper's convention); single lead, the reference R peaks given, 250 Hz. Every QTDB record with q1c annotations (records seen during development): a check of the implementations, not a ranking. From the run's `wavedet_martinez` benchmark ([its report](../ecg-fiducial-points/wavedet_martinez/results/LATEST/report.md)).*\n\n**Table 3. The same marks, beat by beat: ecg-kit 1.0 against OSET with every change off**\n\n| ecg-kit | OSET | Point | Marks both give (single lead) | Identical |\n|---|---|---|---|---|\n| ecg-kit 1.0, as recorded | OSET, every change off, as recorded | P onset | 5574 | 99.96 % |\n| ecg-kit 1.0, as recorded | OSET, every change off, as recorded | P peak | 5611 | 99.96 % |\n| ecg-kit 1.0, as recorded | OSET, every change off, as recorded | P end | 5659 | 99.95 % |\n| ecg-kit 1.0, as recorded | OSET, every change off, as recorded | QRS onset | 7245 | 99.92 % |\n| ecg-kit 1.0, as recorded | OSET, every change off, as recorded | QRS end | 7121 | 99.99 % |\n| ecg-kit 1.0, as recorded | OSET, every change off, as recorded | T peak | 6593 | 100.00 % |\n| ecg-kit 1.0, as recorded | OSET, every change off, as recorded | T end | 6621 | 100.00 % |\n| ecg-kit 1.0, baseline removed | OSET, every change off, baseline removed | P onset | 5596 | 100.00 % |\n| ecg-kit 1.0, baseline removed | OSET, every change off, baseline removed | P peak | 5640 | 100.00 % |\n| ecg-kit 1.0, baseline removed | OSET, every change off, baseline removed | P end | 5705 | 100.00 % |\n| ecg-kit 1.0, baseline removed | OSET, every change off, baseline removed | QRS onset | 7245 | 100.00 % |\n| ecg-kit 1.0, baseline removed | OSET, every change off, baseline removed | QRS end | 7121 | 100.00 % |\n| ecg-kit 1.0, baseline removed | OSET, every change off, baseline removed | T peak | 6550 | 100.00 % |\n| ecg-kit 1.0, baseline removed | OSET, every change off, baseline removed | T end | 6589 | 100.00 % |\n\n*Per lead, beat and point, on the marks both give within the pairing tolerance, the share at the same sample (the same single-lead input and the same R peaks).*\n\nThe full report: [report.md](implementations/results/LATEST/report.md); the scores: [scores.csv](implementations/results/LATEST/scores.csv)."
+  },
+  "figures": [
+   "delta_rms_human",
+   "delta_rms_ptbxl"
+  ]
+ },
+ "title": "OSET wavedet against the original ecg-kit wavedet",
+ "headline": [
+  "Against the original ecg-kit wavedet (as recorded), on validation, OSET's RMS is lower on 8, higher on 0 and tied on 18 of 26 measures; on the unseen test set, OSET's RMS is lower on 0, higher on 0 and tied on 8 of 8 measures."
+ ],
+ "data_use": "validation (LUDB and QTDB seen during development; PTB-XL fold 9 not seen); test (PTB-XL fold 10)",
+ "protocol_version": 2
+}

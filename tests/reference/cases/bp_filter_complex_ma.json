@@ -1,0 +1,60 @@
+{
+  "function": "bp_filter_complex_ma",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "order1",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        0.1,
+        0.05,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "order2",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        0.1,
+        0.05,
+        2
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "order3",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        0.1,
+        0.05,
+        3
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

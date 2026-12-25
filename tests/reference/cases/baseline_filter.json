@@ -1,0 +1,266 @@
+{
+  "function": "baseline_filter",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "bypass",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        "BYPASS",
+        {
+          "struct": {}
+        }
+      ],
+      "outputs": [
+        {
+          "name": "baseline",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl1",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl2",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl3",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "lp",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        "LP",
+        {
+          "struct": {
+            "fc": 0.7,
+            "fs": 250
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "baseline",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl1",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl2",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl3",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "mnmn",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        "MNMN",
+        {
+          "struct": {
+            "wlen1": 51,
+            "wlen2": 75
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "baseline",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl1",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl2",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl3",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "mdmn",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        "MDMN",
+        {
+          "struct": {
+            "wlen1": 51,
+            "wlen2": 75
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "baseline",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl1",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl2",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl3",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "mdmdmdmn",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        "MDMDMDMN",
+        {
+          "struct": {
+            "wlen1": 31,
+            "wlen2": 51,
+            "wlen3": 71,
+            "wlen4": 75
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "baseline",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl1",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl2",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl3",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "md_md_md_mn",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        "MD->MD->MD->MN",
+        {
+          "struct": {
+            "wlen1": 31,
+            "wlen2": 51,
+            "wlen3": 71,
+            "wlen4": 75
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "baseline",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl1",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl2",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl3",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "tikhonov",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        "TIKHONOV",
+        {
+          "struct": {
+            "DiffOrder": 2,
+            "lambda": 1000
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "baseline",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl1",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl2",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "bl3",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "function": "nsca",
+  "domain": "bss",
+  "cases": [
+    {
+      "name": "mode_cov",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "range": [
+            1,
+            1000
+          ]
+        },
+        {
+          "range": [
+            1001,
+            2500
+          ]
+        },
+        "COV"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "B",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "C",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "lambda",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "mode_symm_cov",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "range": [
+            1,
+            1000
+          ]
+        },
+        {
+          "range": [
+            1001,
+            2500
+          ]
+        },
+        "SYMM-COV"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "B",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "C",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "lambda",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "mode_corr",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "range": [
+            1,
+            1000
+          ]
+        },
+        {
+          "range": [
+            1001,
+            2500
+          ]
+        },
+        "CORR"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "B",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "C",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "lambda",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "mode_cov_legacy",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "range": [
+            1,
+            1000
+          ]
+        },
+        {
+          "range": [
+            1001,
+            2500
+          ]
+        },
+        "COV",
+        true
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "B",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "C",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "lambda",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

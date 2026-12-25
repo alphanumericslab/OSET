@@ -1,0 +1,387 @@
+{
+ "schema_version": 1,
+ "reference": "12sl",
+ "fs_hz": [
+  500.0
+ ],
+ "description": "Calibration of the fused features of oset.ecg.features.ecg_features_12lead (PR, P duration, QRS duration and QT fused across delineators with oset.generic.statistics.fusion_blue) against GE 12SL's global intervals (PTB-XL+), on the training records only (benchmarks/config/splits/ptbxl_legacy.json 'tune' (400 records; the list of benchmarks/config/sources/ptbxl_tune_ids.json, on which the point fusion is fitted)); one generic calibration (fusion_blue_fit schema) per interval, aggregate parameters only. Fitted by benchmarks/delineation/features_calibrate.py from the training values stored next to it in ecg_features_12lead_fusion_12sl_training_values.json; the fit reproduces this calibration exactly from them (--from-values). The methods are those of the point fusion of the same reference (ecg_delineate_fusion_bayes_12sl.json).",
+ "source": "OSET benchmarks/delineation/features_calibrate.py",
+ "script_version": "1.0",
+ "sd_floor_ms": 1.1547005383792517,
+ "n_units": 400,
+ "provenance": {
+  "dataset": "PTB-XL 1.0.3 (500 Hz records) with GE 12SL's global intervals of PTB-XL+ 1.0.1",
+  "split": "benchmarks/config/splits/ptbxl_legacy.json 'tune' (400 records; the list of benchmarks/config/sources/ptbxl_tune_ids.json, on which the point fusion is fitted)",
+  "oset_commit": "19e5fb8",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "python": "3.15.2"
+ },
+ "methods": {
+  "ours": {
+   "fiducial_source": "per_beat_median",
+   "delineator": {
+    "t_end_rule": "fusion",
+    "p_end_edge_rule": "knee"
+   }
+  },
+  "wavedet": {
+   "fiducial_source": "wavedet",
+   "delineator": {
+    "t_end_rule": "fusion",
+    "p_end_edge_rule": "knee"
+   }
+  },
+  "third:C_pon_none": {
+   "fiducial_source": "per_beat_median",
+   "delineator": {
+    "t_end_rule": "fusion",
+    "p_end_edge_rule": "knee",
+    "p_onset_edge_rule": "not_found"
+   }
+  },
+  "third:P_hann": {
+   "fiducial_source": "average",
+   "delineator": {
+    "t_end_rule": "zhang",
+    "p_end_edge_rule": null,
+    "p_bound_rule": "half_gaussian",
+    "hg_shape": "hann"
+   }
+  },
+  "third:C_std8": {
+   "fiducial_source": "per_beat_median",
+   "delineator": {
+    "t_end_rule": "fusion",
+    "p_end_edge_rule": "knee",
+    "curve_stat": "std"
+   }
+  }
+ },
+ "quantities": {
+  "PR_interval_ms": {
+   "schema_version": 1,
+   "quantity": "PR_interval_ms",
+   "units": "ms",
+   "reference": "GE 12SL's global intervals (PTB-XL+)",
+   "method_names": [
+    "ours",
+    "wavedet",
+    "third:C_pon_none",
+    "third:P_hann",
+    "third:C_std8"
+   ],
+   "bias": [
+    2.0,
+    2.0,
+    2.0,
+    8.0,
+    -12.0
+   ],
+   "sd": [
+    8.8956,
+    8.8956,
+    8.8956,
+    8.8956,
+    11.8608
+   ],
+   "cov": [
+    [
+     59.0773720006285,
+     39.77531368543915,
+     58.8346389531099,
+     19.84646809274763,
+     50.443626405692356
+    ],
+    [
+     39.77531368543915,
+     83.1736212430697,
+     40.18266705573387,
+     30.07761890866647,
+     33.75021885030638
+    ],
+    [
+     58.8346389531099,
+     40.18266705573387,
+     58.857489169715606,
+     19.43731902763125,
+     50.24937711835873
+    ],
+    [
+     19.84646809274763,
+     30.07761890866647,
+     19.43731902763125,
+     87.7438441336895,
+     9.794482727660432
+    ],
+    [
+     50.443626405692356,
+     33.75021885030638,
+     50.24937711835873,
+     9.794482727660432,
+     110.72326098179613
+    ]
+   ],
+   "mode": "covariance",
+   "n_records": [
+    353,
+    355,
+    347,
+    345,
+    352
+   ],
+   "n_covariance": 299,
+   "n_needed": 150,
+   "trim_sd": 3.0,
+   "sd_floor": 1.1547005383792517,
+   "provenance": {
+    "dataset": "PTB-XL 1.0.3 (500 Hz records) with GE 12SL's global intervals of PTB-XL+ 1.0.1",
+    "split": "benchmarks/config/splits/ptbxl_legacy.json 'tune' (400 records; the list of benchmarks/config/sources/ptbxl_tune_ids.json, on which the point fusion is fitted)",
+    "oset_commit": "19e5fb8"
+   }
+  },
+  "P_dur_ms": {
+   "schema_version": 1,
+   "quantity": "P_dur_ms",
+   "units": "ms",
+   "reference": "GE 12SL's global intervals (PTB-XL+)",
+   "method_names": [
+    "ours",
+    "wavedet",
+    "third:C_pon_none",
+    "third:P_hann",
+    "third:C_std8"
+   ],
+   "bias": [
+    -4.0,
+    6.0,
+    -4.0,
+    18.0,
+    -11.0
+   ],
+   "sd": [
+    11.8608,
+    14.825999999999999,
+    11.8608,
+    14.825999999999999,
+    13.343399999999999
+   ],
+   "cov": [
+    [
+     108.13552699712848,
+     91.46660076260414,
+     107.86649719907732,
+     70.51518147154357,
+     103.06919926564045
+    ],
+    [
+     91.46660076260414,
+     158.71858965306217,
+     91.45506755166407,
+     92.18914465941721,
+     90.34340724003201
+    ],
+    [
+     107.86649719907732,
+     91.45506755166407,
+     107.7474932919079,
+     69.80595961022455,
+     102.9694487595914
+    ],
+    [
+     70.51518147154357,
+     92.18914465941721,
+     69.80595961022455,
+     189.26422821635364,
+     52.8688979899261
+    ],
+    [
+     103.06919926564045,
+     90.34340724003201,
+     102.9694487595914,
+     52.8688979899261,
+     175.5358000282446
+    ]
+   ],
+   "mode": "covariance",
+   "n_records": [
+    351,
+    353,
+    346,
+    343,
+    350
+   ],
+   "n_covariance": 292,
+   "n_needed": 150,
+   "trim_sd": 3.0,
+   "sd_floor": 1.1547005383792517,
+   "provenance": {
+    "dataset": "PTB-XL 1.0.3 (500 Hz records) with GE 12SL's global intervals of PTB-XL+ 1.0.1",
+    "split": "benchmarks/config/splits/ptbxl_legacy.json 'tune' (400 records; the list of benchmarks/config/sources/ptbxl_tune_ids.json, on which the point fusion is fitted)",
+    "oset_commit": "19e5fb8"
+   }
+  },
+  "QRS_dur_ms": {
+   "schema_version": 1,
+   "quantity": "QRS_dur_ms",
+   "units": "ms",
+   "reference": "GE 12SL's global intervals (PTB-XL+)",
+   "method_names": [
+    "ours",
+    "wavedet",
+    "third:C_pon_none",
+    "third:P_hann",
+    "third:C_std8"
+   ],
+   "bias": [
+    0.0,
+    18.0,
+    0.0,
+    0.0,
+    2.0
+   ],
+   "sd": [
+    5.9304,
+    5.9304,
+    5.9304,
+    5.9304,
+    5.9304
+   ],
+   "cov": [
+    [
+     27.867011776102682,
+     17.677867586958495,
+     27.867011776102682,
+     24.957860321496682,
+     23.363727181909
+    ],
+    [
+     17.677867586958495,
+     40.553234644143735,
+     17.677867586958495,
+     17.05176641540278,
+     18.231162776617317
+    ],
+    [
+     27.867011776102682,
+     17.677867586958495,
+     27.867011776102682,
+     24.957860321496682,
+     23.363727181909
+    ],
+    [
+     24.957860321496682,
+     17.05176641540278,
+     24.957860321496682,
+     25.14997124088033,
+     21.626434171888715
+    ],
+    [
+     23.363727181909,
+     18.231162776617317,
+     23.363727181909,
+     21.626434171888715,
+     32.96957587866679
+    ]
+   ],
+   "mode": "covariance",
+   "n_records": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "n_covariance": 364,
+   "n_needed": 150,
+   "trim_sd": 3.0,
+   "sd_floor": 1.1547005383792517,
+   "provenance": {
+    "dataset": "PTB-XL 1.0.3 (500 Hz records) with GE 12SL's global intervals of PTB-XL+ 1.0.1",
+    "split": "benchmarks/config/splits/ptbxl_legacy.json 'tune' (400 records; the list of benchmarks/config/sources/ptbxl_tune_ids.json, on which the point fusion is fitted)",
+    "oset_commit": "19e5fb8"
+   }
+  },
+  "QT_interval_ms": {
+   "schema_version": 1,
+   "quantity": "QT_interval_ms",
+   "units": "ms",
+   "reference": "GE 12SL's global intervals (PTB-XL+)",
+   "method_names": [
+    "ours",
+    "wavedet",
+    "third:C_pon_none",
+    "third:P_hann",
+    "third:C_std8"
+   ],
+   "bias": [
+    0.0,
+    10.0,
+    0.0,
+    12.0,
+    2.0
+   ],
+   "sd": [
+    8.8956,
+    8.8956,
+    8.8956,
+    14.825999999999999,
+    8.8956
+   ],
+   "cov": [
+    [
+     75.57359837390568,
+     44.219074598678,
+     75.57359837390568,
+     76.4835710055857,
+     58.043565243834124
+    ],
+    [
+     44.219074598678,
+     77.5826251180359,
+     44.219074598678,
+     54.71199244570348,
+     38.202077431539195
+    ],
+    [
+     75.57359837390568,
+     44.219074598678,
+     75.57359837390568,
+     76.4835710055857,
+     58.043565243834124
+    ],
+    [
+     76.4835710055857,
+     54.71199244570348,
+     76.4835710055857,
+     175.8803156159472,
+     61.31854483763064
+    ],
+    [
+     58.043565243834124,
+     38.202077431539195,
+     58.043565243834124,
+     61.31854483763064,
+     67.2437380963813
+    ]
+   ],
+   "mode": "covariance",
+   "n_records": [
+    399,
+    399,
+    399,
+    399,
+    400
+   ],
+   "n_covariance": 354,
+   "n_needed": 150,
+   "trim_sd": 3.0,
+   "sd_floor": 1.1547005383792517,
+   "provenance": {
+    "dataset": "PTB-XL 1.0.3 (500 Hz records) with GE 12SL's global intervals of PTB-XL+ 1.0.1",
+    "split": "benchmarks/config/splits/ptbxl_legacy.json 'tune' (400 records; the list of benchmarks/config/sources/ptbxl_tune_ids.json, on which the point fusion is fitted)",
+    "oset_commit": "19e5fb8"
+   }
+  }
+ }
+}

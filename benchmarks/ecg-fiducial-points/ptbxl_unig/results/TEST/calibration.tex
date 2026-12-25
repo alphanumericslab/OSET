@@ -1,0 +1,41 @@
+\begin{table}[ht]
+\centering
+\caption{Calibration training errors}
+\small
+\begin{tabular}{llllllllll}
+\toprule
+Calibration & Reference & Point & Method (ecg-diagnosis name) & Bias (ms) & Robust SD (ms) & SD, trimmed (ms) & Weight & n (form) & Fused SD (ms) \\
+\midrule
+Shipped & 12sl & P onset & ours (C\_pend\_knee) & -4.0 & 8.9 & 7.8 & 0.67 & 346 (covariance) & 7.4 \\
+Shipped & 12sl &  & wavedet (E\_wavedet) & -14.0 & 8.9 & 8.9 & 0.33 &  &  \\
+Shipped & 12sl &  & third:C\_pon\_none (C\_pon\_none) & -4.0 & 7.4 & 7.8 & 0.00 &  &  \\
+Shipped & 12sl & P end & ours (C\_pend\_knee) & -6.0 & 5.9 & 5.7 & 0.91 & 346 (covariance) & 5.6 \\
+Shipped & 12sl &  & wavedet (E\_wavedet) & -6.0 & 8.9 & 7.6 & 0.09 &  &  \\
+Shipped & 12sl &  & third:C\_pon\_none (C\_pon\_none) & -6.0 & 5.9 & 5.7 & 0.00 &  &  \\
+Shipped & 12sl & QRS onset & ours (C\_pend\_knee) & -4.0 & 3.0 & 2.7 & 0.07 & 400 (covariance) & 2.4 \\
+Shipped & 12sl &  & wavedet (E\_wavedet) & -12.0 & 3.0 & 3.2 & 0.29 &  &  \\
+Shipped & 12sl &  & third:P\_hann (P\_hann) & -2.0 & 3.0 & 2.6 & 0.64 &  &  \\
+Shipped & 12sl & QRS end & ours (C\_pend\_knee) & -2.0 & 3.0 & 3.7 & 0.56 & 400 (covariance) & 3.7 \\
+Shipped & 12sl &  & wavedet (E\_wavedet) & +6.0 & 5.9 & 5.5 & 0.08 &  &  \\
+Shipped & 12sl &  & third:P\_hann (P\_hann) & -2.0 & 3.0 & 3.7 & 0.35 &  &  \\
+Shipped & 12sl & T end & ours (C\_pend\_knee) & -2.0 & 8.9 & 8.6 & 0.06 & 399 (covariance) & 7.1 \\
+Shipped & 12sl &  & wavedet (E\_wavedet) & -2.0 & 8.9 & 8.5 & 0.40 &  &  \\
+Shipped & 12sl &  & third:C\_std8 (C\_std8) & -4.0 & 8.9 & 7.8 & 0.54 &  &  \\
+Shipped & cardiologists & P onset & ours (C\_pend\_knee) & +11.0 & 7.4 & 6.6 & 0.48 & 87 (covariance) & 5.8 \\
+Shipped & cardiologists &  & wavedet (E\_wavedet) & +2.0 & 6.7 & 6.5 & 0.34 &  &  \\
+Shipped & cardiologists &  & third:P\_hann (P\_hann) & +8.0 & 10.4 & 8.9 & 0.18 &  &  \\
+Shipped & cardiologists & P end & ours (C\_pend\_knee) & -10.0 & 7.4 & 6.6 & 0.07 & 87 (covariance) & 5.0 \\
+Shipped & cardiologists &  & wavedet (E\_wavedet) & -12.0 & 5.9 & 5.9 & 0.51 &  &  \\
+Shipped & cardiologists &  & third:P\_hann (P\_hann) & +2.0 & 5.9 & 6.2 & 0.43 &  &  \\
+Shipped & cardiologists & QRS onset & ours (C\_pend\_knee) & +9.0 & 5.9 & 5.6 & 0.48 & 100 (covariance) & 5.1 \\
+Shipped & cardiologists &  & wavedet (E\_wavedet) & +5.0 & 5.2 & 5.5 & 0.37 &  &  \\
+Shipped & cardiologists &  & third:E\_wd\_Kron (E\_wd\_Kron) & +4.0 & 5.9 & 5.6 & 0.15 &  &  \\
+Shipped & cardiologists & QRS end & ours (C\_pend\_knee) & -10.0 & 5.9 & 6.3 & 0.62 & 100 (covariance) & 6.2 \\
+Shipped & cardiologists &  & wavedet (E\_wavedet) & -6.0 & 5.9 & 6.6 & 0.38 &  &  \\
+Shipped & cardiologists &  & third:E\_wd\_Kron (E\_wd\_Kron) & -6.0 & 5.9 & 6.6 & 0.00 &  &  \\
+Shipped & cardiologists & T end & ours (C\_pend\_knee) & -7.0 & 10.4 & 10.5 & 0.31 & 99 (covariance) & 9.0 \\
+Shipped & cardiologists &  & wavedet (E\_wavedet) & -5.0 & 10.4 & 10.6 & 0.36 &  &  \\
+Shipped & cardiologists &  & third:A\_mean (A\_mean) & +6.0 & 11.9 & 11.4 & 0.33 &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}

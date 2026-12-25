@@ -1,0 +1,44 @@
+{
+  "function": "column_subspace_angle",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "pair",
+      "args": [
+        {
+          "input": "mat_6x3_a"
+        },
+        {
+          "input": "mat_6x2"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "ang",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "theta_min",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "theta_max",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "theta_mean",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "theta_med",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    }
+  ]
+}

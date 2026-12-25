@@ -1,0 +1,111 @@
+{
+ "function": "ecg_beat_fitter_gmm_auto_segments",
+ "domain": "ecg",
+ "cases": [
+  {
+   "name": "mean_beat",
+   "args": [
+    {
+     "input": "ecg_beat_mean"
+    },
+    {
+     "input": "ecg_beat_phase"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "params",
+     "compare": "close",
+     "rtol": 0,
+     "atol": 1e-09
+    },
+    {
+     "name": "model",
+     "compare": "close",
+     "rtol": 0,
+     "atol": 1e-09
+    },
+    {
+     "name": "error_pct",
+     "compare": "close",
+     "rtol": 0,
+     "atol": 1e-09
+    },
+    {
+     "name": "approach",
+     "compare": "exact"
+    }
+   ]
+  },
+  {
+   "name": "mean_beat_legacy_threshold",
+   "args": [
+    {
+     "input": "ecg_beat_mean"
+    },
+    {
+     "input": "ecg_beat_phase"
+    },
+    0.0002,
+    0
+   ],
+   "outputs": [
+    {
+     "name": "params",
+     "compare": "skip"
+    },
+    {
+     "name": "model",
+     "compare": "skip"
+    },
+    {
+     "name": "error_pct",
+     "compare": "close",
+     "rtol": 0,
+     "atol": 0.03
+    },
+    {
+     "name": "approach",
+     "compare": "skip"
+    }
+   ]
+  },
+  {
+   "name": "mean_beat_low_threshold",
+   "args": [
+    {
+     "input": "ecg_beat_mean"
+    },
+    {
+     "input": "ecg_beat_phase"
+    },
+    0.0002
+   ],
+   "outputs": [
+    {
+     "name": "params",
+     "compare": "close",
+     "rtol": 0,
+     "atol": 0.001
+    },
+    {
+     "name": "model",
+     "compare": "close",
+     "rtol": 0,
+     "atol": 1e-05
+    },
+    {
+     "name": "error_pct",
+     "compare": "close",
+     "rtol": 0,
+     "atol": 1e-06
+    },
+    {
+     "name": "approach",
+     "compare": "exact"
+    }
+   ]
+  }
+ ],
+ "note": "mean_beat (defaults: min_segment_energy 0.002, singular fits skipped): MATLAB and Python agree to 1e-9. mean_beat_low_threshold (0.0002): the singular rules (some kernels on noise segments) are skipped; the rule kept is ill-conditioned, so the MATLAB and Python parameters agree to 3e-4 (model to 2e-6, error to 4e-7). mean_beat_legacy_threshold (0.0002, rank_tol 0: the legacy selection of ECGBeatFitterAuto0): the rules 3, 5 and 6 give singular fits (Jacobian singular value ratio about 1e-20) that stop at the iteration limit, and the smallest error among them is decided by rounding (MATLAB: rule 6, 0.183 %; Python: rule 3, 0.158 %), so only the error is compared (within 0.03). Rule 6 places the quarter and half points on an off-center segment (two kernels, as in the original ECGBeatFitterAuto0; item 159)."
+}

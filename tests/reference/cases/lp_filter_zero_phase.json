@@ -1,0 +1,38 @@
+{
+  "function": "lp_filter_zero_phase",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "ecg",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        0.01
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "matrix",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        0.1
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    }
+  ]
+}

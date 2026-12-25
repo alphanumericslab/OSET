@@ -1,0 +1,131 @@
+{
+  "function": "instantaneous_signal_params",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "causal",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            1500
+          ]
+        },
+        1000,
+        31,
+        {
+          "input": "fir_lp31",
+          "slice": [
+            1,
+            31
+          ]
+        },
+        0.0
+      ],
+      "outputs": [
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "f0",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "bw",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "fskew",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "skew",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "kurt",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "f_hilbert",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "A_hilbert",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "noncausal",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            1500
+          ]
+        },
+        1000,
+        31,
+        {
+          "input": "fir_lp31"
+        },
+        0.01,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "f0",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "bw",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "fskew",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "skew",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "kurt",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "f_hilbert",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "A_hilbert",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    }
+  ]
+}

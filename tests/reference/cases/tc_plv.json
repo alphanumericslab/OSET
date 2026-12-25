@@ -1,0 +1,11 @@
+{
+  "function": "tc_plv",
+  "domain": "eeg",
+  "cases": [
+    {"name": "c3_to_all", "random": 8, "args": [{"input": "eeg_trials_2048hz"}, 2048, 2, [8, 13], [-1, 1], "all", 2],
+     "outputs": [{"name": "tcplv", "rtol": 1e-8}]},
+    {"name": "channel_pair", "random": 9, "args": [{"input": "eeg_trials_2048hz"}, 2048, 2.5, [12, 32], [-2, 1], {"index": [1, 3]}, 2],
+     "outputs": [{"name": "tcplv", "rtol": 1e-8}]},
+    {"name": "non_integer_fs", "random": 8, "args": [{"input": "eeg_trials_2048hz"}, 2048.3, 2, [8, 13], [-1, 1], "all", 2], "outputs": [{"name": "tcplv", "rtol": 1e-08}]}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+ "function": "event_canceller",
+ "domain": "generic",
+ "cases": [
+  {
+   "name": "ecg_beats",
+   "args": [
+    {
+     "input": "ecg_1k"
+    },
+    {
+     "input": "fir_lp31"
+    },
+    {
+     "input": "ecg_1k_rpeaks",
+     "as_index": true
+    }
+   ],
+   "outputs": [
+    {
+     "name": "signal_cancelled",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

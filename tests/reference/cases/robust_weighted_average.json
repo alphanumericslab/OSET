@@ -1,0 +1,189 @@
+{
+  "function": "robust_weighted_average",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "beats",
+      "args": [
+        {
+          "input": "mat_6x3_a"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mn",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "vr_mn",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "md",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "vr_md",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "best_beat",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "vr_best_beat",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "best_beat_index",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "single_beat",
+      "args": [
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mn",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "vr_mn",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "md",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "vr_md",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "best_beat",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "vr_best_beat",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "best_beat_index",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "omitnan",
+      "args": [
+        {
+          "input": "beats_nan_8x40"
+        },
+        "omitnan"
+      ],
+      "outputs": [
+        {
+          "name": "mn",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "vr_mn",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "md",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "vr_md",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "best_beat",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "vr_best_beat",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "best_beat_index",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "omitnan_no_nan",
+      "args": [
+        {
+          "input": "mat_6x3_a"
+        },
+        "omitnan"
+      ],
+      "outputs": [
+        {
+          "name": "mn",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "vr_mn",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "md",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "vr_md",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "best_beat",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "vr_best_beat",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "best_beat_index",
+          "compare": "index"
+        }
+      ]
+    }
+  ]
+}

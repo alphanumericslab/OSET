@@ -1,0 +1,193 @@
+=== ecg/tutorial_qt_interval.ipynb
+@cell 0
+# QT interval estimation by sums of Gaussians
+
+The QT interval, from the onset of the Q wave to the end of the T wave, measures the duration of
+ventricular depolarization and repolarization. Its prolongation (often corrected for the heart rate)
+is a marker of the risk of ventricular arrhythmias and of drug toxicity. Its automatic measurement
+is difficult because the T wave ends gradually and is affected by noise and baseline wander.
+
+The model-based approach of OSET (Fattahi and Sameni, "Cramér-Rao lower bounds of model-based
+electrocardiogram parameter estimation", IEEE Trans. Signal Process., 2022) fits Gaussian kernels
+to the Q and T waves of each beat, in segments of interest (SOI) relative to the R-peak, and defines
+the Q onset and T offset as the kernel center $\mp \beta$ kernel widths ($\beta = 3$). The fits can
+be maximum-likelihood (least squares) or Bayesian (maximum a posteriori, with a Gaussian prior on the
+kernel parameters, which stabilizes the fits of noisy beats).
+
+`qt_estimator_sum_of_gaussians` runs the whole chain. Its building blocks are public too: the kernel
+functions `gaus_val`, `gaus_grad` and `gaus_fit`, the per-beat fits `qt_params_gaus_fit_cl` (baseline
+levels corrected) and `qt_params_gaus_fit`, the segment-of-interest finders `ecg_waves_soi_rr`,
+`ecg_waves_soi_rrt`, `ecg_waves_soi_crr` and `ecg_waves_soi_k`, the QT shortcut
+`qt_int_gaus_fit` (fixed, RR-based or knot-based segments) and the ML + Bayesian multilead analysis `qt_analysis_gaussian_fit` (all in
+`oset.ecg.delineation`).
+
+**What you will learn:** how a Gaussian kernel is fitted to a wave, how the segments of interest are
+chosen, how the QT interval follows from the fits, and how the ML and Bayesian fits compare.
+
+**Data:** sample record ecg_0005 (QT Database, `datasets/sample-data/ecg_0005.mat`), whose expert
+annotations give reference Q onsets (QRS onsets) and T offsets, and the 15-lead PTB record
+`ecg_0010.mat`.
+
+The MATLAB version fits with `lsqnonlin` and the Python version with SciPy's `least_squares`; on
+noisy beats the two can converge to different solutions (see `docs/language_gaps.csv`).
+@end
+## Things to try
+
+- Change $\beta$ (the 8th argument of `qt_params_gaus_fit_cl`, e.g. 2.5) and see the QT intervals
+  change: the definition of the wave boundaries matters as much as the fit.
+- Use lead V2 instead of lead II for the per-beat fits.
+- Increase the noise variance of the Bayesian fit and compare it with the ML fit.
+
+=== generic/tutorial_signal_analysis.ipynb
+@cell 0
+# Signal analysis utilities
+
+General-purpose tools of `oset.generic` used throughout OSET:
+
+- **instantaneous parameters** (`instantaneous_signal_params`): sliding-window RMS envelope,
+  energy-weighted mean frequency, bandwidth, spectral skewness and kurtosis;
+- **statistics and number representation** (`skew`, `mean_percentile`, `approximate_quantizer`,
+  `double_to_binary`, and `mround`: rounding with halves away from zero, as MATLAB and C);
+- **saturation** (`saturation_tanh`: soft limiting at k standard deviations);
+- **time warping** (`linear_warp`, `warping_transform`) and the **instantaneous correlation**
+  (`instantaneous_correlation`).
+
+**Data:** a real ECG (`datasets/sample-data/ecg_0001.mat`, 1 kHz) and a synthetic chirp.
+@cell 3
+## Instantaneous parameters
+RMS envelope, energy-weighted instantaneous frequency and bandwidth, and kurtosis over a sliding
+101-sample Hamming window. The QRS complexes have a higher frequency and a peaky (high kurtosis)
+distribution.
+@cell 5
+## Statistics and quantization
+The skewness, mean and standard deviation; the mean between two percentiles (a robust mean); an
+approximate integer quantization with its gain and bias; and the IEEE 754 bit fields of a sample.
+Durations become sample counts with `mround`, which rounds halves away from zero as MATLAB's `round`
+and C's `round()` do: a 50 ms window at 250 Hz is 12.5 samples, 13 with `mround` but 12 with
+Python's `round` or `np.round` (they round halves to the even neighbour).
+@end
+## Things to try
+
+- Use a longer window (e.g. 301 samples) for the instantaneous parameters.
+
+=== sqi/tutorial_signal_quality_indexes.ipynb
+@cell 0
+# Signal quality indexes (SQI)
+
+Signal quality indexes score the channels of a multichannel recording, so that the best channels can
+be selected automatically (e.g. the channels with the clearest fetal ECG) or bad segments rejected.
+Each SQI measures one property of a good ECG channel:
+
+- **statistical**: non-Gaussianity (`sqi_negentropy`, ECG-like signals are spiky), zero and level
+  crossings (noise crosses zero often; saturated channels stay at their limits), power fluctuations;
+- **rhythm**: pseudo-periodicity and beat shape variability at an expected heart rate, R-peak
+  amplitude regularity, matched-filter RR regularity, heart rate deviation;
+- **spectral**: energy in the fetal ECG band, periodic noise.
+
+The SQIs of the form `sqi_rank_*` return a ranking of the channels, and `sqi_rank_voting` combines
+several rankings into a consensus ranking.
+
+**What you will learn:** how to compute and interpret the SQIs, and how to combine rankings.
+
+**Data:** DaISy (`datasets/sample-data/fetal_ecg_0001.mat`, 8 channels, 250 Hz; channels 1-5
+abdominal, 6-8 thoracic) and an abdominal fetal recording (`fetal_ecg_0024`).
+@before 2
+## Channel indexes and rankings
+Each index scores the 8 channels; the rankings list the channel numbers from the best to the worst
+(1-based in the printout). The maternal heart rate (1.3 Hz) is used for the rhythm-based indexes.
+@cell 3
+## Fetal matched filters
+`sqi_multi_matched_filter` matches each channel with fetal ECG templates (rough fetal heart rate 2.2
+Hz) and returns two scores, rankings and the fetal R-peaks of the best channels.
+@end
+## Things to try
+
+- Add strong noise to one channel and see it move down the rankings.
+- Compute the SQIs in consecutive 2-s segments and check how stable the rankings are.
+
+=== bss/tutorial_spectral_component_analysis.ipynb
+@cell 0
+# Spectral component analysis (SCA)
+
+Spectral component analysis finds the linear mixtures of the channels that maximize the fraction of
+their energy in a frequency band. With $C_b$ the covariance of the band-limited channels and $C$ the
+covariance of the channels, the mixtures are the generalized eigenvectors of $(C_b, C)$, ordered by
+the in-band energy fraction (the generalized eigenvalue). Typical uses are the extraction of the
+baseline wander, of the power-line interference or of a physiological rhythm from many channels.
+
+**What you will learn:** the SCA variants of OSET (DFT, bandpass and moving-average band filters,
+notch-based SCA, and the combination with nonstationary component analysis) and how to check the
+in-band energy of the components.
+
+**Data:** 20 s of the 71-channel body-surface recording
+`datasets/sample-data/ecg_0012.mat` (first 16 channels, 1 kHz): the components
+with the most energy below 1 Hz isolate the baseline wander, those in the QRS band the cardiac
+activity, and the notch-based SCA isolates the (weak) 50 Hz interference.
+@cell 3
+## Baseline wander components (0.05-1 Hz)
+The band is extracted by a DFT filter (`sca_dft`) or by a bandpass filter
+(`sca_bp`); the first components concentrate the baseline wander.
+@end
+## Things to try
+
+- Use the band 0.5-40 Hz with `sca_dft`: the first components are cardiac.
+- Remove the first baseline components from the channels (projection, as in the BSS notebook).
+
+=== ecg/tutorial_vcg_and_ppg.ipynb
+@cell 0
+# Vectorcardiogram construction and PPG fiducial points
+
+**Vectorcardiogram.** The vectorcardiogram (VCG) is the trajectory of the heart's electrical dipole
+in three orthogonal directions (X, Y, Z), traditionally recorded with the Frank lead system. Most
+clinical recordings only have the 12 standard leads, from which the VCG can be reconstructed by a
+linear transformation (e.g. the inverse Dower matrix). `vcg_construction` reconstructs the Frank X,
+Y, Z leads from the 12-lead ECG of sample record ecg_0008 (PTB Diagnostic ECG Database)
+(`datasets/sample-data/ecg_0008.mat`, 1 kHz), which also has the measured Frank leads
+for comparison.
+
+**PPG fiducial points.** The photoplethysmogram (PPG) measures the blood volume changes in the
+tissue; each beat has an onset, a systolic peak, a dicrotic notch and a diastolic peak.
+`fiducial_det_ppg` detects them, using the ECG R-peaks to locate the beats. OSET has no real PPG
+record yet, so a synthetic PPG timed by the ECG R-peaks is used.
+
+**What you will learn:** how to reconstruct the VCG and assess the reconstruction, and how to detect
+PPG fiducial points.
+@before 2
+## VCG from the 12 leads
+The leads are converted to mV and bandpass filtered (0.5-80 Hz); the correlations between the
+measured and reconstructed X, Y, Z leads measure the reconstruction quality.
+@end
+## Things to try
+
+- Plot the measured and reconstructed VCG loops in 3-D.
+- Add noise to the synthetic PPG and check the fiducial points.
+
+=== modeling/tutorial_vcg_generators.ipynb
+@cell 0
+# Synthetic vectorcardiogram (VCG) generators
+
+The multichannel ECG is modeled as the projection of a single rotating dipole (the VCG) onto the body
+surface leads. Each component of the dipole (X, Y, Z) is a sum of Gaussian kernels in the cardiac
+phase domain (Sameni et al., "Multichannel ECG and noise modeling: application to maternal and fetal
+ECG signals", EURASIP J. Adv. Signal Process., 2007). The generators of OSET produce the VCG:
+
+- `vcg_gen_direct_sum`: the kernel sums evaluated along a linear phase;
+- `vcg_gen_state_space`: the same model as a dynamical system (the phase is a state that rotates at
+  the heart rate), as used in the extended Kalman filters;
+- `vcg_gen_var_hr`: a beat-by-beat heart rate;
+- `vcg_gen_stochastic`: random beat-to-beat variations of the rate and of the kernels;
+- `vcg_gen_abnormal`: switching between beat types with a Markov chain.
+
+The kernel parameters below are those of the 2007 paper (normal adult beat).
+
+**What you will learn:** how to generate VCGs with these models, and how the VCG loop changes with
+the parameters and with a rotation of the heart (`rotation_matrix_3d`).
+@before 2
+## Model parameters and a plotting helper
+The amplitudes `alpha`, widths `b` and centers `theta` (rad) of the kernels of each component.
+@end
+## Things to try
+
+- Change the heart rate (third argument) of `vcg_gen_direct_sum`.
+- Make the abnormal beat rarer with the transition matrix `[[0.95, 0.05], [0.9, 0.1]]`.
+- Project the VCG onto leads with a lead field matrix (see `python/examples/modeling/example_ecg_gen_noisy.py`).

@@ -1,0 +1,103 @@
+% How OSET is tested: unit tests, parity tests against MATLAB references, examples,
+% notebooks and the code base gate.
+\chapter{Testing and parity}
+\label{chap:testing}
+
+Every function of \oset{} is tested, in each language, and the two languages are tested against
+each other on shared reference cases. These cases check the agreement for the inputs and options
+they cover, not for every input: the match level of each function (\cref{sec:parity}), its two
+signatures and the language gaps (\file{docs/language\_gaps.csv}) state where the two languages
+differ, and the migration guide (\cref{chap:migration}) lists the changes of behaviour from
+version~4. The tests are in the repository: \file{python/tests/} (pytest), \file{matlab/tests/}
+(the MATLAB suite) and \file{tests/reference/} (the data shared by both).
+
+% ==========================================================================================
+\section{Running the tests}
+\label{sec:testing-run}
+
+\begin{lstlisting}[style=shell]
+pytest python/tests                                       # Python: everything below (no MATLAB)
+pytest python/tests/test_parity.py                        # the parity cases only
+pytest -m examples python/tests                           # the paired examples and notebooks
+matlab -batch "run('matlab/tests/run_matlab_tests.m')"    # MATLAB: parity and unit tests
+\end{lstlisting}
+The Python suite needs the extra \code{dev} for a full run (\cref{sec:install-extras}); the tests
+that need an optional dependency that is not installed are skipped. Running it once with the
+extras and once without them checks both setups.
+
+% ==========================================================================================
+\section{What is tested}
+\label{sec:testing-what}
+
+\paragraph{Parity.} Each parity case (\file{tests/reference/cases/<function>.json}) gives the
+inputs of a call and how each output is compared: exactly, within a tolerance, up to a sign, or
+as 0-based against 1-based indexes. MATLAB computes the reference outputs once (with the reference
+generator \file{tests/reference/generate\_reference.m}, \cref{sec:testing-generate}), and they
+are stored in \file{tests/reference/data/}. The Python suite compares the Python outputs with them, and the
+MATLAB suite runs MATLAB again against them (a regression test). Functions that draw random
+numbers are tested by replaying the random draws of MATLAB in Python. The level of agreement of
+each function (\cref{sec:parity}) is given in the README of its folder.
+
+\paragraph{Unit tests} (\file{python/tests/unit/}, \file{matlab/tests/unit/}) check the
+properties that need no MATLAB reference data: shapes, invariants, results on known signals,
+errors, the deprecated MATLAB names, the absence of the former Python import paths, and the
+format of the sample records.
+
+\paragraph{Examples and notebooks.} The paired examples (\file{matlab/examples/},
+\file{python/examples/}) are run in both languages, and their results are compared with stored
+MATLAB references (\file{tests/reference/examples/}); the notebooks of \file{python/notebooks/},
+which together use every public Python function, are run by the suite. The names tell them apart: a paired
+example is \file{example\_<name>.m} and \file{example\_<name>.py}, and its notebook
+\file{python/notebooks/<domain>/example\_<name>.ipynb}; the hand-written topic notebooks are
+\file{python/notebooks/<domain>/tutorial\_<topic>.ipynb} and the demo notebooks
+\file{python/notebooks/<domain>/demos\_<domain>.ipynb}, or, for a domain whose demo would be too large (ECG), one
+demo notebook per application, \file{demos\_<domain>\_<application>.ipynb}, so that each stays
+under 16~MB, which GitHub's notebook viewer renders (the Demos table of
+\file{python/notebooks/README.md} lists them). The prefix \code{test\_} is reserved for the
+automated tests.
+
+\paragraph{The code base gate} (\file{python/tests/test\_codebase.py}) checks the rules of the
+project: every shipped MATLAB function and public Python function has a test, is used in a
+notebook, exists in both languages (or its absence in one language is listed, with its reason),
+and has documentation; every renamed function keeps a deprecated wrapper; and every relative link of the
+Markdown files, the notebooks and this manual leads to an existing file (\file{tools/check\_links.py}).
+
+\paragraph{The benchmarks} have a smoke test (\file{python/tests/test\_benchmarks\_smoke.py})
+that checks their shared code on synthetic data with known answers, and, with the benchmark
+databases present, the record and beat counts (\cref{chap:benchmarks}).
+
+% ==========================================================================================
+\section{Adding a function}
+\label{sec:testing-adding}
+
+A new function is added to the toolbox with its tests: a parity case
+(\file{tests/reference/cases/<function>.json}) with inputs from \file{tests/reference/inputs/} or
+inline values, and its MATLAB reference outputs (\cref{sec:testing-generate}); unit tests for the
+properties that the parity case does not cover; and a use in a notebook. Both suites are then run.
+
+% ==========================================================================================
+\section{Generating the reference outputs}
+\label{sec:testing-generate}
+
+The reference generators are shipped in \file{tests/reference/}, so a contributor with MATLAB
+generates the outputs of a new or changed parity case, or of a paired example, and commits them with
+the change. From the repository root:
+\begin{lstlisting}[language=Matlab,style=example]
+restoredefaultpath;                         % no other OSET installation on the path
+addpath('tests/reference');
+generate_reference({'<function>'})          % tests/reference/data/<function>/<case>.mat
+example_reference({'<domain>/example_<name>'})   % tests/reference/examples/<domain>__example_<name>.mat
+\end{lstlisting}
+\code{generate\_reference} sets up the toolbox itself, runs the cases of the functions named (all
+of them without an argument) and saves their outputs. A case with a \code{"random"} seed is run
+after \code{rng(seed)} with the recording shims of \file{tests/reference/rng\_recorder/}, which save
+the draws of \code{rand}, \code{randn} and \code{randi} with the outputs, so that the Python suite
+replays them. \code{example\_reference} runs the paired examples listed in
+\file{tests/reference/examples/parity.json} from \code{rng('default')} and saves the variables that
+the two languages must agree on. A new input signal is added to
+\file{tests/reference/make\_inputs.m} (fixed seeds) and written with \code{make\_inputs}. The
+parity tests of the function are then run in both languages. The outputs of an existing case are
+regenerated only when a change is meant to change its results: regenerating an unchanged case gives
+the same values, bitwise, as the committed file. A contributor without MATLAB opens the pull
+request with the case file, and a reviewer with MATLAB generates its outputs before the merge
+(\file{tests/README.md}).

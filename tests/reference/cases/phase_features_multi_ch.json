@@ -1,0 +1,51 @@
+{
+ "function": "phase_features_multi_ch",
+ "domain": "eeg",
+ "cases": [
+  {
+   "name": "trad_8hz",
+   "args": [
+    "Trad",
+    {
+     "input": "eeg_bonn_z",
+     "row": 1
+    },
+    {
+     "input": "eeg_bonn_z",
+     "row": 2
+    },
+    173.61,
+    8,
+    4,
+    [],
+    []
+   ],
+   "outputs": [
+    {
+     "name": "PR",
+     "compare": "exact"
+    },
+    {
+     "name": "PS",
+     "compare": "exact"
+    },
+    {
+     "name": "PL",
+     "compare": "exact"
+    },
+    {
+     "name": "PDV",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-08
+    },
+    {
+     "name": "PD",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-08
+    }
+   ]
+  }
+ ]
+}

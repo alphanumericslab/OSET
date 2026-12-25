@@ -1,0 +1,5 @@
+# External and private recordings are not committed: only the README and the helper are
+*
+!.gitignore
+!README.md
+!test_data_path.m

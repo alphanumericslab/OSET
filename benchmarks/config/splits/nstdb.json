@@ -1,0 +1,18 @@
+{
+ "database": "nstdb",
+ "derivation": "every record (no tuning list)",
+ "lists": {
+  "tune": [],
+  "validation": ["118e00", "118e06", "118e12", "118e18", "118e24", "118e_6", "119e00", "119e06", "119e12", "119e18", "119e24", "119e_6"],
+  "test": []
+ },
+ "test_locked": true,
+ "data_use": {
+  "validation": "validation (records seen during development)",
+  "test": "no fresh records"
+ },
+ "history": {
+  "validation": "reported by ecg-diagnosis during development (snapshot tables)",
+  "test": "no fresh records"
+ }
+}

@@ -1,0 +1,43 @@
+{
+  "function": "phase2kernel",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "gauss",
+      "args": [
+        {
+          "input": "ecg_1k_phase",
+          "slice": [
+            1,
+            500
+          ]
+        },
+        36,
+        0.2
+      ],
+      "outputs": [
+        {
+          "name": "K",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "hard",
+      "args": [
+        {
+          "input": "ecg_1k_phase"
+        },
+        50,
+        0
+      ],
+      "outputs": [
+        {
+          "name": "K",
+          "compare": "exact"
+        }
+      ]
+    }
+  ]
+}

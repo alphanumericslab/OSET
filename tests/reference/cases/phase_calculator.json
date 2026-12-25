@@ -1,0 +1,46 @@
+{
+  "function": "phase_calculator",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "ecg",
+      "args": [
+        {
+          "input": "ecg_1k_peak_train"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "phase",
+          "compare": "close",
+          "rtol": 1e-14
+        },
+        {
+          "name": "phasepos",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    },
+    {
+      "name": "maternal",
+      "args": [
+        {
+          "input": "peaks_maternal_250"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "phase",
+          "compare": "close",
+          "rtol": 1e-14
+        },
+        {
+          "name": "phasepos",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "function": "qt_analysis_gaussian_fit",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "synthetic",
+      "args": [
+        {
+          "input": "qt_ecg"
+        },
+        500
+      ],
+      "outputs": [
+        {
+          "name": "qt_ml",
+          "compare": "cell",
+          "rtol": 0,
+          "atol": 0.002
+        },
+        {
+          "name": "qt_bys",
+          "compare": "skip"
+        }
+      ]
+    },
+    {
+      "name": "ptb_lead_v5_noise_variance",
+      "args": [
+        {
+          "input": "qt_ptb",
+          "row": 2
+        },
+        1000,
+        {
+          "struct": {
+            "q": [
+              -0.07,
+              -0.02
+            ],
+            "t": [
+              0.1,
+              0.45
+            ]
+          }
+        },
+        0.0001
+      ],
+      "outputs": [
+        {
+          "name": "qt_ml",
+          "compare": "cell",
+          "rtol": 0,
+          "atol": 0.002
+        },
+        {
+          "name": "qt_bys",
+          "compare": "cell",
+          "rtol": 0,
+          "atol": 0.002
+        }
+      ]
+    }
+  ],
+  "note": "MATLAB lsqnonlin vs scipy least_squares (see docs/language_gaps.csv): the fits agree within the solver tolerances on well-conditioned beats; R-peaks and segments are exact; the Bayesian QT of the synthetic case is not compared (a few beats differ by up to 36 ms)"
+}

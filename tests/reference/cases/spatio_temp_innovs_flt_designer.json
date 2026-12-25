@@ -1,0 +1,213 @@
+{
+  "function": "spatio_temp_innovs_flt_designer",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "bypass_linear_phase",
+      "args": [
+        {
+          "input": "erp_4x3000"
+        },
+        {
+          "struct": {
+            "spatial_filter_type": "BY_PASS",
+            "normalize_records": true,
+            "fs": 250,
+            "keep_mean": true,
+            "spectral_len": 256,
+            "filter_len": 256,
+            "smooth_spectrum": false,
+            "spectral_averaging_method": "MEDIAN",
+            "innovation_filter_type": "LINEAR_PHASE",
+            "plot_results": false
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "h",
+          "compare": "cell"
+        },
+        {
+          "name": "A"
+        },
+        {
+          "name": "S_mean"
+        },
+        {
+          "name": "S_median"
+        },
+        {
+          "name": "S_max"
+        },
+        {
+          "name": "S_min"
+        },
+        {
+          "name": "S_max_min_avg"
+        }
+      ]
+    },
+    {
+      "name": "pca_smoothed_no_mean",
+      "args": [
+        {
+          "input": "erp_4x3000"
+        },
+        {
+          "struct": {
+            "spatial_filter_type": "PCA",
+            "normalize_records": true,
+            "fs": 250,
+            "keep_mean": false,
+            "spectral_len": 129,
+            "filter_len": 129,
+            "smooth_spectrum": true,
+            "lambda": 100,
+            "spectral_averaging_method": "MAX_MIN_AVG",
+            "innovation_filter_type": "LINEAR_PHASE",
+            "plot_results": false
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "h",
+          "compare": "cell",
+          "rtol": 1e-08
+        },
+        {
+          "name": "A",
+          "compare": "sign_cols"
+        },
+        {
+          "name": "S_mean",
+          "rtol": 1e-08
+        },
+        {
+          "name": "S_median",
+          "rtol": 1e-08
+        },
+        {
+          "name": "S_max",
+          "rtol": 1e-08
+        },
+        {
+          "name": "S_min",
+          "rtol": 1e-08
+        },
+        {
+          "name": "S_max_min_avg",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "ica_mean",
+      "args": [
+        {
+          "input": "eeg_blinks_8x2500"
+        },
+        {
+          "struct": {
+            "spatial_filter_type": "ICA",
+            "normalize_records": true,
+            "fs": 250,
+            "keep_mean": true,
+            "spectral_len": 512,
+            "filter_len": 512,
+            "smooth_spectrum": false,
+            "spectral_averaging_method": "MEAN",
+            "innovation_filter_type": "LINEAR_PHASE",
+            "plot_results": false
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "h",
+          "compare": "cell",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "rtol": 1e-07
+        },
+        {
+          "name": "S_mean",
+          "rtol": 1e-07
+        },
+        {
+          "name": "S_median",
+          "rtol": 1e-07
+        },
+        {
+          "name": "S_max",
+          "rtol": 1e-07
+        },
+        {
+          "name": "S_min",
+          "rtol": 1e-07
+        },
+        {
+          "name": "S_max_min_avg",
+          "rtol": 1e-07
+        }
+      ]
+    },
+    {
+      "name": "pca_min_phase",
+      "args": [
+        {
+          "input": "erp_4x3000"
+        },
+        {
+          "struct": {
+            "spatial_filter_type": "PCA",
+            "normalize_records": true,
+            "fs": 250,
+            "keep_mean": false,
+            "spectral_len": 129,
+            "filter_len": 129,
+            "smooth_spectrum": true,
+            "lambda": 100,
+            "spectral_averaging_method": "MAX_MIN_AVG",
+            "innovation_filter_type": "MIN_PHASE",
+            "plot_results": false
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "h",
+          "compare": "cell",
+          "rtol": 1e-08
+        },
+        {
+          "name": "A",
+          "compare": "sign_cols"
+        },
+        {
+          "name": "S_mean",
+          "rtol": 1e-08
+        },
+        {
+          "name": "S_median",
+          "rtol": 1e-08
+        },
+        {
+          "name": "S_max",
+          "rtol": 1e-08
+        },
+        {
+          "name": "S_min",
+          "rtol": 1e-08
+        },
+        {
+          "name": "S_max_min_avg",
+          "rtol": 1e-08
+        }
+      ]
+    }
+  ]
+}

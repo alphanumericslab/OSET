@@ -1,0 +1,25 @@
+{
+  "function": "bp_filter_complex_equiripple",
+  "domain": "generic",
+  "note": "Parks-McClellan designs (MATLAB firpm vs scipy remez) agree to ~1e-6",
+  "cases": [
+    {
+      "name": "narrow",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        0.2,
+        0.08,
+        0.8
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-05
+        }
+      ]
+    }
+  ]
+}

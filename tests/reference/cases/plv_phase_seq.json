@@ -1,0 +1,11 @@
+{
+  "function": "plv_phase_seq",
+  "domain": "eeg",
+  "cases": [
+    {"name": "matrix", "args": [{"input": "erp_4x3000"}], "outputs": [{"name": "PLV"}]},
+    {"name": "two_vectors", "args": [{"input": "erp_4x3000", "row": 1}, {"input": "erp_4x3000", "row": 2}],
+     "outputs": [{"name": "PLV"}]},
+    {"name": "three_vectors", "args": [{"input": "erp_4x3000", "row": 1}, {"input": "erp_4x3000", "row": 2}, {"input": "erp_4x3000", "row": 4}],
+     "outputs": [{"name": "PLV"}]}
+  ]
+}

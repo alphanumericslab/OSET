@@ -1,0 +1,36 @@
+{
+  "function": "ecg_polarity",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "multilead",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        250
+      ],
+      "outputs": [
+        {
+          "name": "polarity",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "single",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000
+      ],
+      "outputs": [
+        {
+          "name": "polarity",
+          "compare": "exact"
+        }
+      ]
+    }
+  ]
+}

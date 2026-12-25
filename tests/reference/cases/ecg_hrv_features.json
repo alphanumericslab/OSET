@@ -1,0 +1,89 @@
+{
+  "function": "ecg_hrv_features",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "ecg",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_rpeaks",
+          "as_index": true
+        },
+        1000
+      ],
+      "outputs": [
+        {
+          "name": "feature_vec",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "feature_info",
+          "compare": "skip"
+        }
+      ]
+    },
+    {
+      "name": "custom_limits",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_rpeaks",
+          "as_index": true
+        },
+        1000,
+        3,
+        0.6,
+        1.8,
+        0.3,
+        1.5,
+        5,
+        95,
+        5,
+        95
+      ],
+      "outputs": [
+        {
+          "name": "feature_vec",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "feature_info",
+          "compare": "skip"
+        }
+      ]
+    },
+    {
+      "name": "too_few_peaks",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "value": [
+            100,
+            900
+          ]
+        },
+        1000
+      ],
+      "outputs": [
+        {
+          "name": "feature_vec",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "feature_info",
+          "compare": "skip"
+        }
+      ]
+    }
+  ]
+}

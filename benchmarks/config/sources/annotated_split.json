@@ -1,0 +1,6 @@
+{
+  "description": "Fixed tune and test halves of the annotated databases, chosen before any tuning (ecg-diagnosis tools/physionet_check.py, R95). LUDB and QTDB: the record names of the RECORDS file sorted as strings, permuted with numpy.random.default_rng(seed).permutation, the first half (floor(n / 2)) is 'tune', the rest 'test'. MIT-BIH arrhythmia database: the DS1 (tune) / DS2 (test) split of de Chazal et al. 2004 (doi:10.1109/TBME.2004.827359), the paced records 102, 104, 107 and 217 left out (AAMI EC57).",
+  "seed": 96,
+  "mitdb_ds1": [101, 106, 108, 109, 112, 114, 115, 116, 118, 119, 122, 124, 201, 203, 205, 207, 208, 209, 215, 220, 223, 230],
+  "mitdb_ds2": [100, 103, 105, 111, 113, 117, 121, 123, 200, 202, 210, 212, 213, 214, 219, 221, 222, 228, 231, 232, 233, 234]
+}

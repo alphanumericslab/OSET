@@ -1,0 +1,194 @@
+{
+  "function": "pica",
+  "domain": "bss",
+  "cases": [
+    {
+      "name": "single_peaks",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "peaks_maternal_250"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    },
+    {
+      "name": "two_peaks",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "peaks_maternal_250"
+        },
+        {
+          "input": "peaks_fetal_250"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    },
+    {
+      "name": "single_peaks_legacy",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "peaks_maternal_250"
+        },
+        [],
+        [],
+        true
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    },
+    {
+      "name": "two_peaks_legacy",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "peaks_maternal_250"
+        },
+        {
+          "input": "peaks_fetal_250"
+        },
+        [],
+        true
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    },
+    {
+      "name": "mode2",
+      "args": [
+        {
+          "input": "pica_mix_4x4000"
+        },
+        {
+          "input": "pica_peaks1_4000"
+        },
+        {
+          "input": "pica_peaks2_4000"
+        },
+        2
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-06
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-06
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-06
+        }
+      ]
+    },
+    {
+      "name": "mode2_legacy",
+      "args": [
+        {
+          "input": "pica_mix_4x4000"
+        },
+        {
+          "input": "pica_peaks1_4000"
+        },
+        {
+          "input": "pica_peaks2_4000"
+        },
+        2,
+        true
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    }
+  ]
+}

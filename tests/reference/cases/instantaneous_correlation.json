@@ -1,0 +1,28 @@
+{
+ "function": "instantaneous_correlation",
+ "domain": "generic",
+ "cases": [
+  {
+   "name": "lags",
+   "args": [
+    {
+     "input": "randn_1x1000"
+    },
+    [
+     -7,
+     0,
+     3,
+     10
+    ]
+   ],
+   "outputs": [
+    {
+     "name": "r",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

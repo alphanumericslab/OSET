@@ -1,0 +1,1434 @@
+{
+ "args": {
+  "atrial_activity_12lead": {
+   "args": [
+    "0/r_peaks",
+    "0/avg_center",
+    "0/global_points/*",
+    "0/own_points/*",
+    "0/global_points_multilead/*",
+    "0/global_points_extremes/*",
+    "0/lead_points/*",
+    "0/beat_points/*",
+    "0/named_points/global/*",
+    "0/named_points/own/*",
+    "0/named_points/multilead/*",
+    "0/named_points/extremes/*",
+    "0/named_points/leads/*/*",
+    "0/named_points/beats/*/*",
+    "0/info/pace_spikes",
+    "0/info/pace_spike_ends",
+    "0/info/clusters/*/points/*",
+    "0/avg_beats_used",
+    "0/beat_labels",
+    "2/pace_spikes",
+    "2/spike_extent",
+    "2/spike_beat"
+   ],
+   "kinds": {
+    "0/avg_beats_used": "position",
+    "0/beat_labels": "position",
+    "2/spike_beat": "position",
+    "delineation/avg_beats_used": "position",
+    "delineation/beat_labels": "position",
+    "pacing/spike_beat": "position"
+   },
+   "kwargs": [
+    "delineation/r_peaks",
+    "delineation/avg_center",
+    "delineation/global_points/*",
+    "delineation/own_points/*",
+    "delineation/global_points_multilead/*",
+    "delineation/global_points_extremes/*",
+    "delineation/lead_points/*",
+    "delineation/beat_points/*",
+    "delineation/named_points/global/*",
+    "delineation/named_points/own/*",
+    "delineation/named_points/multilead/*",
+    "delineation/named_points/extremes/*",
+    "delineation/named_points/leads/*/*",
+    "delineation/named_points/beats/*/*",
+    "delineation/info/pace_spikes",
+    "delineation/info/pace_spike_ends",
+    "delineation/info/clusters/*/points/*",
+    "delineation/avg_beats_used",
+    "delineation/beat_labels",
+    "pacing/pace_spikes",
+    "pacing/spike_extent",
+    "pacing/spike_beat"
+   ]
+  },
+  "atrial_activity_spectrum": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "atrial_event_select": {
+   "args": [
+    0,
+    2,
+    3,
+    4,
+    5
+   ],
+   "kinds": {
+    "2": "position",
+    "beat_of": "position"
+   },
+   "kwargs": [
+    "onsets",
+    "beat_of",
+    "qrs_onset",
+    "qrs_offset",
+    "t_offset"
+   ]
+  },
+  "atrial_peak_detect": {
+   "args": [
+    3,
+    5
+   ],
+   "kinds": {},
+   "kwargs": [
+    "ref_peaks",
+    "template_points"
+   ]
+  },
+  "atrial_rhythm_march": {
+   "args": [
+    0
+   ],
+   "kinds": {},
+   "kwargs": [
+    "times"
+   ]
+  },
+  "av_conduction_pattern": {
+   "args": [
+    0,
+    1
+   ],
+   "kinds": {},
+   "kwargs": [
+    "p_onsets",
+    "qrs_onsets"
+   ]
+  },
+  "avg_beat_multilead": {
+   "args": [
+    1
+   ],
+   "kinds": {},
+   "kwargs": [
+    "peaks"
+   ]
+  },
+  "avg_beat_trimmed_multilead": {
+   "args": [
+    1
+   ],
+   "kinds": {},
+   "kwargs": [
+    "peaks"
+   ]
+  },
+  "baseline_knot_lines": {
+   "args": [
+    1
+   ],
+   "kinds": {},
+   "kwargs": [
+    "knots"
+   ]
+  },
+  "beat_class_rhythm": {
+   "args": [
+    0
+   ],
+   "kinds": {},
+   "kwargs": [
+    "r_peaks"
+   ]
+  },
+  "beat_classify_12lead": {
+   "args": [
+    "2/r_peaks",
+    "2/avg_center",
+    "2/global_points/*",
+    "2/own_points/*",
+    "2/global_points_multilead/*",
+    "2/global_points_extremes/*",
+    "2/lead_points/*",
+    "2/beat_points/*",
+    "2/named_points/global/*",
+    "2/named_points/own/*",
+    "2/named_points/multilead/*",
+    "2/named_points/extremes/*",
+    "2/named_points/leads/*/*",
+    "2/named_points/beats/*/*",
+    "2/info/pace_spikes",
+    "2/info/pace_spike_ends",
+    "2/info/clusters/*/points/*",
+    "2/avg_beats_used",
+    "2/beat_labels",
+    "4/p_waves",
+    "4/events/onset",
+    "4/candidates/onset",
+    "4/beat_p/onset",
+    "4/beat_p/peak",
+    "4/march/grid",
+    "4/march/times",
+    "4/analysis/peaks",
+    "4/analysis/info/onset",
+    "4/analysis/info/offset",
+    "4/analysis/template_points",
+    "4/beat_p/beat",
+    "4/march/event",
+    "4/analysis/rows",
+    "5/pace_spikes",
+    "5/spike_extent",
+    "5/spike_beat"
+   ],
+   "kinds": {
+    "2/avg_beats_used": "position",
+    "2/beat_labels": "position",
+    "4/analysis/rows": "position",
+    "4/beat_p/beat": "position",
+    "4/march/event": "position",
+    "5/spike_beat": "position",
+    "atrial/analysis/rows": "position",
+    "atrial/beat_p/beat": "position",
+    "atrial/march/event": "position",
+    "delineation/avg_beats_used": "position",
+    "delineation/beat_labels": "position",
+    "pacing/spike_beat": "position"
+   },
+   "kwargs": [
+    "delineation/r_peaks",
+    "delineation/avg_center",
+    "delineation/global_points/*",
+    "delineation/own_points/*",
+    "delineation/global_points_multilead/*",
+    "delineation/global_points_extremes/*",
+    "delineation/lead_points/*",
+    "delineation/beat_points/*",
+    "delineation/named_points/global/*",
+    "delineation/named_points/own/*",
+    "delineation/named_points/multilead/*",
+    "delineation/named_points/extremes/*",
+    "delineation/named_points/leads/*/*",
+    "delineation/named_points/beats/*/*",
+    "delineation/info/pace_spikes",
+    "delineation/info/pace_spike_ends",
+    "delineation/info/clusters/*/points/*",
+    "delineation/avg_beats_used",
+    "delineation/beat_labels",
+    "atrial/p_waves",
+    "atrial/events/onset",
+    "atrial/candidates/onset",
+    "atrial/beat_p/onset",
+    "atrial/beat_p/peak",
+    "atrial/march/grid",
+    "atrial/march/times",
+    "atrial/analysis/peaks",
+    "atrial/analysis/info/onset",
+    "atrial/analysis/info/offset",
+    "atrial/analysis/template_points",
+    "atrial/beat_p/beat",
+    "atrial/march/event",
+    "atrial/analysis/rows",
+    "pacing/pace_spikes",
+    "pacing/spike_extent",
+    "pacing/spike_beat"
+   ]
+  },
+  "beat_clustering_correlation": {
+   "args": [
+    2
+   ],
+   "kinds": {},
+   "kwargs": [
+    "peaks"
+   ]
+  },
+  "beat_select_similar": {
+   "args": [
+    1
+   ],
+   "kinds": {},
+   "kwargs": [
+    "positions"
+   ]
+  },
+  "ecg_beat_points_template": {
+   "args": [
+    2,
+    4,
+    "5/*"
+   ],
+   "kinds": {},
+   "kwargs": [
+    "positions",
+    "center",
+    "template_points/*"
+   ]
+  },
+  "ecg_delineate_12lead": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "ecg_delineate_avg_beat": {
+   "args": [
+    2,
+    "4/p_curve_leads",
+    "4/t_curve_leads",
+    5
+   ],
+   "kinds": {
+    "4/p_curve_leads": "position",
+    "4/t_curve_leads": "position",
+    "5": "position",
+    "params/p_curve_leads": "position",
+    "params/t_curve_leads": "position",
+    "sv_leads": "position"
+   },
+   "kwargs": [
+    "r_index",
+    "params/p_curve_leads",
+    "params/t_curve_leads",
+    "sv_leads"
+   ]
+  },
+  "ecg_delineate_fusion_bayes": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "ecg_delineate_fusion_bayes_fit": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "ecg_delineate_per_beat_median": {
+   "args": [
+    2,
+    4,
+    7,
+    "9/global/*",
+    "9/global_extremes/*",
+    "9/leads/*/*",
+    "9/curves/t_search_end"
+   ],
+   "kinds": {
+    "7": "position",
+    "sv_leads": "position"
+   },
+   "kwargs": [
+    "r_index",
+    "positions",
+    "sv_leads",
+    "avg_delineation/global/*",
+    "avg_delineation/global_extremes/*",
+    "avg_delineation/leads/*/*",
+    "avg_delineation/curves/t_search_end"
+   ]
+  },
+  "ecg_delineate_wavedet": {
+   "args": [
+    2,
+    "3/slr_leads",
+    4
+   ],
+   "kinds": {
+    "3/slr_leads": "position",
+    "4": "position",
+    "leads": "position",
+    "params/slr_leads": "position"
+   },
+   "kwargs": [
+    "ecg_rpeaks_index",
+    "params/slr_leads",
+    "leads"
+   ]
+  },
+  "ecg_features_12lead": {
+   "args": [
+    "3/r_peaks",
+    "3/avg_center",
+    "3/global_points/*",
+    "3/own_points/*",
+    "3/global_points_multilead/*",
+    "3/global_points_extremes/*",
+    "3/lead_points/*",
+    "3/beat_points/*",
+    "3/named_points/global/*",
+    "3/named_points/own/*",
+    "3/named_points/multilead/*",
+    "3/named_points/extremes/*",
+    "3/named_points/leads/*/*",
+    "3/named_points/beats/*/*",
+    "3/info/pace_spikes",
+    "3/info/pace_spike_ends",
+    "3/info/clusters/*/points/*",
+    "3/avg_beats_used",
+    "3/beat_labels",
+    8
+   ],
+   "kinds": {
+    "3/avg_beats_used": "position",
+    "3/beat_labels": "position",
+    "delineation/avg_beats_used": "position",
+    "delineation/beat_labels": "position"
+   },
+   "kwargs": [
+    "delineation/r_peaks",
+    "delineation/avg_center",
+    "delineation/global_points/*",
+    "delineation/own_points/*",
+    "delineation/global_points_multilead/*",
+    "delineation/global_points_extremes/*",
+    "delineation/lead_points/*",
+    "delineation/beat_points/*",
+    "delineation/named_points/global/*",
+    "delineation/named_points/own/*",
+    "delineation/named_points/multilead/*",
+    "delineation/named_points/extremes/*",
+    "delineation/named_points/leads/*/*",
+    "delineation/named_points/beats/*/*",
+    "delineation/info/pace_spikes",
+    "delineation/info/pace_spike_ends",
+    "delineation/info/clusters/*/points/*",
+    "delineation/avg_beats_used",
+    "delineation/beat_labels",
+    "atrial_peaks"
+   ]
+  },
+  "ecg_frontal_axis": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "ecg_morphology_p_12lead": {
+   "args": [
+    "0/r_peaks",
+    "0/avg_center",
+    "0/global_points/*",
+    "0/own_points/*",
+    "0/global_points_multilead/*",
+    "0/global_points_extremes/*",
+    "0/lead_points/*",
+    "0/beat_points/*",
+    "0/named_points/global/*",
+    "0/named_points/own/*",
+    "0/named_points/multilead/*",
+    "0/named_points/extremes/*",
+    "0/named_points/leads/*/*",
+    "0/named_points/beats/*/*",
+    "0/info/pace_spikes",
+    "0/info/pace_spike_ends",
+    "0/info/clusters/*/points/*",
+    "0/avg_beats_used",
+    "0/beat_labels"
+   ],
+   "kinds": {
+    "0/avg_beats_used": "position",
+    "0/beat_labels": "position",
+    "delineation/avg_beats_used": "position",
+    "delineation/beat_labels": "position"
+   },
+   "kwargs": [
+    "delineation/r_peaks",
+    "delineation/avg_center",
+    "delineation/global_points/*",
+    "delineation/own_points/*",
+    "delineation/global_points_multilead/*",
+    "delineation/global_points_extremes/*",
+    "delineation/lead_points/*",
+    "delineation/beat_points/*",
+    "delineation/named_points/global/*",
+    "delineation/named_points/own/*",
+    "delineation/named_points/multilead/*",
+    "delineation/named_points/extremes/*",
+    "delineation/named_points/leads/*/*",
+    "delineation/named_points/beats/*/*",
+    "delineation/info/pace_spikes",
+    "delineation/info/pace_spike_ends",
+    "delineation/info/clusters/*/points/*",
+    "delineation/avg_beats_used",
+    "delineation/beat_labels"
+   ]
+  },
+  "ecg_morphology_qrs_12lead": {
+   "args": [
+    "0/r_peaks",
+    "0/avg_center",
+    "0/global_points/*",
+    "0/own_points/*",
+    "0/global_points_multilead/*",
+    "0/global_points_extremes/*",
+    "0/lead_points/*",
+    "0/beat_points/*",
+    "0/named_points/global/*",
+    "0/named_points/own/*",
+    "0/named_points/multilead/*",
+    "0/named_points/extremes/*",
+    "0/named_points/leads/*/*",
+    "0/named_points/beats/*/*",
+    "0/info/pace_spikes",
+    "0/info/pace_spike_ends",
+    "0/info/clusters/*/points/*",
+    "0/avg_beats_used",
+    "0/beat_labels"
+   ],
+   "kinds": {
+    "0/avg_beats_used": "position",
+    "0/beat_labels": "position",
+    "delineation/avg_beats_used": "position",
+    "delineation/beat_labels": "position"
+   },
+   "kwargs": [
+    "delineation/r_peaks",
+    "delineation/avg_center",
+    "delineation/global_points/*",
+    "delineation/own_points/*",
+    "delineation/global_points_multilead/*",
+    "delineation/global_points_extremes/*",
+    "delineation/lead_points/*",
+    "delineation/beat_points/*",
+    "delineation/named_points/global/*",
+    "delineation/named_points/own/*",
+    "delineation/named_points/multilead/*",
+    "delineation/named_points/extremes/*",
+    "delineation/named_points/leads/*/*",
+    "delineation/named_points/beats/*/*",
+    "delineation/info/pace_spikes",
+    "delineation/info/pace_spike_ends",
+    "delineation/info/clusters/*/points/*",
+    "delineation/avg_beats_used",
+    "delineation/beat_labels"
+   ]
+  },
+  "ecg_morphology_st_t_12lead": {
+   "args": [
+    "0/r_peaks",
+    "0/avg_center",
+    "0/global_points/*",
+    "0/own_points/*",
+    "0/global_points_multilead/*",
+    "0/global_points_extremes/*",
+    "0/lead_points/*",
+    "0/beat_points/*",
+    "0/named_points/global/*",
+    "0/named_points/own/*",
+    "0/named_points/multilead/*",
+    "0/named_points/extremes/*",
+    "0/named_points/leads/*/*",
+    "0/named_points/beats/*/*",
+    "0/info/pace_spikes",
+    "0/info/pace_spike_ends",
+    "0/info/clusters/*/points/*",
+    "0/avg_beats_used",
+    "0/beat_labels"
+   ],
+   "kinds": {
+    "0/avg_beats_used": "position",
+    "0/beat_labels": "position",
+    "delineation/avg_beats_used": "position",
+    "delineation/beat_labels": "position"
+   },
+   "kwargs": [
+    "delineation/r_peaks",
+    "delineation/avg_center",
+    "delineation/global_points/*",
+    "delineation/own_points/*",
+    "delineation/global_points_multilead/*",
+    "delineation/global_points_extremes/*",
+    "delineation/lead_points/*",
+    "delineation/beat_points/*",
+    "delineation/named_points/global/*",
+    "delineation/named_points/own/*",
+    "delineation/named_points/multilead/*",
+    "delineation/named_points/extremes/*",
+    "delineation/named_points/leads/*/*",
+    "delineation/named_points/beats/*/*",
+    "delineation/info/pace_spikes",
+    "delineation/info/pace_spike_ends",
+    "delineation/info/clusters/*/points/*",
+    "delineation/avg_beats_used",
+    "delineation/beat_labels"
+   ]
+  },
+  "ecg_prefilter_diagnostic": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "ecg_wave_components_nsca": {
+   "args": [
+    1
+   ],
+   "kinds": {},
+   "kwargs": [
+    "r_peaks"
+   ]
+  },
+  "envelope_poly_peak": {
+   "args": [
+    1,
+    2
+   ],
+   "kinds": {},
+   "kwargs": [
+    "a",
+    "b"
+   ]
+  },
+  "epsilon_wave_detect": {
+   "args": [
+    2,
+    4
+   ],
+   "kinds": {},
+   "kwargs": [
+    "qrs_offset",
+    "st_end"
+   ]
+  },
+  "fusion_blue": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "fusion_blue_fit": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "fusion_blue_load": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "half_gaussian_bounds": {
+   "args": [
+    2,
+    3,
+    4
+   ],
+   "kinds": {},
+   "kwargs": [
+    "peak",
+    "a",
+    "b"
+   ]
+  },
+  "masked_lag_correlation": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "model_curve": {
+   "args": [
+    "2/onset",
+    "2/offset",
+    "2/c_left",
+    "2/c_right",
+    "4/0",
+    "4/1"
+   ],
+   "kinds": {},
+   "kwargs": [
+    "hg/onset",
+    "hg/offset",
+    "hg/c_left",
+    "hg/c_right",
+    "poly/0",
+    "poly/1"
+   ]
+  },
+  "p_wave_notches": {
+   "args": [
+    2,
+    3
+   ],
+   "kinds": {},
+   "kwargs": [
+    "p_onset",
+    "p_offset"
+   ]
+  },
+  "pace_spike_classify": {
+   "args": [
+    0,
+    1,
+    3
+   ],
+   "kinds": {},
+   "kwargs": [
+    "spikes",
+    "r_peaks",
+    "qrs_onsets"
+   ]
+  },
+  "pace_spike_detect": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "pace_spike_remove": {
+   "args": [
+    1,
+    4
+   ],
+   "kinds": {},
+   "kwargs": [
+    "spikes",
+    "extent"
+   ]
+  },
+  "pacing_analysis_12lead": {
+   "args": [
+    "2/r_peaks",
+    "2/avg_center",
+    "2/global_points/*",
+    "2/own_points/*",
+    "2/global_points_multilead/*",
+    "2/global_points_extremes/*",
+    "2/lead_points/*",
+    "2/beat_points/*",
+    "2/named_points/global/*",
+    "2/named_points/own/*",
+    "2/named_points/multilead/*",
+    "2/named_points/extremes/*",
+    "2/named_points/leads/*/*",
+    "2/named_points/beats/*/*",
+    "2/info/pace_spikes",
+    "2/info/pace_spike_ends",
+    "2/info/clusters/*/points/*",
+    "2/avg_beats_used",
+    "2/beat_labels"
+   ],
+   "kinds": {
+    "2/avg_beats_used": "position",
+    "2/beat_labels": "position",
+    "delineation/avg_beats_used": "position",
+    "delineation/beat_labels": "position"
+   },
+   "kwargs": [
+    "delineation/r_peaks",
+    "delineation/avg_center",
+    "delineation/global_points/*",
+    "delineation/own_points/*",
+    "delineation/global_points_multilead/*",
+    "delineation/global_points_extremes/*",
+    "delineation/lead_points/*",
+    "delineation/beat_points/*",
+    "delineation/named_points/global/*",
+    "delineation/named_points/own/*",
+    "delineation/named_points/multilead/*",
+    "delineation/named_points/extremes/*",
+    "delineation/named_points/leads/*/*",
+    "delineation/named_points/beats/*/*",
+    "delineation/info/pace_spikes",
+    "delineation/info/pace_spike_ends",
+    "delineation/info/clusters/*/points/*",
+    "delineation/avg_beats_used",
+    "delineation/beat_labels"
+   ]
+  },
+  "peak_det_gap_search": {
+   "args": [
+    2
+   ],
+   "kinds": {},
+   "kwargs": [
+    "peaks"
+   ]
+  },
+  "peak_det_refine_multilead": {
+   "args": [
+    2
+   ],
+   "kinds": {},
+   "kwargs": [
+    "peaks"
+   ]
+  },
+  "peak_det_reject_low_energy": {
+   "args": [
+    2
+   ],
+   "kinds": {},
+   "kwargs": [
+    "peaks"
+   ]
+  },
+  "precordial_transition": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "qrs_delta_wave": {
+   "args": [
+    2,
+    3
+   ],
+   "kinds": {},
+   "kwargs": [
+    "qrs_onset",
+    "qrs_offset"
+   ]
+  },
+  "qrs_wave_segments": {
+   "args": [
+    2,
+    3
+   ],
+   "kinds": {},
+   "kwargs": [
+    "qrs_onset",
+    "qrs_offset"
+   ]
+  },
+  "qrst_cancel_template": {
+   "args": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "kinds": {
+    "3": "position",
+    "labels": "position"
+   },
+   "kwargs": [
+    "positions",
+    "labels",
+    "qrs_onsets",
+    "qrs_offsets",
+    "t_offsets",
+    "next_p_onsets"
+   ]
+  },
+  "rhythm_analysis_12lead": {
+   "args": [
+    "0/r_peaks",
+    "0/avg_center",
+    "0/global_points/*",
+    "0/own_points/*",
+    "0/global_points_multilead/*",
+    "0/global_points_extremes/*",
+    "0/lead_points/*",
+    "0/beat_points/*",
+    "0/named_points/global/*",
+    "0/named_points/own/*",
+    "0/named_points/multilead/*",
+    "0/named_points/extremes/*",
+    "0/named_points/leads/*/*",
+    "0/named_points/beats/*/*",
+    "0/info/pace_spikes",
+    "0/info/pace_spike_ends",
+    "0/info/clusters/*/points/*",
+    "0/avg_beats_used",
+    "0/beat_labels",
+    "2/p_waves",
+    "2/events/onset",
+    "2/candidates/onset",
+    "2/beat_p/onset",
+    "2/beat_p/peak",
+    "2/march/grid",
+    "2/march/times",
+    "2/analysis/peaks",
+    "2/analysis/info/onset",
+    "2/analysis/info/offset",
+    "2/analysis/template_points",
+    "2/beat_p/beat",
+    "2/march/event",
+    "2/analysis/rows",
+    "3/qrs_onset",
+    "3/qrs_offset",
+    "3/premature_p_found"
+   ],
+   "kinds": {
+    "0/avg_beats_used": "position",
+    "0/beat_labels": "position",
+    "2/analysis/rows": "position",
+    "2/beat_p/beat": "position",
+    "2/march/event": "position",
+    "3/premature_p_found": "position",
+    "atrial/analysis/rows": "position",
+    "atrial/beat_p/beat": "position",
+    "atrial/march/event": "position",
+    "beats/premature_p_found": "position",
+    "delineation/avg_beats_used": "position",
+    "delineation/beat_labels": "position"
+   },
+   "kwargs": [
+    "delineation/r_peaks",
+    "delineation/avg_center",
+    "delineation/global_points/*",
+    "delineation/own_points/*",
+    "delineation/global_points_multilead/*",
+    "delineation/global_points_extremes/*",
+    "delineation/lead_points/*",
+    "delineation/beat_points/*",
+    "delineation/named_points/global/*",
+    "delineation/named_points/own/*",
+    "delineation/named_points/multilead/*",
+    "delineation/named_points/extremes/*",
+    "delineation/named_points/leads/*/*",
+    "delineation/named_points/beats/*/*",
+    "delineation/info/pace_spikes",
+    "delineation/info/pace_spike_ends",
+    "delineation/info/clusters/*/points/*",
+    "delineation/avg_beats_used",
+    "delineation/beat_labels",
+    "atrial/p_waves",
+    "atrial/events/onset",
+    "atrial/candidates/onset",
+    "atrial/beat_p/onset",
+    "atrial/beat_p/peak",
+    "atrial/march/grid",
+    "atrial/march/times",
+    "atrial/analysis/peaks",
+    "atrial/analysis/info/onset",
+    "atrial/analysis/info/offset",
+    "atrial/analysis/template_points",
+    "atrial/beat_p/beat",
+    "atrial/march/event",
+    "atrial/analysis/rows",
+    "beats/qrs_onset",
+    "beats/qrs_offset",
+    "beats/premature_p_found"
+   ]
+  },
+  "rs_interval": {
+   "args": [
+    "0/*/start",
+    "0/*/end",
+    "0/*/peak",
+    1
+   ],
+   "kinds": {},
+   "kwargs": [
+    "waves/*/start",
+    "waves/*/end",
+    "waves/*/peak",
+    "qrs_onset"
+   ]
+  },
+  "segment_line": {
+   "args": [
+    1,
+    2
+   ],
+   "kinds": {},
+   "kwargs": [
+    "a",
+    "b"
+   ]
+  },
+  "sqi_baseline_slope": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "sqi_beat_snr": {
+   "args": [
+    1
+   ],
+   "kinds": {},
+   "kwargs": [
+    "peaks"
+   ]
+  },
+  "sqi_ecg_12lead": {
+   "args": [
+    "2/r_peaks",
+    "2/avg_center",
+    "2/global_points/*",
+    "2/own_points/*",
+    "2/global_points_multilead/*",
+    "2/global_points_extremes/*",
+    "2/lead_points/*",
+    "2/beat_points/*",
+    "2/named_points/global/*",
+    "2/named_points/own/*",
+    "2/named_points/multilead/*",
+    "2/named_points/extremes/*",
+    "2/named_points/leads/*/*",
+    "2/named_points/beats/*/*",
+    "2/info/pace_spikes",
+    "2/info/pace_spike_ends",
+    "2/info/clusters/*/points/*",
+    "2/avg_beats_used",
+    "2/beat_labels",
+    "4/pace_spikes",
+    "4/spike_extent",
+    "4/spike_beat"
+   ],
+   "kinds": {
+    "2/avg_beats_used": "position",
+    "2/beat_labels": "position",
+    "4/spike_beat": "position",
+    "delineation/avg_beats_used": "position",
+    "delineation/beat_labels": "position",
+    "pacing/spike_beat": "position"
+   },
+   "kwargs": [
+    "delineation/r_peaks",
+    "delineation/avg_center",
+    "delineation/global_points/*",
+    "delineation/own_points/*",
+    "delineation/global_points_multilead/*",
+    "delineation/global_points_extremes/*",
+    "delineation/lead_points/*",
+    "delineation/beat_points/*",
+    "delineation/named_points/global/*",
+    "delineation/named_points/own/*",
+    "delineation/named_points/multilead/*",
+    "delineation/named_points/extremes/*",
+    "delineation/named_points/leads/*/*",
+    "delineation/named_points/beats/*/*",
+    "delineation/info/pace_spikes",
+    "delineation/info/pace_spike_ends",
+    "delineation/info/clusters/*/points/*",
+    "delineation/avg_beats_used",
+    "delineation/beat_labels",
+    "pacing/pace_spikes",
+    "pacing/spike_extent",
+    "pacing/spike_beat"
+   ]
+  },
+  "sqi_flat_segments": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "sqi_stroke_count": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "st_level_model": {
+   "args": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "kinds": {},
+   "kwargs": [
+    "qrs_onset",
+    "j",
+    "t_onset",
+    "p_offset"
+   ]
+  },
+  "st_segment_shape": {
+   "args": [
+    2,
+    4,
+    5
+   ],
+   "kinds": {},
+   "kwargs": [
+    "j_index",
+    "st_end",
+    "t_peak"
+   ]
+  },
+  "t_wave_alternans_index": {
+   "args": [
+    2,
+    3,
+    4
+   ],
+   "kinds": {},
+   "kwargs": [
+    "qrs_onsets",
+    "t_onsets",
+    "t_offsets"
+   ]
+  },
+  "t_wave_morphology": {
+   "args": [
+    2,
+    3,
+    4,
+    7
+   ],
+   "kinds": {},
+   "kwargs": [
+    "t_start",
+    "t_peak",
+    "t_offset",
+    "u_peak"
+   ]
+  },
+  "tangent_baseline_bound": {
+   "args": [
+    2,
+    3,
+    4,
+    8
+   ],
+   "kinds": {
+    "8": "line",
+    "line": "line"
+   },
+   "kwargs": [
+    "peak",
+    "a",
+    "b",
+    "line"
+   ]
+  },
+  "terminal_qrs_notch_slur": {
+   "args": [
+    2,
+    3
+   ],
+   "kinds": {},
+   "kwargs": [
+    "qrs_onset",
+    "qrs_offset"
+   ]
+  },
+  "vcg_construction": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "vcg_magnitude": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "vcg_max_vector": {
+   "args": [
+    1,
+    2
+   ],
+   "kinds": {},
+   "kwargs": [
+    "start",
+    "stop"
+   ]
+  },
+  "vcg_mean_spatial_velocity": {
+   "args": [
+    2,
+    3
+   ],
+   "kinds": {},
+   "kwargs": [
+    "start",
+    "stop"
+   ]
+  },
+  "vcg_mean_vector": {
+   "args": [
+    1,
+    2
+   ],
+   "kinds": {},
+   "kwargs": [
+    "start",
+    "stop"
+   ]
+  },
+  "vcg_plane_angle": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "vcg_rotation_index": {
+   "args": [
+    1,
+    2
+   ],
+   "kinds": {},
+   "kwargs": [
+    "start",
+    "stop"
+   ]
+  },
+  "vcg_spatial_velocity": {
+   "args": [],
+   "kinds": {},
+   "kwargs": []
+  },
+  "wave_notches": {
+   "args": [
+    2,
+    3
+   ],
+   "kinds": {},
+   "kwargs": [
+    "start",
+    "end"
+   ]
+  },
+  "wave_synchrony_index": {
+   "args": [
+    1,
+    3,
+    4,
+    5
+   ],
+   "kinds": {},
+   "kwargs": [
+    "positions",
+    "center",
+    "onset",
+    "offset"
+   ]
+  }
+ },
+ "outputs": {
+  "atrial_activity_12lead": {
+   "analysis/info/offset": "sample",
+   "analysis/info/onset": "sample",
+   "analysis/peaks": "sample",
+   "analysis/rows": "position",
+   "analysis/template_points": "sample",
+   "beat_p/beat": "position",
+   "beat_p/onset": "sample",
+   "beat_p/peak": "sample",
+   "candidates/onset": "sample",
+   "events/onset": "sample",
+   "march/event": "position",
+   "march/grid": "sample",
+   "march/times": "sample",
+   "p_waves": "sample"
+  },
+  "atrial_activity_spectrum": {},
+  "atrial_event_select": {
+   "2": "position"
+  },
+  "atrial_peak_detect": {
+   "0": "sample",
+   "1/offset": "sample",
+   "1/onset": "sample"
+  },
+  "atrial_rhythm_march": {
+   "event": "position",
+   "grid": "sample",
+   "times": "sample"
+  },
+  "av_conduction_pattern": {
+   "blocked_p": "position",
+   "drops/*/*": "position",
+   "p_of_beat": "position"
+  },
+  "avg_beat_multilead": {},
+  "avg_beat_trimmed_multilead": {},
+  "baseline_knot_lines": {},
+  "beat_class_rhythm": {},
+  "beat_classify_12lead": {
+   "premature_p_found": "position",
+   "qrs_offset": "sample",
+   "qrs_onset": "sample"
+  },
+  "beat_clustering_correlation": {
+   "0": "position"
+  },
+  "beat_select_similar": {},
+  "ecg_beat_points_template": {
+   "0/*/*": "sample"
+  },
+  "ecg_delineate_12lead": {
+   "avg_beats_used": "position",
+   "avg_center": "sample",
+   "beat_labels": "position",
+   "beat_points/*": "sample",
+   "global_points/*": "sample",
+   "global_points_extremes/*": "sample",
+   "global_points_multilead/*": "sample",
+   "info/clusters/*/points/*": "sample",
+   "info/pace_spike_ends": "sample",
+   "info/pace_spikes": "sample",
+   "lead_points/*": "sample",
+   "named_points/beats/*/*": "sample",
+   "named_points/extremes/*": "sample",
+   "named_points/global/*": "sample",
+   "named_points/leads/*/*": "sample",
+   "named_points/multilead/*": "sample",
+   "named_points/own/*": "sample",
+   "own_points/*": "sample",
+   "r_peaks": "sample"
+  },
+  "ecg_delineate_avg_beat": {
+   "curves/t_search_end": "sample",
+   "global/*": "sample",
+   "global_extremes/*": "sample",
+   "leads/*/*": "sample"
+  },
+  "ecg_delineate_fusion_bayes": {},
+  "ecg_delineate_fusion_bayes_fit": {},
+  "ecg_delineate_per_beat_median": {
+   "curves/t_search_end": "sample",
+   "global/*": "sample",
+   "global_extremes/*": "sample",
+   "leads/*/*": "sample"
+  },
+  "ecg_delineate_wavedet": {
+   "P": "sample",
+   "Poff": "sample",
+   "Pon": "sample",
+   "QRSoff": "sample",
+   "QRSon": "sample",
+   "R": "sample",
+   "T": "sample",
+   "Toff": "sample",
+   "Ton": "sample",
+   "Tprima": "sample",
+   "per_lead/*/P": "sample",
+   "per_lead/*/Poff": "sample",
+   "per_lead/*/Pon": "sample",
+   "per_lead/*/Pprima": "sample",
+   "per_lead/*/Q": "sample",
+   "per_lead/*/QRSoff": "sample",
+   "per_lead/*/QRSon": "sample",
+   "per_lead/*/R": "sample",
+   "per_lead/*/Rprima": "sample",
+   "per_lead/*/S": "sample",
+   "per_lead/*/T": "sample",
+   "per_lead/*/Toff": "sample",
+   "per_lead/*/Ton": "sample",
+   "per_lead/*/Tprima": "sample"
+  },
+  "ecg_features_12lead": {},
+  "ecg_frontal_axis": {},
+  "ecg_morphology_p_12lead": {},
+  "ecg_morphology_qrs_12lead": {
+   "waves/*/waves/*/end": "sample",
+   "waves/*/waves/*/peak": "sample",
+   "waves/*/waves/*/shape/notches/*/index": "sample",
+   "waves/*/waves/*/shape/notches/*/peaks/*": "sample",
+   "waves/*/waves/*/shape/peak": "sample",
+   "waves/*/waves/*/shape/plateau/end": "sample",
+   "waves/*/waves/*/shape/plateau/start": "sample",
+   "waves/*/waves/*/shape/slurs/*/index": "sample",
+   "waves/*/waves/*/start": "sample"
+  },
+  "ecg_morphology_st_t_12lead": {},
+  "ecg_prefilter_diagnostic": {},
+  "ecg_wave_components_nsca": {},
+  "envelope_poly_peak": {
+   "": "sample"
+  },
+  "epsilon_wave_detect": {
+   "index": "sample"
+  },
+  "fusion_blue": {},
+  "fusion_blue_fit": {},
+  "fusion_blue_load": {},
+  "half_gaussian_bounds": {
+   "c_left": "sample",
+   "c_right": "sample",
+   "offset": "sample",
+   "onset": "sample"
+  },
+  "masked_lag_correlation": {},
+  "model_curve": {},
+  "p_wave_notches": {
+   "parts/*/end": "sample",
+   "parts/*/notches/*/index": "sample",
+   "parts/*/notches/*/peaks/*": "sample",
+   "parts/*/peak": "sample",
+   "parts/*/start": "sample"
+  },
+  "pace_spike_classify": {
+   "1": "position"
+  },
+  "pace_spike_detect": {
+   "0": "sample",
+   "2": "sample"
+  },
+  "pace_spike_remove": {},
+  "pacing_analysis_12lead": {
+   "pace_spikes": "sample",
+   "spike_beat": "position",
+   "spike_extent": "sample"
+  },
+  "peak_det_gap_search": {
+   "0": "sample",
+   "1": "sample"
+  },
+  "peak_det_refine_multilead": {
+   "0": "sample"
+  },
+  "peak_det_reject_low_energy": {
+   "0": "sample",
+   "1": "sample"
+  },
+  "precordial_transition": {},
+  "qrs_delta_wave": {
+   "peak": "sample",
+   "start": "sample"
+  },
+  "qrs_wave_segments": {
+   "waves/*/end": "sample",
+   "waves/*/peak": "sample",
+   "waves/*/start": "sample"
+  },
+  "qrst_cancel_template": {
+   "2/*/0": "sample"
+  },
+  "rhythm_analysis_12lead": {
+   "av/blocked_p": "position",
+   "av/drops/*/*": "position",
+   "av/p_of_beat": "position"
+  },
+  "rs_interval": {},
+  "segment_line": {
+   "": "line"
+  },
+  "sqi_baseline_slope": {
+   "1": "sample"
+  },
+  "sqi_beat_snr": {},
+  "sqi_ecg_12lead": {},
+  "sqi_flat_segments": {
+   "1": "sample"
+  },
+  "sqi_stroke_count": {
+   "1": "sample"
+  },
+  "st_level_model": {},
+  "st_segment_shape": {},
+  "t_wave_alternans_index": {},
+  "t_wave_morphology": {},
+  "tangent_baseline_bound": {
+   "": "sample"
+  },
+  "terminal_qrs_notch_slur": {
+   "jo": "sample",
+   "jp": "sample"
+  },
+  "vcg_construction": {},
+  "vcg_magnitude": {},
+  "vcg_max_vector": {
+   "0": "sample"
+  },
+  "vcg_mean_spatial_velocity": {},
+  "vcg_mean_vector": {},
+  "vcg_plane_angle": {},
+  "vcg_rotation_index": {},
+  "vcg_spatial_velocity": {},
+  "wave_notches": {
+   "notches/*/index": "sample",
+   "notches/*/peaks/*": "sample",
+   "peak": "sample",
+   "plateau/end": "sample",
+   "plateau/start": "sample",
+   "slurs/*/index": "sample"
+  },
+  "wave_synchrony_index": {}
+ }
+}

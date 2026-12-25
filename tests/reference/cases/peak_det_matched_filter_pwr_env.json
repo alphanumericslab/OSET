@@ -1,0 +1,15 @@
+{
+  "function": "peak_det_matched_filter_pwr_env",
+  "domain": "ecg",
+  "cases": [
+    {"name": "causal_median", "args": [{"input": "ecg_1k"}, {"input": "fir_lp31"}, "median", 41, 5, 60, 1.2, 1000],
+     "outputs": [{"name": "rr_interval_corrected", "compare": "close"}, {"name": "rr_interval_differences", "compare": "exact"},
+                 {"name": "matched_peaks_indexes", "compare": "index"}, {"name": "smoothed_matched_output", "compare": "close"}]},
+    {"name": "noncausal_mean", "args": [{"input": "ecg_1k"}, {"input": "fir_lp31"}, "mean", 60, 4, 30, 1.2, 1000, "NON-CAUSAL"],
+     "outputs": [{"name": "rr_interval_corrected", "compare": "close"}, {"name": "rr_interval_differences", "compare": "exact"},
+                 {"name": "matched_peaks_indexes", "compare": "index"}, {"name": "smoothed_matched_output", "compare": "close"}]},
+    {"name": "fetal_trmean_wide_window", "args": [{"input": "ecg_mc_250", "row": 8}, {"value": [-0.2, 0.5, 1, 0.5, -0.2]}, "trmean", 8, 100, 10, 2.3, 250],
+     "outputs": [{"name": "rr_interval_corrected", "compare": "close"}, {"name": "rr_interval_differences", "compare": "exact"},
+                 {"name": "matched_peaks_indexes", "compare": "index"}, {"name": "smoothed_matched_output", "compare": "close"}]}
+  ]
+}

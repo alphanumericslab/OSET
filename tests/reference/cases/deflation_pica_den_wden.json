@@ -1,0 +1,43 @@
+{
+ "function": "deflation_pica_den_wden",
+ "domain": "bss",
+ "cases": [
+  {
+   "name": "maternal_ecg",
+   "args": [
+    {
+     "input": "fecg_5ch"
+    },
+    2,
+    1,
+    {
+     "input": "fecg_5ch_t0",
+     "as_index": true
+    },
+    {
+     "input": "fecg_5ch_t1",
+     "as_index": true
+    },
+    "rigrsure",
+    "s",
+    "mln",
+    4,
+    "coif5"
+   ],
+   "outputs": [
+    {
+     "name": "y",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-09
+    },
+    {
+     "name": "criterion",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

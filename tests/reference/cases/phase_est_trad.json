@@ -1,0 +1,72 @@
+{
+  "function": "phase_est_trad",
+  "domain": "eeg",
+  "cases": [
+    {
+      "name": "bands_1_12hz",
+      "args": [
+        {
+          "input": "eeg_bonn_z",
+          "row": 1
+        },
+        173.61,
+        4,
+        12,
+        []
+      ],
+      "outputs": [
+        {
+          "name": "phase",
+          "compare": "close",
+          "rtol": 1e-07,
+          "atol": 1e-08
+        },
+        {
+          "name": "inst_freq",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        {
+          "name": "amp",
+          "compare": "close",
+          "rtol": 1e-07,
+          "atol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "default_ws",
+      "args": [
+        {
+          "input": "eeg_bonn_z",
+          "row": 1
+        },
+        173.61,
+        [],
+        12,
+        []
+      ],
+      "outputs": [
+        {
+          "name": "phase",
+          "compare": "close",
+          "rtol": 1e-07,
+          "atol": 1e-08
+        },
+        {
+          "name": "inst_freq",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        {
+          "name": "amp",
+          "compare": "close",
+          "rtol": 1e-07,
+          "atol": 1e-08
+        }
+      ]
+    }
+  ]
+}

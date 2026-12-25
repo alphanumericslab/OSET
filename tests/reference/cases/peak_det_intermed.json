@@ -1,0 +1,179 @@
+{
+  "function": "peak_det_intermed",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "method0",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_peak_train"
+        },
+        120,
+        2,
+        1,
+        0
+      ],
+      "outputs": [
+        {
+          "name": "interpeaks",
+          "compare": "exact"
+        },
+        {
+          "name": "ref_to_out_lag",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "method1",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_peak_train"
+        },
+        120,
+        2,
+        1,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "interpeaks",
+          "compare": "exact"
+        },
+        {
+          "name": "ref_to_out_lag",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "method2_too_few_peaks",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_peak_train"
+        },
+        120,
+        2,
+        1,
+        2
+      ],
+      "outputs": [
+        {
+          "name": "interpeaks",
+          "compare": "exact"
+        },
+        {
+          "name": "ref_to_out_lag",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "default_flag",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_peak_train"
+        },
+        150,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "interpeaks",
+          "compare": "exact"
+        },
+        {
+          "name": "ref_to_out_lag",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "method2",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_peak_train"
+        },
+        120,
+        1,
+        1,
+        2
+      ],
+      "outputs": [
+        {
+          "name": "interpeaks",
+          "compare": "exact"
+        },
+        {
+          "name": "ref_to_out_lag",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "method0_too_few_peaks",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_peak_train"
+        },
+        120,
+        20,
+        1,
+        0
+      ],
+      "outputs": [
+        {
+          "name": "interpeaks",
+          "compare": "exact"
+        },
+        {
+          "name": "ref_to_out_lag",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "empty_flag_and_method",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_peak_train"
+        },
+        120,
+        2,
+        null,
+        null
+      ],
+      "outputs": [
+        {
+          "name": "interpeaks",
+          "compare": "exact"
+        },
+        {
+          "name": "ref_to_out_lag",
+          "compare": "exact"
+        }
+      ]
+    }
+  ]
+}

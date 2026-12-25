@@ -1,0 +1,129 @@
+% The conventions shared by every OSET function, in both languages.
+\chapter{Conventions}
+\label{chap:conventions}
+
+The functions of \oset{} follow the same conventions in MATLAB and in Python. This chapter
+gives them once; the help of each function gives the details that are its own.
+
+% ==========================================================================================
+\section{Units}
+\label{sec:units}
+
+The help of every function states the unit of every physical input and output: amplitudes (for
+example mV or \textmu V for an ECG), times and durations (s or ms), frequencies (Hz), heart rates
+(beats per minute), angles (degrees or radians). \oset{} never assumes a unit and never guesses
+one from the data: a function that needs a duration, a frequency or an amplitude scale takes it
+as an input, and there are no flags that rescale the inputs. When a function works in one unit
+(for example the 12-lead ECG functions, which take the ECG in \textmu V), the caller converts the
+data first. The examples of this manual state the unit of each quantity in a comment.
+
+The tuning values of a method (thresholds, window lengths, tolerances) are inputs with
+documented defaults, set by the caller, rather than numbers fixed inside the functions.
+
+% ==========================================================================================
+\section{The sampling frequency}
+\label{sec:fs}
+
+The sampling frequency \code{fs} is in Hz, and is a real number: it is never assumed to be an
+integer, and the functions that convert durations to numbers of samples round explicitly (for
+example \code{round(0.1 * fs)} samples for 100\,ms). Where a function needs the sampling
+frequency, \code{fs} is a required input: no default sampling frequency is assumed. Some
+functions take a normalized frequency instead (a cut-off frequency divided by \code{fs}, as in
+\code{lp\_filter\_zero\_phase(x, 0.5 / fs)}); their help says so.
+
+% ==========================================================================================
+\section{Data orientation and indexes}
+\label{sec:orientation}
+
+\paragraph{Multichannel data} are \textbf{channels $\times$ samples} in both languages: one row
+per channel (lead, electrode), one column per sample. A single-channel signal is a vector.
+
+\paragraph{Vectors} are accepted in any orientation (row or column in MATLAB, 1-D or a single
+row or column in Python), and a function returns its vectors in a consistent orientation, as
+stated in its help. A vector given where multichannel data are expected is one channel, whatever
+its orientation. Per-channel outputs (e.g.\ the \code{bias} and \code{gains} of
+\code{data\_scaling\_quantization}) are broadcast against the channels (rows) explicitly:
+\code{bias(:) + double(q) ./ gains(:)} in MATLAB, \code{bias[:, None] + q / gains[:, None]} in
+Python.
+
+\paragraph{Indexes} of samples (R peaks, fiducial points, onsets) are \textbf{1-based in MATLAB
+and 0-based in Python}: the same R peak is sample \code{k} in MATLAB and \code{k - 1} in Python.
+The parity tests compare them accordingly (\cref{sec:parity}).
+
+\paragraph{Missing values} are NaN (and, for optional arguments, \code{[]} in MATLAB and
+\code{None} in Python).
+
+% ==========================================================================================
+\section{Calling a function in MATLAB and in Python}
+\label{sec:calling}
+
+A function has the same name in both languages and, as far as each language allows, the same
+argument order and the same defaults; the differences are visible in the two signatures that this
+manual gives for every function:
+\begin{itemize}
+\item the positional arguments are the same, in the same order;
+\item the optional arguments of a MATLAB function (trailing positional arguments, name-value
+  pairs or a struct of options) are keyword arguments in Python, with the same names; an omitted
+  or empty (\code{[]}) MATLAB argument corresponds to \code{None} in Python, which selects the
+  default;
+\item a MATLAB function with several outputs returns a tuple in Python, in the same order; a
+  MATLAB struct is a Python \code{dict} (or an object with the same fields, as the help states);
+\item the classes of \oset{} (\code{html\_generator}) have the same methods in both languages.
+\end{itemize}
+The signatures of this manual are copied from the code: the MATLAB function line, and the
+Python \code{def}. Compare them before porting a call: a Python function may take some options as
+keyword-only arguments where MATLAB takes them positionally (for example \code{X0} and \code{P0} of
+\code{smoothness\_prior\_filter\_kalman}, after \code{hinf} in Python), and a method or option may
+be available in one language only (the language gaps, \file{docs/language\_gaps.csv}, list the
+functions available in one language only with the reason). The parity tests check the agreement
+for the inputs and options that their shared reference cases cover, and the match level of each
+function (\cref{sec:parity}) states how closely the numerical results agree; the changes of
+behaviour from version~4 and the retired functions are listed in the migration guide
+(\cref{chap:migration}).
+
+The Kalman filters and smoothers take the initial state \code{X0} and its covariance \code{P0}
+as inputs (a large \code{P0} is only a documented default), and warn when the user gives a zero
+process or observation noise covariance (\code{Q} or \code{R}); see \cref{sec:generic-kalman}.
+
+% ==========================================================================================
+\section{MATLAB and Python parity}
+\label{sec:parity}
+
+The two implementations are written to give the same results. The README of each toolbox folder
+gives, for each function, the level of agreement measured by the parity tests
+(\cref{chap:testing}):
+\begin{itemize}
+\item \textbf{exact}: the outputs are identical (or equal to the last bits of the floating-point
+  representation);
+\item \textbf{numerical} (with a bound, such as $\le 10^{-12}$): the outputs agree within the
+  stated relative error, the difference being due to the order of floating-point operations or
+  to the numerical libraries of each language;
+\item \textbf{partial (differs)}: the outputs differ in some respect, explained in the
+  function's help;
+\item \textbf{not compared}: no parity case compares the two outputs (for example functions
+  that draw figures); an empty match column means that no level is recorded yet for the
+  function.
+\end{itemize}
+Functions that draw random numbers are tested by replaying the random draws of MATLAB in Python;
+used on their own, the two languages draw different random numbers, so the results of a
+stochastic function agree in distribution, not sample by sample. Outputs defined up to a sign or
+a permutation (the eigenvectors of a decomposition, the sources of a blind source separation)
+are compared up to that sign or permutation.
+
+% ==========================================================================================
+\section{Deprecated names and version 4}
+\label{sec:deprecations}
+
+The MATLAB functions renamed in version 5 keep their old name, so that existing code keeps
+working: each old name (\code{PeakDetection}, \code{KFNotch}, \code{BPFilter}, \ldots) is a
+wrapper in \file{matlab/tools/deprecated/} that prints a deprecation warning and calls its
+replacement, with the argument conversions that the replacement needs (for example a transposed
+ECG, or arguments in a new order); the wrappers of functions without a replacement explain why.
+
+Python has no deprecated names: version 5 is the first official Python release of \oset{} (the
+earlier \code{oset} 0.1 package was an unannounced preview), so the Python package ships only the
+new names, with no aliases of renamed functions and no former import paths (for example, use
+\code{oset.generic.filters.lp\_filter\_zero\_phase} and \code{oset.generic.saturation\_tanh}).
+The full list of the old names and their replacements is \file{deprecations.csv}, at the root of
+the repository, and \cref{chap:migration}. New code uses the new names; \code{help} of an old
+name shows its replacement.

@@ -1,0 +1,40 @@
+{
+  "function": "mean_percentile",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "matrix",
+      "args": [
+        {
+          "input": "spiky_3x400"
+        },
+        5,
+        95
+      ],
+      "outputs": [
+        {
+          "name": "mean_values",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "transposed_columns",
+      "args": [
+        {
+          "input": "mat_6x3_a"
+        },
+        10,
+        90
+      ],
+      "outputs": [
+        {
+          "name": "mean_values",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    }
+  ]
+}

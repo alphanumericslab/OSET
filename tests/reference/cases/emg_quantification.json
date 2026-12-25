@@ -1,0 +1,16 @@
+{
+  "function": "emg_quantification",
+  "domain": "emg",
+  "cases": [
+    {"name": "nstdb_ma_trials", "args": [{"input": "emg_trials_ma"}, 360, {"index": [1500, 1800, 1650]}],
+     "outputs": [{"name": "emg_quant", "rtol": 1e-9}, {"name": "synch_emg2", "rtol": 1e-9},
+                 {"name": "ecg_estimate2_bl", "compare": "cell", "rtol": 1e-9}, {"name": "time_vec"}]},
+    {"name": "duration_1s", "args": [{"input": "emg_trials_ma"}, 360, {"index": [1000, 1200, 900]}, 1],
+     "outputs": [{"name": "emg_quant", "rtol": 1e-9}, {"name": "synch_emg2", "rtol": 1e-9},
+                 {"name": "ecg_estimate2_bl", "compare": "cell", "rtol": 1e-9}, {"name": "time_vec"}]},
+    {"name": "non_integer_fs", "args": [{"input": "emg_trials_ma"}, 360.3, {"index": [1500, 1800, 1650]}], "outputs": [{"name": "emg_quant", "rtol": 1e-09}, {"name": "synch_emg2", "rtol": 1e-09}, {"name": "ecg_estimate2_bl", "compare": "cell", "rtol": 1e-09}, {"name": "time_vec"}]},
+    {"name": "windows_in_seconds", "args": [{"input": "emg_trials_ma"}, 360, {"index": [1500, 1800, 1650]}, 2, [0.02, 0.05], 0.2],
+     "outputs": [{"name": "emg_quant", "rtol": 1e-9}, {"name": "synch_emg2", "rtol": 1e-9},
+                 {"name": "ecg_estimate2_bl", "compare": "cell", "rtol": 1e-9}, {"name": "time_vec"}]}
+  ]
+}

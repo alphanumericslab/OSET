@@ -1,0 +1,439 @@
+=== matlab/tools/ecg/beats/avg_beat_calculator_phase_domain.m
+avg_beat_calculator_phase_domain - Mean, median and SD of the ECG beats in the cardiac phase domain.
+
+  The samples of all beats are grouped into phase bins of equal width over
+  [-pi, pi) and averaged, which aligns beats of different lengths without
+  time warping.
+
+Syntax:
+  [ECGmean, ECGsd, meanPhase, ECGmedian, SamplesPerBin] = avg_beat_calculator_phase_domain(x, phase, bins, flag)
+
+Inputs:
+  x: ECG signal (vector).
+  phase: Cardiac phase of x (e.g. from phase_calculator).
+  bins: Number of phase bins.
+  flag: 1 aligns the baseline of the mean beat on zero (mean of its first
+      10% segment); 0 no baseline alignment.
+
+Outputs:
+  ECGmean: Mean ECG beat (1 x bins).
+  ECGsd: Standard deviation of the ECG beats (unbiased estimate).
+  meanPhase: Phase of each bin.
+  ECGmedian: Median ECG beat.
+  SamplesPerBin: Number of samples averaged in each phase bin.
+
+Revision History:
+  2008: First release
+  2021: Median beat calculation and SamplesPerBin added
+  2023: Renamed from deprecated version MeanECGExtraction
+
+Authors:
+  Reza Sameni, 2006-2023
+
+=== matlab/tools/ecg/modeling/findknots.m
+findknots - Knots of an ECG segment for spline or polynomial fitting.
+
+  Starting with the first and last samples as knots, the sample with the
+  maximum distance from the polyline through the current knots is added as
+  a new knot, until nknots knots are found.
+
+Syntax:
+  k = findknots(x, nknots)
+  k = findknots(x, nknots, dist)
+
+Inputs:
+  x: ECG segment (vector).
+  nknots: Number of knots.
+  dist (optional): Distance to the polyline, 'Euclidean' or 'Value'
+      (vertical distance).
+
+Outputs:
+  k: Knot positions (sample indexes).
+
+References:
+  D. Fattahi and R. Sameni, "Cramer-Rao lower bounds of model-based
+  electrocardiogram parameter estimation," IEEE Trans. Signal Process.
+  70:3181-3192, 2022.
+
+Revision History:
+  2021: First release
+  2022: Optional input nknots; unnecessary inputs (depth and threshold)
+      removed; adjacent knots (one sample apart) fixed; line slope formula
+      modified; value and Euclidean distances added.
+
+Authors:
+  Davood Fattahi, 2021-2022
+
+=== matlab/tools/ecg/modeling/gaus_grad.m
+gaus_grad - Gradient of a sum of Gaussian kernels with respect to their parameters.
+
+Syntax:
+  gr = gaus_grad(t, p)
+
+Inputs:
+  t: Time samples.
+  p: Kernel parameters [a1; b1; c1; a2; b2; c2; ...] (amplitudes, widths and
+      centers).
+
+Outputs:
+  gr: Gradient (length(t) x length(p)): derivative of the model at each
+      time sample with respect to each parameter.
+
+References:
+  D. Fattahi and R. Sameni, "Cramer-Rao lower bounds of model-based
+  electrocardiogram parameter estimation," IEEE Trans. Signal Process.
+  70:3181-3192, 2022.
+
+Revision History:
+  2021: First release
+  2026: Renamed from GausGrad (snake_case); GausGrad remains as a deprecated wrapper.
+
+Authors:
+  Davood Fattahi, 2021
+
+=== matlab/tools/ecg/modeling/gaus_val.m
+gaus_val - Values of a sum of Gaussian kernels.
+
+Syntax:
+  g = gaus_val(t, p)
+
+Inputs:
+  t: Time samples.
+  p: Kernel parameters [a1; b1; c1; a2; b2; c2; ...] (amplitudes, widths and
+      centers); a matrix evaluates one model per column.
+
+Outputs:
+  g: Model values at the time samples t.
+
+References:
+  D. Fattahi and R. Sameni, "Cramer-Rao lower bounds of model-based
+  electrocardiogram parameter estimation," IEEE Trans. Signal Process.
+  70:3181-3192, 2022.
+
+Revision History:
+  2021: First release
+  2026: Renamed from GausVal (snake_case); GausVal remains as a deprecated wrapper.
+
+Authors:
+  Davood Fattahi, 2021
+
+=== matlab/tools/ecg/delineation/private/qt_params_gaus_fit_engine.m
+qt_params_gaus_fit_engine - Shared implementation of qt_params_gaus_fit and qt_params_gaus_fit_cl.
+
+Syntax:
+  [gauss_params, rpeaks, soi, wave_params, qt_int] = qt_params_gaus_fit_engine(corrected_levels, ecg, fs, args)
+
+Inputs:
+  corrected_levels: true for qt_params_gaus_fit_cl (the Q and T segments are
+      referred to the isoelectric and ST levels before fitting, the Q-wave
+      initial point is searched within the record, and the wave boundaries
+      use the first kernel); false for qt_params_gaus_fit (raw segments,
+      wave offsets from the last kernel).
+  ecg, fs: ECG (channels x samples) and sampling frequency (Hz).
+  args: The optional inputs of the calling function (its varargin).
+
+Outputs:
+  gauss_params, rpeaks, soi, wave_params, qt_int: As in qt_params_gaus_fit.
+
+Revision History:
+  2026: Common engine of the two legacy implementations (qtParamsGausFit and
+      qtParamsGausFit_cl)
+
+Authors:
+  Davood Fattahi, 2021
+
+=== matlab/tools/ecg/peak_detection/peak_det_matched_filter_robust.m
+peak_det_matched_filter_robust - R-peak detector based on a matched filter, with iterative refinement.
+
+Syntax:
+  [peaks, r] = peak_det_matched_filter_robust(ref, fs, h, fmax)
+  [peaks, r] = peak_det_matched_filter_robust(ref, fs, h, fmax, itr)
+
+Inputs:
+  ref: ECG (vector).
+  fs: Sampling frequency (Hz).
+  h: Template waveform (e.g. a typical QRS complex).
+  fmax: Maximum expected heart rate (Hz).
+  itr (optional): Number of iterations of the peak detector applied to the
+      matched filter output. Default: 1.
+
+Outputs:
+  peaks: R-peak impulse train (ones at the R-peaks).
+  r: Matched filter output.
+
+Revision History:
+  2008: First release
+  2023: Renamed from deprecated version PeakDetection4()
+
+Authors:
+  Reza Sameni, 2006-2023
+
+=== matlab/tools/ecg/phase/ecg_phase_to_matrix.m
+ecg_phase_to_matrix - Binary matrix representation of the cardiac phase.
+
+  Each sample of the phase signal is assigned to one of N phase bins
+  (equal-width bins between the minimum and maximum phase), giving an N x T
+  binary image of the cardiac cycle.
+
+Syntax:
+  [I, end_of_beat_indexes] = ecg_phase_to_matrix(phase, N)
+
+Inputs:
+  phase: Cardiac phase (vector of length T, e.g. from phase_calculator).
+  N: Number of phase bins.
+
+Outputs:
+  I: N x T binary matrix with a single one per column (the phase bin of
+      each sample).
+  end_of_beat_indexes: Indexes of the last sample of each beat (phase
+      wrapping points).
+
+Revision History:
+  2021: First release
+  2026: Renamed from ECGPhaseToMatrix (snake_case); ECGPhaseToMatrix remains as a deprecated wrapper.
+
+Authors:
+  Reza Sameni, 2021
+
+=== matlab/tools/generic/filters/saturation_recovery.m
+saturation_recovery - Recover a saturated signal by iterative band-limited filtering.
+
+  The saturated samples are re-estimated iteratively by band-pass filtering
+  while the unsaturated samples are kept, which is a nonuniform sampling
+  recovery of a bandlimited signal with sparse saturations.
+
+Syntax:
+  y = saturation_recovery(x, th_bottom, th_top, n_itr, ff_low, ff_high)
+  y = saturation_recovery(x, th_bottom, th_top, n_itr, ff_low, ff_high, th_bottom_end, th_top_end, verbose)
+
+Inputs:
+  x: Input signal (vector).
+  th_bottom, th_top: Lower and upper saturation thresholds.
+  n_itr: Number of iterations.
+  ff_low: High-pass cut-off frequency, normalized by the sampling frequency
+      ([] for no high-pass filter).
+  ff_high: Low-pass cut-off frequency, normalized by the sampling frequency.
+  th_bottom_end, th_top_end (optional): Bounds of the recovered samples.
+      Defaults: th_bottom - 0.25*|th_bottom| and th_top + 0.25*|th_top|.
+  verbose (optional): Display the iterations. Default: false.
+
+Outputs:
+  y: Recovered signal.
+
+References:
+  [1] F. Marvasti, A unified approach to zero-crossings and nonuniform
+      sampling of single and multidimensional signals and systems,
+      Nonuniform, 1988.
+  [2] F. Marvasti (Ed.), Nonuniform sampling: theory and practice, Kluwer
+      Academic/Plenum Publishers, 2001.
+
+Revision History:
+  2024: First release
+
+Authors:
+  Reza Sameni, 2024
+
+=== matlab/tools/generic/filters/bp_filter_complex_equiripple.m
+bp_filter_complex_equiripple - Bandpass filtering with a complex equiripple FIR filter.
+
+Syntax:
+  y = bp_filter_complex_equiripple(x, fc, bw, factor)
+
+Inputs:
+  x: Input data (channels x samples).
+  fc: Center frequency, normalized by the sampling frequency.
+  bw: Bandwidth, normalized by the sampling frequency.
+  factor: Sharpness of the filter transition (0 < factor < 1).
+
+Outputs:
+  y: Filtered data (channels x samples).
+
+Revision History:
+  2014: First release
+  2023: Renamed from deprecated version BPFilter6()
+
+Authors:
+  Reza Sameni, 2014-2023
+
+=== matlab/tools/generic/filters/outlier_filter_median.m
+outlier_filter_median - Outlier replacement by a conditional median filter, followed by lowpass smoothing.
+
+  Samples deviating from the sliding-window median by more than a threshold
+  (and NaN samples) are replaced by the local median; remaining NaNs are
+  replaced by the global median. The result is then lowpass filtered with
+  zero phase.
+
+Syntax:
+  [data_out, data_out_smoothed] = outlier_filter_median(data_in, wlen, threshold, fc)
+
+Inputs:
+  data_in: Input data (vector); may contain outliers and NaNs.
+  wlen: Sliding window length (samples, odd; an even length is incremented
+      with a warning).
+  threshold: Absolute deviation from the local median above which a sample
+      is an outlier.
+  fc: Cut-off frequency of the lowpass filter, normalized by the sampling
+      frequency.
+
+Outputs:
+  data_out: Data with the outliers replaced by the local median.
+  data_out_smoothed: data_out after the lowpass filter.
+
+Example:
+  [data_out, data_out_smoothed] = outlier_filter_median([1, 2, 100, 4, 5, NaN, 7, 8, 200], 3, 20, 0.2);
+
+Revision History:
+  2024: First release
+
+Authors:
+  Reza Sameni, 2024
+
+=== matlab/tools/generic/linear_algebra/generalized_svd.m
+generalized_svd - Generalized singular value decomposition with row and column metrics.
+
+Syntax:
+  [U, S, V] = generalized_svd(A, X, Y)
+
+Inputs:
+  A: Rectangular matrix (m x n).
+  X: Positive definite matrix (m x m), row-wise constraint (metric) on A.
+  Y: Positive definite matrix (n x n), column-wise constraint (metric) on A.
+
+Outputs:
+  U, S, V: Factors with A = U*S*V', U'*X*U = I_m and V'*Y*V = I_n.
+
+References:
+  H. Abdi, "Singular value decomposition (SVD) and generalized singular
+  value decomposition," Encyclopedia of Measurement and Statistics,
+  pp. 907-912, 2007.
+
+Revision History:
+  2019: First release
+  2023: Renamed from deprecated version GeneralizedSVD()
+
+Authors:
+  Reza Sameni, 2019-2023
+
+=== matlab/tools/generic/resampling/linear_warp.m
+linear_warp - Linear time warping of vectors and matrices to arbitrary lengths.
+
+  Vectors are resampled by linear interpolation and matrices by bilinear
+  interpolation.
+
+Syntax:
+  y = linear_warp(x, L)
+
+Inputs:
+  x: Input vector or matrix.
+  L: Output length (vector input), or output size [rows, columns] (matrix
+      input).
+
+Outputs:
+  y: Time-warped vector or matrix.
+
+Revision History:
+  2022: First release
+  2023: Renamed from deprecated version LinearWarp()
+
+Authors:
+  Reza Sameni, 2022-2023
+
+=== matlab/tools/generic/statistics/mean_percentile.m
+mean_percentile - Column-wise mean of the data within a percentile range (trimmed mean).
+
+Syntax:
+  mean_values = mean_percentile(data, lower_percentile, upper_percentile)
+
+Inputs:
+  data: Data matrix (one dataset per column).
+  lower_percentile, upper_percentile: Percentile range, e.g. 2.5 and 97.5.
+
+Outputs:
+  mean_values: Row vector of the column means of the samples within the
+      percentile range.
+
+Revision History:
+  2024: First release
+
+Authors:
+  Reza Sameni, 2024
+
+=== matlab/tools/io/load_mat_v4.m
+load_mat_v4 - Read the first matrix of a MATLAB level 4 MAT-file without load().
+
+Syntax:
+  [data, name, T] = load_mat_v4(filename)
+
+Inputs:
+  filename: Name of the MAT-file (level 4 format).
+
+Outputs:
+  data: Matrix stored in the file.
+  name: Name of the matrix.
+  T: Matrix type code of the header (0: full numeric, 1: text, 2: sparse).
+
+Example:
+  [data, name] = load_mat_v4('ecg_0001.mat');
+
+References:
+  Level 4 MAT-file matrix header format, MATLAB MAT-File Format, pp. 1-25
+  to 1-28: https://www.mathworks.com/help/pdf_doc/matlab/matfile_format.pdf
+
+Revision History:
+  2023: First release
+  2026: Fixed misaligned data read (the name's null terminator was not skipped)
+
+Authors:
+  Reza Sameni, 2023
+
+=== matlab/tools/io/read_samp.m
+read_samp - Read the signals of a WFDB record without the WFDB library.
+
+  The header (.hea) is parsed and the signal file it names (e.g. record.dat,
+  or the record.mat files of the PhysioNet challenges, format 16+24) is read
+  and converted to physical units with the header gains and baselines.
+
+Syntax:
+  [data, fs] = read_samp(record)
+
+Inputs:
+  record: Record name (path without extension; the .hea file must be next
+      to the signal file).
+
+Outputs:
+  data: Signals in physical units (channels x samples).
+  fs: Sampling frequency (Hz).
+
+Example:
+  [data, fs] = read_samp('100');   % reads 100.hea and 100.dat
+
+References:
+  WFDB signal file formats: https://physionet.org/physiotools/wag/signal-5.htm
+
+Revision History:
+  2025: First release (Qiao Li)
+  2025: Sampling frequency output added (Reza Sameni)
+  2026: WFDB default baseline (ADC zero) and gain (200) when missing; reads
+      the signal file named in the header, with the byte offset of the
+      format field
+
+Authors:
+  Qiao Li and Reza Sameni, 2025
+
+=== matlab/tools/io/wfdb_desc.m
+wfdb_desc - Read and parse a WFDB header (.hea) into a structure array.
+
+Syntax:
+  sigInfo = wfdb_desc(headname)
+
+Inputs:
+  headname: Record name or header file name.
+
+Outputs:
+  sigInfo: Structure array with one element per channel, with the fields
+      RecordName, channels, SamplingFrequency, LengthSamples, time, date,
+      StartTime, File, Format, Gains, AdcResolution, AdcZero, InitialValue,
+      CheckSum, BlockSize, Description, Gain, Baseline and Units.
+
+Authors:
+  Reza Sameni

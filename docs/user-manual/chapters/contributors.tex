@@ -1,0 +1,75 @@
+% The contributors of OSET (CONTRIBUTORS.md) and how to cite OSET.
+\chapter{Contributors and citing}
+\label{chap:contributors}
+
+% ==========================================================================================
+\section{Contributors}
+\label{sec:contributors}
+
+The history of \oset{} and its acknowledgements by its creator and maintainer, Reza Sameni, are in the
+Preface. The contributors list counts the significant algorithmic
+contributions to \oset{} (\cref{tab:contributors}); the other people who contributed to \oset{} and its
+earlier versions are acknowledged below. Both lists, with the parts found for each contributor in the
+\code{Authors} lines of the code, are in \file{CONTRIBUTORS.md}, generated from the help of the
+functions by \file{devtools/contributors.py}.
+
+\begin{table}[htbp]
+\centering
+\caption{Contributors of \oset{} (from \file{CONTRIBUTORS.md})}
+\label{tab:contributors}
+\begin{tabularx}{\linewidth}{@{}P{4.4cm}L@{}}
+\toprule
+\tabhead Contributor & \tabhead Contribution \\
+\midrule
+Gari D.~Clifford & Long-standing collaborator; co-author of the methods behind the ECG dynamical model, the model-based ECG filtering, the artificial vector model and the signal quality indices \\
+Davood Fattahi & Gaussian fitting and sum-of-Gaussians delineation \\
+Fahimeh Jamshidian Tehrani & The channel-ranking SQIs and the two-stage matched filter \\
+Sajjad Karimi & LSIM delineation and the chmm-lsim functions \\
+Seyedeh Somayyeh Mousavi & ECG features \\
+Esmaeil Seraj & The phase toolbox and the ERP\_Connectivity\_EMG\_Analysis toolbox \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Funding.} The \oset{} project was supported by the American Heart Association Innovative Project
+Award 23IPA1054351 (\href{https://doi.org/10.58275/AHA.23IPA1054351.pc.gr.171988}{doi:10.58275/AHA.23IPA1054351.pc.gr.171988})
+and Innovative Project Bridge Award 26BIPA1622629
+(\href{https://doi.org/10.58275/AHA.26BIPA1622629.pc.gr.243704}{doi:10.58275/AHA.26BIPA1622629.pc.gr.243704}).
+
+\paragraph{Acknowledgements.} We thank the following people for their contributions to \oset{} and its
+earlier versions:
+\begin{itemize}
+\item Giulia Baldazzi
+\item Mircea Dumitru
+\item Amulya Jain
+\item Karthiga Mahalingam
+\item David Williams
+\end{itemize}
+
+The third-party tools of \file{third\_party/} are by their own authors (\cref{chap:third-party}):
+J.~P.~Mart\'inez, R.~Almeida, S.~Olmos, A.~P.~Rocha, P.~Laguna, M.~Llamedo Soria and A.~Demski
+(wavedet, ecg-kit), J.-F.~Cardoso (JADE), G.~Tcheslavski (the BDF reader), and the authors of
+FastICA, MILCA and SNICA, and SOBI.
+
+% ==========================================================================================
+\section{Citing OSET}
+\label{sec:cite}
+
+Work that uses \oset{} cites it as:
+\begin{quote}
+R.~Sameni, \emph{OSET: The Open-Source Electrophysiological Toolbox}, 2006--2026.
+\url{https://github.com/alphanumericslab/OSET}
+\end{quote}
+(\cite{sameni2026oset}), and cites the publications of the methods it uses, given in the help of
+each function and, for the main functions, in this manual. Work that uses the sample records
+cites their sources, given in their descriptions (\cref{chap:datasets}); work that uses wavedet,
+JADE or the BDF reader cites their authors (\cref{chap:third-party}).
+
+% ==========================================================================================
+\section{Contact}
+\label{sec:contact}
+
+Reza Sameni, Department of Biomedical Informatics, Emory University; The Alphanumerics Lab,
+\url{https://sameni.org}. The \oset{} web site is \url{https://sameni.org/OSET/}; questions,
+bug reports and contributions go through the issues and pull requests of the repository. The
+code of conduct of the project is \file{CODE\_OF\_CONDUCT.md}.

@@ -1,0 +1,38 @@
+{
+ "function": "peak_det_top_local_maxima",
+ "domain": "ecg",
+ "cases": [
+  {
+   "name": "five_largest",
+   "args": [
+    {
+     "input": "ecg_1k_hp"
+    },
+    300,
+    5
+   ],
+   "outputs": [
+    {
+     "name": "peaks",
+     "compare": "exact"
+    }
+   ]
+  },
+  {
+   "name": "more_than_available",
+   "args": [
+    {
+     "input": "randn_1x1000"
+    },
+    100,
+    50
+   ],
+   "outputs": [
+    {
+     "name": "peaks",
+     "compare": "exact"
+    }
+   ]
+  }
+ ]
+}

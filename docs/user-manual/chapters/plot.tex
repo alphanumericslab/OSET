@@ -1,0 +1,262 @@
+% The plotting and reports chapter of the OSET user's manual: matlab/tools/plot and
+% python/src/oset/plot (oset.plot). Signatures checked by check_manual.py.
+\chapter{Plotting and reports}
+\label{chap:plot}
+
+The domain \code{plot} draws multichannel signals and multilead ECGs for visual inspection,
+and writes simple HTML reports. The MATLAB functions are in \file{matlab/tools/plot/} and use
+MATLAB figures; the Python functions are in \code{oset.plot} (\file{python/src/oset/plot/}) and
+use Matplotlib. The figures of the two languages show the same content. The drawings are not compared
+between the languages; the outputs of \code{ecg\_strip\_viewer\_waterfall} agree to a relative
+error of $10^{-8}$ (\cref{sec:parity}), and the folder READMEs give the match level of each
+function.
+
+\begin{table}[htbp]
+\centering
+\caption{The plotting and report functions (\code{plot})}
+\label{tab:plot-functions}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\code{plot\_multichannel\_data} & Plots multichannel signals, one channel per panel, several
+  panels per figure \\
+\code{ecg\_strip\_viewer\_multichannel} & Multilead ECG overview with the heart rate and the
+  average beats of a reference lead \cite{leski2002robust} \\
+\code{ecg\_strip\_viewer\_standard\_grid} & Plots a multilead ECG on a standard ECG paper
+  grid and prints it to PDF \\
+\code{ecg\_strip\_viewer\_waterfall} & ECG preprocessing chain with a one-page overview:
+  leads and baselines, best lead, heart rate, average beat and beat waterfall \\
+\code{html\_generator} & Minimal HTML report writer (title, header and tables), a class \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==========================================================================================
+\section{Multichannel signals}
+\label{sec:plot-multichannel}
+
+\apientry{plot\_multichannel\_data}{Plot multichannel signals in panels}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+plot_multichannel_data(data, L, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+plot_multichannel_data(data, L, color, fs, title=None, time_window=None)
+\end{lstlisting}
+Plots each channel of a multichannel recording (a multilead ECG, an EEG, the outputs of a
+source separation) in its own panel, stacked vertically, \code{L} panels per figure; a new
+figure is opened every \code{L} channels. The panels share the time axis; each figure is
+14\,in wide and 1.3\,in tall per panel (plus 1\,in for the title and the time label). The
+MATLAB call is \code{plot\_multichannel\_data(data, L, color, fs, title, time\_window)}, with
+\code{title} and \code{time\_window} optional.
+\begin{params}
+\item[data] Channels $\times$ samples (a matrix with more rows than columns is transposed);
+  any amplitude unit, plotted as given (the y-axes carry no unit).
+\item[L] Number of panels per figure.
+\item[color] Line colour or style (\code{'b'}, \code{'k'}, \code{'r--'}, \ldots); empty for the
+  default \code{'b'}.
+\item[fs] Sampling frequency (Hz; required): the time axis is in seconds. There is no default
+  (\code{fs = 1} gives a time axis in samples).
+\item[title] Title of each figure (default: none).
+\item[time\_window] $[t_1, t_2]$ (s, $t_1 < t_2$): only the samples with $t_1 \le t \le t_2$
+  are plotted, $t = 0$ at the first sample (default: the whole record).
+\end{params}
+\returns{Nothing in MATLAB ($\lceil$channels$/L\rceil$ new figures); in Python, the list of the
+new \code{matplotlib.figure.Figure} objects.}
+
+% ==========================================================================================
+\section{ECG strip viewers}
+\label{sec:plot-ecg-viewers}
+
+The three ECG viewers give a quick visual check of a multilead ECG: signal quality, rhythm,
+beat morphology and the reliability of the R-peak detection. They detect the R peaks with
+\code{peak\_det\_likelihood} (\cref{sec:ecg-peaks}), with its default parameters, and average
+the beats with \code{event\_stacker} and \code{robust\_weighted\_average}
+(\cref{sec:generic-events}). In MATLAB they need the Signal Processing and Wavelet
+Toolboxes, through \code{peak\_det\_likelihood}.
+
+\apientry{ecg\_strip\_viewer\_multichannel}{Multilead ECG overview}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+ecg_strip_viewer_multichannel(data, fs, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_strip_viewer_multichannel(data, fs, ch_names=None, ref_ch=0, t1_small=0.0, t2_small=3.0, t1_long=0.0, t2_long=10.0, title='')
+\end{lstlisting}
+Plots, in one landscape figure, a short window of every lead in a grid (1 $\times$ 3 for 3
+leads, 3 $\times$ 4 for 12, 3 $\times$ 5 for 15) and, for a reference lead, the beat-to-beat
+heart rate ($60 f_s/\mathrm{RR}$, in beats per minute), a long strip with the detected R peaks,
+and the ensemble of all beats (windows of 1.05 times the median RR interval) with their robust
+mean and median. The MATLAB optional inputs are positional:
+\code{ecg\_strip\_viewer\_multichannel(data, fs, ch\_names, ref\_ch, t1\_small, t2\_small, t1\_long, t2\_long, Title)}.
+\begin{params}
+\item[data] Multilead ECG, leads $\times$ samples; any amplitude unit.
+\item[fs] Sampling frequency (Hz).
+\item[ch\_names] Lead names, one per row (default: the lead numbers).
+\item[ref\_ch] Row of the reference lead: 1-based in MATLAB (default 1), 0-based in Python
+  (default 0).
+\item[t1\_small, t2\_small] Time span of the short strips (s; default 0 to 3\,s).
+\item[t1\_long, t2\_long] Time span of the long strip and of the heart rate (s; default 0 to
+  10\,s).
+\end{params}
+\references{\cite{leski2002robust}}
+
+\apientry{ecg\_strip\_viewer\_standard\_grid}{Multilead ECG on ECG paper}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+ecg_strip_viewer_standard_grid(data, fs, ch_names, ref_ch, t1_small, t2_small, Title, pdf_path)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_strip_viewer_standard_grid(data, fs, ch_names, ref_ch, t1_small, t2_small, title='', pdf_path='LandscapePage.pdf')
+\end{lstlisting}
+Draws the leads as on a printed ECG: a grid of 0.2\,s $\times$ 0.5\,mV major squares (5\,mm
+squares at the standard 25\,mm/s and 10\,mm/mV), the short strips of all leads in rows and
+columns (4\,mV apart), a rhythm strip of the reference lead over the whole record with its R
+peaks, and a 1\,mV, 0.2\,s calibration pulse; the figure is printed to a landscape PDF file.
+\begin{params}
+\item[data] Multilead ECG, leads $\times$ samples, in mV (the grid assumes mV).
+\item[ch\_names, ref\_ch] Lead names and the row of the rhythm strip (1-based in MATLAB,
+  0-based in Python).
+\item[t1\_small, t2\_small] Time span of the short strips (s), within the record.
+\item[pdf\_path] Output PDF file; default \file{LandscapePage.pdf} in the current folder.
+  \code{[]} or \code{''} (MATLAB), \code{None} (Python) skips the PDF.
+\end{params}
+
+\apientry{ecg\_strip\_viewer\_waterfall}{ECG preprocessing chain and one-page overview}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[x_denoised, baseline_reference, x_mains_cancelled, results] = ecg_strip_viewer_waterfall(x_raw, fs, f_mains, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_strip_viewer_waterfall(x_raw, fs, f_mains, ttl='', params=None)
+\end{lstlisting}
+Runs a configurable preprocessing chain on a single or multilead ECG and summarizes the result
+in one figure. The chain is: an optional lead III built from leads I and II (two-lead input);
+the baseline wander (\code{baseline\_filter}; by default three moving medians averaged, then a
+moving average); the mains interference at \code{f\_mains} and optionally at twice it (bypass,
+a zero-phase IIR notch, or the Kalman notch smoothers \code{notch\_filter\_kalman} and
+\code{notch\_filter\_kalman\_adaptive}, \cref{sec:generic-kalman}); a common-mode correction,
+optionally by JADE source separation \cite{cardoso1993blind}; a denoising step (bypass, Tikhonov smoothing,
+segment-wise smoothness priors, wavelet shrinkage or a Gaussian-process filter); and the
+beats: the R peaks of every lead, the beat SNR of each lead (dB), and the average beats of the
+lead of highest SNR, in time or in the cardiac phase domain. The figure shows every lead with
+its baseline, the denoised best lead with its R peaks, the heart rate (beats per minute), the
+average beats and a 3-D waterfall of the beats. In MATLAB the optional inputs are
+\code{ttl} and \code{params} (\code{ecg\_strip\_viewer\_waterfall(x\_raw, fs, f\_mains, ttl, params)}).
+\begin{params}
+\item[x\_raw] ECG, leads $\times$ samples, in mV (the amplitude defaults assume mV).
+\item[fs] Sampling frequency (Hz).
+\item[f\_mains] Mains frequency (Hz), for example 50 or 60; unused with the mains notch
+  method \code{'BYPASS'}.
+\item[ttl] Figure title and prefix of the output file names (default: none).
+\item[params] Struct (MATLAB) or dict (Python) of options; missing fields take the defaults
+  given in the help (\code{help ecg\_strip\_viewer\_waterfall}), for example
+  \code{build\_lead\_III}, \code{correct\_lead\_I\_polarity}, \code{denoising\_method},
+  \code{beat\_avg\_method} (\code{'TIME'} or \code{'PHASE'}), \code{plot\_results}.
+\end{params}
+\returns{The denoised ECG, the baseline, the ECG after the mains notch (leads $\times$
+samples, mV) and \code{results}, a struct or dict of the intermediate results (among them
+\code{snr}, the beat SNR of each lead, in dB). The Python function always returns the four
+values.}
+
+% ==========================================================================================
+\section{HTML reports}
+\label{sec:plot-html}
+
+\apientry{html\_generator}{Minimal HTML report writer}
+\code{html\_generator} is a class in both languages (a handle class in MATLAB). Its
+constructor \code{html\_generator(fpath, fname, title, header)} creates the file
+\code{fname} in the folder \code{fpath} (an existing file is overwritten) and writes the
+document head, with the title \code{title} and the page header \code{header}. Its methods:
+\code{add\_table(caption)} starts a table; \code{add\_table\_row(row, style, lastrow)} adds a
+row, where \code{style} gives \code{'H'} (header cell) or \code{'D'} (data cell) for each
+element and \code{lastrow} closes the table; \code{close()} completes the HTML document and
+closes the file (further calls do nothing; adding to a closed report is an error). In Python
+it is also a context manager. The text is written as given, so the cells may contain HTML
+markup.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+report = html_generator(tempdir, 'report.html', 'Results', 'QT analysis');
+report.add_table('QT intervals');
+report.add_table_row({'Lead', 'QT (ms)'}, {'H', 'H'}, false);
+report.add_table_row({'II', '402'}, {'D', 'D'}, true);
+report.close();
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+import tempfile
+from oset.plot import html_generator
+
+with html_generator(tempfile.gettempdir(), "report.html", "Results", "QT analysis") as report:
+    report.add_table("QT intervals")
+    report.add_table_row(["Lead", "QT (ms)"], ["H", "H"], False)
+    report.add_table_row(["II", "402"], ["D", "D"], True)
+\end{lstlisting}
+
+% ==========================================================================================
+\section{Example: the multilead ECG viewers}
+\label{sec:plot-example}
+
+From \file{matlab/examples/ecg/example\_multi\_lead\_ecg\_viewers.m} and
+\file{python/examples/ecg/example\_multi\_lead\_ecg\_viewers.py}: the first 25\,s of the 15-lead
+sample record \code{ecg\_0008} (1000\,Hz, converted to mV from its ADC samples) are filtered
+between 0.25\,Hz and 80\,Hz and shown with the three viewers and
+\code{plot\_multichannel\_data}. The reference lead is the first row (index 1 in MATLAB, 0 in
+Python).
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('ecg_0008.mat');
+fs = rec.fs;                                                  % Hz
+data = (double(rec.data) - rec.adc_zero') ./ rec.adc_gain';   % mV
+ch_names = strsplit(rec.channel_names, ',');
+data = data(:, 1 : round(25.0*fs));                           % the first 25 s
+data = data - lp_filter_zero_phase(data, 0.25/fs);            % 0.25 Hz highpass
+data = lp_filter_zero_phase(data, 80.0/fs);                   % 80 Hz lowpass
+
+ecg_strip_viewer_multichannel(data(1 : 12, :), fs, ch_names, 1, 0.0, 2.5, 0.0, 12.0, 'Sample Record');
+ecg_strip_viewer_standard_grid(data(1 : 12, 1 : round(12.0*fs)), fs, ch_names, 1, 0.0, 2.5, 'Sample Record', '');
+
+f_mains = 50.0;                                               % Hz
+params = struct('build_lead_III', 1, 'correct_lead_I_polarity', 1, 'denoising_method', 'WAVELET', ...
+    'beat_avg_method', 'PHASE');
+[x_denoised, ~, ~, results] = ecg_strip_viewer_waterfall(data(1 : 2, :), fs, f_mains, 'Leads I and II', params);
+snr_leads = results.snr;                                      % beat SNR of leads I, II and III (dB)
+plot_multichannel_data(data, 4, 'b', fs, 'Sample Record');
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+from oset_examples import load_sample
+from oset.generic.filters import lp_filter_zero_phase
+from oset.generic.quantization import mround
+from oset.plot import (ecg_strip_viewer_multichannel, ecg_strip_viewer_standard_grid,
+                       ecg_strip_viewer_waterfall, plot_multichannel_data)
+
+rec = load_sample("ecg_0008")
+fs = rec["fs"]                                                # Hz
+data = (rec["data"] - rec["adc_zero"].T) / rec["adc_gain"].T  # mV
+ch_names = rec["channel_names"]
+data = data[:, :int(mround(25.0 * fs))]
+data = data - lp_filter_zero_phase(data, 0.25 / fs)
+data = lp_filter_zero_phase(data, 80.0 / fs)
+
+ecg_strip_viewer_multichannel(data[:12], fs, ch_names, 0, 0.0, 2.5, 0.0, 12.0, "Sample Record")
+ecg_strip_viewer_standard_grid(data[:12, :int(mround(12.0 * fs))], fs, ch_names, 0, 0.0, 2.5,
+                               "Sample Record", pdf_path=None)
+
+f_mains = 50.0                                                # Hz
+params = {"build_lead_III": 1, "correct_lead_I_polarity": 1, "denoising_method": "WAVELET",
+          "beat_avg_method": "PHASE"}
+x_denoised, _, _, results = ecg_strip_viewer_waterfall(data[:2], fs, f_mains, "Leads I and II", params)
+snr_leads = results["snr"]                                    # beat SNR of leads I, II and III (dB)
+plot_multichannel_data(data, 4, "b", fs, "Sample Record")
+\end{lstlisting}
+
+\code{mround} rounds halves away from zero, as MATLAB's \code{round}
+(\cref{sec:generic-quantization}), so that both languages cut the same number of samples.

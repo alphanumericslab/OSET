@@ -1,0 +1,58 @@
+{
+ "function": "peak_det_two_stage_matched_filter",
+ "domain": "ecg",
+ "cases": [
+  {
+   "name": "wide_narrow",
+   "args": [
+    {
+     "input": "ecg_1k_hp"
+    },
+    {
+     "input": "ecg_1k_hp",
+     "slice": [
+      1740,
+      1820
+     ]
+    },
+    {
+     "input": "ecg_1k_hp",
+     "slice": [
+      1770,
+      1790
+     ]
+    },
+    "median",
+    30,
+    10,
+    5,
+    50,
+    1.2,
+    1000,
+    0
+   ],
+   "outputs": [
+    {
+     "name": "peak_indexes",
+     "compare": "index"
+    },
+    {
+     "name": "rr_corrected",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "peak_indexes_corrected",
+     "compare": "index"
+    },
+    {
+     "name": "rr_corrected_rule",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

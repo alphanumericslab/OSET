@@ -1,0 +1,81 @@
+{
+  "function": "sqi_level_crossing",
+  "domain": "sqi",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "spiky_3x400"
+        },
+        {
+          "value": [
+            -1,
+            -0.5,
+            -2
+          ]
+        },
+        {
+          "value": [
+            1,
+            0.5,
+            2
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "descend",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "value": [
+            -50,
+            -50,
+            -50,
+            -50,
+            -50,
+            -50,
+            -50,
+            -50
+          ]
+        },
+        {
+          "value": [
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50
+          ]
+        },
+        "descend"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    }
+  ]
+}

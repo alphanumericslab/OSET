@@ -1,0 +1,13 @@
+eeg_read_bdf (Gleb Tcheslavski) - licence notice
+
+The original file eeg_read_bdf.m (matlab/tools/emg/eeg_read_bdf.m of the legacy OSET v4 repository, branch v4-archived, as
+distributed with the ERP_Connectivity_EMG_Analysis toolbox of Esmaeil Seraj and Karthiga Mahalingam) carries
+one licence statement, quoted verbatim (without the author's e-mail address that follows it):
+
+    % Copyleft by Gleb Tcheslavski
+
+No licence text came with it. "Copyleft" states that the author lets the code be copied, changed and
+redistributed on the condition that the derived versions stay under the same terms. The OSET versions in
+this folder (MATLAB: matlab/+oset_eeg_read_bdf/eeg_read_bdf.m; Python: python/src/oset_eeg_read_bdf/,
+the package oset-eeg-read-bdf) are derived from it and are kept under the same terms, not under the OSET
+licence. The changes made in OSET are listed in the Revision History of each file.

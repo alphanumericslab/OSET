@@ -1,0 +1,43 @@
+{
+ "function": "hr_smoother",
+ "domain": "ecg",
+ "cases": [
+  {
+   "name": "outliers",
+   "args": [
+    {
+     "input": "hr_series"
+    },
+    20,
+    2
+   ],
+   "outputs": [
+    {
+     "name": "y",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "reference_level",
+   "args": [
+    {
+     "input": "hr_series"
+    },
+    15,
+    3,
+    75
+   ],
+   "outputs": [
+    {
+     "name": "y",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

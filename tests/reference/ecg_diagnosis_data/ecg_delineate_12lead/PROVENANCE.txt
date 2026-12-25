@@ -1,0 +1,4 @@
+Computed with ecg-diagnosis commit 5ef5a9f (ecg_diagnosis.delineate.core.build_context, default params unless the case says otherwise) by
+make_reference_from_ecg_diagnosis.py in this folder (it imports ecg_diagnosis: run it in an ecg-diagnosis environment).
+At 5ef5a9f (the average-beat window capped by the RR, RQ-949 U107) only ecg_0007_10s changed (its average beat 1201 -> 1168
+samples); the other cases recompute bit-identical and are kept from 5198dbc.

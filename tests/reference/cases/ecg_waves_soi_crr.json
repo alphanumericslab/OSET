@@ -1,0 +1,114 @@
+{
+  "function": "ecg_waves_soi_crr",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "lead_ii_relative",
+      "args": [
+        {
+          "input": "qt_ptb",
+          "row": 1
+        },
+        {
+          "input": "qt_ptb_rpeaks",
+          "as_index": true
+        },
+        1
+      ],
+      "outputs": [
+        {
+          "name": "P",
+          "compare": "exact"
+        },
+        {
+          "name": "Q",
+          "compare": "exact"
+        },
+        {
+          "name": "R",
+          "compare": "exact"
+        },
+        {
+          "name": "S",
+          "compare": "exact"
+        },
+        {
+          "name": "T",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "lead_v5_relative",
+      "args": [
+        {
+          "input": "qt_ptb",
+          "row": 2
+        },
+        {
+          "input": "qt_ptb_rpeaks",
+          "as_index": true
+        },
+        1
+      ],
+      "outputs": [
+        {
+          "name": "P",
+          "compare": "exact"
+        },
+        {
+          "name": "Q",
+          "compare": "exact"
+        },
+        {
+          "name": "R",
+          "compare": "exact"
+        },
+        {
+          "name": "S",
+          "compare": "exact"
+        },
+        {
+          "name": "T",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "lead_ii_indexes",
+      "args": [
+        {
+          "input": "qt_ptb",
+          "row": 1
+        },
+        {
+          "input": "qt_ptb_rpeaks",
+          "as_index": true
+        },
+        0
+      ],
+      "outputs": [
+        {
+          "name": "P",
+          "compare": "index"
+        },
+        {
+          "name": "Q",
+          "compare": "index"
+        },
+        {
+          "name": "R",
+          "compare": "index"
+        },
+        {
+          "name": "S",
+          "compare": "index"
+        },
+        {
+          "name": "T",
+          "compare": "index"
+        }
+      ]
+    }
+  ]
+}

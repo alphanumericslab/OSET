@@ -1,0 +1,96 @@
+{
+  "function": "subspace_mapping",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "any",
+      "args": [
+        {
+          "input": "mat_6x3_a"
+        },
+        {
+          "input": "mat_6x3_b"
+        },
+        5,
+        "any"
+      ],
+      "outputs": [
+        {
+          "name": "S",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "R",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "e",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "rotate",
+      "args": [
+        {
+          "input": "mat_6x3_a"
+        },
+        {
+          "input": "mat_6x3_b"
+        },
+        5,
+        "rotate"
+      ],
+      "outputs": [
+        {
+          "name": "S",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "R",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "e",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "reflect",
+      "args": [
+        {
+          "input": "mat_6x3_a"
+        },
+        {
+          "input": "mat_6x3_b"
+        },
+        5,
+        "reflect"
+      ],
+      "outputs": [
+        {
+          "name": "S",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "R",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "e",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,917 @@
+name,category,phase,action,new_name,new_matlab,new_python,authors,author_years,example,match
+AdaptiveFilter,deprecated,1,,,matlab/tools/deprecated/AdaptiveFilter.m,,Reza Sameni,,,
+AdaptiveFilterMultipleDelay,deprecated,1,,,matlab/tools/deprecated/AdaptiveFilterMultipleDelay.m,,Reza Sameni,,,
+BPFilter,deprecated,1,,,matlab/tools/deprecated/BPFilter.m,,Reza Sameni,,,
+BPFilter2,deprecated,1,,,matlab/tools/deprecated/BPFilter2.m,,Reza Sameni,,,
+BPFilter3,deprecated,1,,,matlab/tools/deprecated/BPFilter3.m,,Reza Sameni,,,
+BPFilter4,deprecated,1,,,matlab/tools/deprecated/BPFilter4.m,,Reza Sameni,,,
+BPFilter5,deprecated,1,,,matlab/tools/deprecated/BPFilter5.m,,Reza Sameni,,,
+BPFilter6,deprecated,1,,,matlab/tools/deprecated/BPFilter6.m,,Reza Sameni,,,
+BPFilterComplex,deprecated,1,,,matlab/tools/deprecated/BPFilterComplex.m,,Reza Sameni,,,
+BaseLine1,deprecated,1,,,matlab/tools/deprecated/BaseLine1.m,,Reza Sameni,,,
+BaseLine2,deprecated,1,,,matlab/tools/deprecated/BaseLine2.m,,Reza Sameni,,,
+BaselineEstimator,deprecated,1,,,matlab/tools/deprecated/BaselineEstimator.m,,Reza Sameni,,,
+CalculateTimeLags,deprecated,1,,,matlab/tools/deprecated/CalculateTimeLags.m,,Reza Sameni,,,
+ChannelIndex0,deprecated,1,,,matlab/tools/deprecated/ChannelIndex0.m,,Reza Sameni,,,
+ChannelIndex12,deprecated,1,,,matlab/tools/deprecated/ChannelIndex12.m,,Reza Sameni,,,
+ChannelIndex13,deprecated,1,,,matlab/tools/deprecated/ChannelIndex13.m,,Reza Sameni,,,
+ChannelIndex14,deprecated,1,,,matlab/tools/deprecated/ChannelIndex14.m,,Reza Sameni,,,
+ChannelIndex2,deprecated,1,,,matlab/tools/deprecated/ChannelIndex2.m,,Reza Sameni,,,
+ChannelIndex4,deprecated,1,,,matlab/tools/deprecated/ChannelIndex4.m,,Reza Sameni,,,
+ChannelIndex5,deprecated,1,,,matlab/tools/deprecated/ChannelIndex5.m,,Reza Sameni,,,
+ChannelIndex7,deprecated,1,,,matlab/tools/deprecated/ChannelIndex7.m,,Reza Sameni,,,
+ChannelIndex9,deprecated,1,,,matlab/tools/deprecated/ChannelIndex9.m,,Reza Sameni,,,
+ColoredNoise,deprecated,1,,,matlab/tools/deprecated/ColoredNoise.m,,Reza Sameni,,,
+ColumnSubspaceAngle,deprecated,1,,,matlab/tools/deprecated/ColumnSubspaceAngle.m,,Reza Sameni,,,
+Cost_gamma,deprecated,1,,,matlab/tools/deprecated/Cost_gamma.m,,Reza Sameni,,,
+Cost_lambda,deprecated,1,,,matlab/tools/deprecated/Cost_lambda.m,,Reza Sameni,,,
+DipoleGenerator,deprecated,1,,,matlab/tools/deprecated/DipoleGenerator.m,,Reza Sameni,,,
+DipoleGenerator2,deprecated,1,,,matlab/tools/deprecated/DipoleGenerator2.m,,Reza Sameni,,,
+DipoleGenerator3,deprecated,1,,,matlab/tools/deprecated/DipoleGenerator3.m,,Reza Sameni,,,
+DipoleGenerator4,deprecated,1,,,matlab/tools/deprecated/DipoleGenerator4.m,,Reza Sameni,,,
+DipoleGeneratorAbnormal,deprecated,1,,,matlab/tools/deprecated/DipoleGeneratorAbnormal.m,,Reza Sameni,,,
+DipoleGeneratorStochastic,deprecated,1,,,matlab/tools/deprecated/DipoleGeneratorStochastic.m,,Reza Sameni,,,
+EASI,deprecated,1,,,matlab/tools/deprecated/EASI.m,,Reza Sameni,,,
+ECGBeatFitter,deprecated,1,,,matlab/tools/deprecated/ECGBeatFitter.m,,Reza Sameni,,,
+ECGBeatVariance,deprecated,1,,,matlab/tools/deprecated/ECGBeatVariance.m,,Reza Sameni,,,
+ECGBeatVariance2,deprecated,1,,,matlab/tools/deprecated/ECGBeatVariance2.m,,Reza Sameni,,,
+ECGModel,deprecated,1,,,matlab/tools/deprecated/ECGModel.m,,Reza Sameni,,,
+ECGModelError,deprecated,1,,,matlab/tools/deprecated/ECGModelError.m,,Reza Sameni,,,
+ECGModelTimeBased,deprecated,1,,,matlab/tools/deprecated/ECGModelTimeBased.m,,Reza Sameni,,,
+ECGPhaseDomainMAPFilter,deprecated,1,,,matlab/tools/deprecated/ECGPhaseDomainMAPFilter.m,,Reza Sameni,,,
+ECGSmoothingPriors,deprecated,1,,,matlab/tools/deprecated/ECGSmoothingPriors.m,,Reza Sameni,,,
+ECGSmoothnessPriorsDenoiserLTI,deprecated,1,,,matlab/tools/deprecated/ECGSmoothnessPriorsDenoiserLTI.m,,Reza Sameni,,,
+ECGTimeDomainMAPFilter,deprecated,1,,,matlab/tools/deprecated/ECGTimeDomainMAPFilter.m,,Reza Sameni,,,
+EOGRemoval,deprecated,1,,,matlab/tools/deprecated/EOGRemoval.m,,Reza Sameni,2008-2023,,
+EstimateDimension,deprecated,1,,,matlab/tools/deprecated/EstimateDimension.m,,Reza Sameni,,,
+EventStacker,deprecated,1,,,matlab/tools/deprecated/EventStacker.m,,Reza Sameni,,,
+HRCalculation1,deprecated,1,,,matlab/tools/deprecated/HRCalculation1.m,,Reza Sameni,,,
+HRCalculation2,deprecated,1,,,matlab/tools/deprecated/HRCalculation2.m,,Reza Sameni,,,
+HRCalculation3,deprecated,1,,,matlab/tools/deprecated/HRCalculation3.m,,Reza Sameni,,,
+HRCalculation4,deprecated,1,,,matlab/tools/deprecated/HRCalculation4.m,,Reza Sameni,,,
+IFMCorrelator,deprecated,1,,,matlab/tools/deprecated/IFMCorrelator.m,,Reza Sameni,,,
+InstParams,deprecated,1,,,matlab/tools/deprecated/InstParams.m,,Reza Sameni,,,
+IntermediatePeakDetection,deprecated,1,,,matlab/tools/deprecated/IntermediatePeakDetection.m,,Reza Sameni,,,
+KLPFilter,deprecated,1,,,matlab/tools/deprecated/KLPFilter.m,,Reza Sameni,,,
+KalmanARFilter,deprecated,1,,,matlab/tools/deprecated/KalmanARFilter.m,,Reza Sameni,,,
+LPFilter,deprecated,1,,,matlab/tools/deprecated/LPFilter.m,,Reza Sameni,,,
+LaplacianEigenmap,deprecated,1,,,matlab/tools/deprecated/LaplacianEigenmap.m,,Reza Sameni,,,
+LinearWarp,deprecated,1,,,matlab/tools/deprecated/LinearWarp.m,,Reza Sameni,,,
+MatToBinaryFileConverter,deprecated,1,,,matlab/tools/deprecated/MatToBinaryFileConverter.m,,Reza Sameni,,,
+MeanECGExtraction,deprecated,1,,,matlab/tools/deprecated/MeanECGExtraction.m,,Reza Sameni,,,
+MultiLeadECGPlotter,deprecated,1,,,matlab/tools/deprecated/MultiLeadECGPlotter.m,,Reza Sameni,,,
+MultiLeadECGPlotterStandardSize,deprecated,1,,,matlab/tools/deprecated/MultiLeadECGPlotterStandardSize.m,,Reza Sameni,,,
+MultichannelNotchFilter,deprecated,1,,,matlab/tools/deprecated/MultichannelNotchFilter.m,,Reza Sameni,,,
+NSCA,deprecated,1,,,matlab/tools/deprecated/NSCA.m,,Reza Sameni,,,
+NoiseGenerator,deprecated,1,,,matlab/tools/deprecated/NoiseGenerator.m,,Reza Sameni,,,
+NoiseGeneratorSimple,deprecated,1,,,matlab/tools/deprecated/NoiseGeneratorSimple.m,,Reza Sameni,2006-2023,,
+OptimalSmoothnessFactor,deprecated,1,,,matlab/tools/deprecated/OptimalSmoothnessFactor.m,,Reza Sameni,,,
+PeakDetection,deprecated,1,,,matlab/tools/deprecated/PeakDetection.m,,Reza Sameni,,,
+PeakDetection2,deprecated,1,,,matlab/tools/deprecated/PeakDetection2.m,,Reza Sameni,,,
+PeakDetection20,deprecated,1,,,matlab/tools/deprecated/PeakDetection20.m,,Reza Sameni,,,
+PeakDetection3,deprecated,1,,,matlab/tools/deprecated/PeakDetection3.m,,Reza Sameni,,,
+PeakDetection4,deprecated,1,,,matlab/tools/deprecated/PeakDetection4.m,,Reza Sameni,,,
+PeakDetection5,deprecated,1,,,matlab/tools/deprecated/PeakDetection5.m,,Reza Sameni,,,
+PeakDetection6,deprecated,1,,,matlab/tools/deprecated/PeakDetection6.m,,Reza Sameni,,,
+PeakDetectionAdaptiveHR,deprecated,1,,,matlab/tools/deprecated/PeakDetectionAdaptiveHR.m,,Reza Sameni,,,
+PeakDetectionProbabilistic,deprecated,1,,,matlab/tools/deprecated/PeakDetectionProbabilistic.m,,Reza Sameni,,,
+PhaseCalculation,deprecated,1,,,matlab/tools/deprecated/PhaseCalculation.m,,Reza Sameni,,,
+PhaseCalculation2,deprecated,1,,,matlab/tools/deprecated/PhaseCalculation2.m,,Reza Sameni,,,
+PhaseDomainECGFeatures,deprecated,1,,,matlab/tools/deprecated/PhaseDomainECGFeatures.m,,Reza Sameni,,,
+PhaseShifting,deprecated,1,,,matlab/tools/deprecated/PhaseShifting.m,,Reza Sameni,,,
+PiCA,deprecated,1,,,matlab/tools/deprecated/PiCA.m,,Reza Sameni,,,
+PiCAMatrixes,deprecated,1,,,matlab/tools/deprecated/PiCAMatrixes.m,,Reza Sameni,,,
+PiCAMatrixes1,deprecated,1,,,matlab/tools/deprecated/PiCAMatrixes1.m,,Reza Sameni,,,
+PlotECG,deprecated,1,,,matlab/tools/deprecated/PlotECG.m,,Reza Sameni,,,
+PolarDecomposition,deprecated,1,,,matlab/tools/deprecated/PolarDecomposition.m,,Reza Sameni,,,
+PolyFit,deprecated,1,,,matlab/tools/deprecated/PolyFit.m,,Reza Sameni,,,
+RWAverage,deprecated,1,,,matlab/tools/deprecated/RWAverage.m,,Reza Sameni,,,
+RandomMatrices,deprecated,1,,,matlab/tools/deprecated/RandomMatrices.m,,Reza Sameni,,,
+ReadBinaryFile,deprecated,1,,,matlab/tools/deprecated/ReadBinaryFile.m,,Reza Sameni,,,
+RelativeSpectralPower,deprecated,1,,,matlab/tools/deprecated/RelativeSpectralPower.m,,Reza Sameni,,,
+RemoveChannels,deprecated,1,,,matlab/tools/deprecated/RemoveChannels.m,,Reza Sameni,2009,,
+Rotate3D,deprecated,1,,,matlab/tools/deprecated/Rotate3D.m,,Reza Sameni,,,
+SCA,deprecated,1,,,matlab/tools/deprecated/SCA.m,,Reza Sameni,,,
+SCA2,deprecated,1,,,matlab/tools/deprecated/SCA2.m,,Reza Sameni,,,
+SCA_NSCA,deprecated,1,,,matlab/tools/deprecated/SCA_NSCA.m,,Reza Sameni,,,
+SCAmodified,deprecated,1,,,matlab/tools/deprecated/SCAmodified.m,,Reza Sameni,,,
+SMFPeakDetector,deprecated,1,,,matlab/tools/deprecated/SMFPeakDetector.m,,Reza Sameni,,,
+SingleChannelECGGenerator,deprecated,1,,,matlab/tools/deprecated/SingleChannelECGGenerator.m,,Reza Sameni,,,
+SingleChannelECGGeneratorStochastic,deprecated,1,,,matlab/tools/deprecated/SingleChannelECGGeneratorStochastic.m,,Reza Sameni,,,
+SpatioTemporalInnovationsFilterDesigner,deprecated,1,,,matlab/tools/deprecated/SpatioTemporalInnovationsFilterDesigner.m,,Reza Sameni,,,
+SubspaceAngles,deprecated,1,,,matlab/tools/deprecated/SubspaceAngles.m,,Reza Sameni,,,
+SynchPhaseTimes,deprecated,1,,,matlab/tools/deprecated/SynchPhaseTimes.m,,Reza Sameni,,,
+SynchPhaseTimes2,deprecated,1,,,matlab/tools/deprecated/SynchPhaseTimes2.m,,Reza Sameni,,,
+TanhSaturation,deprecated,1,,,matlab/tools/deprecated/TanhSaturation.m,,Reza Sameni,,,
+TikhonovRegularization,deprecated,1,,,matlab/tools/deprecated/TikhonovRegularization.m,,Reza Sameni,,,
+TimeDomainECGFeatures,deprecated,1,,,matlab/tools/deprecated/TimeDomainECGFeatures.m,,Reza Sameni,,,
+TimeVariantAR,deprecated,1,,,matlab/tools/deprecated/TimeVariantAR.m,,Reza Sameni,,,
+TrimmedFilter,deprecated,1,,,matlab/tools/deprecated/TrimmedFilter.m,,Reza Sameni,2008,,
+fiducial_det_lsim,deprecated,1,,,matlab/tools/deprecated/fiducial_det_lsim.m,,Sajjad Karimi; Reza Sameni,2024,,
+fiducial_det_lsim_v1,deprecated,1,,,matlab/tools/deprecated/fiducial_det_lsim_v1.m,,Sajjad Karimi; Reza Sameni,2024,,
+fiducial_det_lsim_v2,deprecated,1,,,matlab/tools/deprecated/fiducial_det_lsim_v2.m,,Sajjad Karimi; Reza Sameni,2024,,
+testAbnormalECGGenerator2,deprecated,1,,,matlab/tools/deprecated/testAbnormalECGGenerator2.m,,Reza Sameni,2008,,
+baseline_sliding_window,python-legacy,1,,,,python/src/oset/generic/filters/baseline_sliding_window.py,Amulya Jain,2023,,exact
+common_mode_noise_canceller,python-legacy,1,,,,python/src/oset/generic/filters/common_mode_noise_canceller.py,Reza Sameni,,,numerical (<= 1e-12)
+lp_filter_zero_phase,python-legacy,1,,,,python/src/oset/generic/filters/lp_filter_zero_phase.py,Amulya Jain,2023,,numerical (<= 1e-12)
+notch_filter_cls,python-legacy,1,,,,python/src/oset/generic/filters/notch_filter_cls.py,Reza Sameni,,,numerical (<= 1e-12)
+peak_det_amp_threshold,python-legacy,1,,,,python/src/oset/ecg/peak_detection/peak_det_amp_threshold.py,Amulya Jain,2023,,exact
+peak_det_local_search,python-legacy,1,,,,python/src/oset/ecg/peak_detection/peak_det_local_search.py,Amulya Jain,2023,,exact
+peak_det_matched_filter,python-legacy,1,,,,python/src/oset/ecg/peak_detection/peak_det_matched_filter.py,Amulya Jain,2023,,numerical (<= 1e-12)
+peak_det_matched_filter_robust,python-legacy,1,,,,python/src/oset/ecg/peak_detection/peak_det_matched_filter_robust.py,Amulya Jain,2023,,numerical (<= 1e-12)
+peak_det_modified_pan_tompkins,python-legacy,1,,,,python/src/oset/ecg/peak_detection/peak_det_modified_pan_tompkins.py,Amulya Jain,2023,,exact
+peak_det_pan_tompkins,python-legacy,1,,,,python/src/oset/ecg/peak_detection/peak_det_pan_tompkins.py,Amulya Jain,2023,,exact
+peak_det_simple,python-legacy,1,,,,python/src/oset/ecg/peak_detection/peak_det_simple.py,Amulya Jain,2023,,exact
+polyphase_decimate_causal,python-legacy,1,,,,python/src/oset/generic/resampling/polyphase_decimate_causal.py,Reza Sameni,2025,,numerical (<= 1e-12)
+tanh_saturation,python-legacy,1,,saturation_tanh,,python/src/oset/generic/filters/saturation_tanh.py,Amulya Jain,2023,,numerical (<= 1e-12)
+tikhonov_regularization,python-legacy,1,,smoothness_prior_filter_tikhonov,,python/src/oset/generic/filters/smoothness_prior_filter_tikhonov.py,David Williams; Reza Sameni,2021,,numerical (<= 1e-12)
+jadeR,third-party,1,,jade_r,matlab/tools/bss/ica/jade_r.m,python/src/oset/bss/ica/jade_r.py,Jean-Francois Cardoso,,,numerical (<= 1e-12)
+chmm_cartesian_product,third-party,1,,,matlab/tools/generic/machine_learning/chmm_cartesian_product.m,python/src/oset/generic/machine_learning/chmm_cartesian_product.py,Sajjad Karimi,,,not compared
+em_lsim,third-party,1,,,matlab/tools/generic/machine_learning/em_lsim.m,python/src/oset/generic/machine_learning/em_lsim.py,Sajjad Karimi,,,not compared
+gmm_pdf,third-party,1,,,matlab/tools/generic/machine_learning/gmm_pdf.m,python/src/oset/generic/machine_learning/gmm_pdf.py,Sajjad Karimi,,,not compared
+gmm_pdf_fast,third-party,1,,,matlab/tools/generic/machine_learning/gmm_pdf_fast.m,python/src/oset/generic/machine_learning/gmm_pdf_fast.py,Sajjad Karimi,,,not compared
+im_para_eqhmm,third-party,1,,,matlab/tools/generic/machine_learning/im_para_eqhmm.m,python/src/oset/generic/machine_learning/im_para_eqhmm.py,Sajjad Karimi,,,not compared
+viterbi_chmm,third-party,1,,,matlab/tools/generic/machine_learning/viterbi_chmm.m,python/src/oset/generic/machine_learning/viterbi_chmm.py,Sajjad Karimi,,,not compared
+peak_det_acoustic,tool,1,,,matlab/tools/acoustic/peak_det_acoustic.m,python/src/oset/acoustic/peak_det_acoustic.py,Reza Sameni,2024,,numerical (<= 1e-12)
+PeriodicDeflDecompositionKF,tool,1,renamed to deflation_pica_den_kf (old name: deprecated wrapper),deflation_pica_den_kf,matlab/tools/bss/deflation/deflation_pica_den_kf.m,python/src/oset/bss/deflation/deflation_pica_den_kf.py,Reza Sameni,2019,,numerical (<= 1e-8)
+PeriodicDeflDecompositionWDEN,tool,1,renamed to deflation_pica_den_wden (old name: deprecated wrapper),deflation_pica_den_wden,matlab/tools/bss/deflation/deflation_pica_den_wden.m,python/src/oset/bss/deflation/deflation_pica_den_wden.py,Reza Sameni,2019,,numerical (<= 1e-12)
+calculate_time_lags,tool,1,,,matlab/tools/bss/periodic/calculate_time_lags.m,python/src/oset/bss/periodic/calculate_time_lags.py,Reza Sameni,2008-2023,,exact
+easi_source_separation,tool,1,renamed to easi (old name: no wrapper),easi,matlab/tools/bss/ica/easi.m,python/src/oset/bss/ica/easi.py,Reza Sameni,,,numerical (<= 1e-12)
+mica_projectors,tool,1,,,matlab/tools/bss/ica/mica_projectors.m,python/src/oset/bss/ica/mica_projectors.py,Reza Sameni,2023,,numerical (<= 1e-12)
+nonstationary_component_analysis,tool,1,renamed to nsca (old name: alias),nsca,matlab/tools/bss/nonstationary/nsca.m,python/src/oset/bss/nonstationary/nsca.py,Reza Sameni,2014-2023,,numerical (<= 1e-8)
+periodic_component_analysis,tool,1,renamed to pica (old name: alias),pica,matlab/tools/bss/periodic/pica.m,python/src/oset/bss/periodic/pica.py,Reza Sameni,2008-2023,,numerical (<= 1e-8)
+pica_matrices,tool,1,,,matlab/tools/bss/periodic/pica_matrices.m,python/src/oset/bss/periodic/pica_matrices.py,Reza Sameni,2008-2023,,numerical (<= 1e-12)
+pica_matrices_double_peaks,tool,1,,,matlab/tools/bss/periodic/pica_matrices_double_peaks.m,python/src/oset/bss/periodic/pica_matrices_double_peaks.py,Reza Sameni,2008-2023,,numerical (<= 1e-12)
+sca_nsca_component_analysis,tool,1,renamed to sca_nsca (old name: no wrapper),sca_nsca,matlab/tools/bss/nonstationary/sca_nsca.m,python/src/oset/bss/nonstationary/sca_nsca.py,Reza Sameni,2009-2023,,numerical (<= 1e-12)
+spectral_component_analysis_bp,tool,1,renamed to sca_bp (old name: alias),sca_bp,matlab/tools/bss/spectral/sca_bp.m,python/src/oset/bss/spectral/sca_bp.py,Reza Sameni,2009-2023,,numerical (<= 1e-12)
+spectral_component_analysis_dft,tool,1,renamed to sca_dft (old name: alias),sca_dft,matlab/tools/bss/spectral/sca_dft.m,python/src/oset/bss/spectral/sca_dft.py,Reza Sameni,2009-2023,,numerical (<= 1e-12)
+spectral_component_analysis_ma,tool,1,renamed to sca_ma (old name: alias),sca_ma,matlab/tools/bss/spectral/sca_ma.m,python/src/oset/bss/spectral/sca_ma.py,Reza Sameni,2009-2023,,numerical (<= 1e-8)
+ECGBeatFitterAuto,tool,1,renamed to ecg_beat_fitter_gmm_auto (old name: deprecated wrapper),ecg_beat_fitter_gmm_auto,matlab/tools/ecg/modeling/ecg_beat_fitter_gmm_auto.m,python/src/oset/ecg/modeling/ecg_beat_fitter_gmm_auto.py,Reza Sameni,2010,,numerical (<= 1e-8)
+ECGBeatFitterAuto0,tool,1,renamed to ecg_beat_fitter_gmm_auto_segments (old name: deprecated wrapper),ecg_beat_fitter_gmm_auto_segments,matlab/tools/ecg/modeling/ecg_beat_fitter_gmm_auto_segments.m,python/src/oset/ecg/modeling/ecg_beat_fitter_gmm_auto_segments.py,Reza Sameni,,,partial (differs)
+ECGOptimizeModel,tool,1,renamed to ecg_beat_fitter_gmm_optimize (old name: deprecated wrapper),ecg_beat_fitter_gmm_optimize,matlab/tools/ecg/modeling/ecg_beat_fitter_gmm_optimize.m,python/src/oset/ecg/modeling/ecg_beat_fitter_gmm_optimize.py,Reza Sameni,,,numerical (<= 1e-5)
+ECGPhaseToMatrix,tool,1,renamed to ecg_phase_to_matrix (old name: deprecated wrapper),ecg_phase_to_matrix,matlab/tools/ecg/phase/ecg_phase_to_matrix.m,python/src/oset/ecg/phase/ecg_phase_to_matrix.py,Reza Sameni,2021,,exact
+ECGSmoothnessPriorsDenoiserBW,tool,1,renamed to ecg_den_seg_wise_smoother_adaptive (old name: deprecated wrapper),ecg_den_seg_wise_smoother_adaptive,matlab/tools/ecg/denoising/ecg_den_seg_wise_smoother_adaptive.m,python/src/oset/ecg/denoising/ecg_den_seg_wise_smoother_adaptive.py,Reza Sameni,2015,,numerical (<= 1e-8)
+ECGSmoothnessPriorsDenoiserBWFiltFilt,tool,1,renamed to ecg_den_seg_wise_smoother_filtfilt (old name: deprecated wrapper),ecg_den_seg_wise_smoother_filtfilt,matlab/tools/ecg/denoising/ecg_den_seg_wise_smoother_filtfilt.m,python/src/oset/ecg/denoising/ecg_den_seg_wise_smoother_filtfilt.py,Reza Sameni,2015,,numerical (<= 1e-8)
+ECGSmoothnessPriorsDenoiserKF,tool,1,renamed to ecg_den_smoothness_priors_kf (old name: deprecated wrapper),ecg_den_smoothness_priors_kf,matlab/tools/ecg/denoising/ecg_den_smoothness_priors_kf.m,python/src/oset/ecg/denoising/ecg_den_smoothness_priors_kf.py,Reza Sameni,2008,,numerical (<= 1e-12)
+EKSmoother,tool,1,renamed to ecg_den_ekf_smoother (old name: deprecated wrapper),ecg_den_ekf_smoother,matlab/tools/ecg/denoising/ecg_den_ekf_smoother.m,python/src/oset/ecg/denoising/ecg_den_ekf_smoother.py,Reza Sameni,2006,,numerical (<= 1e-12)
+FIND_in_phase_samples,tool,1,renamed to find_in_phase_samples (old name: deprecated wrapper),find_in_phase_samples,matlab/tools/ecg/phase/find_in_phase_samples.m,python/src/oset/ecg/phase/find_in_phase_samples.py,Reza Sameni,,,exact
+GausFit,tool,1,renamed to gaus_fit (old name: deprecated wrapper),gaus_fit,matlab/tools/ecg/modeling/gaus_fit.m,python/src/oset/ecg/modeling/gaus_fit.py,Davood Fattahi,2021,,numerical (<= 1e-5)
+GausGrad,tool,1,renamed to gaus_grad (old name: deprecated wrapper),gaus_grad,matlab/tools/ecg/modeling/gaus_grad.m,python/src/oset/ecg/modeling/gaus_grad.py,Davood Fattahi,2021,,numerical (<= 1e-12)
+GausVal,tool,1,renamed to gaus_val (old name: deprecated wrapper),gaus_val,matlab/tools/ecg/modeling/gaus_val.m,python/src/oset/ecg/modeling/gaus_val.py,Davood Fattahi,2021,,numerical (<= 1e-12)
+HRCalculationFromPeaks,tool,1,renamed to hr_from_peaks (old name: deprecated wrapper),hr_from_peaks,matlab/tools/ecg/rhythm/hr_from_peaks.m,python/src/oset/ecg/rhythm/hr_from_peaks.py,Reza Sameni,2009,,exact
+HRSmoother,tool,1,renamed to hr_smoother (old name: deprecated wrapper),hr_smoother,matlab/tools/ecg/rhythm/hr_smoother.m,python/src/oset/ecg/rhythm/hr_smoother.py,Reza Sameni,2010,,exact
+HRSmoother2,tool,1,renamed to hr_smoother_conditional (old name: deprecated wrapper),hr_smoother_conditional,matlab/tools/ecg/rhythm/hr_smoother_conditional.m,python/src/oset/ecg/rhythm/hr_smoother_conditional.py,Reza Sameni,2010,,exact
+LocalPeakDetection,tool,1,renamed to peak_det_top_local_maxima (old name: deprecated wrapper),peak_det_top_local_maxima,matlab/tools/ecg/peak_detection/peak_det_top_local_maxima.m,python/src/oset/ecg/peak_detection/peak_det_top_local_maxima.py,Reza Sameni,,,exact
+MFPeakDetector,tool,1,renamed to peak_det_matched_filter_segment (old name: deprecated wrapper),peak_det_matched_filter_segment,matlab/tools/ecg/peak_detection/peak_det_matched_filter_segment.m,python/src/oset/ecg/peak_detection/peak_det_matched_filter_segment.py,Reza Sameni,,,exact
+MFPeakDetector2,tool,1,,,matlab/tools/deprecated/MFPeakDetector2.m,,Reza Sameni,,,
+QT_analysis_GaussianFit,tool,1,renamed to qt_analysis_gaussian_fit (old name: deprecated wrapper),qt_analysis_gaussian_fit,matlab/tools/ecg/delineation/qt_analysis_gaussian_fit.m,python/src/oset/ecg/delineation/qt_analysis_gaussian_fit.py,Davood Fattahi,2021,,partial (differs)
+TwoStageSMFPeakDetectorRuleBasedCorrecction,tool,1,renamed to peak_det_two_stage_matched_filter (old name: deprecated wrapper),peak_det_two_stage_matched_filter,matlab/tools/ecg/peak_detection/peak_det_two_stage_matched_filter.m,python/src/oset/ecg/peak_detection/peak_det_two_stage_matched_filter.py,Fahimeh Jamshidian Tehrani; Reza Sameni,2006,,exact
+avg_beat_calculator,tool,1,,,matlab/tools/ecg/beats/avg_beat_calculator.m,python/src/oset/ecg/beats/avg_beat_calculator.py,Reza Sameni,2010-2023,,numerical (<= 1e-12)
+avg_beat_calculator_phase_domain,tool,1,,,matlab/tools/ecg/beats/avg_beat_calculator_phase_domain.m,python/src/oset/ecg/beats/avg_beat_calculator_phase_domain.py,Reza Sameni,2006-2023,,numerical (<= 1e-12)
+calculate_ecg_angle,tool,1,renamed to ecg_angles (old name: deprecated wrapper),ecg_angles,matlab/tools/ecg/features/ecg_angles.m,python/src/oset/ecg/features/ecg_angles.py,Seyedeh Somayyeh Mousavi; Reza Sameni,,,exact
+compute_qt_rr_prior,tool,1,,,matlab/tools/ecg/delineation/compute_qt_rr_prior.m,python/src/oset/ecg/delineation/compute_qt_rr_prior.py,Sajjad Karimi,2024,,exact
+ecgWavesSoI_RR,tool,1,renamed to ecg_waves_soi_rr (old name: deprecated wrapper),ecg_waves_soi_rr,matlab/tools/ecg/delineation/ecg_waves_soi_rr.m,python/src/oset/ecg/delineation/ecg_waves_soi_rr.py,Davood Fattahi,2021,,exact
+ecgWavesSoI_RRT,tool,1,renamed to ecg_waves_soi_rrt (old name: deprecated wrapper),ecg_waves_soi_rrt,matlab/tools/ecg/delineation/ecg_waves_soi_rrt.m,python/src/oset/ecg/delineation/ecg_waves_soi_rrt.py,Davood Fattahi,2021,,exact
+ecgWavesSoI_cRR,tool,1,renamed to ecg_waves_soi_crr (old name: deprecated wrapper),ecg_waves_soi_crr,matlab/tools/ecg/delineation/ecg_waves_soi_crr.m,python/src/oset/ecg/delineation/ecg_waves_soi_crr.py,Davood Fattahi,2021,,exact
+ecgWavesSoI_k,tool,1,renamed to ecg_waves_soi_k (old name: deprecated wrapper),ecg_waves_soi_k,matlab/tools/ecg/delineation/ecg_waves_soi_k.m,python/src/oset/ecg/delineation/ecg_waves_soi_k.py,Davood Fattahi,2021,,exact
+ecg_amp_to_int_ratio_features,tool,1,,,matlab/tools/ecg/features/ecg_amp_to_int_ratio_features.m,python/src/oset/ecg/features/ecg_amp_to_int_ratio_features.py,Seyedeh Somayyeh Mousavi; Sajjad Karimi; Reza Sameni,,,exact
+ecg_angle_features,tool,1,,,matlab/tools/ecg/features/ecg_angle_features.m,python/src/oset/ecg/features/ecg_angle_features.py,Seyedeh Somayyeh Mousavi; Reza Sameni,,,exact
+ecg_area_amp_features,tool,1,,,matlab/tools/ecg/features/ecg_area_amp_features.m,python/src/oset/ecg/features/ecg_area_amp_features.py,Seyedeh Somayyeh Mousavi; Sajjad Karimi; Reza Sameni,,,exact
+ecg_beat_fitter_gmm_gui,tool,1,,,matlab/tools/ecg/modeling/ecg_beat_fitter_gmm_gui.m,python/src/oset/ecg/modeling/ecg_beat_fitter_gmm_gui.py,Reza Sameni,"2006-2023, 2019",,numerical (<= 1e-8)
+ecg_delineate_lsim,tool,1,,,matlab/tools/ecg/delineation/ecg_delineate_lsim.m,python/src/oset/ecg/delineation/ecg_delineate_lsim.py,Sajjad Karimi; Reza Sameni,2024,,numerical (<= 1e-12)
+ecg_delineate_lsim_long,tool,1,,,matlab/tools/ecg/delineation/ecg_delineate_lsim_long.m,python/src/oset/ecg/delineation/ecg_delineate_lsim_long.py,Sajjad Karimi; Reza Sameni,2024,,numerical (<= 1e-12)
+ecg_den_lti_smoother,tool,1,,,matlab/tools/ecg/denoising/ecg_den_lti_smoother.m,python/src/oset/ecg/denoising/ecg_den_lti_smoother.py,Reza Sameni,2015-2023,,numerical (<= 1e-12)
+ecg_den_phase_domain_gp,tool,1,,,matlab/tools/ecg/denoising/ecg_den_phase_domain_gp.m,python/src/oset/ecg/denoising/ecg_den_phase_domain_gp.py,Reza Sameni,2021-2023,,numerical (<= 1e-12)
+ecg_den_seg_wise_smoother,tool,1,,,matlab/tools/ecg/denoising/ecg_den_seg_wise_smoother.m,python/src/oset/ecg/denoising/ecg_den_seg_wise_smoother.py,Reza Sameni,2015-2023,,numerical (<= 1e-12)
+ecg_den_time_domain_gp,tool,1,,,matlab/tools/ecg/denoising/ecg_den_time_domain_gp.m,python/src/oset/ecg/denoising/ecg_den_time_domain_gp.py,Reza Sameni,2021-2023,,numerical (<= 1e-12)
+ecg_den_wavelet,tool,1,,,matlab/tools/ecg/denoising/ecg_den_wavelet.m,python/src/oset/ecg/denoising/ecg_den_wavelet.py,Reza Sameni,2023,,numerical (<= 1e-12)
+ecg_features_phase_domain,tool,1,,,matlab/tools/ecg/features/ecg_features_phase_domain.m,python/src/oset/ecg/features/ecg_features_phase_domain.py,Reza Sameni,2022-2023,,numerical (<= 1e-12)
+ecg_features_time_domain,tool,1,,,matlab/tools/ecg/features/ecg_features_time_domain.m,python/src/oset/ecg/features/ecg_features_time_domain.py,Reza Sameni,2022-2023,,numerical (<= 1e-12)
+ecg_gen_from_phase,tool,1,,,matlab/tools/ecg/modeling/ecg_gen_from_phase.m,python/src/oset/ecg/modeling/ecg_gen_from_phase.py,Reza Sameni,2006-2023,,numerical (<= 1e-12)
+ecg_gen_gmm,tool,1,,,matlab/tools/ecg/modeling/ecg_gen_gmm.m,python/src/oset/ecg/modeling/ecg_gen_gmm.py,Reza Sameni,2007-2023,,numerical (<= 1e-12)
+ecg_gen_inv_t_wave,tool,1,,,matlab/tools/ecg/modeling/ecg_gen_inv_t_wave.m,python/src/oset/ecg/modeling/ecg_gen_inv_t_wave.py,Reza Sameni,2023,,numerical (<= 1e-12)
+ecg_gen_stochastic,tool,1,,,matlab/tools/ecg/modeling/ecg_gen_stochastic.m,python/src/oset/ecg/modeling/ecg_gen_stochastic.py,Reza Sameni,2022-2023,,numerical (<= 1e-12)
+ecg_gen_twa,tool,1,,,matlab/tools/ecg/modeling/ecg_gen_twa.m,python/src/oset/ecg/modeling/ecg_gen_twa.py,Reza Sameni,2023,,numerical (<= 1e-12)
+ecg_gen_warping,tool,1,,,matlab/tools/ecg/modeling/ecg_gen_warping.m,python/src/oset/ecg/modeling/ecg_gen_warping.py,Reza Sameni,2023,,numerical (<= 1e-12)
+ecg_hjorth_features,tool,1,,,matlab/tools/ecg/features/ecg_hjorth_features.m,python/src/oset/ecg/features/ecg_hjorth_features.py,Seyedeh Somayyeh Mousavi; Sajjad Karimi; Reza Sameni,,,exact
+ecg_hrv_features,tool,1,,,matlab/tools/ecg/features/ecg_hrv_features.m,python/src/oset/ecg/features/ecg_hrv_features.py,Seyedeh Somayyeh Mousavi; Sajjad Karimi; Reza Sameni,,,exact
+ecg_mean_phase_beat,tool,1,,,matlab/tools/ecg/features/ecg_mean_phase_beat.m,python/src/oset/ecg/features/ecg_mean_phase_beat.py,Seyedeh Somayyeh Mousavi; Reza Sameni,,,exact
+ecg_polarity,tool,1,,,matlab/tools/ecg/features/ecg_polarity.m,python/src/oset/ecg/features/ecg_polarity.py,Reza Sameni,2021-2023,,exact
+ecg_snr_features,tool,1,,,matlab/tools/ecg/features/ecg_snr_features.m,python/src/oset/ecg/features/ecg_snr_features.py,Seyedeh Somayyeh Mousavi; Sajjad Karimi; Reza Sameni,,,numerical (<= 1e-12)
+ecg_svd_features,tool,1,,,matlab/tools/ecg/features/ecg_svd_features.m,python/src/oset/ecg/features/ecg_svd_features.py,Seyedeh Somayyeh Mousavi; Sajjad Karimi; Reza Sameni,,,exact
+ecg_time_intervals_features,tool,1,,,matlab/tools/ecg/features/ecg_time_intervals_features.m,python/src/oset/ecg/features/ecg_time_intervals_features.py,Seyedeh Somayyeh Mousavi; Sajjad Karimi; Reza Sameni,,,exact
+em_interval_calc,tool,1,renamed to hr_smoother_conditional_z_score (old name: deprecated wrapper),hr_smoother_conditional_z_score,matlab/tools/ecg/rhythm/hr_smoother_conditional_z_score.m,python/src/oset/ecg/rhythm/hr_smoother_conditional_z_score.py,Sajjad Karimi; Reza Sameni,2024,,exact
+extract_ecg_features,tool,1,,,matlab/tools/ecg/features/extract_ecg_features.m,python/src/oset/ecg/features/extract_ecg_features.py,Seyedeh Somayyeh Mousavi; Reza Sameni,,,exact (example ecg/example_script_extract_features)
+extract_ecg_features_leadwise,tool,1,,,matlab/tools/ecg/features/extract_ecg_features_leadwise.m,python/src/oset/ecg/features/extract_ecg_features_leadwise.py,Seyedeh Somayyeh Mousavi; Reza Sameni,,,not compared
+extract_ecg_features_multileads,tool,1,,,matlab/tools/ecg/features/extract_ecg_features_multileads.m,python/src/oset/ecg/features/extract_ecg_features_multileads.py,Seyedeh Somayyeh Mousavi; Reza Sameni,,,not compared
+findknots,tool,1,,,matlab/tools/ecg/modeling/findknots.m,python/src/oset/ecg/modeling/findknots.py,Davood Fattahi,2021-2022,,exact
+gaussian_mixture_model,tool,1,,,matlab/tools/ecg/modeling/gaussian_mixture_model.m,python/src/oset/ecg/modeling/gaussian_mixture_model.py,Reza Sameni,2019-2023,,numerical (<= 1e-12)
+heart_rate_fragmentation,tool,1,,,matlab/tools/ecg/features/heart_rate_fragmentation.m,python/src/oset/ecg/features/heart_rate_fragmentation.py,Sajjad Karimi; Seyedeh Somayyeh Mousavi; Reza Sameni,,,exact
+hr_calculation,tool,1,,,matlab/tools/ecg/rhythm/hr_calculation.m,python/src/oset/ecg/rhythm/hr_calculation.py,Reza Sameni,2009-2023,,numerical (<= 1e-12)
+intermediate_peak_det,tool,1,renamed to peak_det_intermed (old name: deprecated wrapper),peak_det_intermed,matlab/tools/ecg/peak_detection/peak_det_intermed.m,python/src/oset/ecg/peak_detection/peak_det_intermed.py,Reza Sameni,2021-2023,,exact
+load_and_preprocess_ecg,tool,1,,,matlab/tools/ecg/features/load_and_preprocess_ecg.m,python/src/oset/ecg/features/load_and_preprocess_ecg.py,Seyedeh Somayyeh Mousavi; Reza Sameni,,,not compared
+lsim_fit_detect,tool,1,,,matlab/tools/ecg/delineation/lsim_fit_detect.m,python/src/oset/ecg/delineation/lsim_fit_detect.py,Sajjad Karimi; Reza Sameni,2024,,exact
+mean_median_ecg_amp,tool,1,renamed to ecg_fiducials_avg_amp (old name: deprecated wrapper),ecg_fiducials_avg_amp,matlab/tools/ecg/features/ecg_fiducials_avg_amp.m,python/src/oset/ecg/features/ecg_fiducials_avg_amp.py,Seyedeh Somayyeh Mousavi; Reza Sameni,,,numerical (<= 1e-12)
+optimal_smoothness_factor,tool,1,,,matlab/tools/ecg/denoising/optimal_smoothness_factor.m,python/src/oset/ecg/denoising/optimal_smoothness_factor.py,Reza Sameni,2015-2023,,numerical (<= 1e-12)
+peak_det_adaptive_hr,tool,1,,,matlab/tools/ecg/peak_detection/peak_det_adaptive_hr.m,python/src/oset/ecg/peak_detection/peak_det_adaptive_hr.py,Reza Sameni,2021-2023,,exact
+peak_det_amp_threshold,tool,1,,,matlab/tools/ecg/peak_detection/peak_det_amp_threshold.m,python/src/oset/ecg/peak_detection/peak_det_amp_threshold.py,Reza Sameni,2006-2023,,exact
+peak_det_likelihood,tool,1,,,matlab/tools/ecg/peak_detection/peak_det_likelihood.m,python/src/oset/ecg/peak_detection/peak_det_likelihood.py,Reza Sameni,2009-2023,,numerical (<= 1e-12)
+peak_det_likelihood_long_recs,tool,1,,,matlab/tools/ecg/peak_detection/peak_det_likelihood_long_recs.m,python/src/oset/ecg/peak_detection/peak_det_likelihood_long_recs.py,Reza Sameni,2023,,numerical (<= 1e-12)
+peak_det_local_search,tool,1,,,matlab/tools/ecg/peak_detection/peak_det_local_search.m,python/src/oset/ecg/peak_detection/peak_det_local_search.py,Reza Sameni,2006-2023,,exact
+peak_det_matched_filter,tool,1,,,matlab/tools/ecg/peak_detection/peak_det_matched_filter.m,python/src/oset/ecg/peak_detection/peak_det_matched_filter.py,Reza Sameni,2008-2023,,numerical (<= 1e-12)
+peak_det_matched_filter_pwr_env,tool,1,,,matlab/tools/ecg/peak_detection/peak_det_matched_filter_pwr_env.m,python/src/oset/ecg/peak_detection/peak_det_matched_filter_pwr_env.py,Reza Sameni,2006-2023,,numerical (<= 1e-12)
+peak_det_matched_filter_robust,tool,1,,,matlab/tools/ecg/peak_detection/peak_det_matched_filter_robust.m,python/src/oset/ecg/peak_detection/peak_det_matched_filter_robust.py,Reza Sameni,2006-2023,,numerical (<= 1e-12)
+peak_det_modified_pan_tompkins,tool,1,,,matlab/tools/ecg/peak_detection/peak_det_modified_pan_tompkins.m,python/src/oset/ecg/peak_detection/peak_det_modified_pan_tompkins.py,Reza Sameni,2008-2023,,exact
+peak_det_pan_tompkins,tool,1,,,matlab/tools/ecg/peak_detection/peak_det_pan_tompkins.m,python/src/oset/ecg/peak_detection/peak_det_pan_tompkins.py,Reza Sameni; Sajjad Karimi,2023,,exact
+peak_det_simple,tool,1,,,matlab/tools/ecg/peak_detection/peak_det_simple.m,python/src/oset/ecg/peak_detection/peak_det_simple.py,Reza Sameni; Davood Fattahi,2006-2023,,exact
+phase2kernel,tool,1,,,matlab/tools/ecg/phase/phase2kernel.m,python/src/oset/ecg/phase/phase2kernel.py,Reza Sameni,2026,,numerical (<= 1e-12)
+phase_calculator,tool,1,,,matlab/tools/ecg/phase/phase_calculator.m,python/src/oset/ecg/phase/phase_calculator.py,Reza Sameni,2008-2023,,exact
+phase_shifter,tool,1,,,matlab/tools/ecg/phase/phase_shifter.m,python/src/oset/ecg/phase/phase_shifter.py,Reza Sameni,2006-2023,,exact
+preprocess_ecg_leads_for_leadwise_features,tool,1,,,matlab/tools/ecg/features/preprocess_ecg_leads_for_leadwise_features.m,python/src/oset/ecg/features/preprocess_ecg_leads_for_leadwise_features.py,Seyedeh Somayyeh Mousavi; Reza Sameni,,,numerical (<= 1e-12)
+preprocess_for_ecg_angle_features,tool,1,,,matlab/tools/ecg/features/preprocess_for_ecg_angle_features.m,python/src/oset/ecg/features/preprocess_for_ecg_angle_features.py,Seyedeh Somayyeh Mousavi; Reza Sameni,,,numerical (<= 1e-12)
+qtIntGausFit_v1,tool,1,renamed to qt_int_gaus_fit (old name: deprecated wrapper),qt_int_gaus_fit,matlab/tools/ecg/delineation/qt_int_gaus_fit.m,python/src/oset/ecg/delineation/qt_int_gaus_fit.py,Davood Fattahi,2021,,partial (differs)
+qtIntGausFit_v2,tool,1,renamed to qt_int_gaus_fit (old name: deprecated wrapper),qt_int_gaus_fit,matlab/tools/ecg/delineation/qt_int_gaus_fit.m,python/src/oset/ecg/delineation/qt_int_gaus_fit.py,Davood Fattahi,2021,,partial (differs)
+qtIntGausFit_v3,tool,1,renamed to qt_int_gaus_fit (old name: deprecated wrapper),qt_int_gaus_fit,matlab/tools/ecg/delineation/qt_int_gaus_fit.m,python/src/oset/ecg/delineation/qt_int_gaus_fit.py,Davood Fattahi,2021,,partial (differs)
+qtParamsGausFit,tool,1,renamed to qt_params_gaus_fit (old name: deprecated wrapper),qt_params_gaus_fit,matlab/tools/ecg/delineation/qt_params_gaus_fit.m,python/src/oset/ecg/delineation/qt_params_gaus_fit.py,Davood Fattahi,2021,,partial (differs)
+qtParamsGausFit_cl,tool,1,renamed to qt_params_gaus_fit_cl (old name: deprecated wrapper),qt_params_gaus_fit_cl,matlab/tools/ecg/delineation/qt_params_gaus_fit_cl.m,python/src/oset/ecg/delineation/qt_params_gaus_fit_cl.py,Davood Fattahi,2021,,partial (differs)
+qt_estimator_sum_of_gaussians,tool,1,,,matlab/tools/ecg/delineation/qt_estimator_sum_of_gaussians.m,python/src/oset/ecg/delineation/qt_estimator_sum_of_gaussians.py,Davood Fattahi; Reza Sameni,2023,,partial (differs)
+synchronous_phase_samples,tool,1,,,matlab/tools/ecg/phase/synchronous_phase_samples.m,python/src/oset/ecg/phase/synchronous_phase_samples.py,Reza Sameni,2008-2023,,exact
+vcg_construction,tool,1,,,matlab/tools/ecg/modeling/vcg_construction.m,python/src/oset/ecg/modeling/vcg_construction.py,Reza Sameni,2023,,numerical (<= 1e-12)
+vcg_gen_abnormal,tool,1,,,matlab/tools/ecg/modeling/vcg_gen_abnormal.m,python/src/oset/ecg/modeling/vcg_gen_abnormal.py,Reza Sameni,,,numerical (<= 1e-12)
+vcg_gen_direct_sum,tool,1,,,matlab/tools/ecg/modeling/vcg_gen_direct_sum.m,python/src/oset/ecg/modeling/vcg_gen_direct_sum.py,Reza Sameni,,,numerical (<= 1e-12)
+vcg_gen_state_space,tool,1,,,matlab/tools/ecg/modeling/vcg_gen_state_space.m,python/src/oset/ecg/modeling/vcg_gen_state_space.py,Reza Sameni,2006-2023,,numerical (<= 1e-12)
+vcg_gen_stochastic,tool,1,,,matlab/tools/ecg/modeling/vcg_gen_stochastic.m,python/src/oset/ecg/modeling/vcg_gen_stochastic.py,Reza Sameni,2006-2023,,numerical (<= 1e-12)
+vcg_gen_var_hr,tool,1,,,matlab/tools/ecg/modeling/vcg_gen_var_hr.m,python/src/oset/ecg/modeling/vcg_gen_var_hr.py,Reza Sameni,,,numerical (<= 1e-12)
+BPFilter5,tool,1,,,matlab/tools/deprecated/BPFilter5.m,,Reza Sameni,2010,,
+LPFilter,tool,1,,,matlab/tools/deprecated/LPFilter.m,,Reza Sameni,2006,,
+PLV_PhaseSeq,tool,1,,,matlab/tools/deprecated/PLV_PhaseSeq.m,,Esmaeil Seraj; Reza Sameni,2012,,
+PLV_PhaseSeq,tool,1,renamed to plv_phase_seq (old name: deprecated wrapper),plv_phase_seq,matlab/tools/eeg/connectivity/plv_phase_seq.m,python/src/oset/eeg/connectivity/plv_phase_seq.py,Esmaeil Seraj; Karthiga Mahalingam,2018,,numerical (<= 1e-12)
+PLV_RawSig,tool,1,renamed to plv_raw_sig (old name: deprecated wrapper),plv_raw_sig,matlab/tools/eeg/connectivity/plv_raw_sig.m,python/src/oset/eeg/connectivity/plv_raw_sig.py,Esmaeil Seraj; Reza Sameni,2012,,numerical (<= 1e-12)
+PWCoherence,tool,1,renamed to pw_coherence (old name: deprecated wrapper),pw_coherence,matlab/tools/eeg/connectivity/pw_coherence.m,python/src/oset/eeg/connectivity/pw_coherence.py,Esmaeil Seraj; Karthiga Mahalingam,2018,,numerical (<= 1e-12)
+PWPLV,tool,1,renamed to pw_plv (old name: deprecated wrapper),pw_plv,matlab/tools/eeg/connectivity/pw_plv.m,python/src/oset/eeg/connectivity/pw_plv.py,Esmaeil Seraj; Karthiga Mahalingam,2018,,numerical (<= 1e-12)
+Phase_Ex_TFP,tool,1,renamed to phase_est_tfp (old name: deprecated wrapper),phase_est_tfp,matlab/tools/eeg/phase/phase_est_tfp.m,python/src/oset/eeg/phase/phase_est_tfp.py,Esmaeil Seraj; Reza Sameni,2012,,numerical (<= 1e-12)
+Phase_Ex_Trad,tool,1,renamed to phase_est_trad (old name: deprecated wrapper),phase_est_trad,matlab/tools/eeg/phase/phase_est_trad.m,python/src/oset/eeg/phase/phase_est_trad.py,Esmaeil Seraj; Reza Sameni,2012,,numerical (<= 1e-12)
+Phase_Ex_ZPPP,tool,1,renamed to phase_est_zppp (old name: deprecated wrapper),phase_est_zppp,matlab/tools/eeg/phase/phase_est_zppp.m,python/src/oset/eeg/phase/phase_est_zppp.py,Esmaeil Seraj; Reza Sameni,2012,,numerical (<= 1e-5)
+Phase_Features,tool,1,renamed to phase_features (old name: deprecated wrapper),phase_features,matlab/tools/eeg/phase/phase_features.m,python/src/oset/eeg/phase/phase_features.py,Esmaeil Seraj; Reza Sameni,2012,,exact
+Phase_Features_MultiCh,tool,1,renamed to phase_features_multi_ch (old name: deprecated wrapper),phase_features_multi_ch,matlab/tools/eeg/phase/phase_features_multi_ch.m,python/src/oset/eeg/phase/phase_features_multi_ch.py,Esmaeil Seraj; Reza Sameni,2012,,numerical (<= 1e-12)
+Phase_Features_SingleCh,tool,1,renamed to phase_features_single_ch (old name: deprecated wrapper),phase_features_single_ch,matlab/tools/eeg/phase/phase_features_single_ch.m,python/src/oset/eeg/phase/phase_features_single_ch.py,Esmaeil Seraj; Reza Sameni,2012,,numerical (<= 1e-12)
+Synth_EEG,tool,1,renamed to eeg_gen_ar (old name: deprecated wrapper),eeg_gen_ar,matlab/tools/eeg/modeling/eeg_gen_ar.m,python/src/oset/eeg/modeling/eeg_gen_ar.py,Esmaeil Seraj; Reza Sameni,2012,,numerical (<= 1e-12)
+TCPLV,tool,1,renamed to tc_plv (old name: deprecated wrapper),tc_plv,matlab/tools/eeg/connectivity/tc_plv.m,python/src/oset/eeg/connectivity/tc_plv.py,Esmaeil Seraj; Karthiga Mahalingam,2018,,numerical (<= 1e-12)
+eog_canceller_nsca,tool,1,,,matlab/tools/eeg/artifacts/eog_canceller_nsca.m,python/src/oset/eeg/artifacts/eog_canceller_nsca.py,Reza Sameni,2008-2024,,numerical (<= 1e-12)
+erp_extractor_rwa,tool,1,,,matlab/tools/eeg/erp/erp_extractor_rwa.m,python/src/oset/eeg/erp/erp_extractor_rwa.py,Reza Sameni,2019-2024,,numerical (<= 1e-12)
+erp_quantification,tool,1,,,matlab/tools/eeg/erp/erp_quantification.m,python/src/oset/eeg/erp/erp_quantification.py,Esmaeil Seraj; Karthiga Mahalingam,2018,,numerical (<= 1e-12)
+phase_est,tool,1,,,matlab/tools/eeg/phase/phase_est.m,python/src/oset/eeg/phase/phase_est.py,Esmaeil Seraj; Karthiga Mahalingam,2018,,numerical (<= 1e-12)
+trigger_avg_TF_erp,tool,1,renamed to trigger_avg_tf_erp (old name: deprecated wrapper),trigger_avg_tf_erp,matlab/tools/eeg/erp/trigger_avg_tf_erp.m,python/src/oset/eeg/erp/trigger_avg_tf_erp.py,Esmaeil Seraj; Karthiga Mahalingam,2018,,numerical (<= 1e-12)
+trigger_avg_erp,tool,1,,,matlab/tools/eeg/erp/trigger_avg_erp.m,python/src/oset/eeg/erp/trigger_avg_erp.py,Esmaeil Seraj; Karthiga Mahalingam,2018,,numerical (<= 1e-12)
+trigger_synch,tool,1,,,matlab/tools/eeg/erp/trigger_synch.m,python/src/oset/eeg/erp/trigger_synch.py,Esmaeil Seraj; Karthiga Mahalingam,2018,,exact
+BPFilter5,tool,1,,,matlab/tools/deprecated/BPFilter5.m,,Reza Sameni,2010,,
+BaseLine2,tool,1,,,matlab/tools/deprecated/BaseLine2.m,,Reza Sameni,2006,,
+bdf2mat_main,tool,1,renamed to emg_trials_from_bdf (old name: deprecated wrapper),emg_trials_from_bdf,matlab/tools/emg/emg_trials_from_bdf.m,python/src/oset/emg/emg_trials_from_bdf.py,Esmaeil Seraj; Karthiga Mahalingam,2018,,numerical (<= 1e-12)
+drift_reject,tool,1,,,matlab/tools/deprecated/drift_reject.m,,Esmaeil Seraj; Karthiga Mahalingam,2018,,
+emg_onset,tool,1,,,matlab/tools/emg/emg_onset.m,python/src/oset/emg/emg_onset.py,Esmaeil Seraj; Karthiga Mahalingam,2018,,exact
+emg_quantification,tool,1,,,matlab/tools/emg/emg_quantification.m,python/src/oset/emg/emg_quantification.py,Esmaeil Seraj; Karthiga Mahalingam,2018,,numerical (<= 1e-8)
+CartesianSphericalTransform,tool,1,renamed to cartesian_spherical_transform (old name: deprecated wrapper),cartesian_spherical_transform,matlab/tools/generic/linear_algebra/cartesian_spherical_transform.m,python/src/oset/generic/linear_algebra/cartesian_spherical_transform.py,Reza Sameni,2021,,numerical (<= 1e-12)
+EventCanceller,tool,1,renamed to event_canceller (old name: deprecated wrapper),event_canceller,matlab/tools/generic/events/event_canceller.m,python/src/oset/generic/events/event_canceller.py,Reza Sameni,2020,,exact
+InstCorr,tool,1,renamed to instantaneous_correlation (old name: deprecated wrapper),instantaneous_correlation,matlab/tools/generic/time_frequency/instantaneous_correlation.m,python/src/oset/generic/time_frequency/instantaneous_correlation.py,Reza Sameni,2010,,exact
+KFNotch,tool,1,renamed to notch_filter_kalman_ar (old name: deprecated wrapper),notch_filter_kalman_ar,matlab/tools/generic/filters/notch_filter_kalman_ar.m,python/src/oset/generic/filters/notch_filter_kalman_ar.py,Reza Sameni,2008,,numerical (<= 1e-12)
+KFNotch,tool,1,renamed to notch_filter_kalman (old name: deprecated wrapper),notch_filter_kalman,matlab/tools/generic/filters/notch_filter_kalman.m,python/src/oset/generic/filters/notch_filter_kalman.py,Reza Sameni,2008,,numerical (<= 1e-5)
+KFNotch2,tool,1,renamed to notch_filter_kalman_adaptive (old name: deprecated wrapper),notch_filter_kalman_adaptive,matlab/tools/generic/filters/notch_filter_kalman_adaptive.m,python/src/oset/generic/filters/notch_filter_kalman_adaptive.py,Reza Sameni,2008,,numerical (<= 1e-12)
+KalmanSmoother,tool,1,renamed to tf_filter_kalman (old name: deprecated wrapper),tf_filter_kalman,matlab/tools/generic/filters/tf_filter_kalman.m,python/src/oset/generic/filters/tf_filter_kalman.py,Reza Sameni,2008,,numerical (<= 1e-8)
+KalmanSmoothingPriorsFilter,tool,1,renamed to smoothness_prior_filter_kalman (old name: deprecated wrapper),smoothness_prior_filter_kalman,matlab/tools/generic/filters/smoothness_prior_filter_kalman.m,python/src/oset/generic/filters/smoothness_prior_filter_kalman.py,Reza Sameni,2008,,numerical (<= 1e-12)
+adaptive_filter,tool,1,renamed to adaptive_filter_lms (old name: deprecated wrapper),adaptive_filter_lms,matlab/tools/generic/filters/adaptive_filter_lms.m,python/src/oset/generic/filters/adaptive_filter_lms.py,Reza Sameni,2007-2023,,numerical (<= 1e-12)
+adaptive_filter_multi_lag,tool,1,renamed to adaptive_filter_lms_multi_lag (old name: deprecated wrapper),adaptive_filter_lms_multi_lag,matlab/tools/generic/filters/adaptive_filter_lms_multi_lag.m,python/src/oset/generic/filters/adaptive_filter_lms_multi_lag.py,Reza Sameni,2020-2023,,numerical (<= 1e-12)
+amp_seq_to_stm,tool,1,,,matlab/tools/generic/machine_learning/amp_seq_to_stm.m,python/src/oset/generic/machine_learning/amp_seq_to_stm.py,Reza Sameni,2023,,exact
+approximate_quantizer,tool,1,,,matlab/tools/generic/quantization/approximate_quantizer.m,python/src/oset/generic/quantization/approximate_quantizer.py,Reza Sameni,,,numerical (<= 1e-12)
+arma_kalman_filter,tool,1,renamed to arma_filter_kalman (old name: deprecated wrapper),arma_filter_kalman,matlab/tools/generic/filters/arma_filter_kalman.m,python/src/oset/generic/filters/arma_filter_kalman.py,Reza Sameni,2020-2023,,numerical (<= 1e-8)
+baseline_filter,tool,1,,,matlab/tools/generic/filters/baseline_filter.m,python/src/oset/generic/filters/baseline_filter.py,Reza Sameni,2020-2023,,numerical (<= 1e-12)
+baseline_sliding_window,tool,1,,,matlab/tools/generic/filters/baseline_sliding_window.m,python/src/oset/generic/filters/baseline_sliding_window.py,Reza Sameni,2006-2023,,exact
+baseline_sliding_window_twice,tool,1,,,matlab/tools/generic/filters/baseline_sliding_window_twice.m,python/src/oset/generic/filters/baseline_sliding_window_twice.py,Reza Sameni,2006-2023,,exact
+biosignal_noise_gen,tool,1,,,matlab/tools/generic/noise/biosignal_noise_gen.m,python/src/oset/generic/noise/biosignal_noise_gen.py,Reza Sameni,2006-2023,,numerical (<= 1e-12)
+bp_filter_complex_equiripple,tool,1,,,matlab/tools/generic/filters/bp_filter_complex_equiripple.m,python/src/oset/generic/filters/bp_filter_complex_equiripple.py,Reza Sameni,2014-2023,,numerical (<= 1e-8)
+bp_filter_complex_ma,tool,1,,,matlab/tools/generic/filters/bp_filter_complex_ma.m,python/src/oset/generic/filters/bp_filter_complex_ma.py,Reza Sameni,2010-2023,,numerical (<= 1e-12)
+bp_filter_complex_ma_alt,tool,1,,,matlab/tools/generic/filters/bp_filter_complex_ma_alt.m,python/src/oset/generic/filters/bp_filter_complex_ma_alt.py,Reza Sameni,2010-2023,,numerical (<= 1e-12)
+bp_filter_complex_ma_fixed_tap,tool,1,,,matlab/tools/generic/filters/bp_filter_complex_ma_fixed_tap.m,python/src/oset/generic/filters/bp_filter_complex_ma_fixed_tap.py,Reza Sameni,2008-2023,,numerical (<= 1e-12)
+bp_filter_dft,tool,1,,,matlab/tools/generic/filters/bp_filter_dft.m,python/src/oset/generic/filters/bp_filter_dft.py,Reza Sameni,2008-2023,,numerical (<= 1e-12)
+bp_filter_dft_varlen,tool,1,,,matlab/tools/generic/filters/bp_filter_dft_varlen.m,python/src/oset/generic/filters/bp_filter_dft_varlen.py,Reza Sameni,2008-2023,,numerical (<= 1e-12)
+bp_filter_dft_windowed,tool,1,,,matlab/tools/generic/filters/bp_filter_dft_windowed.m,python/src/oset/generic/filters/bp_filter_dft_windowed.py,Reza Sameni,2010-2023,,numerical (<= 1e-12)
+colored_noise_gen,tool,1,,,matlab/tools/generic/noise/colored_noise_gen.m,python/src/oset/generic/noise/colored_noise_gen.py,Reza Sameni,2006-2023,,numerical (<= 1e-12)
+column_subspace_angle,tool,1,,,matlab/tools/generic/linear_algebra/column_subspace_angle.m,python/src/oset/generic/linear_algebra/column_subspace_angle.py,Reza Sameni,2015-2023,,numerical (<= 1e-12)
+common_mode_noise_canceller,tool,1,,,matlab/tools/generic/filters/common_mode_noise_canceller.m,python/src/oset/generic/filters/common_mode_noise_canceller.py,Reza Sameni,2024,,numerical (<= 1e-12)
+conditional_median_filter,tool,1,renamed to outlier_filter_median (old name: deprecated wrapper),outlier_filter_median,matlab/tools/generic/filters/outlier_filter_median.m,python/src/oset/generic/filters/outlier_filter_median.py,Reza Sameni,2024,,numerical (<= 1e-12)
+dimension_estimation,tool,1,,,matlab/tools/generic/linear_algebra/dimension_estimation.m,python/src/oset/generic/linear_algebra/dimension_estimation.py,Reza Sameni,2013-2023,,numerical (<= 1e-12)
+double_to_binary,tool,1,,,matlab/tools/generic/quantization/double_to_binary.m,python/src/oset/generic/quantization/double_to_binary.py,Reza Sameni,2023,,exact
+equalizer_filter_design,tool,1,,,matlab/tools/generic/filters/equalizer_filter_design.m,python/src/oset/generic/filters/equalizer_filter_design.py,Reza Sameni,,,numerical (<= 1e-12)
+event_stacker,tool,1,,,matlab/tools/generic/events/event_stacker.m,python/src/oset/generic/events/event_stacker.py,Reza Sameni,2020-2023,,exact
+events_snr,tool,1,renamed to event_snr (old name: deprecated wrapper),event_snr,matlab/tools/generic/events/event_snr.m,python/src/oset/generic/events/event_snr.py,Reza Sameni,,,numerical (<= 1e-12)
+freq_domain_equalizer,tool,1,,,matlab/tools/generic/filters/freq_domain_equalizer.m,python/src/oset/generic/filters/freq_domain_equalizer.py,Reza Sameni,2023,,numerical (<= 1e-12)
+generalized_svd,tool,1,,,matlab/tools/generic/linear_algebra/generalized_svd.m,python/src/oset/generic/linear_algebra/generalized_svd.py,Reza Sameni,2020-2023,,numerical (<= 1e-12)
+ifm_correlator,tool,1,,,matlab/tools/generic/time_frequency/ifm_correlator.m,python/src/oset/generic/time_frequency/ifm_correlator.py,Reza Sameni,2019-2023,,numerical (<= 1e-12)
+instantaneous_signal_params,tool,1,,,matlab/tools/generic/time_frequency/instantaneous_signal_params.m,python/src/oset/generic/time_frequency/instantaneous_signal_params.py,Reza Sameni,2015-2024,,numerical (<= 1e-12)
+laplacian_eigenmap,tool,1,,,matlab/tools/generic/linear_algebra/laplacian_eigenmap.m,python/src/oset/generic/linear_algebra/laplacian_eigenmap.py,Reza Sameni,2020-2023,,numerical (<= 1e-12)
+linear_warp,tool,1,,,matlab/tools/generic/resampling/linear_warp.m,python/src/oset/generic/resampling/linear_warp.py,Reza Sameni,2022-2023,,numerical (<= 1e-12)
+lp_filter_kalman,tool,1,,,matlab/tools/generic/filters/lp_filter_kalman.m,python/src/oset/generic/filters/lp_filter_kalman.py,Reza Sameni,2006-2023,,numerical (<= 1e-12)
+lp_filter_zero_phase,tool,1,,,matlab/tools/generic/filters/lp_filter_zero_phase.m,python/src/oset/generic/filters/lp_filter_zero_phase.py,Reza Sameni,2006-2023,,numerical (<= 1e-12)
+lp_filter_zero_phase_2nd,tool,1,,,matlab/tools/generic/filters/lp_filter_zero_phase_2nd.m,python/src/oset/generic/filters/lp_filter_zero_phase_2nd.py,Reza Sameni,,,numerical (<= 1e-12)
+markov_model_next_state_gen,tool,1,,,matlab/tools/generic/machine_learning/markov_model_next_state_gen.m,python/src/oset/generic/machine_learning/markov_model_next_state_gen.py,Reza Sameni,,,exact
+mean_percentile,tool,1,,,matlab/tools/generic/statistics/mean_percentile.m,python/src/oset/generic/statistics/mean_percentile.py,Reza Sameni,2024,,exact
+notch_filter_cls,tool,1,,,matlab/tools/generic/filters/notch_filter_cls.m,python/src/oset/generic/filters/notch_filter_cls.py,Reza Sameni,2024,,numerical (<= 1e-12)
+outlier_filter,tool,1,,,matlab/tools/generic/filters/outlier_filter.m,python/src/oset/generic/filters/outlier_filter.py,Reza Sameni,2023,,exact
+polar_decomposition,tool,1,,,matlab/tools/generic/linear_algebra/polar_decomposition.m,python/src/oset/generic/linear_algebra/polar_decomposition.py,Reza Sameni,2019-2023,,numerical (<= 1e-12)
+polynomial_fit,tool,1,,,matlab/tools/generic/modeling/polynomial_fit.m,python/src/oset/generic/modeling/polynomial_fit.py,Reza Sameni,2011-2023,,numerical (<= 1e-12)
+random_mat_max_col_space_ang,tool,1,,,matlab/tools/generic/linear_algebra/random_mat_max_col_space_ang.m,python/src/oset/generic/linear_algebra/random_mat_max_col_space_ang.py,Reza Sameni,2006-2023,,numerical (<= 1e-12)
+relative_spectral_power,tool,1,,,matlab/tools/generic/time_frequency/relative_spectral_power.m,python/src/oset/generic/time_frequency/relative_spectral_power.py,Reza Sameni,2022-2023,,numerical (<= 1e-12)
+rls,tool,1,renamed to adaptive_filter_rls (old name: deprecated wrapper),adaptive_filter_rls,matlab/tools/generic/filters/adaptive_filter_rls.m,python/src/oset/generic/filters/adaptive_filter_rls.py,Reza Sameni,2006-2023,,numerical (<= 1e-12)
+robust_weighted_average,tool,1,,,matlab/tools/generic/events/robust_weighted_average.m,python/src/oset/generic/events/robust_weighted_average.py,Reza Sameni,2008-2026,,numerical (<= 1e-12)
+rotation_matrix_3d,tool,1,,,matlab/tools/generic/linear_algebra/rotation_matrix_3d.m,python/src/oset/generic/linear_algebra/rotation_matrix_3d.py,Reza Sameni,2006-2023,,numerical (<= 1e-12)
+sca_notch_filter,tool,1,renamed to notch_filter_sca (old name: no wrapper),notch_filter_sca,matlab/tools/generic/filters/notch_filter_sca.m,python/src/oset/generic/filters/notch_filter_sca.py,Reza Sameni,2019-2023,,numerical (<= 1e-12)
+sig_trend,tool,1,,,matlab/tools/generic/filters/sig_trend.m,python/src/oset/generic/filters/sig_trend.py,Esmaeil Seraj; Karthiga Mahalingam,2018,,exact
+skew,tool,1,,,matlab/tools/generic/statistics/skew.m,python/src/oset/generic/statistics/skew.py,Reza Sameni,2019-2023,,numerical (<= 1e-12)
+spatio_temp_innovs_flt_designer,tool,1,,,matlab/tools/generic/modeling/spatio_temp_innovs_flt_designer.m,python/src/oset/generic/modeling/spatio_temp_innovs_flt_designer.py,Reza Sameni,2023,,numerical (<= 1e-8)
+subspace_mapping,tool,1,,,matlab/tools/generic/linear_algebra/subspace_mapping.m,python/src/oset/generic/linear_algebra/subspace_mapping.py,Reza Sameni,2025,,numerical (<= 1e-12)
+subspace_principal_angles,tool,1,,,matlab/tools/generic/linear_algebra/subspace_principal_angles.m,python/src/oset/generic/linear_algebra/subspace_principal_angles.py,Reza Sameni,2020-2023,,numerical (<= 1e-12)
+tanh_saturation,tool,1,renamed to saturation_tanh (old name: deprecated wrapper),saturation_tanh,matlab/tools/generic/filters/saturation_tanh.m,python/src/oset/generic/filters/saturation_tanh.py,Reza Sameni,2020-2023,,numerical (<= 1e-12)
+tikhonov_regularization,tool,1,renamed to smoothness_prior_filter_tikhonov (old name: deprecated wrapper),smoothness_prior_filter_tikhonov,matlab/tools/generic/filters/smoothness_prior_filter_tikhonov.m,python/src/oset/generic/filters/smoothness_prior_filter_tikhonov.py,Reza Sameni,2020-2023,,numerical (<= 1e-12)
+time_variant_ar_kalman,tool,1,renamed to tvar_identify_kalman (old name: deprecated wrapper),tvar_identify_kalman,matlab/tools/generic/modeling/tvar_identify_kalman.m,python/src/oset/generic/modeling/tvar_identify_kalman.py,Reza Sameni,2006-2023,,numerical (<= 1e-12)
+tvar_kalman_sys_identify,tool,1,renamed to tvar_identify_kalman_adaptive (old name: deprecated wrapper),tvar_identify_kalman_adaptive,matlab/tools/generic/modeling/tvar_identify_kalman_adaptive.m,python/src/oset/generic/modeling/tvar_identify_kalman_adaptive.py,Reza Sameni,2020-2023,,numerical (<= 1e-8)
+warping_transform,tool,1,,,matlab/tools/generic/resampling/warping_transform.m,python/src/oset/generic/resampling/warping_transform.py,Reza Sameni,2023,,numerical (<= 1e-8)
+eeg_read_bdf,tool,1,,,matlab/tools/io/eeg_read_bdf.m,python/src/oset/io/eeg_read_bdf.py,Gleb Tcheslavski,,,exact
+load_mat_v4,tool,1,,,matlab/tools/io/load_mat_v4.m,python/src/oset/io/load_mat_v4.py,Reza Sameni,2023,,exact
+read_binary_signal,tool,1,,,matlab/tools/io/read_binary_signal.m,python/src/oset/io/read_binary_signal.py,Reza Sameni,2020-2023,,exact
+read_samp,tool,1,,,matlab/tools/deprecated/read_samp.m,,Qiao Li; Reza Sameni,2025,,
+task_separator,tool,1,,,matlab/tools/io/task_separator.m,python/src/oset/io/task_separator.py,Esmaeil Seraj; Karthiga Mahalingam,2018,,not compared
+wfdb_desc,tool,1,,,matlab/tools/deprecated/wfdb_desc.m,,Reza Sameni,,,
+write_binary_signal,tool,1,,,matlab/tools/io/write_binary_signal.m,python/src/oset/io/write_binary_signal.py,Reza Sameni,2020-2023,,exact (example generic/example_binary_signal_io)
+AddTableHTML,tool,1,renamed to html_generator (old name: no wrapper),html_generator,matlab/tools/plot/html_generator.m,python/src/oset/plot/html_generator.py,Reza Sameni,2020,,not compared
+AddTableRowHTML,tool,1,renamed to html_generator (old name: no wrapper),html_generator,matlab/tools/plot/html_generator.m,python/src/oset/plot/html_generator.py,Reza Sameni,2020,,not compared
+HTMLGenerator,tool,1,renamed to html_generator (old name: deprecated wrapper),html_generator,matlab/tools/plot/html_generator.m,python/src/oset/plot/html_generator.py,Reza Sameni,2020,,not compared
+ecg_strip_viewer_multichannel,tool,1,,,matlab/tools/plot/ecg_strip_viewer_multichannel.m,python/src/oset/plot/ecg_strip_viewer_multichannel.py,Reza Sameni,2022-2023,,not compared
+ecg_strip_viewer_standard_grid,tool,1,,,matlab/tools/plot/ecg_strip_viewer_standard_grid.m,python/src/oset/plot/ecg_strip_viewer_standard_grid.py,Reza Sameni,,,not compared
+ecg_strip_viewer_waterfall,tool,1,,,matlab/tools/plot/ecg_strip_viewer_waterfall.m,python/src/oset/plot/ecg_strip_viewer_waterfall.py,Reza Sameni,2006-2023,,numerical (<= 1e-8)
+plot_multichannel_data,tool,1,,,matlab/tools/plot/plot_multichannel_data.m,python/src/oset/plot/plot_multichannel_data.py,Reza Sameni,2008-2023,,not compared
+fiducial_det_ppg,tool,1,,,matlab/tools/ppg/fiducial_det_ppg.m,python/src/oset/ppg/fiducial_det_ppg.py,Sajjad Karimi; Reza Sameni,2024,,exact
+ChannelIndex1,tool,1,renamed to sqi_fetal_band_energy (old name: deprecated wrapper),sqi_fetal_band_energy,matlab/tools/sqi/sqi_fetal_band_energy.m,python/src/oset/sqi/sqi_fetal_band_energy.py,Reza Sameni,,,numerical (<= 1e-12)
+ChannelIndex10,tool,1,renamed to sqi_matched_filter_rr_regularity (old name: deprecated wrapper),sqi_matched_filter_rr_regularity,matlab/tools/sqi/sqi_matched_filter_rr_regularity.m,python/src/oset/sqi/sqi_matched_filter_rr_regularity.py,Reza Sameni,,,exact
+ChannelIndex11,tool,1,renamed to sqi_periodic_noise_detector (old name: deprecated wrapper),sqi_periodic_noise_detector,matlab/tools/sqi/sqi_periodic_noise_detector.m,python/src/oset/sqi/sqi_periodic_noise_detector.py,Reza Sameni,,,numerical (<= 1e-12)
+ChannelIndex15,tool,1,renamed to sqi_envelope_periodicity (old name: deprecated wrapper),sqi_envelope_periodicity,matlab/tools/sqi/sqi_envelope_periodicity.m,python/src/oset/sqi/sqi_envelope_periodicity.py,Reza Sameni,,,numerical (<= 1e-12)
+ChannelIndex3,tool,1,renamed to sqi_power_deviation (old name: deprecated wrapper),sqi_power_deviation,matlab/tools/sqi/sqi_power_deviation.m,python/src/oset/sqi/sqi_power_deviation.py,Reza Sameni,,,numerical (<= 1e-12)
+ChannelIndex8,tool,1,renamed to sqi_hr_deviation (old name: deprecated wrapper),sqi_hr_deviation,matlab/tools/sqi/sqi_hr_deviation.m,python/src/oset/sqi/sqi_hr_deviation.py,Reza Sameni,,,exact
+SQI1,tool,1,renamed to sqi_rank_pseudo_periodicity (old name: deprecated wrapper),sqi_rank_pseudo_periodicity,matlab/tools/sqi/sqi_rank_pseudo_periodicity.m,python/src/oset/sqi/sqi_rank_pseudo_periodicity.py,Fahimeh Jamshidian Tehrani,,,numerical (<= 1e-12)
+SQI2,tool,1,renamed to sqi_rank_rpeak_amplitude (old name: deprecated wrapper),sqi_rank_rpeak_amplitude,matlab/tools/sqi/sqi_rank_rpeak_amplitude.m,python/src/oset/sqi/sqi_rank_rpeak_amplitude.py,Fahimeh Jamshidian Tehrani,,,numerical (<= 1e-12)
+SQI3,tool,1,renamed to sqi_rank_non_gaussianity (old name: deprecated wrapper),sqi_rank_non_gaussianity,matlab/tools/sqi/sqi_rank_non_gaussianity.m,python/src/oset/sqi/sqi_rank_non_gaussianity.py,Fahimeh Jamshidian Tehrani,,,numerical (<= 1e-12)
+SQI4,tool,1,renamed to sqi_rank_spectral_energy (old name: deprecated wrapper),sqi_rank_spectral_energy,matlab/tools/sqi/sqi_rank_spectral_energy.m,python/src/oset/sqi/sqi_rank_spectral_energy.py,Fahimeh Jamshidian Tehrani,,,partial (differs)
+SQI5,tool,1,renamed to sqi_rank_power_variability (old name: deprecated wrapper),sqi_rank_power_variability,matlab/tools/sqi/sqi_rank_power_variability.m,python/src/oset/sqi/sqi_rank_power_variability.py,Fahimeh Jamshidian Tehrani,,,numerical (<= 1e-12)
+SQI6,tool,1,renamed to sqi_rank_periodicity (old name: deprecated wrapper),sqi_rank_periodicity,matlab/tools/sqi/sqi_rank_periodicity.m,python/src/oset/sqi/sqi_rank_periodicity.py,Fahimeh Jamshidian Tehrani,,,numerical (<= 1e-12)
+VotingSQIs,tool,1,renamed to sqi_rank_voting (old name: deprecated wrapper),sqi_rank_voting,matlab/tools/sqi/sqi_rank_voting.m,python/src/oset/sqi/sqi_rank_voting.py,Fahimeh Jamshidian Tehrani,,,exact
+sqi_beat_shape_variability,tool,1,,,matlab/tools/sqi/sqi_beat_shape_variability.m,python/src/oset/sqi/sqi_beat_shape_variability.py,Reza Sameni,2009-2023,,numerical (<= 1e-12)
+sqi_level_crossing,tool,1,,,matlab/tools/sqi/sqi_level_crossing.m,python/src/oset/sqi/sqi_level_crossing.py,Reza Sameni,2008-2023,,exact
+sqi_multi_matched_filter,tool,1,,,matlab/tools/sqi/sqi_multi_matched_filter.m,python/src/oset/sqi/sqi_multi_matched_filter.py,Reza Sameni,2008-2023,,numerical (<= 1e-12)
+sqi_negentropy,tool,1,,,matlab/tools/sqi/sqi_negentropy.m,python/src/oset/sqi/sqi_negentropy.py,Reza Sameni; Giulia Baldazzi,2008-2023,,numerical (<= 1e-12)
+sqi_power_fluctuation,tool,1,,,matlab/tools/sqi/sqi_power_fluctuation.m,python/src/oset/sqi/sqi_power_fluctuation.py,Reza Sameni,2008-2023,,numerical (<= 1e-12)
+sqi_power_level_crossing,tool,1,,,matlab/tools/sqi/sqi_power_level_crossing.m,python/src/oset/sqi/sqi_power_level_crossing.py,Reza Sameni,2008-2023,,numerical (<= 1e-12)
+sqi_pseudo_periodicity,tool,1,,,matlab/tools/sqi/sqi_pseudo_periodicity.m,python/src/oset/sqi/sqi_pseudo_periodicity.py,Reza Sameni,2019-2023,,numerical (<= 1e-12)
+sqi_saturation_detector,tool,1,,,matlab/tools/sqi/sqi_saturation_detector.m,python/src/oset/sqi/sqi_saturation_detector.py,Reza Sameni,2023,,exact
+sqi_zero_crossing,tool,1,,,matlab/tools/sqi/sqi_zero_crossing.m,python/src/oset/sqi/sqi_zero_crossing.py,Reza Sameni,2008-2023,,exact
+AdaptiveFilter,under-development,1,,,,python/src/oset/generic/filters/adaptive_filter_lms.py,David Williams; Reza Sameni,2021,,numerical (<= 1e-12)
+KFNotch,under-development,1,,,,python/src/oset/generic/filters/notch_filter_kalman.py,David Williams; Reza Sameni,2021,,numerical (<= 1e-5)
+KFNotch2,under-development,1,,,,python/src/oset/generic/filters/notch_filter_kalman_adaptive.py,David Williams; Reza Sameni,2021,,numerical (<= 1e-12)
+NSCA,under-development,1,,,,python/src/oset/bss/nonstationary/nonstationary_component_analysis.py,David Williams; Reza Sameni,2021,,not compared
+PiCA,under-development,1,,,,python/src/oset/bss/periodic/periodic_component_analysis.py,David Williams; Reza Sameni,2021,,not compared
+PolyFit,under-development,1,,,,python/src/oset/generic/modeling/polynomial_fit.py,David Williams; Reza Sameni,2021,,numerical (<= 1e-12)
+RLS,under-development,1,,,,python/src/oset/generic/filters/adaptive_filter_rls.py,David Williams; Reza Sameni,2021,,numerical (<= 1e-12)
+SynchPhaseTimes2,under-development,1,,,,python/src/oset/ecg/phase/synchronous_phase_samples.py,David Williams; Reza Sameni,2021,,exact
+TikhonovRegularization,under-development,1,,,,python/src/oset/generic/filters/smoothness_prior_filter_tikhonov.py,David Williams; Reza Sameni,2021,,numerical (<= 1e-12)
+TikhonovRegularizationMD,under-development,1,,,,python/src/oset/generic/filters/smoothness_prior_filter_tikhonov.py,Mircea Dumitru,2022,,numerical (<= 1e-12)
+TikhonovRegularizationMDSlow,under-development,1,,,,python/src/oset/generic/filters/smoothness_prior_filter_tikhonov.py,Reza Sameni,,,numerical (<= 1e-12)
+lp_filter_zero_phase,under-development,1,,,,python/src/oset/generic/filters/lp_filter_zero_phase.py,Reza Sameni,,,numerical (<= 1e-12)
+testFastICADistribution,demo-test,3,,example_ica_distribution,matlab/examples/bss/example_ica_distribution.m,python/examples/bss/example_ica_distribution.py,Reza Sameni,2005,bss/example_ica_distribution,numerical
+testICASensitivity,demo-test,3,,example_dimension_reduction_sensitivity,matlab/examples/bss/example_dimension_reduction_sensitivity.m,python/examples/bss/example_dimension_reduction_sensitivity.py,Reza Sameni,2008,bss/example_dimension_reduction_sensitivity,numerical
+testICASensitivity_MSE1,demo-test,3,,example_dimension_reduction_sensitivity,matlab/examples/bss/example_dimension_reduction_sensitivity.m,python/examples/bss/example_dimension_reduction_sensitivity.py,Reza Sameni,2008,bss/example_dimension_reduction_sensitivity,numerical
+testICASensitivity_MSE2,demo-test,3,,example_dimension_reduction_sensitivity,matlab/examples/bss/example_dimension_reduction_sensitivity.m,python/examples/bss/example_dimension_reduction_sensitivity.py,Reza Sameni,2008,bss/example_dimension_reduction_sensitivity,numerical
+testPCASensitivity,demo-test,3,,example_dimension_reduction_sensitivity,matlab/examples/bss/example_dimension_reduction_sensitivity.m,python/examples/bss/example_dimension_reduction_sensitivity.py,Reza Sameni,,bss/example_dimension_reduction_sensitivity,numerical
+testPCASensitivity_MSE,demo-test,3,,example_dimension_reduction_sensitivity,matlab/examples/bss/example_dimension_reduction_sensitivity.m,python/examples/bss/example_dimension_reduction_sensitivity.py,Reza Sameni,,bss/example_dimension_reduction_sensitivity,numerical
+testPCASensitivity_MSE2,demo-test,3,,example_dimension_reduction_sensitivity,matlab/examples/bss/example_dimension_reduction_sensitivity.m,python/examples/bss/example_dimension_reduction_sensitivity.py,Reza Sameni,,bss/example_dimension_reduction_sensitivity,numerical
+testPDFAsymmetryEffectOnICA,demo-test,3,,example_ica_pdf_asymmetry,matlab/examples/bss/example_ica_pdf_asymmetry.m,python/examples/bss/example_ica_pdf_asymmetry.py,Reza Sameni,2005,bss/example_ica_pdf_asymmetry,exact
+testPermutationCorrectionBySVD,demo-test,3,,example_permutation_correction,matlab/examples/bss/example_permutation_correction.m,python/examples/bss/example_permutation_correction.py,Reza Sameni,2015,bss/example_permutation_correction,exact
+testPermutationCorrectionBySearch,demo-test,3,,example_permutation_correction,matlab/examples/bss/example_permutation_correction.m,python/examples/bss/example_permutation_correction.py,Reza Sameni,2015,bss/example_permutation_correction,exact
+testPiCASensitivity,demo-test,3,,example_dimension_reduction_sensitivity,matlab/examples/bss/example_dimension_reduction_sensitivity.m,python/examples/bss/example_dimension_reduction_sensitivity.py,Reza Sameni,,bss/example_dimension_reduction_sensitivity,numerical
+testPiCASensitivity_MSE,demo-test,3,,example_dimension_reduction_sensitivity,matlab/examples/bss/example_dimension_reduction_sensitivity.m,python/examples/bss/example_dimension_reduction_sensitivity.py,Reza Sameni,,bss/example_dimension_reduction_sensitivity,numerical
+testPiCASensitivity_MSE2,demo-test,3,,example_dimension_reduction_sensitivity,matlab/examples/bss/example_dimension_reduction_sensitivity.m,python/examples/bss/example_dimension_reduction_sensitivity.py,Reza Sameni,,bss/example_dimension_reduction_sensitivity,numerical
+testSimulatedLoopsForICA1,demo-test,3,,example_ica_simulated_loops,matlab/examples/bss/example_ica_simulated_loops.m,python/examples/bss/example_ica_simulated_loops.py,Reza Sameni,,bss/example_ica_simulated_loops,numerical
+testSimulatedLoopsForICA2,demo-test,3,,example_ica_simulated_loops,matlab/examples/bss/example_ica_simulated_loops.m,python/examples/bss/example_ica_simulated_loops.py,Reza Sameni,,bss/example_ica_simulated_loops,numerical
+testSpikesBumpsRealData,demo-test,3,,example_ica_spikes_bumps,matlab/examples/bss/example_ica_spikes_bumps.m,python/examples/bss/example_ica_spikes_bumps.py,Reza Sameni,2006,bss/example_ica_spikes_bumps,exact
+testSpikesBumpsSimulatedData,demo-test,3,,example_ica_spikes_bumps,matlab/examples/bss/example_ica_spikes_bumps.m,python/examples/bss/example_ica_spikes_bumps.py,Reza Sameni,2006,bss/example_ica_spikes_bumps,exact
+testAdultECGVCG2,demo-test,3,,example_ecg_ica_vcg,matlab/examples/ecg/example_ecg_ica_vcg.m,python/examples/ecg/example_ecg_ica_vcg.py,Reza Sameni,2005,ecg/example_ecg_ica_vcg,numerical
+testAdultECGVCGPlots,demo-test,3,,example_ecg_ica_vcg,matlab/examples/ecg/example_ecg_ica_vcg.m,python/examples/ecg/example_ecg_ica_vcg.py,Reza Sameni,,ecg/example_ecg_ica_vcg,numerical
+testAveragefECGbyDeflationAndKF,demo-test,3,,example_mecg_cancellation_deflation_kf,matlab/examples/fetal-ecg/example_mecg_cancellation_deflation_kf.m,python/examples/fetal-ecg/example_mecg_cancellation_deflation_kf.py,Reza Sameni,2018,fetal-ecg/example_mecg_cancellation_deflation_kf,exact
+testBaselineWanderRemovalCurveFitting,demo-test,3,,example_baseline_wander_curve_fitting,matlab/examples/ecg/example_baseline_wander_curve_fitting.m,python/examples/ecg/example_baseline_wander_curve_fitting.py,Reza Sameni,2005,ecg/example_baseline_wander_curve_fitting,exact
+testBaselineWanderRemovalDFT,demo-test,3,,example_baseline_wander_dft,matlab/examples/ecg/example_baseline_wander_dft.m,python/examples/ecg/example_baseline_wander_dft.py,Reza Sameni,2018,ecg/example_baseline_wander_dft,exact
+testBaselineWanderRemovalMedianFilter,demo-test,3,,example_baseline_wander_median_filter,matlab/examples/ecg/example_baseline_wander_median_filter.m,python/examples/ecg/example_baseline_wander_median_filter.py,Reza Sameni,2005,ecg/example_baseline_wander_median_filter,exact
+testChannelSelection7,demo-test,3,,example_channel_selection,matlab/examples/sqi/example_channel_selection.m,python/examples/sqi/example_channel_selection.py,Reza Sameni,,sqi/example_channel_selection,exact
+testECGAdaptiveFilter,demo-test,3,,example_adaptive_filter_lms,matlab/examples/ecg/example_adaptive_filter_lms.m,python/examples/ecg/example_adaptive_filter_lms.py,Reza Sameni,,ecg/example_adaptive_filter_lms,exact
+testECGAdaptiveFilterMultipleDelay,demo-test,3,,example_adaptive_filter_lms,matlab/examples/ecg/example_adaptive_filter_lms.m,python/examples/ecg/example_adaptive_filter_lms.py,Reza Sameni,,ecg/example_adaptive_filter_lms,exact
+testECGBeatFitter,demo-test,3,,example_ecg_beat_fitter_gmm,matlab/examples/ecg/example_ecg_beat_fitter_gmm.m,python/examples/ecg/example_ecg_beat_fitter_gmm.py,Reza Sameni,2006,ecg/example_ecg_beat_fitter_gmm,exact
+testECGBeatFitterAuto,demo-test,3,,example_ecg_beat_fitter_gmm,matlab/examples/ecg/example_ecg_beat_fitter_gmm.m,python/examples/ecg/example_ecg_beat_fitter_gmm.py,Reza Sameni,2010,ecg/example_ecg_beat_fitter_gmm,exact
+testECGBeatFitterAuto0,demo-test,3,,example_ecg_beat_fitter_gmm_auto,matlab/examples/ecg/example_ecg_beat_fitter_gmm_auto.m,python/examples/ecg/example_ecg_beat_fitter_gmm_auto.py,Reza Sameni,2006,ecg/example_ecg_beat_fitter_gmm_auto,partial
+testECGBeatFitterAuto2,demo-test,3,,example_ecg_beat_fitter_gmm_auto,matlab/examples/ecg/example_ecg_beat_fitter_gmm_auto.m,python/examples/ecg/example_ecg_beat_fitter_gmm_auto.py,Reza Sameni,2006,ecg/example_ecg_beat_fitter_gmm_auto,partial
+testECGCorrelationDimension,demo-test,3,,example_correlation_dimension,matlab/examples/ecg/example_correlation_dimension.m,python/examples/ecg/example_correlation_dimension.py,Reza Sameni,,ecg/example_correlation_dimension,exact
+testECGICAPCAPiCAPlot1,demo-test,3,,example_ecg_ica_pca_pica_components,matlab/examples/ecg/example_ecg_ica_pca_pica_components.m,python/examples/ecg/example_ecg_ica_pca_pica_components.py,Reza Sameni,,ecg/example_ecg_ica_pca_pica_components,numerical
+testECGICAPCAPiCAPlot2,demo-test,3,,example_ecg_ica_pca_pica_components,matlab/examples/ecg/example_ecg_ica_pca_pica_components.m,python/examples/ecg/example_ecg_ica_pca_pica_components.py,Reza Sameni,,ecg/example_ecg_ica_pca_pica_components,numerical
+testECGKFNotch,demo-test,3,,example_ecg_kalman_notch,matlab/examples/ecg/example_ecg_kalman_notch.m,python/examples/ecg/example_ecg_kalman_notch.py,Reza Sameni,,ecg/example_ecg_kalman_notch,exact
+testECGKalmanFilter,demo-test,3,,example_ecg_ekf_denoising,matlab/examples/ecg/example_ecg_ekf_denoising.m,python/examples/ecg/example_ecg_ekf_denoising.py,Reza Sameni,2006,ecg/example_ecg_ekf_denoising,exact
+testECGPhaseWrapping1,demo-test,3,,example_ecg_phase_wrapping,matlab/examples/ecg/example_ecg_phase_wrapping.m,python/examples/ecg/example_ecg_phase_wrapping.py,Reza Sameni,2012,ecg/example_ecg_phase_wrapping,exact
+testECGPhaseWrapping2,demo-test,3,,example_ecg_phase_wrapping,matlab/examples/ecg/example_ecg_phase_wrapping.m,python/examples/ecg/example_ecg_phase_wrapping.py,Reza Sameni,2015,ecg/example_ecg_phase_wrapping,exact
+testECGSpectrum,demo-test,3,,example_ecg_spectrum,matlab/examples/ecg/example_ecg_spectrum.m,python/examples/ecg/example_ecg_spectrum.py,Reza Sameni,2008,ecg/example_ecg_spectrum,exact
+testFilters,demo-test,3,,example_baseline_filters,matlab/examples/ecg/example_baseline_filters.m,python/examples/ecg/example_baseline_filters.py,Reza Sameni,2008,ecg/example_baseline_filters,exact
+testLaplacianEigenmap,demo-test,3,,example_laplacian_eigenmap,matlab/examples/ecg/example_laplacian_eigenmap.m,python/examples/ecg/example_laplacian_eigenmap.py,Reza Sameni,2020,ecg/example_laplacian_eigenmap,numerical
+testMFPeakDetector,demo-test,3,,example_peak_det_matched_filter_pwr_env,matlab/examples/ecg/example_peak_det_matched_filter_pwr_env.m,python/examples/ecg/example_peak_det_matched_filter_pwr_env.py,Reza Sameni,,ecg/example_peak_det_matched_filter_pwr_env,exact
+testMeanECGExtraction,demo-test,3,,example_ecg_phase_and_mean_beat,matlab/examples/ecg/example_ecg_phase_and_mean_beat.m,python/examples/ecg/example_ecg_phase_and_mean_beat.py,Reza Sameni,2006,ecg/example_ecg_phase_and_mean_beat,exact
+testPeakDetection,demo-test,3,,example_peak_detection,matlab/examples/ecg/example_peak_detection.m,python/examples/ecg/example_peak_detection.py,Reza Sameni,2008,ecg/example_peak_detection,exact
+testPhaseCalculation,demo-test,3,,example_ecg_phase_and_mean_beat,matlab/examples/ecg/example_ecg_phase_and_mean_beat.m,python/examples/ecg/example_ecg_phase_and_mean_beat.py,Reza Sameni,2006,ecg/example_ecg_phase_and_mean_beat,exact
+testPhaseShifting,demo-test,3,,example_ecg_phase_and_mean_beat,matlab/examples/ecg/example_ecg_phase_and_mean_beat.m,python/examples/ecg/example_ecg_phase_and_mean_beat.py,Reza Sameni,2006,ecg/example_ecg_phase_and_mean_beat,exact
+testSparseBaselineRemoval,demo-test,3,,example_sparse_baseline_removal,matlab/examples/ecg/example_sparse_baseline_removal.m,python/examples/ecg/example_sparse_baseline_removal.py,Reza Sameni,2006,ecg/example_sparse_baseline_removal,exact
+testTwoStageMatchedFilterPeakDetector,demo-test,3,,example_peak_det_two_stage_matched_filter,matlab/examples/ecg/example_peak_det_two_stage_matched_filter.m,python/examples/ecg/example_peak_det_two_stage_matched_filter.py,Fahimeh Jamshidian Tehrani; Reza Sameni,2006,ecg/example_peak_det_two_stage_matched_filter,exact
+testVCGLoopAlignment,demo-test,3,,example_vcg_loop_alignment,matlab/examples/ecg/example_vcg_loop_alignment.m,python/examples/ecg/example_vcg_loop_alignment.py,Reza Sameni,2005,ecg/example_vcg_loop_alignment,numerical
+test_multi_lead_ecg_viewers,demo-test,3,,example_multi_lead_ecg_viewers,matlab/examples/ecg/example_multi_lead_ecg_viewers.m,python/examples/ecg/example_multi_lead_ecg_viewers.py,Reza Sameni,2023,ecg/example_multi_lead_ecg_viewers,exact
+test_peak_det_likelihood,demo-test,3,,example_peak_det_likelihood,matlab/examples/ecg/example_peak_det_likelihood.m,python/examples/ecg/example_peak_det_likelihood.py,Reza Sameni,,ecg/example_peak_det_likelihood,exact
+test_peak_det_likelihood_ptbxl,demo-test,3,,example_peak_det_likelihood,matlab/examples/ecg/example_peak_det_likelihood.m,python/examples/ecg/example_peak_det_likelihood.py,Reza Sameni,,ecg/example_peak_det_likelihood,exact
+test_vcg_construction,demo-test,3,,example_vcg_construction,matlab/examples/ecg/example_vcg_construction.m,python/examples/ecg/example_vcg_construction.py,Reza Sameni,,ecg/example_vcg_construction,exact
+testECGRemovalFromEEG,demo-test,3,,example_ecg_removal_from_eeg,matlab/examples/eeg/example_ecg_removal_from_eeg.m,python/examples/eeg/example_ecg_removal_from_eeg.py,Reza Sameni,2006,eeg/example_ecg_removal_from_eeg,exact
+testERPCalculation_using_NSCA,demo-test,3,,example_erp_nsca,matlab/examples/eeg/example_erp_nsca.m,python/examples/eeg/example_erp_nsca.py,Reza Sameni,,eeg/example_erp_nsca,exact
+test_eog_cancel_erp_ext_rwa,demo-test,3,,example_eog_cancel_erp_ext_rwa,matlab/examples/eeg/example_eog_cancel_erp_ext_rwa.m,python/examples/eeg/example_eog_cancel_erp_ext_rwa.py,Reza Sameni,2019-2024,eeg/example_eog_cancel_erp_ext_rwa,plots only (no parity variables)
+test_eog_removal,demo-test,3,,example_eog_removal,matlab/examples/eeg/example_eog_removal.m,python/examples/eeg/example_eog_removal.py,Reza Sameni,2011-2024,eeg/example_eog_removal,numerical
+test_erp_extractor_rwa,demo-test,3,,example_erp_extractor_rwa,matlab/examples/eeg/example_erp_extractor_rwa.m,python/examples/eeg/example_erp_extractor_rwa.py,Reza Sameni,2011-2024,eeg/example_erp_extractor_rwa,exact
+testANC,demo-test,3,,example_adaptive_noise_cancellation,matlab/examples/fetal-ecg/example_adaptive_noise_cancellation.m,python/examples/fetal-ecg/example_adaptive_noise_cancellation.py,Reza Sameni,,fetal-ecg/example_adaptive_noise_cancellation,exact
+testFECGExtractionByEKF,demo-test,3,,example_fecg_extraction_ekf,matlab/examples/fetal-ecg/example_fecg_extraction_ekf.m,python/examples/fetal-ecg/example_fecg_extraction_ekf.py,Reza Sameni,,fetal-ecg/example_fecg_extraction_ekf,exact
+testFECGExtractionWithAdditionalPhaseChannel,demo-test,3,,example_fecg_additional_phase_channel,matlab/examples/fetal-ecg/example_fecg_additional_phase_channel.m,python/examples/fetal-ecg/example_fecg_additional_phase_channel.py,Reza Sameni,2006,fetal-ecg/example_fecg_additional_phase_channel,exact
+testFECGKalmanFilter1,demo-test,3,,example_fecg_ekf_denoising,matlab/examples/fetal-ecg/example_fecg_ekf_denoising.m,python/examples/fetal-ecg/example_fecg_ekf_denoising.py,Reza Sameni,2006,fetal-ecg/example_fecg_ekf_denoising,partial
+testFECGKalmanFilter2,demo-test,3,,example_fecg_ekf_denoising,matlab/examples/fetal-ecg/example_fecg_ekf_denoising.m,python/examples/fetal-ecg/example_fecg_ekf_denoising.py,Reza Sameni,2006,fetal-ecg/example_fecg_ekf_denoising,partial
+testFECGMECGFractalDistance,demo-test,3,,example_fecg_mecg_fractal_distance,matlab/examples/fetal-ecg/example_fecg_mecg_fractal_distance.m,python/examples/fetal-ecg/example_fecg_mecg_fractal_distance.py,Reza Sameni,2006,fetal-ecg/example_fecg_mecg_fractal_distance,exact
+testFetalHRSeries,demo-test,3,,example_fetal_hr_series,matlab/examples/fetal-ecg/example_fetal_hr_series.m,python/examples/fetal-ecg/example_fetal_hr_series.py,Reza Sameni,,fetal-ecg/example_fetal_hr_series,exact
+testFetalInstCorrelation,demo-test,3,,example_fetal_inst_correlation,matlab/examples/fetal-ecg/example_fetal_inst_correlation.m,python/examples/fetal-ecg/example_fetal_inst_correlation.py,Reza Sameni,2009,fetal-ecg/example_fetal_inst_correlation,exact
+testICAPiCAAfterMECGCancellation,demo-test,3,,example_mecg_cancellation_deflation_kf,matlab/examples/fetal-ecg/example_mecg_cancellation_deflation_kf.m,python/examples/fetal-ecg/example_mecg_cancellation_deflation_kf.py,Reza Sameni,,fetal-ecg/example_mecg_cancellation_deflation_kf,exact
+testMECGFECGPlot,demo-test,3,,example_mecg_fecg_plot,matlab/examples/fetal-ecg/example_mecg_fecg_plot.m,python/examples/fetal-ecg/example_mecg_fecg_plot.py,Reza Sameni,,fetal-ecg/example_mecg_fecg_plot,plots only (no parity variables)
+testMECGKalmanFilterRemoval,demo-test,3,,example_fecg_ekf_denoising,matlab/examples/fetal-ecg/example_fecg_ekf_denoising.m,python/examples/fetal-ecg/example_fecg_ekf_denoising.py,Reza Sameni,,fetal-ecg/example_fecg_ekf_denoising,partial
+testMECGTemplateSubtraction,demo-test,3,,example_mecg_template_subtraction,matlab/examples/fetal-ecg/example_mecg_template_subtraction.m,python/examples/fetal-ecg/example_mecg_template_subtraction.py,Reza Sameni,,fetal-ecg/example_mecg_template_subtraction,exact
+testPCAICAPiCAfECGDenoising,demo-test,3,,example_fecg_bss_comparison,matlab/examples/fetal-ecg/example_fecg_bss_comparison.m,python/examples/fetal-ecg/example_fecg_bss_comparison.py,Reza Sameni,2018,fetal-ecg/example_fecg_bss_comparison,numerical
+testPCAICAPiCAfECGExtraction,demo-test,3,,example_fecg_bss_comparison,matlab/examples/fetal-ecg/example_fecg_bss_comparison.m,python/examples/fetal-ecg/example_fecg_bss_comparison.py,Reza Sameni,2018,fetal-ecg/example_fecg_bss_comparison,numerical
+testfECGExtractionDeflationAndKF1,demo-test,3,,example_mecg_cancellation_deflation_kf,matlab/examples/fetal-ecg/example_mecg_cancellation_deflation_kf.m,python/examples/fetal-ecg/example_mecg_cancellation_deflation_kf.py,Reza Sameni,,fetal-ecg/example_mecg_cancellation_deflation_kf,exact
+testfECGExtractionDeflationAndKF2,demo-test,3,,example_mecg_cancellation_deflation_kf,matlab/examples/fetal-ecg/example_mecg_cancellation_deflation_kf.m,python/examples/fetal-ecg/example_mecg_cancellation_deflation_kf.py,Reza Sameni,2018,fetal-ecg/example_mecg_cancellation_deflation_kf,exact
+testfECGPreprocessing,demo-test,3,,example_fecg_preprocessing,matlab/examples/fetal-ecg/example_fecg_preprocessing.m,python/examples/fetal-ecg/example_fecg_preprocessing.py,Reza Sameni,,fetal-ecg/example_fecg_preprocessing,exact
+testGeneralizedSVD,demo-test,3,,example_generalized_svd,matlab/examples/generic/example_generalized_svd.m,python/examples/generic/example_generalized_svd.py,Reza Sameni,2019,generic/example_generalized_svd,exact
+testHouseholderTriangularization01,demo-test,3,,example_householder_triangularization_01,matlab/examples/generic/example_householder_triangularization_01.m,python/examples/generic/example_householder_triangularization_01.py,Reza Sameni,2019,generic/example_householder_triangularization_01,exact
+testHouseholderTriangularization02,demo-test,3,,example_householder_triangularization_02,matlab/examples/generic/example_householder_triangularization_02.m,python/examples/generic/example_householder_triangularization_02.py,Reza Sameni,2019,generic/example_householder_triangularization_02,exact
+testHouseholderTriangularization03,demo-test,3,,example_householder_triangularization_03,matlab/examples/generic/example_householder_triangularization_03.m,python/examples/generic/example_householder_triangularization_03.py,Reza Sameni,2019,generic/example_householder_triangularization_03,exact
+testIFMCorrelator,demo-test,3,,example_ifm_correlator,matlab/examples/generic/example_ifm_correlator.m,python/examples/generic/example_ifm_correlator.py,Reza Sameni,,generic/example_ifm_correlator,exact
+testInstCorr,demo-test,3,,example_instantaneous_correlation,matlab/examples/generic/example_instantaneous_correlation.m,python/examples/generic/example_instantaneous_correlation.py,Reza Sameni,,generic/example_instantaneous_correlation,exact
+testJacobiDiagonalization01,demo-test,3,,example_jacobi_diagonalization_01,matlab/examples/generic/example_jacobi_diagonalization_01.m,python/examples/generic/example_jacobi_diagonalization_01.py,Reza Sameni,2019,generic/example_jacobi_diagonalization_01,exact
+testJacobiDiagonalization02,demo-test,3,,example_jacobi_diagonalization_02,matlab/examples/generic/example_jacobi_diagonalization_02.m,python/examples/generic/example_jacobi_diagonalization_02.py,Reza Sameni,2019,generic/example_jacobi_diagonalization_02,exact
+testKFNotch,demo-test,3,,example_notch_filter_kalman,matlab/examples/generic/example_notch_filter_kalman.m,python/examples/generic/example_notch_filter_kalman.py,Reza Sameni,2007,generic/example_notch_filter_kalman,exact
+testKFNotchStability,demo-test,3,,example_notch_filter_kalman_stability,matlab/examples/generic/example_notch_filter_kalman_stability.m,python/examples/generic/example_notch_filter_kalman_stability.py,Reza Sameni,2018,generic/example_notch_filter_kalman_stability,exact
+testKalmanARFilter,demo-test,3,,example_arma_filter_kalman,matlab/examples/generic/example_arma_filter_kalman.m,python/examples/generic/example_arma_filter_kalman.py,Reza Sameni,,generic/example_arma_filter_kalman,exact
+testMatToBinaryFileConverter,demo-test,3,,example_binary_signal_io,matlab/examples/generic/example_binary_signal_io.m,python/examples/generic/example_binary_signal_io.py,Reza Sameni,,generic/example_binary_signal_io,exact
+testModifiedVanDerPol,demo-test,3,,example_modified_van_der_pol,matlab/examples/generic/example_modified_van_der_pol.m,python/examples/generic/example_modified_van_der_pol.py,Reza Sameni,,generic/example_modified_van_der_pol,exact
+testOrthogonalProcrustesProblem,demo-test,3,,example_orthogonal_procrustes,matlab/examples/generic/example_orthogonal_procrustes.m,python/examples/generic/example_orthogonal_procrustes.py,Reza Sameni,2019,generic/example_orthogonal_procrustes,numerical
+testPeriodicSplines,demo-test,3,,example_periodic_splines,matlab/examples/generic/example_periodic_splines.m,python/examples/generic/example_periodic_splines.py,Reza Sameni,2015,generic/example_periodic_splines,exact
+testPowerlineHarmonicsAnalysis,demo-test,3,,example_relative_spectral_power,matlab/examples/generic/example_relative_spectral_power.m,python/examples/generic/example_relative_spectral_power.py,Reza Sameni,2022,generic/example_relative_spectral_power,exact
+test_common_mode_noise_canceller,demo-test,3,,example_common_mode_noise_canceller,matlab/examples/generic/example_common_mode_noise_canceller.m,python/examples/generic/example_common_mode_noise_canceller.py,Reza Sameni,2024,generic/example_common_mode_noise_canceller,exact
+test_linear_phase_equalizer_design,demo-test,3,,example_linear_phase_equalizer_design,matlab/examples/generic/example_linear_phase_equalizer_design.m,python/examples/generic/example_linear_phase_equalizer_design.py,Reza Sameni,2024,generic/example_linear_phase_equalizer_design,exact
+test_spatio_temp_innovs_flt_designer,demo-test,3,,example_spatio_temp_innovs_flt_designer,matlab/examples/generic/example_spatio_temp_innovs_flt_designer.m,python/examples/generic/example_spatio_temp_innovs_flt_designer.py,Reza Sameni,2023,generic/example_spatio_temp_innovs_flt_designer,exact
+test_subspace_mapping,demo-test,3,,example_subspace_mapping,matlab/examples/generic/example_subspace_mapping.m,python/examples/generic/example_subspace_mapping.py,Reza Sameni,2025,generic/example_subspace_mapping,plots only (no parity variables)
+testNoiseGenerator,demo-test,3,,example_noise_generators,matlab/examples/modeling/example_noise_generators.m,python/examples/modeling/example_noise_generators.py,Reza Sameni,2006,modeling/example_noise_generators,exact
+testNoiseGenerator2,demo-test,3,,example_noise_generators,matlab/examples/modeling/example_noise_generators.m,python/examples/modeling/example_noise_generators.py,Reza Sameni,2006,modeling/example_noise_generators,exact
+testSingleChannelECGGeneratorStochastic,demo-test,3,,example_ecg_gen_stochastic,matlab/examples/modeling/example_ecg_gen_stochastic.m,python/examples/modeling/example_ecg_gen_stochastic.py,Reza Sameni,"2008, 2022",modeling/example_ecg_gen_stochastic,exact
+testStochasticECGDipoleGenerator,demo-test,3,,example_vcg_gen_stochastic,matlab/examples/modeling/example_vcg_gen_stochastic.m,python/examples/modeling/example_vcg_gen_stochastic.py,Reza Sameni,"2008, 2022",modeling/example_vcg_gen_stochastic,exact
+testSyntheticMaternalFetalECGGeneration1,demo-test,3,,example_fecg_mecg_dipole_mixtures,matlab/examples/modeling/example_fecg_mecg_dipole_mixtures.m,python/examples/modeling/example_fecg_mecg_dipole_mixtures.py,Reza Sameni,,modeling/example_fecg_mecg_dipole_mixtures,numerical
+testSyntheticMaternalFetalECGGeneration2,demo-test,3,,example_fecg_mecg_dipole_mixtures,matlab/examples/modeling/example_fecg_mecg_dipole_mixtures.m,python/examples/modeling/example_fecg_mecg_dipole_mixtures.py,Reza Sameni,,modeling/example_fecg_mecg_dipole_mixtures,numerical
+testSyntheticNoiseGenerator,demo-test,3,,example_ar_noise_synthesis,matlab/examples/modeling/example_ar_noise_synthesis.m,python/examples/modeling/example_ar_noise_synthesis.py,Reza Sameni,2006,modeling/example_ar_noise_synthesis,exact
+test_ecg_gen_fetal_maternal1,demo-test,3,,example_ecg_gen_fetal_maternal,matlab/examples/modeling/example_ecg_gen_fetal_maternal.m,python/examples/modeling/example_ecg_gen_fetal_maternal.py,Reza Sameni,2006,modeling/example_ecg_gen_fetal_maternal,numerical
+test_ecg_gen_fetal_maternal2,demo-test,3,,example_fecg_mecg_dipole_mixtures,matlab/examples/modeling/example_fecg_mecg_dipole_mixtures.m,python/examples/modeling/example_fecg_mecg_dipole_mixtures.py,Reza Sameni,2008,modeling/example_fecg_mecg_dipole_mixtures,numerical
+test_ecg_gen_fetal_maternal_var_hr,demo-test,3,,example_ecg_gen_fetal_maternal_var_hr,matlab/examples/modeling/example_ecg_gen_fetal_maternal_var_hr.m,python/examples/modeling/example_ecg_gen_fetal_maternal_var_hr.py,Reza Sameni,2008,modeling/example_ecg_gen_fetal_maternal_var_hr,exact
+test_ecg_gen_inv_t_wave,demo-test,3,,example_ecg_gen_inv_t_wave,matlab/examples/modeling/example_ecg_gen_inv_t_wave.m,python/examples/modeling/example_ecg_gen_inv_t_wave.py,Reza Sameni,2023,modeling/example_ecg_gen_inv_t_wave,exact
+test_ecg_gen_noisy,demo-test,3,,example_ecg_gen_noisy,matlab/examples/modeling/example_ecg_gen_noisy.m,python/examples/modeling/example_ecg_gen_noisy.py,Reza Sameni,2006,modeling/example_ecg_gen_noisy,plots only (no parity variables)
+test_ecg_gen_real_phase,demo-test,3,,example_ecg_gen_real_phase,matlab/examples/modeling/example_ecg_gen_real_phase.m,python/examples/modeling/example_ecg_gen_real_phase.py,Reza Sameni,2006,modeling/example_ecg_gen_real_phase,exact
+test_ecg_gen_single_channel,demo-test,3,,example_ecg_gen_single_channel,matlab/examples/modeling/example_ecg_gen_single_channel.m,python/examples/modeling/example_ecg_gen_single_channel.py,Reza Sameni,2006,modeling/example_ecg_gen_single_channel,exact
+test_ecg_gen_twa1,demo-test,3,,example_ecg_gen_twa1,matlab/examples/modeling/example_ecg_gen_twa1.m,python/examples/modeling/example_ecg_gen_twa1.py,Reza Sameni,2023,modeling/example_ecg_gen_twa1,exact
+test_ecg_gen_warping,demo-test,3,,example_ecg_gen_warping,matlab/examples/modeling/example_ecg_gen_warping.m,python/examples/modeling/example_ecg_gen_warping.py,Reza Sameni,2023,modeling/example_ecg_gen_warping,exact
+test_ecg_get_fetal_twins,demo-test,3,,example_ecg_gen_fetal_maternal,matlab/examples/modeling/example_ecg_gen_fetal_maternal.m,python/examples/modeling/example_ecg_gen_fetal_maternal.py,Reza Sameni,2006,modeling/example_ecg_gen_fetal_maternal,numerical
+test_ecg_get_twa2,demo-test,3,,example_ecg_gen_twa2,matlab/examples/modeling/example_ecg_gen_twa2.m,python/examples/modeling/example_ecg_gen_twa2.py,Reza Sameni,2008-2023,modeling/example_ecg_gen_twa2,plots only (no parity variables)
+DataScalingQuantization,demo-test,3,,data_scaling_quantization,matlab/tools/generic/quantization/data_scaling_quantization.m,python/src/oset/generic/quantization/data_scaling_quantization.py,Reza Sameni,2023,,numerical (<= 1e-12)
+_signal_modified,demo-test,3,,,under-development/wfdb-read-write/_signal_modified.py,,Reza Sameni,,,
+test_compare_wfdb_conversions,demo-test,3,,,under-development/wfdb-read-write/test_compare_wfdb_conversions.sh,,Reza Sameni,,,
+test_data_scaling_quantization,demo-test,3,,example_data_scaling_quantization,matlab/examples/generic/example_data_scaling_quantization.m,python/examples/generic/example_data_scaling_quantization.py,Reza Sameni,,generic/example_data_scaling_quantization,exact
+test_wfdb_read_write_python,demo-test,3,,,under-development/wfdb-read-write/test_wfdb_read_write_python.ipynb,,Reza Sameni,,,
+test_wfdb_read_write_wrsamp,demo-test,3,,,under-development/wfdb-read-write/test_wfdb_read_write_wrsamp.sh,,Reza Sameni,,,
+test_common_mode_noise_canceller,python-legacy,3,,tutorial_common_mode_noise_canceller,,python/notebooks/generic/tutorial_common_mode_noise_canceller.ipynb,Reza Sameni,,,
+test_lp_filter_zero_phase,python-legacy,3,,tutorial_lp_filter_zero_phase,,python/notebooks/generic/tutorial_lp_filter_zero_phase.ipynb,Reza Sameni,,,
+test_notch_filters,python-legacy,3,,tutorial_notch_filters,,python/notebooks/generic/tutorial_notch_filters.ipynb,Reza Sameni,,,
+test_peak_det_amp_threshold,python-legacy,3,,tutorial_peak_det_amp_threshold,,python/notebooks/ecg/tutorial_peak_det_amp_threshold.ipynb,Reza Sameni,,,
+test_peak_det_local_search,python-legacy,3,,tutorial_peak_det_local_search,,python/notebooks/ecg/tutorial_peak_det_local_search.ipynb,Reza Sameni,,,
+test_peak_det_modified_pan_tompkins,python-legacy,3,,tutorial_peak_det_modified_pan_tompkins,,python/notebooks/ecg/tutorial_peak_det_modified_pan_tompkins.ipynb,Reza Sameni,,,
+test_peak_det_pan_tompkins,python-legacy,3,,tutorial_peak_det_pan_tompkins,,python/notebooks/ecg/tutorial_peak_det_pan_tompkins.ipynb,Reza Sameni,,,
+test_peak_det_simple,python-legacy,3,,tutorial_peak_det_simple,,python/notebooks/ecg/tutorial_peak_det_simple.ipynb,Reza Sameni,,,
+test_polyphase_decimate_causal,python-legacy,3,,tutorial_polyphase_decimate_causal,,python/notebooks/generic/tutorial_polyphase_decimate_causal.ipynb,Reza Sameni,,,
+sample_deli,tool,3,,example_ecg_delineation,matlab/examples/ecg/example_ecg_delineation.m,python/examples/ecg/example_ecg_delineation.py,Sajjad Karimi; Reza Sameni,2024,ecg/example_ecg_delineation,exact
+test_ecg_delineation,tool,3,,example_ecg_delineation,matlab/examples/ecg/example_ecg_delineation.m,python/examples/ecg/example_ecg_delineation.py,Sajjad Karimi; Reza Sameni,2024,ecg/example_ecg_delineation,exact
+test_qtParamsGausFit,tool,3,,example_qt_interval_gaussian_fit,matlab/examples/ecg/example_qt_interval_gaussian_fit.m,python/examples/ecg/example_qt_interval_gaussian_fit.py,Reza Sameni,,ecg/example_qt_interval_gaussian_fit,numerical
+test_qtParamsGausFit2,tool,3,,example_qt_interval_gaussian_fit,matlab/examples/ecg/example_qt_interval_gaussian_fit.m,python/examples/ecg/example_qt_interval_gaussian_fit.py,Reza Sameni,,ecg/example_qt_interval_gaussian_fit,numerical
+test_script_extract_features,tool,3,,example_script_extract_features,matlab/examples/ecg/example_script_extract_features.m,python/examples/ecg/example_script_extract_features.py,Seyedeh Somayyeh Mousavi; Reza Sameni,,ecg/example_script_extract_features,exact
+Test_PLV_PhaseSeq,tool,3,,example_plv,matlab/examples/eeg/example_plv.m,python/examples/eeg/example_plv.py,Reza Sameni,2012,eeg/example_plv,numerical
+Test_PLV_RawSig,tool,3,,example_plv,matlab/examples/eeg/example_plv.m,python/examples/eeg/example_plv.py,Reza Sameni,2012,eeg/example_plv,numerical
+Test_Phase_Ex_TFP,tool,3,,example_eeg_phase_estimation,matlab/examples/eeg/example_eeg_phase_estimation.m,python/examples/eeg/example_eeg_phase_estimation.py,Reza Sameni,2012,eeg/example_eeg_phase_estimation,numerical
+Test_Phase_Ex_Trad,tool,3,,example_eeg_phase_estimation,matlab/examples/eeg/example_eeg_phase_estimation.m,python/examples/eeg/example_eeg_phase_estimation.py,Reza Sameni,2012,eeg/example_eeg_phase_estimation,numerical
+Test_Phase_Ex_ZPPP,tool,3,,example_eeg_phase_estimation,matlab/examples/eeg/example_eeg_phase_estimation.m,python/examples/eeg/example_eeg_phase_estimation.py,Reza Sameni,2012,eeg/example_eeg_phase_estimation,numerical
+Test_Phase_Features,tool,3,,example_eeg_phase_features,matlab/examples/eeg/example_eeg_phase_features.m,python/examples/eeg/example_eeg_phase_features.py,Reza Sameni,2012,eeg/example_eeg_phase_features,numerical
+Test_Phase_Features_MultiCh,tool,3,,example_eeg_phase_features,matlab/examples/eeg/example_eeg_phase_features.m,python/examples/eeg/example_eeg_phase_features.py,Reza Sameni,2012,eeg/example_eeg_phase_features,numerical
+Test_Phase_Features_SingleCh,tool,3,,example_eeg_phase_features,matlab/examples/eeg/example_eeg_phase_features.m,python/examples/eeg/example_eeg_phase_features.py,Reza Sameni,2012,eeg/example_eeg_phase_features,numerical
+Test_StstclFrmwrk_AmpPhase_Distributions,tool,3,,example_eeg_phase_statistics,matlab/examples/eeg/example_eeg_phase_statistics.m,python/examples/eeg/example_eeg_phase_statistics.py,Reza Sameni,2012,eeg/example_eeg_phase_statistics,exact
+Test_StstclFrmwrk_Example_LowAmp,tool,3,,example_eeg_phase_statistics,matlab/examples/eeg/example_eeg_phase_statistics.m,python/examples/eeg/example_eeg_phase_statistics.py,Reza Sameni,2012,eeg/example_eeg_phase_statistics,exact
+Test_StstclFrmwrk_ROCCurves,tool,3,,example_eeg_phase_statistics,matlab/examples/eeg/example_eeg_phase_statistics.m,python/examples/eeg/example_eeg_phase_statistics.py,Reza Sameni,2012,eeg/example_eeg_phase_statistics,exact
+Test_StstclFrmwrk_SNRver_KalmanSmooth,tool,3,,example_eeg_phase_snr,matlab/examples/eeg/example_eeg_phase_snr.m,python/examples/eeg/example_eeg_phase_snr.py,Reza Sameni,2012,eeg/example_eeg_phase_snr,numerical
+Test_Synth_EEG,tool,3,,example_eeg_gen_ar,matlab/examples/eeg/example_eeg_gen_ar.m,python/examples/eeg/example_eeg_gen_ar.py,Reza Sameni,2012,eeg/example_eeg_gen_ar,exact
+test_EMGanalysis_main,tool,3,,example_emg_quantification,matlab/examples/emg/example_emg_quantification.m,python/examples/emg/example_emg_quantification.py,Reza Sameni,,emg/example_emg_quantification,exact
+test_ERPanalysis_main,tool,3,,example_erp_analysis,matlab/examples/eeg/example_erp_analysis.m,python/examples/eeg/example_erp_analysis.py,Reza Sameni,,eeg/example_erp_analysis,exact
+test_connectivity_main,tool,3,,example_eeg_connectivity,matlab/examples/eeg/example_eeg_connectivity.m,python/examples/eeg/example_eeg_connectivity.py,Reza Sameni,,eeg/example_eeg_connectivity,exact
+test_warping_transform,tool,3,,example_warping_transform,matlab/examples/generic/example_warping_transform.m,python/examples/generic/example_warping_transform.py,Reza Sameni,,generic/example_warping_transform,exact
+testSQIs,tool,3,,example_sqi_channel_ranking,matlab/examples/sqi/example_sqi_channel_ranking.m,python/examples/sqi/example_sqi_channel_ranking.py,Fahimeh Jamshidian Tehrani,,sqi/example_sqi_channel_ranking,exact
+test_equalizer_filter_design,under-development,3,,example_equalizer_filter_design,matlab/examples/generic/example_equalizer_filter_design.m,python/examples/generic/example_equalizer_filter_design.py,Reza Sameni,,generic/example_equalizer_filter_design,exact
+test_band_lim_sig_sat_recov,demo-test,4,,test_saturation_recovery,under-development/saturation-recovery/test_saturation_recovery.m,under-development/saturation-recovery/test_saturation_recovery.py,Reza Sameni,2024,,
+mat2wfdb_modified,demo-test,4,,,under-development/wfdb-read-write/mat2wfdb_modified.m,,Ikaro Silva; Louis Mayaud; Alistair Johnson,"2010, 2011, 2016",,
+prepare_sample_record,demo-test,4,,,under-development/wfdb-read-write/prepare_sample_record.m,,Reza Sameni,,,
+rdsamp_oset,demo-test,4,,,under-development/wfdb-read-write/rdsamp_oset.m,,Reza Sameni,,,
+rdsamp_oset2,demo-test,4,,,under-development/wfdb-read-write/rdsamp_oset2.m,,Reza Sameni,,,
+test_rdsamp_oset,demo-test,4,,,under-development/wfdb-read-write/test_rdsamp_oset.m,,Reza Sameni,,,
+test_wfdb_read_write_matlab,demo-test,4,,,under-development/wfdb-read-write/test_wfdb_read_write_matlab.m,,Reza Sameni,,,
+ReadData,tool,4,,,under-development/ecg-smoothness-priors/ReadData.m,,Reza Sameni,,,
+band_lim_sig_sat_recov,tool,4,,saturation_recovery,under-development/saturation-recovery/saturation_recovery.m,under-development/saturation-recovery/saturation_recovery.py,Reza Sameni,2024,,
+sqi_hr_dynamics,tool,4,,,under-development/signal-quality/sqi_hr_dynamics.m,under-development/signal-quality/sqi_hr_dynamics.py,Reza Sameni,,,
+test_sqi_hr_dynamics,tool,4,,,under-development/signal-quality/test_sqi_hr_dynamics.m,,Reza Sameni,,,
+BaseLineKF,under-development,4,,,under-development/baseline-wander/BaseLineKF.m,,Reza Sameni,2006,,
+DipoleGeneratorAbnormal3,under-development,4,,,under-development/ecg-modeling/DipoleGeneratorAbnormal3.m,,Reza Sameni,2008,,
+ECGModelErrorTimeBased,under-development,4,,,under-development/ecg-modeling/ECGModelErrorTimeBased.m,,Reza Sameni,2019,,
+ECGModelFrequencyBased,under-development,4,,,under-development/ecg-modeling/ECGModelFrequencyBased.m,,Reza Sameni,2019,,
+ECGPhaseDomainGPFilter,under-development,4,,,under-development/data-driven-gp-filter/ECGPhaseDomainGPFilter.m,,Reza Sameni,,,
+ECGPhaseDomainMAPFilterFullCovariances,under-development,4,,,under-development/data-driven-gp-filter/ECGPhaseDomainMAPFilterFullCovariances.m,,Reza Sameni,,,
+ModifiedVanDerPol,under-development,4,,,under-development/ecg-modeling/ModifiedVanDerPol.m,,Reza Sameni,,,
+MultiLeadECGPlotterStandardSize_DRAFT,under-development,4,,,under-development/plotting/MultiLeadECGPlotterStandardSize_DRAFT.m,,Reza Sameni,,,
+PlotcmpECG,under-development,4,,,under-development/plotting/PlotcmpECG.m,,Reza Sameni,,,
+ecg_den_phase_domain_gp_full_cov,under-development,4,,,under-development/data-driven-gp-filter/ecg_den_phase_domain_gp_full_cov.m,,Reza Sameni,,,
+ecg_den_phase_domain_gp_full_cov_draft,under-development,4,,,under-development/data-driven-gp-filter/ecg_den_phase_domain_gp_full_cov_draft.m,,Reza Sameni,,,
+ecg_gen_afib,under-development,4,,,under-development/ecg-modeling/ecg_gen_afib.m,,Reza Sameni,2023,,
+electrode_selector,under-development,4,,,under-development/plotting/electrode_selector.m,,Reza Sameni,,,
+generatefile,under-development,4,,,under-development/ecg-modeling/generatefile.m,,Reza Sameni,,,
+generatefile2,under-development,4,,,under-development/ecg-modeling/generatefile2.m,,Reza Sameni,,,
+generatefile3,under-development,4,,,under-development/ecg-modeling/generatefile3.m,,Reza Sameni,,,
+morphology_aligner,under-development,4,,,under-development/ecg-beat-alignment/morphology_aligner.m,,Reza Sameni,2005,,
+orthogonal_gevd,under-development,4,,,under-development/bss/orthogonal_gevd.m,,Reza Sameni,,,
+peak_det_advanced_pan_tompkins,under-development,4,,,under-development/peak-detection/peak_det_advanced_pan_tompkins.m,,Reza Sameni,2008-2023,,
+peak_refiner_matched_filter,under-development,4,,,under-development/peak-detection/peak_refiner_matched_filter.m,,Reza Sameni; Sajjad Karimi,2023,,
+sample_ecg_pk_det_param_ext_code,under-development,4,,,under-development/peak-detection/sample_ecg_pk_det_param_ext_code.m,,Reza Sameni,,,
+syntheticChannel,under-development,4,,,under-development/ecg-beat-alignment/syntheticChannel.m,,Fahimeh Jamshidian Tehrani,,,
+testAbnormalECGGenerator3,under-development,4,,,under-development/ecg-modeling/testAbnormalECGGenerator3.m,,Reza Sameni,2008,,
+testECGFeaturesBag,under-development,4,,,under-development/data-driven-gp-filter/testECGFeaturesBag.m,,Reza Sameni,,,
+testECGFeaturesBag_SQI_under_noise,under-development,4,,,under-development/data-driven-gp-filter/testECGFeaturesBag_SQI_under_noise.m,,Reza Sameni,,,
+test_baseline_optimizer,under-development,4,,,under-development/baseline-wander/test_baseline_optimizer.m,,Reza Sameni,2023,,
+test_baseline_wander_removal,under-development,4,,,under-development/baseline-wander/test_baseline_wander_removal.m,,Reza Sameni,2005,,
+test_ecg_gen_afib,under-development,4,,,under-development/ecg-modeling/test_ecg_gen_afib.m,,Reza Sameni,2023,,
+test_ecg_map_filters,under-development,4,,,under-development/data-driven-gp-filter/test_ecg_map_filters.m,,Reza Sameni,,,
+test_equalizer_filter_design_large_dataset,under-development,4,,,under-development/filtering/test_equalizer_filter_design_large_dataset.m,,Reza Sameni,,,
+test_sync_avg_white_noise,under-development,4,,,under-development/filtering/test_sync_avg_white_noise.m,,Reza Sameni,,,
+test_white_noise_wiener_filter,under-development,4,,,under-development/filtering/test_white_noise_wiener_filter.m,,Reza Sameni,2024,,
+warping_transform_col,under-development,4,,,under-development/ecg-beat-alignment/warping_transform_col.m,,Reza Sameni,2023,,
+white_noise_wiener_filter,under-development,4,,,under-development/filtering/white_noise_wiener_filter.m,,Reza Sameni,2024,,
+test_peak_det_acoustic,under-development,4,,,under-development/peak-detection/test_peak_det_acoustic.m,,Reza Sameni,2024,,
+PiCA2,under-development,4,,,under-development/bss/PiCA2.m,,Reza Sameni,,,
+PiCA3,under-development,4,,,under-development/bss/PiCA3.m,,Reza Sameni,,,
+PiCA4,under-development,4,,,under-development/bss/PiCA4.m,,Reza Sameni,,,
+PiCA5,under-development,4,,,under-development/bss/PiCA5.m,,Reza Sameni,,,
+QTEstimationForGPFilter,under-development,4,,,under-development/data-driven-gp-filter/QTEstimationForGPFilter.m,,Reza Sameni,,,
+RezaFilter,under-development,4,,,under-development/data-driven-gp-filter/RezaFilter.m,,Reza Sameni,,,
+WaveletFilter,under-development,4,,,under-development/data-driven-gp-filter/WaveletFilter.m,,Reza Sameni,,,
+test_MAPFilter_QT_analysisMircea,under-development,4,,,under-development/data-driven-gp-filter/test_MAPFilter_QT_analysisMircea.m,,Reza Sameni,,,
+OptimalSmoothnessFactor___,under-development,4,,,under-development/ecg-smoothness-priors/OptimalSmoothnessFactor___.m,,Reza Sameni,,,
+PaperFiguresTestAllDataECGSmoother03_KnownVariance,under-development,4,,,under-development/ecg-smoothness-priors/PaperFiguresTestAllDataECGSmoother03_KnownVariance.m,,Reza Sameni,,,
+PaperFigures_AnalyzeResults,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_AnalyzeResults.m,,Reza Sameni,,,
+PaperFigures_AnalyzeResultsBlockWise,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_AnalyzeResultsBlockWise.m,,Reza Sameni,,,
+PaperFigures_AnalyzeResultsNaive,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_AnalyzeResultsNaive.m,,Reza Sameni,,,
+PaperFigures_AnalyzeResults_CompareAllMethods,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_AnalyzeResults_CompareAllMethods.m,,Reza Sameni,,,
+PaperFigures_AnalyzeResults_CompareAllMethodsOptimized,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_AnalyzeResults_CompareAllMethodsOptimized.m,,Reza Sameni,,,
+PaperFigures_AnalyzeResults_CompareAllMethodsOptimized2,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_AnalyzeResults_CompareAllMethodsOptimized2.m,,Reza Sameni,,,
+PaperFigures_AnalyzeResults_CompareAllMethodsOptimized3,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_AnalyzeResults_CompareAllMethodsOptimized3.m,,Reza Sameni,,,
+PaperFigures_AnalyzeResults_CompareAllMethodsOptimized4,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_AnalyzeResults_CompareAllMethodsOptimized4.m,,Reza Sameni,,,
+PaperFigures_AnalyzeResults_LPF,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_AnalyzeResults_LPF.m,,Reza Sameni,,,
+PaperFigures_AnalyzeResults_Wavelet,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_AnalyzeResults_Wavelet.m,,Reza Sameni,,,
+PaperFigures_AnalyzeResults_Wavelet2,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_AnalyzeResults_Wavelet2.m,,Reza Sameni,,,
+PaperFigures_AnalyzeResults_Wavelet3,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_AnalyzeResults_Wavelet3.m,,Reza Sameni,,,
+PaperFigures_BWvsFILTFILT,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_BWvsFILTFILT.m,,Reza Sameni,,,
+PaperFigures_LTIRootLocus,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_LTIRootLocus.m,,Reza Sameni,,,
+PaperFigures_LTIandBWEquivalence,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_LTIandBWEquivalence.m,,Reza Sameni,,,
+PaperFigures_NonstationaryVisualComparison,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_NonstationaryVisualComparison.m,,Reza Sameni,,,
+PaperFigures_SmoothComponentAnalysis,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_SmoothComponentAnalysis.m,,Reza Sameni,,,
+PaperFigures_SmoothingMatrixPlot,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_SmoothingMatrixPlot.m,,Reza Sameni,,,
+PaperFigures_StationaryVisualComparison,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_StationaryVisualComparison.m,,Reza Sameni,,,
+PaperFigures_StationaryVisualComparisonZoomed,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigures_StationaryVisualComparisonZoomed.m,,Reza Sameni,,,
+PaperFigurestestAllDataECGSmoother04_NaiveSweep,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigurestestAllDataECGSmoother04_NaiveSweep.m,,Reza Sameni,,,
+PaperFigurestestAllDataECGSmoother05_ComparisonWithLPF,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigurestestAllDataECGSmoother05_ComparisonWithLPF.m,,Reza Sameni,,,
+PaperFigurestestAllDataECGSmoother06_ComparisonWithWavelet,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigurestestAllDataECGSmoother06_ComparisonWithWavelet.m,,Reza Sameni,,,
+PaperFigurestestAllDataECGSmoother06_ComparisonWithWavelet2,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigurestestAllDataECGSmoother06_ComparisonWithWavelet2.m,,Reza Sameni,,,
+PaperFigurestestAllDataECGSmoother07_NaiveSweepOptimized,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigurestestAllDataECGSmoother07_NaiveSweepOptimized.m,,Reza Sameni,,,
+PaperFigurestestAllDataECGSmoother08_KnownVarianceOptimized,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigurestestAllDataECGSmoother08_KnownVarianceOptimized.m,,Reza Sameni,,,
+PaperFigurestestAllDataECGSmoother09_KnownVarianceOptimized,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigurestestAllDataECGSmoother09_KnownVarianceOptimized.m,,Reza Sameni,,,
+PaperFigurestestAllDataECGSmoother10_ComparisonWithWavelet3,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigurestestAllDataECGSmoother10_ComparisonWithWavelet3.m,,Reza Sameni,,,
+PaperFigurestestAllDataECGSmoother11_ComparisonWithSGF,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigurestestAllDataECGSmoother11_ComparisonWithSGF.m,,Reza Sameni,,,
+PaperFigurestestAllDataECGSmoother12TimeCompexity,under-development,4,,,under-development/ecg-smoothness-priors/PaperFigurestestAllDataECGSmoother12TimeCompexity.m,,Reza Sameni,,,
+illustration_curve,under-development,4,,,under-development/ecg-smoothness-priors/denoising_example/illustration_curve.m,,Reza Sameni,,,
+testAllDataECGSmoother01,under-development,4,,,under-development/ecg-smoothness-priors/testAllDataECGSmoother01.m,,Reza Sameni,,,
+testAllDataECGSmoother02,under-development,4,,,under-development/ecg-smoothness-priors/testAllDataECGSmoother02.m,,Reza Sameni,,,
+testECGSplineFiltering12,under-development,4,,,under-development/ecg-smoothness-priors/testECGSplineFiltering12.m,,Reza Sameni,,,
+testECGSplineFiltering12___,under-development,4,,,under-development/ecg-smoothness-priors/testECGSplineFiltering12___.m,,Reza Sameni,,,
+testECGSplineFiltering5,under-development,4,,,under-development/ecg-smoothness-priors/testECGSplineFiltering5.m,,Reza Sameni,,,
+testECGSplineFiltering6,under-development,4,,,under-development/ecg-smoothness-priors/testECGSplineFiltering6.m,,Reza Sameni,,,
+testECGSplineFiltering7,under-development,4,,,under-development/ecg-smoothness-priors/testECGSplineFiltering7.m,,Reza Sameni,,,
+testECGSplineFiltering8,under-development,4,,,under-development/ecg-smoothness-priors/testECGSplineFiltering8.m,,Reza Sameni,,,
+testECGSplineFiltering9,under-development,4,,,under-development/ecg-smoothness-priors/testECGSplineFiltering9.m,,Reza Sameni,,,
+testECGSplineFilteringKFVersion10,under-development,4,,,under-development/ecg-smoothness-priors/testECGSplineFilteringKFVersion10.m,,Reza Sameni,,,
+testECGSplineFilteringLTIVersion11,under-development,4,,,under-development/ecg-smoothness-priors/testECGSplineFilteringLTIVersion11.m,,Reza Sameni,,,
+testKalmanSmoothingPriorsFilter,under-development,4,,,under-development/ecg-smoothness-priors/testKalmanSmoothingPriorsFilter.m,,Reza Sameni,,,
+testSmoothComponentAnalysis,under-development,4,,,under-development/ecg-smoothness-priors/testSmoothComponentAnalysis.m,,Reza Sameni,,,
+AnalyzeResults01,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults01.m,,Reza Sameni,,,
+AnalyzeResults02,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults02.m,,Reza Sameni,,,
+AnalyzeResults03,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults03.m,,Reza Sameni,,,
+AnalyzeResults04,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults04.m,,Reza Sameni,,,
+AnalyzeResults05,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults05.m,,Reza Sameni,,,
+AnalyzeResults06,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults06.m,,Reza Sameni,,,
+AnalyzeResults07,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults07.m,,Reza Sameni,,,
+AnalyzeResults08_per_subject_thresholds,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults08_per_subject_thresholds.m,,Reza Sameni,,,
+AnalyzeResults09_per_subject_thresholds,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults09_per_subject_thresholds.m,,Reza Sameni,,,
+AnalyzeResults10_WithCrossValidation,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults10_WithCrossValidation.m,,Reza Sameni,,,
+AnalyzeResults11_WithCrossValidationResults,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults11_WithCrossValidationResults.m,,Reza Sameni,,,
+AnalyzeResults12_SpectralFeatures,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults12_SpectralFeatures.m,,Reza Sameni,,,
+AnalyzeResults13_SpectralFeaturesFunction,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults13_SpectralFeaturesFunction.m,,Reza Sameni,,,
+AnalyzeResults14_SpectralFeaturesFunction,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults14_SpectralFeaturesFunction.m,,Reza Sameni,,,
+AnalyzeResults15_14Class,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults15_14Class.m,,Reza Sameni,,,
+AnalyzeResults16_SpectralFeaturesFunction,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults16_SpectralFeaturesFunction.m,,Reza Sameni,,,
+AnalyzeResults17_SpectralFeaturesFunction,under-development,4,,,under-development/eeg-based-seizure-detection/AnalyzeResults17_SpectralFeaturesFunction.m,,Reza Sameni,,,
+FSCost,under-development,4,,,under-development/eeg-based-seizure-detection/FSCost.m,,Reza Sameni,,,
+FeatureSelection01,under-development,4,,,under-development/eeg-based-seizure-detection/FeatureSelection01.m,,Reza Sameni,,,
+LoadSeizureEEG,under-development,4,,,under-development/eeg-based-seizure-detection/LoadSeizureEEG.m,,Reza Sameni,,,
+LoadSeizureEEGFull,under-development,4,,,under-development/eeg-based-seizure-detection/LoadSeizureEEGFull.m,,Reza Sameni,,,
+LoadSeizureEEGFull2,under-development,4,,,under-development/eeg-based-seizure-detection/LoadSeizureEEGFull2.m,,Reza Sameni,,,
+MultiChannelSpectrum,under-development,4,,,under-development/eeg-based-seizure-detection/MultiChannelSpectrum.m,,Reza Sameni,,,
+RemoveEEGSeizureNoise,under-development,4,,,under-development/eeg-based-seizure-detection/RemoveEEGSeizureNoise.m,,Reza Sameni,,,
+RunAllFunctions,under-development,4,,,under-development/eeg-based-seizure-detection/RunAllFunctions.m,,Reza Sameni,,,
+plotresults,under-development,4,,,under-development/eeg-based-seizure-detection/plotresults.m,,Reza Sameni,,,
+sobi,under-development,4,,,under-development/eeg-based-seizure-detection/sobi.m,,A. Belouchrani; A. Cichocki; Arnaud Delorme; Scott Makeig,,,
+testAllMultiChannelAnalysis,under-development,4,,,under-development/eeg-based-seizure-detection/testAllMultiChannelAnalysis.m,,Reza Sameni,,,
+testAnalyzeResults14_SpectralFeaturesFunction,under-development,4,,,under-development/eeg-based-seizure-detection/testAnalyzeResults14_SpectralFeaturesFunction.m,,Reza Sameni,,,
+testFreqDomainEnergyIncreaseRate01,under-development,4,,,under-development/eeg-based-seizure-detection/testFreqDomainEnergyIncreaseRate01.m,,Reza Sameni,,,
+testHistogramNormalizer_cross_compare,under-development,4,,,under-development/eeg-based-seizure-detection/testHistogramNormalizer_cross_compare.m,,Reza Sameni,,,
+testICASubspaceAngles01,under-development,4,,,under-development/eeg-based-seizure-detection/testICASubspaceAngles01.m,,Reza Sameni,,,
+testICASubspaceAngles02,under-development,4,,,under-development/eeg-based-seizure-detection/testICASubspaceAngles02.m,,Reza Sameni,,,
+testProcessSeizureEEG01,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEG01.m,,Reza Sameni,,,
+testProcessSeizureEEG02_cross_compare,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEG02_cross_compare.m,,Reza Sameni,,,
+testProcessSeizureEEG03_all_features,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEG03_all_features.m,,Reza Sameni,,,
+testProcessSeizureEEG03_cross_compare,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEG03_cross_compare.m,,Reza Sameni,,,
+testProcessSeizureEEG04_energy_increase_rate,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEG04_energy_increase_rate.m,,Reza Sameni,,,
+testProcessSeizureEEG05_phase_demodulation,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEG05_phase_demodulation.m,,Reza Sameni,,,
+testProcessSeizureEEG06_ICA,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEG06_ICA.m,,Reza Sameni,,,
+testProcessSeizureEEG07_wavelet,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEG07_wavelet.m,,Reza Sameni,,,
+testProcessSeizureEEG08_phase_demodulation2,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEG08_phase_demodulation2.m,,Reza Sameni,,,
+testProcessSeizureEEG09_Multiple_ICA,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEG09_Multiple_ICA.m,,Reza Sameni,,,
+testProcessSeizureEEG10_Multiple_ICA_all_cases,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEG10_Multiple_ICA_all_cases.m,,Reza Sameni,,,
+testProcessSeizureEEG11_SubspaceTracking,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEG11_SubspaceTracking.m,,Reza Sameni,,,
+testProcessSeizureEEGAllSpectralFeatures,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEGAllSpectralFeatures.m,,Reza Sameni,,,
+testProcessSeizureEEGAllSpectralFeaturesWithWavelet,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEGAllSpectralFeaturesWithWavelet.m,,Reza Sameni,,,
+testProcessSeizureEEGICAOnNormalizedHistogram,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEGICAOnNormalizedHistogram.m,,Reza Sameni,,,
+testProcessSeizureEEGPhaseAmplitudeFeatures,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEGPhaseAmplitudeFeatures.m,,Reza Sameni,,,
+testProcessSeizureEEGPhaseAmplitudeFeaturesXCorrBased,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEGPhaseAmplitudeFeaturesXCorrBased.m,,Reza Sameni,,,
+testProcessSeizureEEGPhaseAmplitudeFeatures_AfterDenoising,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEGPhaseAmplitudeFeatures_AfterDenoising.m,,Reza Sameni,,,
+testProcessSeizureEEGSpectralVariations,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEGSpectralVariations.m,,Reza Sameni,,,
+testProcessSeizureEEG_EnergyDistributions01,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEG_EnergyDistributions01.m,,Reza Sameni,,,
+testProcessSeizureEEG_EnergyDistributions02,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEG_EnergyDistributions02.m,,Reza Sameni,,,
+testProcessSeizureEEG_SpectralDensity01,under-development,4,,,under-development/eeg-based-seizure-detection/testProcessSeizureEEG_SpectralDensity01.m,,Reza Sameni,,,
+testSpectralAnalysis01,under-development,4,,,under-development/eeg-based-seizure-detection/testSpectralAnalysis01.m,,Reza Sameni,,,
+testWeightedHistogramAveraging01,under-development,4,,,under-development/eeg-based-seizure-detection/testWeightedHistogramAveraging01.m,,Reza Sameni,,,
+testWeightedHistogramAveraging02,under-development,4,,,under-development/eeg-based-seizure-detection/testWeightedHistogramAveraging02.m,,Reza Sameni,,,
+FetalHeartRateParams,under-development,4,,,under-development/fetal-monitoring-parameters/FetalHeartRateParams.m,,Reza Sameni,2020,,
+UterineContractions,under-development,4,,,under-development/fetal-monitoring-parameters/UterineContractions.m,,Reza Sameni,2020,,
+testFHRparamsDemonstration,under-development,4,,,under-development/fetal-monitoring-parameters/testFHRparamsDemonstration.m,,Reza Sameni,,,
+testUterineContraction01,under-development,4,,,under-development/fetal-monitoring-parameters/testUterineContraction01.m,,Reza Sameni,,,
+testGaussianFittingMonteCarlo01,under-development,4,,,under-development/gaussian-kernel-fitting/testGaussianFittingMonteCarlo01.m,,Reza Sameni,,,
+testGaussianProcessModelFitting,under-development,4,,,under-development/gaussian-kernel-fitting/testGaussianProcessModelFitting.m,,Reza Sameni,,,
+testGaussianTrajectory,under-development,4,,,under-development/gaussian-kernel-fitting/testGaussianTrajectory.m,,Reza Sameni,,,
+test_noise_variance_estimation,under-development,4,,,under-development/gaussian-kernel-fitting/test_noise_variance_estimation.m,,Reza Sameni,,,
+testHRVNonUniformSampling,under-development,4,,,under-development/nonuniform-sampling/testHRVNonUniformSampling.m,,Reza Sameni,,,
+testNonUniformSamplingDopplerSaturationReconstruction,under-development,4,,,under-development/nonuniform-sampling/testNonUniformSamplingDopplerSaturationReconstruction.m,,Reza Sameni,,,
+testNonUniformSamplingSignalReconstruction,under-development,4,,,under-development/nonuniform-sampling/testNonUniformSamplingSignalReconstruction.m,,Reza Sameni,,,
+test01_signal_quality_chacking,under-development,4,,,under-development/signal-quality/test01_signal_quality_chacking.m,,Reza Sameni,,,
+resampler,cpp,5,,,cpp/fractional-resampler/resampler.cpp,,Reza Sameni,2012-2023,,
+resampler,cpp,5,,,cpp/fractional-resampler/resampler.h,,Reza Sameni,2012-2023,,
+resampler_mex,cpp,5,,,cpp/fractional-resampler/resampler_mex.cpp,,Reza Sameni,,,
+resampler_test,cpp,5,,,cpp/fractional-resampler/resampler_test.cpp,,Reza Sameni,,,
+test_fractional_resampler,cpp,5,,,cpp/fractional-resampler/test_fractional_resampler.m,,Reza Sameni,,,
+ring_buffer,cpp,5,,,cpp/ring-buffer/ring_buffer.cpp,,Reza Sameni,,,
+ring_buffer,cpp,5,,,cpp/ring-buffer/ring_buffer.h,,Reza Sameni,,,
+test_ring_buffer,cpp,5,,,cpp/ring-buffer/test_ring_buffer.cpp,,Reza Sameni,,,
+build,cpp,5,,,cpp/trimmed-mean-filter/build.sh,,Reza Sameni,,,
+list,cpp,5,,,cpp/trimmed-mean-filter/list.cpp,,Reza Sameni,2022-2023,,
+list,cpp,5,,,cpp/trimmed-mean-filter/list.h,,Reza Sameni,2022-2023,,
+trimmed_filter,cpp,5,,,cpp/trimmed-mean-filter/trimmed_filter.cpp,,Reza Sameni,2022-2023,,
+trimmed_filter,cpp,5,,,cpp/trimmed-mean-filter/trimmed_filter.h,,Reza Sameni,,,
+trimmed_filter_main,cpp,5,,,cpp/trimmed-mean-filter/trimmed_filter_main.cpp,,Reza Sameni,2022-2023,,
+trimmed_filter_mex,cpp,5,,,cpp/trimmed-mean-filter/trimmed_filter_mex.cpp,,Reza Sameni,2022-2023,,
+classification_test_lsim,third-party,5,,,third_party/chmm-lsim-matlab-toolbox/classification_test_lsim.m,,Sajjad Karimi,,,
+compute_joint_state_observation_prob,third-party,5,,,third_party/chmm-lsim-matlab-toolbox/common function/compute_joint_state_observation_prob.m,,Sajjad Karimi,,,
+demo_run_chmm,third-party,5,,,third_party/chmm-lsim-matlab-toolbox/demo_run_chmm.m,,Sajjad Karimi,,,
+demo_run_lsim,third-party,5,,,third_party/chmm-lsim-matlab-toolbox/demo_run_lsim.m,,Sajjad Karimi,,,
+em_chmm,third-party,5,,,third_party/chmm-lsim-matlab-toolbox/chmm/em_chmm.m,,Sajjad Karimi,,,
+em_lsim_exact,third-party,5,,,third_party/chmm-lsim-matlab-toolbox/lsim hmm/em_lsim_exact.m,,Sajjad Karimi,,,
+em_lsim_fast,third-party,5,,,third_party/chmm-lsim-matlab-toolbox/lsim hmm/em_lsim_fast.m,,Sajjad Karimi,,,
+em_lsim_svi,third-party,5,,,third_party/chmm-lsim-matlab-toolbox/lsim hmm/em_lsim_svi.m,,Sajjad Karimi,,,
+forward_backward_chmm,third-party,5,,,third_party/chmm-lsim-matlab-toolbox/chmm/forward_backward_chmm.m,,Sajjad Karimi,,,
+forward_backward_lsim,third-party,5,,,third_party/chmm-lsim-matlab-toolbox/lsim hmm/forward_backward_lsim.m,,Sajjad Karimi,,,
+forward_backward_lsim_sed,third-party,5,,,third_party/chmm-lsim-matlab-toolbox/lsim hmm/forward_backward_lsim_sed.m,,Sajjad Karimi,,,
+generate_chmm_time_series,third-party,5,,,third_party/chmm-lsim-matlab-toolbox/chmm/generate_chmm_time_series.m,,Sajjad Karimi,,,
+generic_em_lsim,third-party,5,,,third_party/chmm-lsim-matlab-toolbox/lsim hmm/generic_em_lsim.m,,Sajjad Karimi,,,
+generic_forward_backward_lsim,third-party,5,,,third_party/chmm-lsim-matlab-toolbox/lsim hmm/generic_forward_backward_lsim.m,,Sajjad Karimi,,,
+gmm_gen,third-party,5,,,third_party/chmm-lsim-matlab-toolbox/common function/gmm_gen.m,,Sajjad Karimi,,,
+sim_calassification_lsim,third-party,5,,,third_party/chmm-lsim-matlab-toolbox/sim_calassification_lsim.m,,Sajjad Karimi,,,
+Contents,third-party,5,,,third_party/fast-ica/Contents.m,,"(third-party, see source)",,,
+demosig,third-party,5,,,third_party/fast-ica/demosig.m,,"(third-party, see source)",,,
+dispsig,third-party,5,,,third_party/fast-ica/dispsig.m,,"(third-party, see source)",,,
+fastica,third-party,5,,,third_party/fast-ica/fastica.m,,"(third-party, see source)",,,
+fasticag,third-party,5,,,third_party/fast-ica/fasticag.m,,"(third-party, see source)",,,
+fpica,third-party,5,,,third_party/fast-ica/fpica.m,,"(third-party, see source)",,,
+gui_adv,third-party,5,,,third_party/fast-ica/gui_adv.m,,"(third-party, see source)",,,
+gui_advc,third-party,5,,,third_party/fast-ica/gui_advc.m,,"(third-party, see source)",,,
+gui_cb,third-party,5,,,third_party/fast-ica/gui_cb.m,,"(third-party, see source)",,,
+gui_cg,third-party,5,,,third_party/fast-ica/gui_cg.m,,"(third-party, see source)",,,
+gui_help,third-party,5,,,third_party/fast-ica/gui_help.m,,"(third-party, see source)",,,
+gui_l,third-party,5,,,third_party/fast-ica/gui_l.m,,"(third-party, see source)",,,
+gui_lc,third-party,5,,,third_party/fast-ica/gui_lc.m,,"(third-party, see source)",,,
+gui_s,third-party,5,,,third_party/fast-ica/gui_s.m,,"(third-party, see source)",,,
+gui_sc,third-party,5,,,third_party/fast-ica/gui_sc.m,,"(third-party, see source)",,,
+icaplot,third-party,5,,,third_party/fast-ica/icaplot.m,,"(third-party, see source)",,,
+pcamat,third-party,5,,,third_party/fast-ica/pcamat.m,,"(third-party, see source)",,,
+remmean,third-party,5,,,third_party/fast-ica/remmean.m,,"(third-party, see source)",,,
+whitenv,third-party,5,,,third_party/fast-ica/whitenv.m,,"(third-party, see source)",,,
+demo,third-party,5,,,third_party/jade/demo.m,,Jean-Francois Cardoso,,,
+demoR,third-party,5,,,third_party/jade/demoR.m,,Jean-Francois Cardoso,,,
+jade,third-party,5,,,third_party/jade/jade.m,,Jean-Francois Cardoso,,,
+joint_diag,third-party,5,,,third_party/jade/joint_diag.m,,Jean-Francois Cardoso,,,
+joint_diag_r,third-party,5,,,third_party/jade/joint_diag_r.m,,Jean-Francois Cardoso,,,
+ICAtests,third-party,5,,,third_party/mutual-information-ica/ICAtests.c,,"(third-party, see source)",,,
+ICAtests,third-party,5,,,third_party/mutual-information-ica/ICAtests.m,,"(third-party, see source)",,,
+MIClustering,third-party,5,,,third_party/mutual-information-ica/MIClustering.c,,"(third-party, see source)",,,
+MIClustering,third-party,5,,,third_party/mutual-information-ica/MIClustering.m,,"(third-party, see source)",,,
+MIhigherdim,third-party,5,,,third_party/mutual-information-ica/MIhigherdim.c,,"(third-party, see source)",,,
+MIhigherdim,third-party,5,,,third_party/mutual-information-ica/MIhigherdim.m,,"(third-party, see source)",,,
+MIxnyn,third-party,5,,,third_party/mutual-information-ica/MIxnyn.c,,"(third-party, see source)",,,
+MIxnyn,third-party,5,,,third_party/mutual-information-ica/MIxnyn.m,,"(third-party, see source)",,,
+Tutorial,third-party,5,,,third_party/mutual-information-ica/Tutorial.m,,"(third-party, see source)",,,
+amari,third-party,5,,,third_party/mutual-information-ica/amari.m,,"(third-party, see source)",,,
+milca,third-party,5,,,third_party/mutual-information-ica/milca.c,,"(third-party, see source)",,,
+milca,third-party,5,,,third_party/mutual-information-ica/milca.m,,"(third-party, see source)",,,
+milcadelay,third-party,5,,,third_party/mutual-information-ica/milcadelay.c,,"(third-party, see source)",,,
+milcadelay,third-party,5,,,third_party/mutual-information-ica/milcadelay.m,,"(third-party, see source)",,,
+miutils,third-party,5,,,third_party/mutual-information-ica/miutils.c,,"(third-party, see source)",,,
+miutils,third-party,5,,,third_party/mutual-information-ica/miutils.h,,"(third-party, see source)",,,
+sobi,third-party,5,,,third_party/sobi/sobi.m,,A. Belouchrani; A. Cichocki; Arnaud Delorme; Scott Makeig,,,
+amuse,tool,,new in v5,,matlab/tools/bss/periodic/amuse.m,python/src/oset/bss/periodic/amuse.py,Reza Sameni,2026,,numerical (<= 1e-12)
+atrial_activity_12lead,tool,,new in v5,,matlab/tools/ecg/rhythm/atrial_activity_12lead.m,python/src/oset/ecg/rhythm/atrial_activity_12lead.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+atrial_activity_spectrum,tool,,new in v5,,matlab/tools/ecg/rhythm/atrial_activity_spectrum.m,python/src/oset/ecg/rhythm/atrial_activity_spectrum.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+atrial_event_select,tool,,new in v5,,matlab/tools/ecg/rhythm/atrial_event_select.m,python/src/oset/ecg/rhythm/atrial_event_select.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+atrial_peak_detect,tool,,new in v5,,matlab/tools/ecg/rhythm/atrial_peak_detect.m,python/src/oset/ecg/rhythm/atrial_peak_detect.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+atrial_rhythm_march,tool,,new in v5,,matlab/tools/ecg/rhythm/atrial_rhythm_march.m,python/src/oset/ecg/rhythm/atrial_rhythm_march.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+av_conduction_pattern,tool,,new in v5,,matlab/tools/ecg/rhythm/av_conduction_pattern.m,python/src/oset/ecg/rhythm/av_conduction_pattern.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+avg_beat_multilead,tool,,new in v5,,matlab/tools/ecg/beats/avg_beat_multilead.m,python/src/oset/ecg/beats/avg_beat_multilead.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+avg_beat_trimmed_multilead,tool,,new in v5,,matlab/tools/ecg/beats/avg_beat_trimmed_multilead.m,python/src/oset/ecg/beats/avg_beat_trimmed_multilead.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+baseline_knot_lines,tool,,new in v5,,matlab/tools/generic/filters/baseline_knot_lines.m,python/src/oset/generic/filters/baseline_knot_lines.py,Reza Sameni,2026,,exact (example ecg/example_baseline_filters)
+beat_class_rhythm,tool,,new in v5,,matlab/tools/ecg/rhythm/beat_class_rhythm.m,python/src/oset/ecg/rhythm/beat_class_rhythm.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+beat_classify_12lead,tool,,new in v5,,matlab/tools/ecg/beats/beat_classify_12lead.m,python/src/oset/ecg/beats/beat_classify_12lead.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+beat_clustering_correlation,tool,,new in v5,,matlab/tools/ecg/beats/beat_clustering_correlation.m,python/src/oset/ecg/beats/beat_clustering_correlation.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+beat_select_similar,tool,,new in v5,,matlab/tools/ecg/beats/beat_select_similar.m,python/src/oset/ecg/beats/beat_select_similar.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+butterworth_filter_zero_phase,tool,,new in v5,,matlab/tools/generic/filters/butterworth_filter_zero_phase.m,python/src/oset/generic/filters/butterworth_filter_zero_phase.py,Reza Sameni,2026,,exact (example emg/example_emg_quantification)
+detections_12lead_artifact_windows,tool,,new in v5,,matlab/tools/ecg/detections_12lead/detections_12lead_artifact_windows.m,,Reza Sameni,2026,,MATLAB only
+detections_12lead_atrial_state,tool,,new in v5,,matlab/tools/ecg/detections_12lead/detections_12lead_atrial_state.m,,Reza Sameni,2026,,MATLAB only
+detections_12lead_constants,tool,,new in v5,,matlab/tools/ecg/detections_12lead/detections_12lead_constants.m,,Reza Sameni,2026,,MATLAB only
+detections_12lead_corr_at,tool,,new in v5,,matlab/tools/ecg/detections_12lead/detections_12lead_corr_at.m,,Reza Sameni,2026,,MATLAB only
+detections_12lead_lead_name,tool,,new in v5,,matlab/tools/ecg/detections_12lead/detections_12lead_lead_name.m,,Reza Sameni,2026,,MATLAB only
+detections_12lead_local_p_search,tool,,new in v5,,matlab/tools/ecg/detections_12lead/detections_12lead_local_p_search.m,,Reza Sameni,2026,,MATLAB only
+detections_12lead_mains_notched,tool,,new in v5,,matlab/tools/ecg/detections_12lead/detections_12lead_mains_notched.m,,Reza Sameni,2026,,MATLAB only
+detections_12lead_morph,tool,,new in v5,,matlab/tools/ecg/detections_12lead/detections_12lead_morph.m,,Reza Sameni,2026,,MATLAB only
+detections_12lead_number,tool,,new in v5,,matlab/tools/ecg/detections_12lead/detections_12lead_number.m,,Reza Sameni,2026,,MATLAB only
+detections_12lead_per_lead,tool,,new in v5,,matlab/tools/ecg/detections_12lead/detections_12lead_per_lead.m,,Reza Sameni,2026,,MATLAB only
+detections_12lead_qrs_leads,tool,,new in v5,,matlab/tools/ecg/detections_12lead/detections_12lead_qrs_leads.m,,Reza Sameni,2026,,MATLAB only
+detections_12lead_raw_rows,tool,,new in v5,,matlab/tools/ecg/detections_12lead/detections_12lead_raw_rows.m,,Reza Sameni,2026,,MATLAB only
+detections_12lead_rr_clusters,tool,,new in v5,,matlab/tools/ecg/detections_12lead/detections_12lead_rr_clusters.m,,Reza Sameni,2026,,MATLAB only
+detections_12lead_rr_patterned,tool,,new in v5,,matlab/tools/ecg/detections_12lead/detections_12lead_rr_patterned.m,,Reza Sameni,2026,,MATLAB only
+detections_12lead_view,tool,,new in v5,,matlab/tools/ecg/detections_12lead/detections_12lead_view.m,,Reza Sameni,2026,,MATLAB only
+ecg_axis_angle,tool,,new in v5,,matlab/tools/ecg/features/ecg_axis_angle.m,python/src/oset/ecg/features/ecg_axis_angle.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_beat_fitter_gmm,tool,,new in v5,,matlab/tools/ecg/modeling/ecg_beat_fitter_gmm.m,python/src/oset/ecg/modeling/ecg_beat_fitter_gmm.py,Reza Sameni,2026,,numerical (<= 1e-8)
+ecg_beat_points_template,tool,,new in v5,,matlab/tools/ecg/delineation/ecg_beat_points_template.m,python/src/oset/ecg/delineation/ecg_beat_points_template.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_delineate_12lead,tool,,new in v5,,matlab/tools/ecg/delineation/ecg_delineate_12lead.m,python/src/oset/ecg/delineation/ecg_delineate_12lead.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_delineate_avg_beat,tool,,new in v5,,matlab/tools/ecg/delineation/ecg_delineate_avg_beat.m,python/src/oset/ecg/delineation/ecg_delineate_avg_beat.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_delineate_fusion_bayes,tool,,new in v5,,matlab/tools/ecg/delineation/ecg_delineate_fusion_bayes.m,python/src/oset/ecg/delineation/ecg_delineate_fusion_bayes.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_delineate_fusion_bayes_fit,tool,,new in v5,,matlab/tools/ecg/delineation/ecg_delineate_fusion_bayes_fit.m,python/src/oset/ecg/delineation/ecg_delineate_fusion_bayes_fit.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_delineate_per_beat_median,tool,,new in v5,,matlab/tools/ecg/delineation/ecg_delineate_per_beat_median.m,python/src/oset/ecg/delineation/ecg_delineate_per_beat_median.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_delineate_wavedet,tool,,new in v5,,matlab/tools/ecg/delineation/ecg_delineate_wavedet.m,python/src/oset/ecg/delineation/ecg_delineate_wavedet.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_features_12lead,tool,,new in v5,,matlab/tools/ecg/features/ecg_features_12lead.m,python/src/oset/ecg/features/ecg_features_12lead.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_frontal_axis,tool,,new in v5,,matlab/tools/ecg/features/ecg_frontal_axis.m,python/src/oset/ecg/features/ecg_frontal_axis.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_gen_rr_tachogram,tool,,new in v5,,matlab/tools/ecg/modeling/ecg_gen_rr_tachogram.m,python/src/oset/ecg/modeling/ecg_gen_rr_tachogram.py,Reza Sameni,2026,,numerical (<= 1e-12)
+ecg_morphology_p_12lead,tool,,new in v5,,matlab/tools/ecg/morphology/ecg_morphology_p_12lead.m,python/src/oset/ecg/morphology/ecg_morphology_p_12lead.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_morphology_qrs_12lead,tool,,new in v5,,matlab/tools/ecg/morphology/ecg_morphology_qrs_12lead.m,python/src/oset/ecg/morphology/ecg_morphology_qrs_12lead.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_morphology_st_t_12lead,tool,,new in v5,,matlab/tools/ecg/morphology/ecg_morphology_st_t_12lead.m,python/src/oset/ecg/morphology/ecg_morphology_st_t_12lead.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_prefilter_diagnostic,tool,,new in v5,,matlab/tools/ecg/denoising/ecg_prefilter_diagnostic.m,python/src/oset/ecg/denoising/ecg_prefilter_diagnostic.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_qrs_wave_labels,tool,,new in v5,,matlab/tools/ecg/features/ecg_qrs_wave_labels.m,python/src/oset/ecg/features/ecg_qrs_wave_labels.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_rate,tool,,new in v5,,matlab/tools/ecg/rhythm/ecg_rate.m,python/src/oset/ecg/rhythm/ecg_rate.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_reference_level,tool,,new in v5,,matlab/tools/ecg/features/ecg_reference_level.m,python/src/oset/ecg/features/ecg_reference_level.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_wave_amplitude,tool,,new in v5,,matlab/tools/ecg/features/ecg_wave_amplitude.m,python/src/oset/ecg/features/ecg_wave_amplitude.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_wave_area,tool,,new in v5,,matlab/tools/ecg/features/ecg_wave_area.m,python/src/oset/ecg/features/ecg_wave_area.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_wave_components_nsca,tool,,new in v5,,matlab/tools/ecg/delineation/ecg_wave_components_nsca.m,python/src/oset/ecg/delineation/ecg_wave_components_nsca.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_wave_peaks,tool,,new in v5,,matlab/tools/ecg/features/ecg_wave_peaks.m,python/src/oset/ecg/features/ecg_wave_peaks.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_wave_point,tool,,new in v5,,matlab/tools/ecg/features/ecg_wave_point.m,python/src/oset/ecg/features/ecg_wave_point.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_wave_slope,tool,,new in v5,,matlab/tools/ecg/features/ecg_wave_slope.m,python/src/oset/ecg/features/ecg_wave_slope.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ecg_wave_timing,tool,,new in v5,,matlab/tools/ecg/features/ecg_wave_timing.m,python/src/oset/ecg/features/ecg_wave_timing.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+envelope_poly_peak,tool,,new in v5,,matlab/tools/ecg/delineation/envelope_poly_peak.m,python/src/oset/ecg/delineation/envelope_poly_peak.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+epsilon_wave_detect,tool,,new in v5,,matlab/tools/ecg/morphology/epsilon_wave_detect.m,python/src/oset/ecg/morphology/epsilon_wave_detect.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+fusion_blue,tool,,new in v5,,matlab/tools/generic/statistics/fusion_blue.m,python/src/oset/generic/statistics/fusion_blue.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+fusion_blue_fit,tool,,new in v5,,matlab/tools/generic/statistics/fusion_blue_fit.m,python/src/oset/generic/statistics/fusion_blue_fit.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+fusion_blue_load,tool,,new in v5,,matlab/tools/generic/statistics/fusion_blue_load.m,python/src/oset/generic/statistics/fusion_blue_load.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+fuzzy_c_means,tool,,new in v5,,matlab/tools/generic/machine_learning/fuzzy_c_means.m,python/src/oset/generic/machine_learning/fuzzy_c_means.py,Reza Sameni,2026,,numerical (<= 1e-12)
+gevd_spd,tool,,new in v5,,matlab/tools/generic/linear_algebra/gevd_spd.m,,Reza Sameni,2026,,MATLAB only
+half_gaussian_bounds,tool,,new in v5,,matlab/tools/ecg/delineation/half_gaussian_bounds.m,python/src/oset/ecg/delineation/half_gaussian_bounds.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+hrf,tool,,new in v5,,matlab/tools/ecg/features/hrf.m,python/src/oset/ecg/features/hrf.py,Reza Sameni,2026,,exact
+masked_lag_correlation,tool,,new in v5,,matlab/tools/generic/statistics/masked_lag_correlation.m,python/src/oset/generic/statistics/masked_lag_correlation.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+model_curve,tool,,new in v5,,matlab/tools/ecg/delineation/model_curve.m,python/src/oset/ecg/delineation/model_curve.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+mround,tool,,new in v5,,matlab/tools/generic/quantization/mround.m,python/src/oset/generic/quantization/mround.py,Reza Sameni,2026,,exact
+notch_filter_iir,tool,,new in v5,,matlab/tools/generic/filters/notch_filter_iir.m,python/src/oset/generic/filters/notch_filter_iir.py,Reza Sameni,2026,,exact (example eeg/example_erp_extractor_rwa)
+np_convolve,tool,,new in v5,,matlab/tools/generic/compat/np_convolve.m,,Reza Sameni,2026,,MATLAB only
+np_geomspace,tool,,new in v5,,matlab/tools/generic/compat/np_geomspace.m,,Reza Sameni,2026,,MATLAB only
+np_gradient,tool,,new in v5,,matlab/tools/generic/compat/np_gradient.m,,Reza Sameni,2026,,MATLAB only
+np_interp,tool,,new in v5,,matlab/tools/generic/compat/np_interp.m,,Reza Sameni,2026,,MATLAB only
+np_linspace,tool,,new in v5,,matlab/tools/generic/compat/np_linspace.m,,Reza Sameni,2026,,MATLAB only
+np_percentile,tool,,new in v5,,matlab/tools/generic/compat/np_percentile.m,,Reza Sameni,2026,,MATLAB only
+np_round,tool,,new in v5,,matlab/tools/generic/compat/np_round.m,,Reza Sameni,2026,,MATLAB only
+p_qrs_pairing,tool,,new in v5,,matlab/tools/ecg/rhythm/p_qrs_pairing.m,python/src/oset/ecg/rhythm/p_qrs_pairing.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+p_wave_notches,tool,,new in v5,,matlab/tools/ecg/morphology/p_wave_notches.m,python/src/oset/ecg/morphology/p_wave_notches.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+pace_spike_classify,tool,,new in v5,,matlab/tools/ecg/pacing/pace_spike_classify.m,python/src/oset/ecg/pacing/pace_spike_classify.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+pace_spike_detect,tool,,new in v5,,matlab/tools/ecg/pacing/pace_spike_detect.m,python/src/oset/ecg/pacing/pace_spike_detect.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+pace_spike_remove,tool,,new in v5,,matlab/tools/ecg/pacing/pace_spike_remove.m,python/src/oset/ecg/pacing/pace_spike_remove.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+pacing_analysis_12lead,tool,,new in v5,,matlab/tools/ecg/pacing/pacing_analysis_12lead.m,python/src/oset/ecg/pacing/pacing_analysis_12lead.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+peak_det_gap_search,tool,,new in v5,,matlab/tools/ecg/peak_detection/peak_det_gap_search.m,python/src/oset/ecg/peak_detection/peak_det_gap_search.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+peak_det_refine_multilead,tool,,new in v5,,matlab/tools/ecg/peak_detection/peak_det_refine_multilead.m,python/src/oset/ecg/peak_detection/peak_det_refine_multilead.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+peak_det_reject_low_energy,tool,,new in v5,,matlab/tools/ecg/peak_detection/peak_det_reject_low_energy.m,python/src/oset/ecg/peak_detection/peak_det_reject_low_energy.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+ppg_interval_features,tool,,new in v5,,matlab/tools/ppg/ppg_interval_features.m,python/src/oset/ppg/ppg_interval_features.py,Sajjad Karimi; Reza Sameni,"2025, 2026",,numerical (<= 1e-12)
+precordial_transition,tool,,new in v5,,matlab/tools/ecg/morphology/precordial_transition.m,python/src/oset/ecg/morphology/precordial_transition.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+qrs_delta_wave,tool,,new in v5,,matlab/tools/ecg/morphology/qrs_delta_wave.m,python/src/oset/ecg/morphology/qrs_delta_wave.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+qrs_wave_segments,tool,,new in v5,,matlab/tools/ecg/morphology/qrs_wave_segments.m,python/src/oset/ecg/morphology/qrs_wave_segments.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+qrst_cancel_template,tool,,new in v5,,matlab/tools/ecg/rhythm/qrst_cancel_template.m,python/src/oset/ecg/rhythm/qrst_cancel_template.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+qt_correction,tool,,new in v5,,matlab/tools/ecg/features/qt_correction.m,python/src/oset/ecg/features/qt_correction.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+require_eeg_read_bdf,tool,,new in v5,,matlab/tools/io/require_eeg_read_bdf.m,,Reza Sameni,2026,,MATLAB only
+require_wavedet,tool,,new in v5,,matlab/tools/ecg/delineation/require_wavedet.m,,Reza Sameni,2026,,MATLAB only
+require_wfdbx,tool,,new in v5,,matlab/tools/io/require_wfdbx.m,,Reza Sameni,2026,,MATLAB only
+rhythm_analysis_12lead,tool,,new in v5,,matlab/tools/ecg/rhythm/rhythm_analysis_12lead.m,python/src/oset/ecg/rhythm/rhythm_analysis_12lead.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+rhythm_regularity,tool,,new in v5,,matlab/tools/ecg/rhythm/rhythm_regularity.m,python/src/oset/ecg/rhythm/rhythm_regularity.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+rhythm_repeat_period,tool,,new in v5,,matlab/tools/ecg/rhythm/rhythm_repeat_period.m,python/src/oset/ecg/rhythm/rhythm_repeat_period.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+rhythm_runs,tool,,new in v5,,matlab/tools/ecg/rhythm/rhythm_runs.m,python/src/oset/ecg/rhythm/rhythm_runs.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+rng,tool,,new in v5,,,python/src/oset/generic/random/rng.py,Reza Sameni,2026,,exact (example modeling/example_ecg_gen_twa1)
+rr_interval_series,tool,,new in v5,,matlab/tools/ecg/rhythm/rr_interval_series.m,python/src/oset/ecg/rhythm/rr_interval_series.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+rs_interval,tool,,new in v5,,matlab/tools/ecg/morphology/rs_interval.m,python/src/oset/ecg/morphology/rs_interval.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+scipy_butter_sos,tool,,new in v5,,matlab/tools/generic/compat/scipy_butter_sos.m,,Reza Sameni,2026,,MATLAB only
+scipy_filtfilt,tool,,new in v5,,matlab/tools/generic/compat/scipy_filtfilt.m,,Reza Sameni,2026,,MATLAB only
+scipy_find_peaks,tool,,new in v5,,matlab/tools/generic/compat/scipy_find_peaks.m,,Reza Sameni,2026,,MATLAB only
+scipy_iirnotch,tool,,new in v5,,matlab/tools/generic/compat/scipy_iirnotch.m,,Reza Sameni,2026,,MATLAB only
+scipy_lfilter,tool,,new in v5,,matlab/tools/generic/compat/scipy_lfilter.m,,Reza Sameni,2026,,MATLAB only
+scipy_lfilter_zi,tool,,new in v5,,matlab/tools/generic/compat/scipy_lfilter_zi.m,,Reza Sameni,2026,,MATLAB only
+scipy_median_filter,tool,,new in v5,,matlab/tools/generic/compat/scipy_median_filter.m,,Reza Sameni,2026,,MATLAB only
+scipy_sosfilt_zi,tool,,new in v5,,matlab/tools/generic/compat/scipy_sosfilt_zi.m,,Reza Sameni,2026,,MATLAB only
+scipy_sosfiltfilt,tool,,new in v5,,matlab/tools/generic/compat/scipy_sosfiltfilt.m,,Reza Sameni,2026,,MATLAB only
+scipy_welch,tool,,new in v5,,matlab/tools/generic/compat/scipy_welch.m,,Reza Sameni,2026,,MATLAB only
+segment_line,tool,,new in v5,,matlab/tools/ecg/delineation/segment_line.m,python/src/oset/ecg/delineation/segment_line.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+spectral_component_analysis_bp,tool,,new in v5,,matlab/tools/bss/spectral/spectral_component_analysis_bp.m,python/src/oset/bss/spectral/spectral_component_analysis_bp.py,Reza Sameni,2009-2026,,not compared
+spectral_component_analysis_dft,tool,,new in v5,,matlab/tools/bss/spectral/spectral_component_analysis_dft.m,python/src/oset/bss/spectral/spectral_component_analysis_dft.py,Reza Sameni,2009-2026,,not compared
+spectral_component_analysis_ma,tool,,new in v5,,matlab/tools/bss/spectral/spectral_component_analysis_ma.m,python/src/oset/bss/spectral/spectral_component_analysis_ma.py,Reza Sameni,2009-2026,,not compared
+sqi_baseline_slope,tool,,new in v5,,matlab/tools/sqi/sqi_baseline_slope.m,python/src/oset/sqi/sqi_baseline_slope.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+sqi_beat_snr,tool,,new in v5,,matlab/tools/sqi/sqi_beat_snr.m,python/src/oset/sqi/sqi_beat_snr.py,Reza Sameni,2026,,exact (example sqi/example_channel_selection)
+sqi_ecg_12lead,tool,,new in v5,,matlab/tools/sqi/sqi_ecg_12lead.m,python/src/oset/sqi/sqi_ecg_12lead.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+sqi_flat_segments,tool,,new in v5,,matlab/tools/sqi/sqi_flat_segments.m,python/src/oset/sqi/sqi_flat_segments.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+sqi_rank_channels,tool,,new in v5,,matlab/tools/sqi/sqi_rank_channels.m,python/src/oset/sqi/sqi_rank_channels.py,Reza Sameni,2008-2026,,numerical (<= 1e-12)
+sqi_stroke_count,tool,,new in v5,,matlab/tools/sqi/sqi_stroke_count.m,python/src/oset/sqi/sqi_stroke_count.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+st_level_model,tool,,new in v5,,matlab/tools/ecg/features/st_level_model.m,python/src/oset/ecg/features/st_level_model.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+st_segment_shape,tool,,new in v5,,matlab/tools/ecg/morphology/st_segment_shape.m,python/src/oset/ecg/morphology/st_segment_shape.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+t_wave_alternans_index,tool,,new in v5,,matlab/tools/ecg/features/t_wave_alternans_index.m,python/src/oset/ecg/features/t_wave_alternans_index.py,Reza Sameni,2026,,exact (example modeling/example_ecg_gen_twa1)
+t_wave_morphology,tool,,new in v5,,matlab/tools/ecg/morphology/t_wave_morphology.m,python/src/oset/ecg/morphology/t_wave_morphology.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+tangent_baseline_bound,tool,,new in v5,,matlab/tools/ecg/delineation/tangent_baseline_bound.m,python/src/oset/ecg/delineation/tangent_baseline_bound.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+terminal_qrs_notch_slur,tool,,new in v5,,matlab/tools/ecg/morphology/terminal_qrs_notch_slur.m,python/src/oset/ecg/morphology/terminal_qrs_notch_slur.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+trimmed_filter,tool,,new in v5,,matlab/tools/generic/filters/trimmed_filter.m,python/src/oset/generic/filters/trimmed_filter.py,Reza Sameni,2008-2026,,exact
+vcg_at,tool,,new in v5,,matlab/tools/ecg/features/vcg_at.m,python/src/oset/ecg/features/vcg_at.py,Reza Sameni,2026,,exact
+vcg_loop_alignment,tool,,new in v5,,matlab/tools/ecg/features/vcg_loop_alignment.m,python/src/oset/ecg/features/vcg_loop_alignment.py,Reza Sameni,2005-2026,,numerical (<= 1e-12)
+vcg_magnitude,tool,,new in v5,,matlab/tools/ecg/features/vcg_magnitude.m,python/src/oset/ecg/features/vcg_magnitude.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+vcg_max_vector,tool,,new in v5,,matlab/tools/ecg/features/vcg_max_vector.m,python/src/oset/ecg/features/vcg_max_vector.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+vcg_mean_spatial_velocity,tool,,new in v5,,matlab/tools/ecg/features/vcg_mean_spatial_velocity.m,python/src/oset/ecg/features/vcg_mean_spatial_velocity.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+vcg_mean_vector,tool,,new in v5,,matlab/tools/ecg/features/vcg_mean_vector.m,python/src/oset/ecg/features/vcg_mean_vector.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+vcg_plane_angle,tool,,new in v5,,matlab/tools/ecg/features/vcg_plane_angle.m,python/src/oset/ecg/features/vcg_plane_angle.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+vcg_rotation_index,tool,,new in v5,,matlab/tools/ecg/features/vcg_rotation_index.m,python/src/oset/ecg/features/vcg_rotation_index.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+vcg_spatial_velocity,tool,,new in v5,,matlab/tools/ecg/features/vcg_spatial_velocity.m,python/src/oset/ecg/features/vcg_spatial_velocity.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+wave_notches,tool,,new in v5,,matlab/tools/ecg/morphology/wave_notches.m,python/src/oset/ecg/morphology/wave_notches.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
+wave_synchrony_index,tool,,new in v5,,matlab/tools/ecg/beats/wave_synchrony_index.m,python/src/oset/ecg/beats/wave_synchrony_index.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"

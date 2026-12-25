@@ -1,0 +1,64 @@
+{
+  "function": "vcg_at",
+  "domain": "ecg",
+  "note": "the loop at a fractional sample index (linear interpolation); t is a 1-based index (Python: t - 1)",
+  "cases": [
+    {
+      "name": "fractional",
+      "args": [
+        {"value": [[0.0, 2.0, 4.0, 6.0, 5.0, 1.0], [1.0, 1.0, 3.0, 3.0, -2.0, 0.5], [0.0, -1.0, -2.0, -3.0, 0.25, 7.0]]},
+        {"value": 2.3, "as_index": true}
+      ],
+      "outputs": [{"name": "v"}]
+    },
+    {
+      "name": "midpoint",
+      "args": [
+        {"value": [[0.0, 2.0, 4.0, 6.0, 5.0, 1.0], [1.0, 1.0, 3.0, 3.0, -2.0, 0.5], [0.0, -1.0, -2.0, -3.0, 0.25, 7.0]]},
+        {"value": 4.5, "as_index": true}
+      ],
+      "outputs": [{"name": "v"}]
+    },
+    {
+      "name": "exact_sample",
+      "args": [
+        {"value": [[0.0, 2.0, 4.0, 6.0, 5.0, 1.0], [1.0, 1.0, 3.0, 3.0, -2.0, 0.5], [0.0, -1.0, -2.0, -3.0, 0.25, 7.0]]},
+        {"value": 4, "as_index": true}
+      ],
+      "outputs": [{"name": "v", "compare": "exact"}]
+    },
+    {
+      "name": "last_sample",
+      "args": [
+        {"value": [[0.0, 2.0, 4.0, 6.0, 5.0, 1.0], [1.0, 1.0, 3.0, 3.0, -2.0, 0.5], [0.0, -1.0, -2.0, -3.0, 0.25, 7.0]]},
+        {"value": 6, "as_index": true}
+      ],
+      "outputs": [{"name": "v", "compare": "exact"}]
+    },
+    {
+      "name": "five_leads",
+      "args": [
+        {"value": [[1.0, 2.0, 3.0, 4.0], [-1.0, 0.5, 2.0, 0.0], [10.0, 20.0, 15.0, 5.0], [0.1, 0.2, 0.3, 0.4], [3.0, -3.0, 3.0, -3.0]]},
+        {"value": 1.75, "as_index": true}
+      ],
+      "outputs": [{"name": "v"}]
+    },
+    {
+      "name": "one_lead",
+      "args": [
+        {"value": [0.0, 10.0, 20.0, 15.0]},
+        {"value": 3.5, "as_index": true}
+      ],
+      "outputs": [{"name": "v"}]
+    },
+    {
+      "name": "out_of_range",
+      "expect_error": true,
+      "args": [
+        {"value": [[0.0, 2.0, 4.0, 6.0, 5.0, 1.0], [1.0, 1.0, 3.0, 3.0, -2.0, 0.5], [0.0, -1.0, -2.0, -3.0, 0.25, 7.0]]},
+        {"value": 6.5, "as_index": true}
+      ],
+      "outputs": [{"name": "v"}]
+    }
+  ]
+}

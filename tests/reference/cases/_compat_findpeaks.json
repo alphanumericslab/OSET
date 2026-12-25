@@ -1,0 +1,20 @@
+{
+  "function": "_compat_findpeaks",
+  "domain": "_compat",
+  "matlab": "findpeaks",
+  "python": "oset._compat.findpeaks",
+  "cases": [
+    {"name": "all_peaks", "args": [{"input": "randn_1x1000"}],
+     "outputs": [{"name": "pks", "compare": "exact"}, {"name": "locs", "compare": "index"}]},
+    {"name": "distance", "args": [{"input": "randn_1x1000"}, "MinPeakDistance", 7],
+     "outputs": [{"name": "pks", "compare": "exact"}, {"name": "locs", "compare": "index"}]},
+    {"name": "prominence", "args": [{"input": "randn_1x1000"}, "MinPeakProminence", 1.5],
+     "outputs": [{"name": "pks", "compare": "exact"}, {"name": "locs", "compare": "index"}]},
+    {"name": "distance_prominence_ecg", "args": [{"input": "ecg_1k"}, "MinPeakDistance", 300, "MinPeakProminence", 0.2],
+     "outputs": [{"name": "pks", "compare": "exact"}, {"name": "locs", "compare": "index"}]},
+    {"name": "plateaus_height", "args": [{"input": "saturated_sig"}, "MinPeakHeight", 0.1, "MinPeakDistance", 3],
+     "outputs": [{"name": "pks", "compare": "exact"}, {"name": "locs", "compare": "index"}]},
+    {"name": "threshold", "args": [{"input": "spiky_3x400", "row": 2}, "Threshold", 0.5],
+     "outputs": [{"name": "pks", "compare": "exact"}, {"name": "locs", "compare": "index"}]}
+  ]
+}

@@ -1,0 +1,417 @@
+{
+  "function": "peak_det_likelihood",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "ecg_default",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "peak_indexes_consensus",
+          "compare": "index"
+        },
+        {
+          "name": "qrs_likelihood",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "multichannel_default",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        250
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "peak_indexes_consensus",
+          "compare": "index"
+        },
+        {
+          "name": "qrs_likelihood",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "mdmn_no_refine",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000,
+        {
+          "struct": {
+            "filter_type": "MDMN",
+            "REFINE_PEAKS": false
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "peak_indexes_consensus",
+          "compare": "index"
+        },
+        {
+          "name": "qrs_likelihood",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "num_votes",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "row": 1
+        },
+        250,
+        {
+          "struct": {
+            "filter_type": "BANDPASS_FILTER",
+            "NUM_VOTES_TO_KEEP_PEAK": 5,
+            "PEAK_SIGN": "POS"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "peak_indexes_consensus",
+          "compare": "index"
+        },
+        {
+          "name": "qrs_likelihood",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "md3mn_single_stage_post",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000,
+        {
+          "struct": {
+            "filter_type": "MD3MN",
+            "two_stage_env": false,
+            "POST_EXT_LIKELIHOOD_BASED_IMPROVEMENT": true,
+            "ENHANCE_MATCHED_FILTER": false
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "peak_indexes_consensus",
+          "compare": "index"
+        },
+        {
+          "name": "qrs_likelihood",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "bypass_saturation",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000,
+        {
+          "struct": {
+            "filter_type": "BYPASS",
+            "PEAK_SIGN": "ABS",
+            "OMIT_LOW_CORRCOEF_BEATS": false
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "peak_indexes_consensus",
+          "compare": "index"
+        },
+        {
+          "name": "qrs_likelihood",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "gaussian_matched_filter",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000,
+        {
+          "struct": {
+            "filter_type": "GAUSSIAN_MATCHED_FILTER"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "peak_indexes_consensus",
+          "compare": "index"
+        },
+        {
+          "name": "qrs_likelihood",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "mult_matched_filter_env",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        250,
+        {
+          "struct": {
+            "filter_type": "MULT_MATCHED_FILTER_ENV"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "peak_indexes_consensus",
+          "compare": "index"
+        },
+        {
+          "name": "qrs_likelihood",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "bandpass_pos",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "row": 1
+        },
+        250,
+        {
+          "struct": {
+            "filter_type": "BANDPASS_FILTER",
+            "PEAK_SIGN": "POS",
+            "CONSENSUS_WEIGHTS_THRESHOLD": 0.6
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "peak_indexes_consensus",
+          "compare": "index"
+        },
+        {
+          "name": "qrs_likelihood",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "bypass_no_saturation",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000,
+        {
+          "struct": {
+            "filter_type": "BYPASS",
+            "saturate": 0,
+            "sat_k_sigma": 8,
+            "PEAK_SIGN": "ABS",
+            "OMIT_LOW_CORRCOEF_BEATS": false
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "peak_indexes_consensus",
+          "compare": "index"
+        },
+        {
+          "name": "qrs_likelihood",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "non_default_options",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000,
+        {
+          "struct": {
+            "saturate": false,
+            "OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC": true,
+            "OMIT_LOW_POWER_BEATS": true,
+            "OMIT_LOW_CORRCOEF_BEATS": true,
+            "OMIT_LOW_AMP_PEAKS_PRCTL_ABS": true,
+            "OMIT_HIGH_STD_AMP": true,
+            "peak_amps_hist_prctile": 40.0,
+            "power_env_wlen2": 0.06,
+            "left_pad_len": 500,
+            "right_pad_len": 250
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "peak_indexes_consensus",
+          "compare": "index"
+        },
+        {
+          "name": "qrs_likelihood",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "hrv_incr_candidate_rr",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000,
+        {
+          "struct": {
+            "HRV_INCR_CANDIDATE": "RR"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "peak_indexes_consensus",
+          "compare": "index"
+        },
+        {
+          "name": "qrs_likelihood",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    }
+  ]
+}

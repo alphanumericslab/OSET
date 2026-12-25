@@ -1,0 +1,92 @@
+{
+ "function": "eeg_gen_ar",
+ "domain": "eeg",
+ "cases": [
+  {
+   "name": "ar10",
+   "random": 23,
+   "args": [
+    {
+     "input": "randn_1x2000"
+    },
+    100,
+    12,
+    4,
+    10
+   ],
+   "outputs": [
+    {
+     "name": "eeg_synth",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-10
+    }
+   ]
+  },
+  {
+   "name": "non_integer_fs",
+   "random": 23,
+   "args": [
+    {
+     "input": "randn_1x2000"
+    },
+    100.3,
+    12,
+    4,
+    10
+   ],
+   "outputs": [
+    {
+     "name": "eeg_synth",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-10
+    }
+   ]
+  },
+  {
+   "name": "track_power",
+   "random": 23,
+   "args": [
+    {
+     "input": "randn_1x2000"
+    },
+    100,
+    12,
+    4,
+    10,
+    "track-power"
+   ],
+   "outputs": [
+    {
+     "name": "eeg_synth",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-10
+    }
+   ]
+  },
+  {
+   "name": "unit_variance",
+   "random": 23,
+   "args": [
+    {
+     "input": "randn_1x2000"
+    },
+    100,
+    12,
+    4,
+    10,
+    "unit-variance"
+   ],
+   "outputs": [
+    {
+     "name": "eeg_synth",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-10
+    }
+   ]
+  }
+ ]
+}

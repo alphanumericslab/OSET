@@ -1,0 +1,21 @@
+{
+  "function": "rotation_matrix_3d",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "angles",
+      "args": [
+        0.3,
+        -1.1,
+        2.0
+      ],
+      "outputs": [
+        {
+          "name": "R",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    }
+  ]
+}

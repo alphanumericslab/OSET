@@ -1,0 +1,115 @@
+{
+  "function": "saturation_tanh",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "ksigma_matrix",
+      "args": [
+        {
+          "input": "randn_outliers_4x800"
+        },
+        3
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "absolute_scalar",
+      "args": [
+        {
+          "input": "randn_outliers_4x800"
+        },
+        2,
+        "absolute"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "absolute_vector",
+      "args": [
+        {
+          "input": "randn_outliers_4x800"
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "absolute"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "ksigma_vector",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        4
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "ksigma_zero_std_channel",
+      "args": [
+        {
+          "value": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0.5,
+              -2,
+              3,
+              0,
+              1,
+              40
+            ],
+            [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2
+            ]
+          ]
+        },
+        3
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close"
+        }
+      ]
+    }
+  ]
+}

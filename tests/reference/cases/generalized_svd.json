@@ -1,0 +1,37 @@
+{
+  "function": "generalized_svd",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "metric",
+      "args": [
+        {
+          "input": "mat_4x3"
+        },
+        {
+          "input": "spd_4"
+        },
+        {
+          "input": "spd_3"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "U",
+          "compare": "sign_cols",
+          "rtol": 1e-08
+        },
+        {
+          "name": "S",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "V",
+          "compare": "sign_cols",
+          "rtol": 1e-08
+        }
+      ]
+    }
+  ]
+}

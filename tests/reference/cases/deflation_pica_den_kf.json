@@ -1,0 +1,107 @@
+{
+ "function": "deflation_pica_den_kf",
+ "domain": "bss",
+ "cases": [
+  {
+   "name": "maternal_ecg_auto",
+   "args": [
+    {
+     "input": "fecg_5ch"
+    },
+    1,
+    {
+     "input": "fecg_5ch_mpeaks"
+    },
+    250,
+    1,
+    1000,
+    "auto",
+    0.5,
+    0.5
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "compare": "close",
+     "rtol": 1e-05,
+     "atol": 1e-07
+    },
+    {
+     "name": "criterion",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "daisy_maternal_auto",
+   "args": [
+    {
+     "input": "ecg_mc_250"
+    },
+    1,
+    {
+     "input": "peaks_maternal_250"
+    },
+    250,
+    0.7,
+    257.3,
+    "auto",
+    0.5,
+    3
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-10
+    },
+    {
+     "name": "criterion",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "daisy_maternal_auto_r_adaptation",
+   "args": [
+    {
+     "input": "ecg_mc_250"
+    },
+    1,
+    {
+     "input": "peaks_maternal_250"
+    },
+    250,
+    0.7,
+    257.3,
+    "auto",
+    0.5,
+    3,
+    [],
+    [],
+    0.9,
+    2
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-10
+    },
+    {
+     "name": "criterion",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ],
+ "note": "fecg_5ch is a fetal ECG (no maternal ECG left); fecg_5ch_mpeaks are its R-peaks (the periodic component removed by maternal_ecg_auto). daisy_maternal_auto: DaISy maternal ECG, fs 257.3 assumed."
+}

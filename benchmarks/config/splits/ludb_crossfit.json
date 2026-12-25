@@ -1,0 +1,24 @@
+{
+ "database": "ludb",
+ "derivation": "the 200 LUDB record names sorted as strings, permuted with numpy.random.default_rng(0).permutation; the i-th record of the permutation in fold (i mod 5) + 1 (benchmarks.config.build_splits.fold_assignment; seed and fold count: config/protocol.json, crossfit)",
+ "folds": 5,
+ "seed": 0,
+ "lists": {
+  "fold_1": ["8", "9", "23", "28", "31", "34", "44", "46", "48", "52", "55", "62", "75", "95", "96", "105", "123", "124", "125", "127", "128", "130", "131", "134", "137", "142", "149", "153", "160", "164", "165", "167", "173", "176", "179", "182", "191", "194", "196", "198"],
+  "fold_2": ["5", "15", "17", "18", "21", "25", "37", "49", "61", "67", "69", "71", "76", "77", "79", "87", "88", "91", "97", "99", "101", "102", "104", "106", "117", "120", "121", "122", "126", "132", "133", "139", "155", "163", "174", "181", "183", "186", "189", "193"],
+  "fold_3": ["10", "12", "14", "19", "20", "27", "32", "39", "42", "43", "45", "50", "54", "59", "63", "64", "68", "70", "73", "78", "81", "82", "85", "86", "93", "94", "98", "103", "107", "108", "109", "113", "115", "119", "140", "145", "146", "161", "184", "188"],
+  "fold_4": ["1", "2", "3", "4", "7", "13", "30", "36", "40", "41", "53", "56", "57", "58", "65", "72", "74", "89", "90", "116", "118", "129", "136", "141", "144", "148", "150", "151", "152", "154", "157", "159", "162", "169", "172", "177", "180", "190", "195", "200"],
+  "fold_5": ["6", "11", "16", "22", "24", "26", "29", "33", "35", "38", "47", "51", "60", "66", "80", "83", "84", "92", "100", "110", "111", "112", "114", "135", "138", "143", "147", "156", "158", "166", "168", "170", "171", "175", "178", "185", "187", "192", "197", "199"]
+ },
+ "test_locked": true,
+ "data_use": {
+  "fold_1": "cross-fitted validation (records seen during development; the trained method is calibrated on the other folds only)",
+  "fold_2": "cross-fitted validation (records seen during development; the trained method is calibrated on the other folds only)",
+  "fold_3": "cross-fitted validation (records seen during development; the trained method is calibrated on the other folds only)",
+  "fold_4": "cross-fitted validation (records seen during development; the trained method is calibrated on the other folds only)",
+  "fold_5": "cross-fitted validation (records seen during development; the trained method is calibrated on the other folds only)"
+ },
+ "history": {
+  "all": "every LUDB record was seen during development (config/splits/ludb.json); the folds only keep each record out of the calibration that scores it"
+ }
+}

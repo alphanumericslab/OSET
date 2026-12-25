@@ -1,0 +1,123 @@
+{
+  "function": "ecg_gen_rr_tachogram",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "even",
+      "args": [
+        256,
+        1.0,
+        60.0,
+        1.0,
+        0.1,
+        0.25,
+        0.01,
+        0.01,
+        0.5
+      ],
+      "outputs": [
+        {
+          "name": "rr",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "S",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "f",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ],
+      "random": 3
+    },
+    {
+      "name": "odd",
+      "args": [
+        255,
+        2.5,
+        72.0,
+        2.0,
+        0.1,
+        0.3,
+        0.02,
+        0.03,
+        1.5
+      ],
+      "outputs": [
+        {
+          "name": "rr",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "S",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "f",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ],
+      "random": 5
+    },
+    {
+      "name": "two_samples",
+      "args": [
+        2,
+        1.0,
+        60.0,
+        1.0,
+        0.1,
+        0.25,
+        0.2,
+        0.2,
+        0.5
+      ],
+      "outputs": [
+        {
+          "name": "rr",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "S",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "f",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ],
+      "random": 7
+    },
+    {
+      "name": "bad_frequency",
+      "args": [
+        100,
+        1.0,
+        60.0,
+        1.0,
+        0.1,
+        0.5,
+        0.01,
+        0.01,
+        0.5
+      ],
+      "outputs": [
+        {
+          "name": "rr",
+          "compare": "skip"
+        }
+      ],
+      "expect_error": true
+    }
+  ]
+}

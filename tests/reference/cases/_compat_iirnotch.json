@@ -1,0 +1,47 @@
+{
+  "function": "_compat_iirnotch",
+  "domain": "_compat",
+  "matlab": "iirnotch",
+  "python": "oset._compat.iirnotch",
+  "cases": [
+    {
+      "name": "w0_02",
+      "args": [
+        0.2,
+        0.01
+      ],
+      "outputs": [
+        {
+          "name": "num",
+          "compare": "close",
+          "rtol": 1e-14
+        },
+        {
+          "name": "den",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    },
+    {
+      "name": "w0_06_ab",
+      "args": [
+        0.6,
+        0.05,
+        6
+      ],
+      "outputs": [
+        {
+          "name": "num",
+          "compare": "close",
+          "rtol": 1e-14
+        },
+        {
+          "name": "den",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    }
+  ]
+}

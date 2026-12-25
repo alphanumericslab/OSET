@@ -1,0 +1,163 @@
+{
+  "function": "common_mode_noise_canceller",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "no_baseline",
+      "args": [
+        {
+          "input": "common_mode_5x1000"
+        },
+        500
+      ],
+      "outputs": [
+        {
+          "name": "x_den",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "x_den_smoothed",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "s",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "alpha",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "bl",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "mean_removal",
+      "args": [
+        {
+          "input": "common_mode_5x1000"
+        },
+        500,
+        0,
+        5,
+        50
+      ],
+      "outputs": [
+        {
+          "name": "x_den",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "x_den_smoothed",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "s",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "alpha",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "bl",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "lowpass_baseline",
+      "args": [
+        {
+          "input": "common_mode_5x1000"
+        },
+        500,
+        2
+      ],
+      "outputs": [
+        {
+          "name": "x_den",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "x_den_smoothed",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "s",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "alpha",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "bl",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "optim_indexes",
+      "args": [
+        {
+          "input": "common_mode_5x1000"
+        },
+        500,
+        0,
+        10,
+        0,
+        {
+          "range": [
+            100,
+            600
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x_den",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "x_den_smoothed",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "s",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "alpha",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "bl",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+function [y1, y2, Pbar, Phat, PSmoothed, Kgain] = notch_filter_kalman_ar(x, f0, fs, r_adapt_wlen_s, varargin)
+% notch_filter_kalman_ar - Power-line (single-frequency) noise removal with a linear Kalman filter and
+%   smoother, using a second-order autoregressive (resonator) model of the sinusoid.
+%
+%   The interference is modeled as a sinusoid of frequency f0: with
+%   w = 2*pi*f0/fs, any sinusoid of frequency f0 obeys the noiseless
+%   second-order recursion s(n) = 2*cos(w)*s(n-1) - s(n-2) (a resonator with
+%   poles on the unit circle at +-w). The state is X(n) = [s(n); s(n-1)],
+%   X(n+1) = A*X(n) + B*v(n), A = [2*cos(w) -1; 1 0], B = [1; 0], where the
+%   process noise v (variance Q) lets the amplitude and phase of the
+%   interference drift slowly. The observation is x(n) = H*X(n) + e(n),
+%   H = [1 0], where e, the signal of interest (variance R), plays the role
+%   of the observation noise. A Kalman filter tracks the interference, a
+%   Rauch-Tung-Striebel smoother refines it with the future samples, and
+%   each estimate is subtracted from x. The ratio Q/R sets the notch
+%   bandwidth: a small Q/R gives a narrow notch that adapts slowly to
+%   amplitude changes of the interference. Optionally R is adapted to the
+%   recent squared innovations, for nonstationary signals.
+%   notch_filter_kalman is the same filter with a rotation state model.
+%
+% Syntax:
+%   [y1, y2, Pbar, Phat, PSmoothed, Kgain] = notch_filter_kalman_ar(x, f0, fs, r_adapt_wlen_s)
+%   [y1, y2, Pbar, Phat, PSmoothed, Kgain] = notch_filter_kalman_ar(x, f0, fs, r_adapt_wlen_s, Q, R, gamma)
+%   [y1, y2, Pbar, Phat, PSmoothed, Kgain] = notch_filter_kalman_ar(x, f0, fs, r_adapt_wlen_s, Q, R, gamma, X0, P0)
+%
+% Inputs:
+%   x: Noisy signal (vector, row or column; any amplitude unit; the outputs
+%       are 1 x N rows).
+%   f0: Notch frequency (Hz).
+%   fs: Sampling frequency (Hz).
+%   r_adapt_wlen_s: Window length of the adaptation of R (s; required),
+%       converted to ceil(r_adapt_wlen_s*fs) samples; R is the mean squared
+%       innovation over this window, weighted by 1 - gamma (no effect with
+%       gamma = 1).
+%   Q (optional): Variance of the model errors (process noise of s(n)).
+%       Default ([]): 1e-4*max(abs(x))^2, in the units of x^2; with the
+%       default R = var(x) the ratio Q/R does not depend on the units of x
+%       (the outputs scale with x).
+%   R (optional): Variance of the signal of interest (the observation noise
+%       of the sinusoid model; units of x^2). Default ([]): var(x).
+%   gamma (optional): Adaptation rate of R, 0 < gamma <= 1 (1: fixed R).
+%       Default ([]): 1. At each sample R <- gamma*R + (1 - gamma)*m, with
+%       m the mean squared innovation over the window. The expected squared
+%       innovation is H*P*H' + R (the prior part included), so the adapted
+%       R is biased upward by H*P*H' (arma_filter_kalman subtracts it).
+%   X0 (optional): Initial state (2 elements). Default ([]): [x(2); x(1)].
+%   P0 (optional): Initial state covariance: a scalar (times the identity)
+%       or a 2 x 2 matrix. Default ([]): 1e4*max(mean(x.^2), eps)*eye(2):
+%       the state [s(n); s(n-1)] holds two samples of the interference
+%       (units of x), so the prior standard deviation is 100 times the RMS
+%       of x, uninformative relative to the signal (as in
+%       smoothness_prior_filter_kalman); the first samples set the state.
+%       It does not depend on Q, so with Q = 0 the filter still adapts and
+%       the smoother is not singular; eps keeps it positive for a zero x.
+%   A given Q or R of zero gives a warning (not an error): Q = 0 trusts
+%   the model completely (the measurements are ignored) and R = 0 trusts
+%   the measurements completely (the model is ignored).
+%
+% Outputs:
+%   y1: Signal after the Kalman filter notch (causal), 1 x N (units of x).
+%   y2: Signal after the Kalman smoother notch (non-causal), 1 x N (units of x).
+%   Pbar: A priori state covariance matrices (2 x 2 x N; units of x^2).
+%   Phat: A posteriori state covariance matrices of the filter (2 x 2 x N;
+%       units of x^2).
+%   PSmoothed: State covariance matrices of the smoother (2 x 2 x N; units of
+%       x^2).
+%   Kgain: Kalman gains (2 x N; dimensionless).
+%
+% Notes:
+%   1- For a normalized input signal, 1e-6 < Q < 1e-3 is usually a good range.
+%   2- R is the variance of the signal of interest, which is less than
+%      var(x). Depending on the amplitude of the power-line noise, values in
+%      1e-6*var(x) < R < 0.1*var(x) can be tried, checking the spectrum at f0.
+%   3- With gamma < 1, R is adapted in time; 0.7 < gamma < 0.99 usually gives
+%      a reasonable adaptation.
+%   4- Only the frequency f0 is removed, not its harmonics: apply the filter
+%      to each harmonic separately if needed.
+%   5- DC offset: the resonator state model has no DC mode (its eigenvalues
+%      are exp(+-1j*w)), so an offset of x is not interference but part of the
+%      observation noise (the signal of interest, modeled as zero mean); it
+%      passes with the DC gain of the notch, which falls as Q/R grows. The
+%      default Q scales with max(abs(x))^2, which includes the offset, while
+%      the default R = var(x) does not, so for x dominated by an offset
+%      (max(abs(x)) >> std(x)) the default notch is wide and removes most of
+%      the offset: a channel at a level of about 1 with fluctuations of std
+%      0.01 comes out at a level of about 0.05. To keep the offset, remove
+%      the mean (or the baseline) first and add it back,
+%        mu = mean(x); [y1, y2] = notch_filter_kalman_ar(x - mu, f0, fs, wlen_s);
+%        y1 = y1 + mu; y2 = y2 + mu;
+%      or give Q and R for the notch bandwidth needed.
+%
+% Example:
+%   % 50 Hz removal from an ECG (fs in Hz), with a 3 s adaptation window of R
+%   [~, y2] = notch_filter_kalman_ar(ecg, 50, fs, 3, [], [], 0.99);
+%
+% References:
+%   R. Sameni, "A Kalman Notch Filter for Removing Power-Line Noise from
+%   Biomedical Signals", Technical Report, GIPSA-LAB, October 15th 2007.
+%   R. Sameni, "A linear Kalman notch filter for power-line interference
+%   cancellation", 16th CSI International Symposium on Artificial
+%   Intelligence and Signal Processing (AISP 2012), Shiraz, Iran,
+%   2012, pp. 604-610, https://doi.org/10.1109/AISP.2012.6313817.
+%
+% Revision History:
+%   2008: First release (KFNotch of the EEG phase analysis toolbox folder)
+%   2026: Renamed notch_filter_kalman_ar (briefly kalman_notch_filter_ar); the
+%       legacy name KFNotch is the rotation-model version, notch_filter_kalman.
+%       Removed the unused steady-state (dare) verification code, which needed
+%       the Control System Toolbox (no change in the outputs).
+%   2026: The window of the adaptation of R is a required input in seconds
+%       (r_adapt_wlen_s, 4th argument; was fixed at ceil(fs/10) samples).
+%       Optional initial state X0 and covariance P0 (8th and 9th inputs); a
+%       warning when the given Q or R is zero. Row or column input.
+%   2026: Default Q = 1e-4*max(abs(x))^2, a variance (was 1e-4*max(abs(x)),
+%       in amplitude units), and default P0 = 1e4*max(mean(x.^2), eps)*eye(2),
+%       independent of Q (was 1000*Q, zero with Q = 0). Help: the adapted R
+%       is biased upward by H*P*H'.
+%   2026: A scalar P0 is expanded to P0*eye(2), so the first a priori
+%       covariance Pbar(:, :, 1) is P0*eye(2) (was P0*ones(2), singular).
+%   2026: Help: a DC offset of x is removed with the notch for an
+%       offset-dominated x (the model has no DC mode); the remedy (note 5).
+%
+% Authors:
+%   Reza Sameni, 2008
+%
+% The Open-Source Electrophysiological Toolbox (OSET)
+% https://github.com/alphanumericslab/OSET
+
+if nargin < 4 || isempty(r_adapt_wlen_s)
+    error('notch_filter_kalman_ar:r_adapt_wlen_s', 'r_adapt_wlen_s (the observation covariance adaptation window length, in seconds) is required');
+end
+x = x(:)'; % row or column input; the outputs are rows
+if nargin > 4 && ~isempty(varargin{1})
+    Q = varargin{1};
+    if all(Q(:) == 0)
+        warning('notch_filter_kalman_ar:zeroQ', 'notch_filter_kalman_ar: Q (process noise) is zero, so the filter trusts the model completely and ignores the measurements; give Q > 0');
+    end
+else
+    % Default Q, a variance (units of x^2): Q_FACTOR times the squared peak of x. With the default
+    % R = var(x), Q/R = 1e-4*(max(abs(x))/std(x))^2 does not depend on the units of x (the notch
+    % bandwidth does not change with a rescaling of x).
+    Q_FACTOR = 1e-4;
+    Q = Q_FACTOR*max(abs(x))^2;
+end
+if nargin > 5 && ~isempty(varargin{2})
+    R = varargin{2};
+    if all(R(:) == 0)
+        warning('notch_filter_kalman_ar:zeroR', 'notch_filter_kalman_ar: R (observation noise) is zero, so the filter trusts the measurements completely and ignores the model; give R > 0');
+    end
+else
+    R = var(x);
+end
+if nargin > 6 && ~isempty(varargin{3})
+    gamma = varargin{3};
+else
+    gamma = 1;
+end
+
+w = 2*pi*f0/fs;
+if nargin > 7 && ~isempty(varargin{4})
+    X0 = varargin{4}(:);
+    if numel(X0) ~= 2
+        error('notch_filter_kalman_ar:X0', 'X0 should be a vector of length 2');
+    end
+else
+    X0 = [x(2) x(1)]';
+end
+if nargin > 8 && ~isempty(varargin{5})
+    P0 = varargin{5}; % a scalar P0 acts as P0*eye(2)
+    if ~isscalar(P0) && ~isequal(size(P0), [2 2])
+        error('notch_filter_kalman_ar:P0', 'P0 should be a scalar or a 2 x 2 matrix');
+    end
+    if isscalar(P0)
+        P0 = P0*eye(2); % the scalar means P0 times the identity
+    end
+else
+    % Default P0, uninformative relative to the signal: the state [s(n); s(n-1)] holds two samples
+    % of the interference (units of x), so P0 is P0_FACTOR times the power of x (a prior
+    % standard deviation 100 times the RMS of x), as in smoothness_prior_filter_kalman. It does
+    % not depend on Q (with Q = 0 the filter still adapts to the data and the smoother is not
+    % singular); eps keeps it positive definite for an all-zero x.
+    P0_FACTOR = 1e4;
+    P0 = P0_FACTOR*max(mean(x.^2), eps)*eye(2);
+end
+% Resonator model of the interference: state [s(n); s(n-1)], process noise on s(n) only
+L = 2;
+A = [2*cos(w) -1 ; 1 0];
+H = [1 0];
+B = [1 0]';
+
+Xminus = X0;
+Pminus = P0;
+Samples = length(x);
+VarWinlen = ceil(r_adapt_wlen_s*fs); % R adaptation window (samples)
+mem2 = zeros(VarWinlen, 1) + R; % recent squared innovations, initialized at R
+Xhat = zeros(2, Samples);
+Phat = zeros(2, 2, Samples);
+Xbar = zeros(2, Samples);
+Pbar = zeros(2, 2, Samples);
+Kgain = zeros(2, Samples);
+
+% Forward filtering: measurement update, adaptation of R, time update
+for k = 1 : Samples
+    Xbar(:, k) = Xminus;
+    Pbar(:, :, k) = Pminus';
+
+    Yminus = H*Xminus;
+    K = Pminus*H'/(H*Pminus*H' + R); % Kalman gain
+    Pplus = (eye(L) - K*H)*Pminus*(eye(L) - K*H)' + K*R*K'; % Joseph form (stays positive semidefinite)
+    innovation = x(k) - Yminus;
+    Xplus = Xminus + K*innovation;
+
+    % R tracks the mean squared innovation over the window (for nonstationary signals)
+    mem2 = [innovation.^2 ; mem2(1 : end - 1)];
+    R = gamma*R + (1 - gamma)*mean(mem2);
+
+    Pplus = (Pplus + Pplus')/2; % enforce symmetry against rounding
+
+    Xminus = A*Xplus;
+    Pminus = A*Pplus*A' + B*Q*B';
+
+    Xhat(:, k) = Xplus;
+    Phat(:, :, k) = Pplus';
+    Kgain(:, k) = K;
+end
+
+% Backward smoothing (Rauch-Tung-Striebel)
+PSmoothed = zeros(size(Phat));
+X = zeros(size(Xhat));
+PSmoothed(:, :, Samples) = Phat(:, :, Samples);
+X(:, Samples) = Xhat(:, Samples);
+for k = Samples - 1 : -1 : 1
+    S = Phat(:, :, k) * A' * inv(Pbar(:, :, k + 1)); %#ok<MINV>
+    X(:, k) = Xhat(:, k) + S * (X(:, k + 1) - Xbar(:, k + 1));
+    PSmoothed(:, :, k) = Phat(:, :, k) - S * (Pbar(:, :, k + 1) - PSmoothed(:, :, k + 1)) * S';
+    PSmoothed(:, :, k) = (PSmoothed(:, :, k) + PSmoothed(:, :, k)')/2;
+end
+
+% Subtract the estimated interference s(n), the first state component
+y1 = x - Xhat(1, :);
+y2 = x - X(1, :);
+end

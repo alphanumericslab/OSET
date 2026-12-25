@@ -1,0 +1,30 @@
+{
+ "function": "sqi_periodic_noise_detector",
+ "domain": "sqi",
+ "cases": [
+  {
+   "name": "fetal",
+   "args": [
+    {
+     "input": "fecg_5ch"
+    },
+    1000,
+    4
+   ],
+   "outputs": [
+    {
+     "name": "ind",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "xcore",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+  "function": "amuse",
+  "domain": "bss",
+  "cases": [
+    {
+      "name": "lag5",
+      "args": [
+        {
+          "input": "amuse_mix_3x5000"
+        },
+        5
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "lambda",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "fetal_ecg_lag3",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        3
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "lambda",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "bad_lag",
+      "args": [
+        {
+          "input": "amuse_mix_3x5000"
+        },
+        0
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true
+    }
+  ]
+}

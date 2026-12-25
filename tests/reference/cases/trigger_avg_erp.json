@@ -1,0 +1,18 @@
+{
+  "function": "trigger_avg_erp",
+  "domain": "eeg",
+  "cases": [
+    {"name": "beta", "args": [{"input": "erp_trials_p300"}, 512, "beta", [2, 2.5, 2.25, 3]],
+     "outputs": [{"name": "erp", "rtol": 1e-9}, {"name": "synch_eeg", "compare": "cell:exact"},
+                 {"name": "trigger_time_sec", "compare": "exact"}, {"name": "time_vec"}]},
+    {"name": "alpha_with_emg", "args": [{"input": "erp_trials_p300"}, 512, "alpha", [2, 2.5, 2.25, 3], 1.5, {"input": "erp_trials_p300"}],
+     "outputs": [{"name": "erp", "rtol": 1e-9}, {"name": "synch_eeg", "compare": "cell:exact"},
+                 {"name": "trigger_time_sec", "compare": "exact"}, {"name": "time_vec"},
+                 {"name": "synch_emg", "compare": "cell:exact"}]},
+    {"name": "baseline_windows_in_seconds", "args": [{"input": "erp_trials_p300"}, 512, "theta", [2, 2.5, 2.25, 3], 1.5, null, [0.1, 0.3]],
+     "outputs": [{"name": "erp", "rtol": 1e-9}, {"name": "synch_eeg", "compare": "cell:exact"},
+                 {"name": "trigger_time_sec", "compare": "exact"}, {"name": "time_vec"}]},
+    {"name": "bad_band", "expect_error": true, "args": [{"input": "erp_trials_p300"}, 512, "kappa", [2, 2.5, 2.25, 3]],
+     "outputs": [{"name": "erp"}]}
+  ]
+}

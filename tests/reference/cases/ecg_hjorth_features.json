@@ -1,0 +1,51 @@
+{
+  "function": "ecg_hjorth_features",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "ecg",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000
+      ],
+      "outputs": [
+        {
+          "name": "feature_vec",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "feature_info",
+          "compare": "skip"
+        }
+      ]
+    },
+    {
+      "name": "constant",
+      "args": [
+        {
+          "value": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        100
+      ],
+      "outputs": [
+        {
+          "name": "feature_vec",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "feature_info",
+          "compare": "skip"
+        }
+      ]
+    }
+  ]
+}

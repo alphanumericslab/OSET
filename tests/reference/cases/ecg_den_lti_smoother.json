@@ -1,0 +1,67 @@
+{
+  "function": "ecg_den_lti_smoother",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "order2_lambda",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        2,
+        100,
+        0
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "filter_gamma",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "value": [
+            1,
+            -2,
+            1
+          ]
+        },
+        0.05,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "order3",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        3,
+        1000,
+        0,
+        0.999
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    }
+  ]
+}

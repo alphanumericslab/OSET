@@ -1,0 +1,205 @@
+{
+ "function": "ecg_den_seg_wise_smoother_filtfilt",
+ "domain": "ecg",
+ "cases": [
+  {
+   "name": "mode0",
+   "args": [
+    {
+     "input": "ecg_1k",
+     "slice": [
+      1,
+      3000
+     ]
+    },
+    10,
+    0,
+    2,
+    400
+   ],
+   "outputs": [
+    {
+     "name": "x_smoothed1",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-10
+    },
+    {
+     "name": "x_smoothed2",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-10
+    },
+    {
+     "name": "x_smoothed3",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-09
+    },
+    {
+     "name": "optim_gammas1",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "optim_gammas2",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "mode2",
+   "args": [
+    {
+     "input": "ecg_1k",
+     "slice": [
+      1,
+      3000
+     ]
+    },
+    0.5,
+    2,
+    2,
+    400
+   ],
+   "outputs": [
+    {
+     "name": "x_smoothed1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-10
+    },
+    {
+     "name": "x_smoothed2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-10
+    },
+    {
+     "name": "x_smoothed3",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-09
+    }
+   ]
+  },
+  {
+   "name": "mode3_infinite_factor",
+   "args": [
+    {
+     "input": "ecg_1k",
+     "slice": [
+      1,
+      3000
+     ]
+    },
+    0.0005,
+    3,
+    2,
+    400
+   ],
+   "outputs": [
+    {
+     "name": "x_smoothed1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-10
+    },
+    {
+     "name": "x_smoothed2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-10
+    },
+    {
+     "name": "x_smoothed3",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-09
+    }
+   ]
+  },
+  {
+   "name": "mode3_infinite_factor_legacy",
+   "args": [
+    {
+     "input": "ecg_1k",
+     "slice": [
+      1,
+      3000
+     ]
+    },
+    0.0005,
+    3,
+    2,
+    400,
+    null,
+    null,
+    null,
+    true
+   ],
+   "outputs": [
+    {
+     "name": "x_smoothed1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-10
+    },
+    {
+     "name": "x_smoothed2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-10
+    },
+    {
+     "name": "x_smoothed3",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-09
+    }
+   ]
+  },
+  {
+   "name": "multichannel_mode2_forgetting",
+   "args": [
+    {
+     "input": "ecg_mc_250",
+     "slice": [
+      1,
+      1500
+     ]
+    },
+    0.5,
+    2,
+    2,
+    300,
+    null,
+    null,
+    0.5
+   ],
+   "outputs": [
+    {
+     "name": "x_smoothed1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-10
+    },
+    {
+     "name": "x_smoothed2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-10
+    },
+    {
+     "name": "x_smoothed3",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-10
+    }
+   ]
+  }
+ ]
+}

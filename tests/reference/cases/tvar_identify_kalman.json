@@ -1,0 +1,73 @@
+{
+  "function": "tvar_identify_kalman",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "ar2",
+      "args": [
+        {
+          "input": "ar2_signal",
+          "column": true
+        },
+        2,
+        {
+          "value": [
+            1.5,
+            -0.7
+          ],
+          "column": true
+        },
+        0.0001,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "outputs": [
+        {
+          "name": "ARCoefsKF",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "ARCoefsKS",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "ar3_forgetting",
+      "args": [
+        {
+          "input": "ar2_noisy",
+          "column": true
+        },
+        3,
+        {
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "column": true
+        },
+        0.001,
+        0.5,
+        10,
+        0.99
+      ],
+      "outputs": [
+        {
+          "name": "ARCoefsKF",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "ARCoefsKS",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    }
+  ]
+}

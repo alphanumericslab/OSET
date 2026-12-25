@@ -1,0 +1,128 @@
+function,toolbox,need,condition,uses
+peak_det_acoustic,Signal Processing Toolbox,required,,"filtfilt, findpeaks"
+peak_det_acoustic,Wavelet Toolbox,required,with the default filter_type 'WAVELET',"modwt, imodwt"
+peak_det_acoustic,Statistics and Machine Learning Toolbox,optional,only for the plot_inst_freq plot,via instantaneous_signal_params
+deflation_pica_den_kf,Signal Processing Toolbox,required,,via lp_filter_zero_phase
+deflation_pica_den_wden,Wavelet Toolbox,required,,wden
+notch_filter_sca,Signal Processing Toolbox,required,,filtfilt
+notch_filter_sca,DSP System Toolbox,required,,iirnotch
+sca_bp,Signal Processing Toolbox,optional,only for method 'DESIGN_FILTER',"fdesign, design"
+spectral_component_analysis_bp,Signal Processing Toolbox,optional,only for method 'DESIGN_FILTER',via sca_bp
+compute_qt_rr_prior,Signal Processing Toolbox,required,,gausswin; via lp_filter_zero_phase
+ecg_delineate_12lead,Signal Processing Toolbox,required,,via peak_det_likelihood
+ecg_delineate_12lead,Wavelet Toolbox,required,with the R-peak detector's default filter_type 'WAVELET',via peak_det_likelihood
+ecg_delineate_12lead,Statistics and Machine Learning Toolbox,optional,only for fiducial_source 'lsim',via ecg_delineate_lsim
+ecg_delineate_12lead,Parallel Computing Toolbox,optional,only for fiducial_source 'lsim'; runs serially without it,"parfor, via lsim_fit_detect"
+ecg_delineate_12lead,wavedet (third_party),required,"with the default fiducial_source 'bayes' (and 'wavedet'); MATLAB package oset_wavedet (ecg-kit port), not a MathWorks toolbox, kept in third_party/wavedet with its own terms (see third_party/README.md) and added to the path by setup_oset (see matlab/README.md)",via ecg_delineate_wavedet
+ecg_features_12lead,Signal Processing Toolbox,required,"when it delineates the ECG (no delineation given), and with the feature fusion",via ecg_delineate_12lead
+ecg_features_12lead,Wavelet Toolbox,required,"when it delineates the ECG, with the R-peak detector's default filter_type 'WAVELET'",via ecg_delineate_12lead
+ecg_features_12lead,Statistics and Machine Learning Toolbox,optional,only for delineate_params fiducial_source 'lsim',via ecg_delineate_12lead
+ecg_features_12lead,Parallel Computing Toolbox,optional,only for delineate_params fiducial_source 'lsim'; runs serially without it,via ecg_delineate_12lead
+ecg_features_12lead,wavedet (third_party),required,"with the default delineation (fiducial_source 'bayes') and the feature fusion; not needed with wavedet 'exclude' or a delineation given; MATLAB package oset_wavedet (ecg-kit port), not a MathWorks toolbox, kept in third_party/wavedet with its own terms (see third_party/README.md) and added to the path by setup_oset (see matlab/README.md)",via ecg_delineate_12lead
+ecg_delineate_lsim,Signal Processing Toolbox,required,,gausswin; via lp_filter_zero_phase
+ecg_delineate_lsim,Statistics and Machine Learning Toolbox,required,,pdist2; via lsim_fit_detect
+ecg_delineate_lsim,Wavelet Toolbox,optional,"only when the R peaks are not given, with peak_det_likelihood's default filter_type",via peak_det_likelihood
+ecg_delineate_lsim,Parallel Computing Toolbox,optional,parallel batches; runs serially without it,"parfor, via lsim_fit_detect"
+ecg_delineate_lsim_long,Signal Processing Toolbox,required,,"gausswin; via lp_filter_zero_phase, compute_qt_rr_prior"
+ecg_delineate_lsim_long,Statistics and Machine Learning Toolbox,required,,pdist2; via lsim_fit_detect
+ecg_delineate_lsim_long,Wavelet Toolbox,optional,"only when the R peaks are not given, with peak_det_likelihood's default filter_type",via peak_det_likelihood
+ecg_delineate_lsim_long,Parallel Computing Toolbox,optional,parallel batches; runs serially without it,"parfor, via lsim_fit_detect"
+ecg_delineate_wavedet,Signal Processing Toolbox,optional,"only for filter_bank 'general', at sampling rates without stored filters",sinc
+ecg_delineate_wavedet,wavedet (third_party),required,"MATLAB package oset_wavedet (ecg-kit port), not a MathWorks toolbox, kept in third_party/wavedet with its own terms (see third_party/README.md) and added to the path by setup_oset (see matlab/README.md)",oset_wavedet.ecg_delineate_wavedet
+lsim_fit_detect,Statistics and Machine Learning Toolbox,required,,via em_lsim
+lsim_fit_detect,Parallel Computing Toolbox,optional,parallel batches; runs serially without it,parfor
+qt_analysis_gaussian_fit,Optimization Toolbox,required,,via gaus_fit
+qt_estimator_sum_of_gaussians,Optimization Toolbox,required,,via gaus_fit
+qt_int_gaus_fit,Optimization Toolbox,required,,via gaus_fit
+qt_params_gaus_fit,Optimization Toolbox,required,,via gaus_fit
+qt_params_gaus_fit_cl,Optimization Toolbox,required,,via gaus_fit
+ecg_den_lti_smoother,Signal Processing Toolbox,required,,filtfilt
+ecg_den_phase_domain_gp,Image Processing Toolbox,optional,only for SMOOTH_PHASE 'GAUSSIAN',imgaussfilt
+ecg_den_seg_wise_smoother,Signal Processing Toolbox,optional,only when withwindow is set,hamming
+ecg_den_wavelet,Wavelet Toolbox,required,,wden
+ecg_angle_features,Signal Processing Toolbox,required,,"via peak_det_likelihood, ecg_delineate_lsim"
+ecg_angle_features,Statistics and Machine Learning Toolbox,required,,via ecg_delineate_lsim
+ecg_angle_features,Wavelet Toolbox,required,with the default filter_type of peak_det_likelihood,via peak_det_likelihood
+ecg_angle_features,Parallel Computing Toolbox,optional,parallel batches; runs serially without it,"parfor, via lsim_fit_detect"
+extract_ecg_features_leadwise,Signal Processing Toolbox,required,,"via peak_det_likelihood, ecg_delineate_lsim"
+extract_ecg_features_leadwise,Statistics and Machine Learning Toolbox,required,,via ecg_delineate_lsim
+extract_ecg_features_leadwise,Wavelet Toolbox,required,with the default filter_type of peak_det_likelihood,via peak_det_likelihood
+extract_ecg_features_leadwise,Parallel Computing Toolbox,optional,parallel batches; runs serially without it,"parfor, via lsim_fit_detect"
+extract_ecg_features_multileads,Signal Processing Toolbox,required,,"via peak_det_likelihood, ecg_delineate_lsim"
+extract_ecg_features_multileads,Statistics and Machine Learning Toolbox,required,,via ecg_delineate_lsim
+extract_ecg_features_multileads,Wavelet Toolbox,required,with the default filter_type of peak_det_likelihood,via peak_det_likelihood
+extract_ecg_features_multileads,Parallel Computing Toolbox,optional,parallel batches; runs serially without it,"parfor, via lsim_fit_detect"
+extract_ecg_features,Signal Processing Toolbox,required,,"via preprocess_ecg_leads_for_leadwise_features, extract_ecg_features_leadwise"
+extract_ecg_features,DSP System Toolbox,required,,via preprocess_ecg_leads_for_leadwise_features
+extract_ecg_features,Statistics and Machine Learning Toolbox,required,,via extract_ecg_features_leadwise
+extract_ecg_features,Wavelet Toolbox,required,with the default filter_type of peak_det_likelihood,via extract_ecg_features_leadwise
+extract_ecg_features,Parallel Computing Toolbox,optional,parallel batches; runs serially without it,parfor
+extract_ecg_features,WFDB-x,optional,"only for WFDB records (OSET MAT-file records are read without it); MATLAB package wfdbx, not a MathWorks toolbox, an optional package installed separately (see matlab/README.md): https://github.com/alphanumericslab/wfdb-x",via load_and_preprocess_ecg
+ecg_features_phase_domain,Signal Processing Toolbox,optional,only when params.window is set,hamming
+ecg_features_time_domain,Signal Processing Toolbox,optional,only when params.window is set,hamming
+ecg_polarity,Signal Processing Toolbox,required,,via lp_filter_zero_phase
+preprocess_ecg_leads_for_leadwise_features,Signal Processing Toolbox,required,,filtfilt; via lp_filter_zero_phase
+preprocess_ecg_leads_for_leadwise_features,DSP System Toolbox,required,,iirnotch
+preprocess_for_ecg_angle_features,Signal Processing Toolbox,required,,via lp_filter_zero_phase
+hr_calculation,Signal Processing Toolbox,optional,"only for peak_det_method 'LOCAL-PEAKS-REFINED', 'POWER-ENVELOPE' or 'MULTI-LEAD-POWER-ENVELOPE'",filtfilt
+ecg_beat_fitter_gmm_auto,Signal Processing Toolbox,required,,via lp_filter_zero_phase
+gaus_fit,Optimization Toolbox,required,,"lsqnonlin, optimoptions"
+peak_det_likelihood,Signal Processing Toolbox,required,,filtfilt; via lp_filter_zero_phase
+peak_det_likelihood,Wavelet Toolbox,required,with the default filter_type 'WAVELET',"modwt, imodwt"
+peak_det_likelihood_long_recs,Signal Processing Toolbox,required,,via peak_det_likelihood
+peak_det_likelihood_long_recs,Wavelet Toolbox,required,with the default filter_type of peak_det_likelihood,via peak_det_likelihood
+peak_det_matched_filter_pwr_env,Signal Processing Toolbox,optional,only for mode 'NON-CAUSAL',filtfilt
+peak_det_modified_pan_tompkins,Signal Processing Toolbox,required,,via lp_filter_zero_phase
+eog_canceller_nsca,Signal Processing Toolbox,required,,filtfilt
+eog_canceller_nsca,Statistics and Machine Learning Toolbox,optional,only for num_comp_est_method 'opt',via dimension_estimation
+eog_canceller_nsca,Wavelet Toolbox,optional,only for shrinkage_method 'wden',wden
+plv_raw_sig,Signal Processing Toolbox,required,,"via phase_est_trad, phase_est_zppp"
+phase_features_multi_ch,Signal Processing Toolbox,required,,"via phase_est_trad, phase_est_zppp"
+phase_features_single_ch,Signal Processing Toolbox,required,,"via phase_est_trad, phase_est_zppp"
+pw_coherence,Signal Processing Toolbox,required,,"hamming, mscohere"
+pw_plv,Signal Processing Toolbox,required,,via phase_est
+tc_plv,Signal Processing Toolbox,required,,via phase_est
+erp_extractor_rwa,Signal Processing Toolbox,optional,only for baseline_filter 'SINGLE-ORDER-IIR' or enhancer_filter,filtfilt; via lp_filter_zero_phase
+trigger_avg_tf_erp,Signal Processing Toolbox,optional,only for method 'STFT',"spectrogram, hamming"
+eeg_gen_ar,Signal Processing Toolbox,required,,arburg
+phase_est,Signal Processing Toolbox,required,,hilbert
+phase_est_tfp,Signal Processing Toolbox,required,,hilbert
+phase_est_trad,Signal Processing Toolbox,required,,"firpmord, firpm, hilbert"
+phase_est_zppp,Signal Processing Toolbox,required,,"ellipord, ellip, zp2sos, filtfilt"
+emg_quantification,Signal Processing Toolbox,required,,"ellip, filtfilt"
+baseline_filter,Signal Processing Toolbox,optional,only for method 'LP',via lp_filter_zero_phase
+bp_filter_complex_equiripple,Signal Processing Toolbox,required,,"firpmord, firpm"
+bp_filter_dft_windowed,Signal Processing Toolbox,required,,window
+common_mode_noise_canceller,Signal Processing Toolbox,optional,only when fc > 0,via lp_filter_zero_phase
+lp_filter_kalman,Signal Processing Toolbox,required,,filtfilt
+lp_filter_zero_phase,Signal Processing Toolbox,required,,filtfilt
+lp_filter_zero_phase_2nd,Signal Processing Toolbox,required,,filtfilt
+outlier_filter_median,Signal Processing Toolbox,required,,via lp_filter_zero_phase
+sig_trend,Signal Processing Toolbox,required,,findpeaks
+dimension_estimation,Statistics and Machine Learning Toolbox,required,,geomean
+em_lsim,Statistics and Machine Learning Toolbox,required,,"fitgmdist, statset; via gmm_pdf"
+gmm_pdf,Statistics and Machine Learning Toolbox,required,,mvnpdf
+viterbi_chmm,Statistics and Machine Learning Toolbox,optional,"only for full covariances, sigma_diag false",via gmm_pdf
+spatio_temp_innovs_flt_designer,Signal Processing Toolbox,required,,"pwelch, freqz"
+spatio_temp_innovs_flt_designer,DSP System Toolbox,optional,only for 'MIN_PHASE' filters,firminphase
+equalizer_filter_design,DSP System Toolbox,optional,only for 'MIN_PHASE' filters,firminphase
+equalizer_filter_design,Signal Processing Toolbox,optional,only for plot_results,freqz
+biosignal_noise_gen,Signal Processing Toolbox,optional,only for real noise types 2-5 at fs other than 360 Hz,resample
+biosignal_noise_gen,Wavelet Toolbox,optional,only for real noise types 2-5,wextend
+ifm_correlator,Signal Processing Toolbox,required,,via lp_filter_zero_phase
+instantaneous_signal_params,Signal Processing Toolbox,required,,hilbert
+instantaneous_signal_params,Statistics and Machine Learning Toolbox,required,,"skewness, kurtosis"
+relative_spectral_power,Signal Processing Toolbox,required,,filtfilt
+relative_spectral_power,DSP System Toolbox,required,,iirnotch
+ecg_strip_viewer_multichannel,Signal Processing Toolbox,required,,via peak_det_likelihood
+ecg_strip_viewer_multichannel,Wavelet Toolbox,required,with the default filter_type of peak_det_likelihood,via peak_det_likelihood
+ecg_strip_viewer_standard_grid,Signal Processing Toolbox,required,,via peak_det_likelihood
+ecg_strip_viewer_standard_grid,Wavelet Toolbox,required,with the default filter_type of peak_det_likelihood,via peak_det_likelihood
+ecg_strip_viewer_waterfall,Signal Processing Toolbox,required,,via peak_det_likelihood
+ecg_strip_viewer_waterfall,Wavelet Toolbox,required,with the default filter_type of peak_det_likelihood,via peak_det_likelihood
+fiducial_det_ppg,Signal Processing Toolbox,required,,pwelch; via lp_filter_zero_phase
+sqi_envelope_periodicity,Signal Processing Toolbox,required,,filtfilt
+sqi_rank_spectral_energy,Signal Processing Toolbox,required,,"cheb2ord, cheby2, zp2sos, filtfilt"
+load_and_preprocess_ecg,WFDB-x,optional,"only for WFDB records (OSET MAT-file records are read without it); MATLAB package wfdbx, not a MathWorks toolbox, an optional package installed separately (see matlab/README.md): https://github.com/alphanumericslab/wfdb-x",wfdbx.read_record
+eeg_read_bdf,BDF reader (third_party),required,"MATLAB package oset_eeg_read_bdf (G. Tcheslavski), not a MathWorks toolbox, kept in third_party/eeg-read-bdf under its author's terms and added to the path by setup_oset (see matlab/README.md)",oset_eeg_read_bdf.eeg_read_bdf
+emg_trials_from_bdf,BDF reader (third_party),required,"MATLAB package oset_eeg_read_bdf (G. Tcheslavski), not a MathWorks toolbox, kept in third_party/eeg-read-bdf under its author's terms and added to the path by setup_oset (see matlab/README.md)",via eeg_read_bdf

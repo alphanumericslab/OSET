@@ -1,0 +1,44 @@
+{
+  "function": "sqi_zero_crossing",
+  "domain": "sqi",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "keep_mean_descend",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        0,
+        "descend"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    }
+  ]
+}

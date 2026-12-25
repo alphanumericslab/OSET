@@ -1,0 +1,83 @@
+{
+ "qtdb": {
+  "records": 105,
+  "q1c_beats": 3623,
+  "q2c_beats": 404,
+  "strata": {
+   "F": 35,
+   "N": 3286,
+   "Q": 162,
+   "S": 60,
+   "V": 30,
+   "other": 50
+  },
+  "type_sources": {
+   "atr": 2909,
+   "q1c": 714
+  }
+ },
+ "ludb": {
+  "records": 200,
+  "qrs_marks": 21965
+ },
+ "mitdb": {
+  "records": 48,
+  "beats": 109494
+ },
+ "butpdb": {
+  "records": 50,
+  "p_marks": 5507
+ },
+ "pwave": {
+  "records": 12,
+  "p_marks": 22108
+ },
+ "nstdb": {
+  "records": 12
+ },
+ "ptbxl_legacy": {
+  "tune": 400,
+  "validation": 500,
+  "e2e": 1000,
+  "test": 500
+ },
+ "ptbxl_by_patient": {
+  "tune": 17418,
+  "validation": 500,
+  "test": 500
+ },
+ "ptbxl_patient_overlaps": {
+  "tune/validation": {
+   "records": 0,
+   "patients": 5
+  },
+  "tune/e2e": {
+   "records": 0,
+   "patients": 7
+  },
+  "validation/e2e": {
+   "records": 0,
+   "patients": 10
+  }
+ },
+ "ptbxl_patient_v2": {
+  "test": {
+   "records": 1341,
+   "patients": 1233
+  },
+  "validation": {
+   "records": 1420,
+   "patients": 1318
+  },
+  "tune": {
+   "records": 15409,
+   "patients": 13538
+  }
+ },
+ "edb": {
+  "records": 90,
+  "records_with_peaks": 86,
+  "st_peaks": 368,
+  "axis_shift_peaks": 11
+ }
+}

@@ -1,0 +1,238 @@
+{
+ "function": "tf_filter_kalman",
+ "domain": "generic",
+ "cases": [
+  {
+   "name": "ar2_observer",
+   "args": [
+    {
+     "input": "ar2_noisy"
+    },
+    [
+     1
+    ],
+    [
+     1,
+     -1.6,
+     0.8
+    ],
+    1.0,
+    0.5,
+    [],
+    60
+   ],
+   "outputs": [
+    {
+     "name": "y1",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "y2",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "Pbar",
+     "compare": "skip"
+    },
+    {
+     "name": "Phat",
+     "compare": "skip"
+    },
+    {
+     "name": "PSmoothed",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    {
+     "name": "Kgain",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "innovations",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "ar2_controller",
+   "args": [
+    {
+     "input": "ar2_noisy"
+    },
+    [
+     0.5
+    ],
+    [
+     1,
+     -1.6,
+     0.8
+    ],
+    1.0,
+    0.5,
+    [],
+    60,
+    "contr"
+   ],
+   "outputs": [
+    {
+     "name": "y1",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "y2",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "ar2_adaptive_r",
+   "args": [
+    {
+     "input": "ar2_noisy"
+    },
+    [
+     1
+    ],
+    [
+     1,
+     -1.6,
+     0.8
+    ],
+    1.0,
+    0.5,
+    0.95,
+    50
+   ],
+   "outputs": [
+    {
+     "name": "y1",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "y2",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "Pbar",
+     "compare": "skip"
+    },
+    {
+     "name": "Phat",
+     "compare": "skip"
+    },
+    {
+     "name": "PSmoothed",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    {
+     "name": "Kgain",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "innovations",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "alpha",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "ar2_arma_numerator_observer",
+   "args": [
+    {
+     "input": "ar2_noisy"
+    },
+    [
+     1,
+     0.5
+    ],
+    [
+     1,
+     -1.6,
+     0.8
+    ],
+    1.0,
+    0.5,
+    [],
+    60
+   ],
+   "outputs": [
+    {
+     "name": "y1",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "y2",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "ar2_arma_numerator_controller",
+   "args": [
+    {
+     "input": "ar2_noisy"
+    },
+    [
+     1,
+     0.5
+    ],
+    [
+     1,
+     -1.6,
+     0.8
+    ],
+    1.0,
+    0.5,
+    [],
+    60,
+    "contr"
+   ],
+   "outputs": [
+    {
+     "name": "y1",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "y2",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

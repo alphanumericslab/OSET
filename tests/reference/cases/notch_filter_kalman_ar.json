@@ -1,0 +1,91 @@
+{
+ "function": "notch_filter_kalman_ar",
+ "domain": "generic",
+ "cases": [
+  {
+   "name": "mains_50hz",
+   "args": [
+    {
+     "input": "ecg_mains_1k"
+    },
+    50,
+    1000,
+    0.1
+   ],
+   "outputs": [
+    {
+     "name": "y1",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-10
+    },
+    {
+     "name": "y2",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-10
+    },
+    {
+     "name": "Pbar",
+     "compare": "skip"
+    },
+    {
+     "name": "Phat",
+     "compare": "skip"
+    },
+    {
+     "name": "PSmoothed",
+     "compare": "skip"
+    },
+    {
+     "name": "Kgain",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "adaptive_r",
+   "args": [
+    {
+     "input": "ecg_mains_1k"
+    },
+    50,
+    1000,
+    0.1,
+    1e-05,
+    [],
+    0.9
+   ],
+   "outputs": [
+    {
+     "name": "y1",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-10
+    },
+    {
+     "name": "y2",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-10
+    },
+    {
+     "name": "Pbar",
+     "compare": "skip"
+    },
+    {
+     "name": "Phat",
+     "compare": "skip"
+    },
+    {
+     "name": "PSmoothed",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

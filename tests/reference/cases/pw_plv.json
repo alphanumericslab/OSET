@@ -1,0 +1,9 @@
+{
+  "function": "pw_plv",
+  "domain": "eeg",
+  "cases": [
+    {"name": "beta_band", "random": 7, "args": [{"input": "eeg_trials_2048hz_3ch"}, 2048, 2, [12, 32], [-1, 1], 2, "noplot"],
+     "outputs": [{"name": "pwplv", "compare": "cell", "rtol": 1e-8}]},
+    {"name": "non_integer_fs", "random": 7, "args": [{"input": "eeg_trials_2048hz_3ch"}, 2048.3, 2, [12, 32], [-1, 1], 2, "noplot"], "outputs": [{"name": "pwplv", "compare": "cell", "rtol": 1e-08}]}
+  ]
+}

@@ -1,0 +1,450 @@
+{
+  "function": "tvar_identify_kalman_adaptive",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "defaults",
+      "args": [
+        {
+          "input": "ar2_signal"
+        },
+        2,
+        8.003715479021071,
+        null,
+        null,
+        60
+      ],
+      "outputs": [
+        {
+          "name": "a_kf_prior",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_kf_post",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_ks",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_prior",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_post",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_ks",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "kf_gain",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "eta",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_kf_pred",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_pred",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "innovations",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    },
+    {
+      "name": "adaptive_predict",
+      "args": [
+        {
+          "input": "ar2_noisy"
+        },
+        3,
+        0.0001,
+        0.3,
+        0.95,
+        25,
+        null,
+        4
+      ],
+      "outputs": [
+        {
+          "name": "a_kf_prior",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_kf_post",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_ks",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_prior",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_post",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_ks",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "kf_gain",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "eta",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_kf_pred",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_pred",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "innovations",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    },
+    {
+      "name": "seven_args",
+      "args": [
+        {
+          "input": "ar2_signal"
+        },
+        3,
+        0.0001,
+        0.3,
+        0.95,
+        25,
+        null
+      ],
+      "outputs": [
+        {
+          "name": "a_kf_prior",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_kf_post",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_ks",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_prior",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_post",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_ks",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "kf_gain",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "eta",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_kf_pred",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_pred",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "innovations",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    },
+    {
+      "name": "matrix_q",
+      "args": [
+        {
+          "input": "ar2_signal"
+        },
+        2,
+        {
+          "value": [
+            [
+              0.0001,
+              0
+            ],
+            [
+              0,
+              1e-05
+            ]
+          ]
+        },
+        0.3,
+        null,
+        60
+      ],
+      "outputs": [
+        {
+          "name": "a_kf_prior",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_kf_post",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_ks",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_prior",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_post",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_ks",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "kf_gain",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "eta",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_kf_pred",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_pred",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "innovations",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    },
+    {
+      "name": "initial_values",
+      "args": [
+        {
+          "input": "ar2_signal"
+        },
+        2,
+        0.0001,
+        0.3,
+        null,
+        60,
+        null,
+        null,
+        {
+          "value": [
+            -1.5,
+            0.7
+          ],
+          "column": true
+        },
+        0.01
+      ],
+      "outputs": [
+        {
+          "name": "a_kf_prior",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_kf_post",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_ks",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_prior",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_post",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_ks",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "kf_gain",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "eta",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_kf_pred",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_pred",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "innovations",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    },
+    {
+      "name": "q_zero",
+      "args": [
+        {
+          "input": "ar2_signal"
+        },
+        2,
+        0,
+        0.3,
+        null,
+        60
+      ],
+      "outputs": [
+        {
+          "name": "a_kf_prior",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_kf_post",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_ks",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_prior",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_post",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_ks",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "kf_gain",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "eta",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "a_kf_pred",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "P_kf_pred",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "innovations",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    }
+  ]
+}

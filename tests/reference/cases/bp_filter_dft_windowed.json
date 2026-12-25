@@ -1,0 +1,46 @@
+{
+  "function": "bp_filter_dft_windowed",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "hamming",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        0.2,
+        0.1,
+        {
+          "func": "hamming"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "hanning",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        0.01,
+        0.015,
+        {
+          "func": "hanning"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "function": "markov_model_next_state_gen",
+  "domain": "generic",
+  "cases": [
+    {"name": "two_states", "random": 3, "args": [{"value": [[0.3, 0.7], [0.9, 0.1]]}, {"index": [1]}],
+     "outputs": [{"name": "next_state", "compare": "index"}]},
+    {"name": "three_states", "random": 17, "args": [{"value": [[0.1, 0.2, 0.7], [0.5, 0.25, 0.25], [0, 0, 1]]}, {"index": [2]}],
+     "outputs": [{"name": "next_state", "compare": "index"}]}
+  ]
+}

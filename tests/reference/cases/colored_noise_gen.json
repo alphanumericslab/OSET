@@ -1,0 +1,38 @@
+{
+  "function": "colored_noise_gen",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "pink",
+      "args": [
+        1.5,
+        1000,
+        500,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "n",
+          "compare": "close"
+        }
+      ],
+      "random": 3
+    },
+    {
+      "name": "brown_odd_length",
+      "args": [
+        2,
+        999,
+        250,
+        2
+      ],
+      "outputs": [
+        {
+          "name": "n",
+          "compare": "close"
+        }
+      ],
+      "random": 11
+    }
+  ]
+}

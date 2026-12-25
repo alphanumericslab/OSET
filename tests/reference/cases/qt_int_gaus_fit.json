@@ -1,0 +1,183 @@
+{
+  "function": "qt_int_gaus_fit",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "fixed_synthetic",
+      "args": [
+        {
+          "input": "qt_ecg"
+        },
+        500,
+        "fixed",
+        {
+          "input": "qt_rpeaks",
+          "as_index": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "qt_int",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        }
+      ]
+    },
+    {
+      "name": "fixed_ptb_lead_ii",
+      "args": [
+        {
+          "input": "qt_ptb",
+          "row": 1
+        },
+        1000,
+        "fixed",
+        {
+          "input": "qt_ptb_rpeaks",
+          "as_index": true
+        },
+        3,
+        2.5
+      ],
+      "outputs": [
+        {
+          "name": "qt_int",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        }
+      ]
+    },
+    {
+      "name": "fixed_ptb_lead_ii_detected_rpeaks",
+      "args": [
+        {
+          "input": "qt_ptb",
+          "row": 1
+        },
+        1000,
+        "fixed"
+      ],
+      "outputs": [
+        {
+          "name": "qt_int",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        }
+      ]
+    },
+    {
+      "name": "rr_ptb_lead_ii",
+      "args": [
+        {
+          "input": "qt_ptb",
+          "row": 1
+        },
+        1000,
+        "rr",
+        {
+          "input": "qt_ptb_rpeaks",
+          "as_index": true
+        },
+        3,
+        2.5
+      ],
+      "outputs": [
+        {
+          "name": "qt_int",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        }
+      ]
+    },
+    {
+      "name": "rr_ptb_lead_ii_detected_rpeaks",
+      "args": [
+        {
+          "input": "qt_ptb",
+          "row": 1
+        },
+        1000,
+        "rr"
+      ],
+      "outputs": [
+        {
+          "name": "qt_int",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        }
+      ]
+    },
+    {
+      "name": "knots_synthetic",
+      "args": [
+        {
+          "input": "qt_ecg"
+        },
+        500,
+        "knots",
+        {
+          "input": "qt_rpeaks",
+          "as_index": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "qt_int",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        }
+      ]
+    },
+    {
+      "name": "knots_ptb_lead_ii",
+      "args": [
+        {
+          "input": "qt_ptb",
+          "row": 1
+        },
+        1000,
+        "knots",
+        {
+          "input": "qt_ptb_rpeaks",
+          "as_index": true
+        },
+        3,
+        2.5
+      ],
+      "outputs": [
+        {
+          "name": "qt_int",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        }
+      ]
+    },
+    {
+      "name": "knots_ptb_lead_ii_detected_rpeaks",
+      "args": [
+        {
+          "input": "qt_ptb",
+          "row": 1
+        },
+        1000,
+        "knots"
+      ],
+      "outputs": [
+        {
+          "name": "qt_int",
+          "compare": "close",
+          "rtol": 0,
+          "atol": 0.002
+        }
+      ]
+    }
+  ],
+  "note": "MATLAB lsqnonlin vs scipy least_squares (see docs/language_gaps.csv): the fits agree within the solver tolerances on well-conditioned beats; R-peaks and segments are exact; with soi_method 'rr' on the synthetic signal (qt_ecg) the RR-based Q segments include the R upstroke and the unbounded fits differ, so only the PTB cases are compared. The cases and outputs are those of the former qt_int_gaus_fit_v1 ('fixed'), _v2 ('rr') and _v3 ('knots'), unchanged (2026 merge)"
+}

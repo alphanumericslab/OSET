@@ -1,0 +1,50 @@
+{
+  "function": "_compat_islocalmin_prom",
+  "domain": "_compat",
+  "matlab": "islocalmin",
+  "python": "oset._compat.islocalmin_prom",
+  "cases": [
+    {
+      "name": "plain",
+      "args": [
+        {
+          "input": "randn_1x1000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tf",
+          "compare": "exact"
+        },
+        {
+          "name": "P",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "sep_num",
+      "args": [
+        {
+          "input": "plateaus_1x400"
+        },
+        "MaxNumExtrema",
+        2,
+        "MinSeparation",
+        35,
+        "MinProminence",
+        0.05
+      ],
+      "outputs": [
+        {
+          "name": "tf",
+          "compare": "exact"
+        },
+        {
+          "name": "P",
+          "compare": "close"
+        }
+      ]
+    }
+  ]
+}

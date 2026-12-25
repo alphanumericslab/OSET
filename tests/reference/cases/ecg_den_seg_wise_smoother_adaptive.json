@@ -1,0 +1,470 @@
+{
+ "function": "ecg_den_seg_wise_smoother_adaptive",
+ "domain": "ecg",
+ "cases": [
+  {
+   "name": "mode0",
+   "args": [
+    {
+     "input": "ecg_1k",
+     "slice": [
+      1,
+      3000
+     ]
+    },
+    10,
+    0,
+    2,
+    400
+   ],
+   "outputs": [
+    {
+     "name": "x_smoothed1",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-10
+    },
+    {
+     "name": "x_smoothed2",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-10
+    },
+    {
+     "name": "optim_lambdas1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "optim_lambdas2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "cc1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "ee1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "cc2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "ee2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "L_curveC1",
+     "compare": "skip"
+    },
+    {
+     "name": "L_curveE1",
+     "compare": "skip"
+    },
+    {
+     "name": "L_curveC2",
+     "compare": "skip"
+    },
+    {
+     "name": "L_curveE2",
+     "compare": "skip"
+    },
+    {
+     "name": "knots0",
+     "compare": "index"
+    },
+    {
+     "name": "knots",
+     "compare": "index"
+    }
+   ]
+  },
+  {
+   "name": "mode2",
+   "args": [
+    {
+     "input": "ecg_1k",
+     "slice": [
+      1,
+      3000
+     ]
+    },
+    0.5,
+    2,
+    2,
+    400
+   ],
+   "outputs": [
+    {
+     "name": "x_smoothed1",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-10
+    },
+    {
+     "name": "x_smoothed2",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-10
+    },
+    {
+     "name": "optim_lambdas1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "optim_lambdas2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "cc1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "ee1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "cc2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "ee2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "L_curveC1",
+     "compare": "skip"
+    },
+    {
+     "name": "L_curveE1",
+     "compare": "skip"
+    },
+    {
+     "name": "L_curveC2",
+     "compare": "skip"
+    },
+    {
+     "name": "L_curveE2",
+     "compare": "skip"
+    },
+    {
+     "name": "knots0",
+     "compare": "index"
+    },
+    {
+     "name": "knots",
+     "compare": "index"
+    }
+   ]
+  },
+  {
+   "name": "mode3",
+   "args": [
+    {
+     "input": "ecg_1k",
+     "slice": [
+      1,
+      3000
+     ]
+    },
+    0.0001,
+    3,
+    2,
+    400
+   ],
+   "outputs": [
+    {
+     "name": "x_smoothed1",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-10
+    },
+    {
+     "name": "x_smoothed2",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-10
+    },
+    {
+     "name": "optim_lambdas1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "optim_lambdas2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "cc1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "ee1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "cc2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "ee2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "L_curveC1",
+     "compare": "skip"
+    },
+    {
+     "name": "L_curveE1",
+     "compare": "skip"
+    },
+    {
+     "name": "L_curveC2",
+     "compare": "skip"
+    },
+    {
+     "name": "L_curveE2",
+     "compare": "skip"
+    },
+    {
+     "name": "knots0",
+     "compare": "index"
+    },
+    {
+     "name": "knots",
+     "compare": "index"
+    }
+   ]
+  },
+  {
+   "name": "mode6",
+   "args": [
+    {
+     "input": "ecg_1k",
+     "slice": [
+      1,
+      3000
+     ]
+    },
+    10,
+    6,
+    2,
+    400,
+    [],
+    [],
+    [],
+    20,
+    25
+   ],
+   "outputs": [
+    {
+     "name": "x_smoothed1",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-10
+    },
+    {
+     "name": "x_smoothed2",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-10
+    },
+    {
+     "name": "optim_lambdas1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "optim_lambdas2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "cc1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "ee1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "cc2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "ee2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "L_curveC1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "L_curveE1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "L_curveC2",
+     "compare": "skip"
+    },
+    {
+     "name": "L_curveE2",
+     "compare": "skip"
+    },
+    {
+     "name": "knots0",
+     "compare": "index"
+    },
+    {
+     "name": "knots",
+     "compare": "index"
+    }
+   ]
+  },
+  {
+   "name": "user_knots_order3",
+   "args": [
+    {
+     "input": "ecg_1k",
+     "slice": [
+      1,
+      3000
+     ]
+    },
+    5,
+    0,
+    3,
+    {
+     "index": [
+      1,
+      500,
+      1200,
+      2000,
+      2800
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "name": "x_smoothed1",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-10
+    },
+    {
+     "name": "x_smoothed2",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-10
+    },
+    {
+     "name": "optim_lambdas1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "optim_lambdas2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "multichannel_mode4_forgetting",
+   "args": [
+    {
+     "input": "ecg_mc_250",
+     "slice": [
+      1,
+      1500
+     ]
+    },
+    10,
+    4,
+    2,
+    300,
+    null,
+    null,
+    0.7
+   ],
+   "outputs": [
+    {
+     "name": "x_smoothed1",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-10
+    },
+    {
+     "name": "x_smoothed2",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-10
+    },
+    {
+     "name": "optim_lambdas1",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    },
+    {
+     "name": "optim_lambdas2",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

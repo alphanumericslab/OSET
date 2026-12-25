@@ -1,0 +1,256 @@
+{
+  "function": "vcg_construction",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "leads",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "cell": [
+            "I",
+            "II",
+            "V1",
+            "V2",
+            "V3",
+            "V4",
+            "V5",
+            "V6"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "vcg",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "custom_vectors",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "cell": [
+            "I",
+            "II",
+            "V1",
+            "V2",
+            "V3",
+            "V4",
+            "V5",
+            "V6"
+          ]
+        },
+        {
+          "struct": {
+            "V1": [
+              1,
+              2,
+              3
+            ],
+            "II": [
+              0,
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "vcg",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "bad_lead",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "cell": [
+            "I",
+            "II",
+            "V1",
+            "V2",
+            "V3",
+            "V4",
+            "V5",
+            "Z9"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "vcg",
+          "compare": "close"
+        }
+      ],
+      "expect_error": true
+    },
+    {
+      "name": "extra_lead_names",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "cell": [
+            "I",
+            "II",
+            "V1",
+            "V2",
+            "V3",
+            "V4",
+            "V5",
+            "V6",
+            "vx",
+            "vy",
+            "vz"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "vcg",
+          "compare": "close"
+        }
+      ],
+      "expect_error": true,
+      "note": "2026-12-22 (item 68): one name per row is required (11 names for 8 rows); the 2023 method ignored the extra names"
+    },
+    {
+      "name": "limb_subset",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "cell": [
+            "aVR",
+            "aVF",
+            "III",
+            "V2",
+            "V3",
+            "V4",
+            "V5",
+            "V6"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "vcg",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ],
+      "note": "without I and II: III and aVF are used (order I, II, III, aVF, aVL, aVR), aVR is not"
+    },
+    {
+      "name": "frank_and_chest",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "cell": [
+            "v_x",
+            "V_Y",
+            "vz",
+            "V1",
+            "V2",
+            "V3",
+            "V4",
+            "V5"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "vcg",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "duplicate_lead",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "cell": [
+            "I",
+            "II",
+            "V1",
+            "V2",
+            "V3",
+            "V4",
+            "V5",
+            "v_5"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "vcg",
+          "compare": "close"
+        }
+      ],
+      "expect_error": true
+    },
+    {
+      "name": "rank_deficient",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "cell": [
+            "I",
+            "II",
+            "III",
+            "aVR",
+            "aVL",
+            "aVF",
+            "Vx",
+            "Vy"
+          ]
+        },
+        {
+          "struct": {
+            "I": [
+              1,
+              0,
+              0
+            ],
+            "II": [
+              0,
+              1,
+              0
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "vcg",
+          "compare": "close"
+        }
+      ],
+      "expect_error": true,
+      "note": "custom I and II in the X-Y plane: the leads used (I, II, Vx, Vy) span 2 dimensions"
+    }
+  ]
+}

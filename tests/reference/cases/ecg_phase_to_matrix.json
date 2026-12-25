@@ -1,0 +1,44 @@
+{
+  "function": "ecg_phase_to_matrix",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "ecg_phase_50_bins",
+      "args": [
+        {
+          "input": "ecg_1k_phase"
+        },
+        50
+      ],
+      "outputs": [
+        {
+          "name": "I",
+          "compare": "exact"
+        },
+        {
+          "name": "end_of_beat_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "ecg_mc_phase_20_bins",
+      "args": [
+        {
+          "input": "ecg_mc_250_phase"
+        },
+        20
+      ],
+      "outputs": [
+        {
+          "name": "I",
+          "compare": "exact"
+        },
+        {
+          "name": "end_of_beat_indexes",
+          "compare": "index"
+        }
+      ]
+    }
+  ]
+}

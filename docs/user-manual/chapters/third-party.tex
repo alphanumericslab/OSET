@@ -1,0 +1,152 @@
+% The licence of OSET, the third-party tools that OSET calls and the other third-party code
+% of the repository, with their licences (from third_party/README.md).
+\chapter{Licences and third-party tools}
+\label{chap:third-party}
+
+% ==========================================================================================
+\section{The licence of OSET}
+\label{sec:license}
+
+\oset{} is free software, distributed under the GNU Affero General Public License, version~3 or
+later (AGPL-3.0-or-later; the file \file{LICENSE} at the root of the repository, with the
+copyright notice in \file{NOTICE}): Copyright \textcopyright{} 2006--2026 Reza Sameni and the
+\oset{} contributors. In plain terms, \oset{} may be used for any purpose, commercial included,
+studied, changed and shared; whoever distributes \oset{} or a work based on it, or lets users
+interact with a modified version over a network, must offer them its complete source code under
+the same licence. The licence text is authoritative.
+
+\paragraph{Commercial licences.} For uses that cannot meet the terms of the AGPL (embedding
+\oset{} or a work derived from it in a proprietary product or device, a closed-source service),
+\oset{} is also available under commercial licences, agreed case by case, in writing: see
+\file{COMMERCIAL.md}, which gives the e-mail address at which to contact Reza Sameni with a
+short description of the organization and the intended use. A commercial licence covers
+\oset{}'s own code only, not the third-party tools and data of this chapter.
+
+\paragraph{Contributions} are accepted under the Contributor License Agreement of
+\file{CLA.md}: contributors keep the copyright in their work and give the author the right to
+license it under the AGPL and under commercial licences (\file{CONTRIBUTING.md}).
+
+\paragraph{The code of \oset{}.} Its source files carry no per-file licence text: the licence of
+\oset{} covers them. It
+also covers the functions adapted from toolboxes written with \oset{}'s authors and included with
+their permission, whose help has a \code{Source} section that gives their provenance and the
+changes made in \oset{}:
+\begin{itemize}
+\item the ERP\_Connectivity\_EMG\_Analysis toolbox (E.~Seraj, K.~Mahalingam): the EMG, ERP and
+  connectivity functions (\code{emg\_onset}, \code{emg\_quantification},
+  \code{emg\_trials\_from\_bdf}, \code{erp\_quantification}, \code{trigger\_avg\_erp},
+  \code{trigger\_avg\_tf\_erp}, \code{trigger\_synch}, \code{phase\_est}, \code{plv\_phase\_seq},
+  \code{pw\_coherence}, \code{pw\_plv}, \code{tc\_plv}, \code{sig\_trend} and
+  \code{task\_separator});
+\item the Cerebral Signal Phase Analysis toolbox (E.~Seraj, R.~Sameni): the EEG phase functions
+  of \code{eeg.phase}, \code{plv\_raw\_sig} and \code{eeg\_gen\_ar};
+\item the chmm-lsim-karimi-toolbox (S.~Karimi): \code{gmm\_pdf}, \code{gmm\_pdf\_fast},
+  \code{viterbi\_chmm}, \code{em\_lsim}, \code{chmm\_cartesian\_product} and
+  \code{im\_para\_eqhmm}, used by the LSIM delineators.
+\end{itemize}
+
+Only the tools under \file{third\_party/} may carry a licence other than \oset{}'s. \oset{}
+developers may have contributed to porting or maintaining them, but they are kept under their
+original licences.
+
+% ==========================================================================================
+\section{The third-party tools that OSET calls}
+\label{sec:third-party-used}
+
+Three third-party tools are called by \oset{} (\cref{tab:third-party-used}). Each is kept under
+its own licence, with its licence file, as a package of its own; \oset{} calls it through an
+\oset{} function of the same name that holds none of its code. In MATLAB, \code{setup\_oset} adds
+the MATLAB folder of each tool to the path; without it, the \oset{} function stops with
+\code{OSET:missingDependency}. In Python, see \cref{sec:install-extras}.
+
+\begin{table}[htbp]
+\centering
+\caption{The third-party tools called by \oset{}}
+\label{tab:third-party-used}
+\begin{tabularx}{\linewidth}{@{}P{2.9cm}P{3.1cm}P{2.8cm}L@{}}
+\toprule
+\tabhead Folder & \tabhead Tool (authors) & \tabhead Licence & \tabhead \oset{} entry point and
+  installation \\
+\midrule
+\file{third\_party/wavedet/} & The wavedet ECG delineator of ecg-kit (J.~P.~Mart\'inez,
+  R.~Almeida, S.~Olmos, A.~P.~Rocha, P.~Laguna; ecg-kit: M.~Llamedo Soria, A.~Demski), ported to
+  MATLAB and Python with \oset{}'s fixes \cite{martinez2004wavelet,demski2016ecgkit} &
+  GPL-2.0 (the licence of ecg-kit; \file{wavedet/LICENSE}) & \code{ecg\_delineate\_wavedet}, and
+  the default fusion of \code{ecg\_delineate\_12lead} and \code{ecg\_features\_12lead}; Python
+  package \code{oset-wavedet} (import \code{oset\_wavedet}), optional:
+  \code{pip install ./third\_party/wavedet/python} \\
+\file{third\_party/jade/} & JADE (J.-F.~Cardoso): the original files and, in
+  \file{jade/oset-port/}, the \oset{} port of \code{jadeR} \cite{cardoso1993blind} & BSD-like
+  (stated in \file{jade.m}); \file{jadeR.m} released in the public domain & \code{jade\_r};
+  the Python port ships with the \code{oset} package, in \file{oset/\_third\_party/jade/}, with
+  the same licence file \\
+\file{third\_party/eeg-read-bdf/} & The BioSemi BDF reader \code{eeg\_read\_bdf}
+  (G.~Tcheslavski; distributed with the ERP\_Connectivity\_EMG\_Analysis toolbox), with
+  \oset{}'s fixes and a Python port & ``Copyleft by Gleb Tcheslavski'', the only licence
+  statement of the original file, kept under the same terms & \code{eeg\_read\_bdf} and
+  \code{emg\_trials\_from\_bdf}; Python package \code{oset-eeg-read-bdf}, optional:
+  \code{pip install ./third\_party/eeg-read-bdf/python} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{wavedet and the GPL}
+\label{sec:wavedet-licence}
+
+The wavedet port is distributed under the GNU General Public License, version 2 (GPL-2.0), the
+licence of ecg-kit (\url{https://github.com/marianux/ecg-kit}), from which it is ported. So that \oset{}'s own code can be offered under the AGPL-3.0-or-later and
+under commercial licences, wavedet is a separate, optional package installed by the user: \oset{}
+holds none of its code, an installation of \oset{} without it contains no GPL-2.0 code, \oset{}
+installs and runs without it, and
+imports it only when a function that needs it is called. Code that installs and uses the wavedet
+package is subject to the terms of the GPL-2.0 for that package.
+
+The functions that need it are \code{ecg\_delineate\_wavedet} and the default settings of
+\code{ecg\_delineate\_12lead} and \code{ecg\_features\_12lead}, whose Bayesian fusion of
+delineators runs wavedet. Without the package, these stop with an error (MATLAB:
+\code{OSET:missingDependency}; Python: \code{ModuleNotFoundError}) that gives the install command
+and names the option \code{wavedet='exclude'}. With that option, the fusion runs on the non-GPL
+methods only, with a warning that the results differ from those of the default; it is an error
+together with \code{fiducial\_source='wavedet'} (\cref{sec:ecg-wavedet}).
+
+% ==========================================================================================
+\section{Other third-party code in the repository}
+\label{sec:third-party-other}
+
+The folder \file{third\_party/} also keeps third-party code that \oset{} does not use and does not
+ship in its toolbox or package (\cref{tab:third-party-other}).
+
+\begin{table}[htbp]
+\centering
+\caption{Third-party code kept in the repository, not used by \oset{}}
+\label{tab:third-party-other}
+\begin{tabularx}{\linewidth}{@{}P{4.2cm}P{4.6cm}L@{}}
+\toprule
+\tabhead Folder & \tabhead Code (authors) & \tabhead Licence \\
+\midrule
+\file{third\_party/chmm-lsim-matlab-toolbox/} & The chmm-lsim-karimi-toolbox (S.~Karimi), the
+  original toolbox; its six functions used by \oset{} are part of \oset{}, under the \oset{}
+  licence, with the author's permission & CC BY-NC-SA 4.0 \\
+\file{third\_party/fast-ica/} & FastICA 2.1 for MATLAB (H.~G\"avert, J.~Hurri, J.~S\"arel\"a,
+  A.~Hyv\"arinen) & GPL (as described on the FastICA web page; the files carry only the authors'
+  copyright line) \\
+\file{third\_party/sobi/} & SOBI, \file{sobi.m} (A.~Belouchrani, A.~Cichocki; adapted by
+  A.~Delorme and S.~Makeig), from EEGLAB & BSD-2-Clause (the licence of EEGLAB) \\
+\file{third\_party/mutual-information-ica/} & MILCA and SNICA (H.~St\"ogbauer, A.~Kraskov,
+  S.~A.~Astakhov, P.~Grassberger) & GPL, as indexed from its download page (the files carry no
+  licence text; to be confirmed) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{WFDB-x} (LGPL-2.1-or-later), which reads WFDB records, is not part of the repository:
+it is installed separately, with pip for Python or from its repository for MATLAB
+(\cref{sec:install-extras}), and imported only by the functions that read WFDB records.
+
+\paragraph{Data.} The Tokarev noninvasive fetal ECG dataset
+(\file{datasets/tokarev-fetal-ecg-dataset/}) is distributed under the GNU GPL, as stated in its
+donor's README (version not stated); it is data used by the examples, not part of the toolbox or
+the package, and it is not covered by \oset{}'s licence or by a commercial licence of \oset{}.
+
+The licences of the code bases are under review until a final licence review: the statements of
+this chapter are those of \file{third\_party/README.md}, which is updated with that review.

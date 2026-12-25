@@ -1,0 +1,54 @@
+{
+  "function": "_compat_imodwt",
+  "domain": "_compat",
+  "matlab": "oset_ref_modwt_roundtrip",
+  "python": "oset_ref_modwt_roundtrip.oset_ref_modwt_roundtrip",
+  "cases": [
+    {
+      "name": "band_sym4",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        6,
+        3,
+        6,
+        "sym4"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "band_mixed_wavelet",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        6,
+        2,
+        5,
+        "db4"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

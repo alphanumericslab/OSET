@@ -1,0 +1,27 @@
+{
+ "function": "sqi_rank_voting",
+ "domain": "sqi",
+ "cases": [
+  {
+   "name": "six_rankings",
+   "args": [
+    {
+     "input": "sqi_rankings_6x5",
+     "as_index": true
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ranking",
+     "compare": "index"
+    },
+    {
+     "name": "score",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

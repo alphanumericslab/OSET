@@ -1,0 +1,441 @@
+% The blind source separation chapter of the OSET user's manual: oset.bss (Python) and
+% matlab/tools/bss (MATLAB). The signatures are copied from the code
+% (check_manual.py --print-signature NAME).
+\chapter{Blind source separation}
+\label{chap:bss}
+
+The domain \code{bss} (\file{matlab/tools/bss/}, \code{oset.bss}) holds the blind and
+semi-blind source separation methods of \oset{}. They decompose multichannel data $x$
+(channels $\times$ samples) into components $y = Wx$, with $W$ the separation matrix and
+$A = W^{+}$ (its pseudo-inverse) the mixing matrix, whose columns are the spatial maps of the
+components; $A_{:,k}\,y_{k,:}$ is the contribution of component $k$ to the data. Most
+methods of \oset{} are \emph{semi-blind}: they use prior information on the desired sources
+(their periodicity, their frequency band or the time segments where they are active) and
+solve a generalized eigenvalue problem, so that the components are \emph{ranked} by the
+criterion they maximize. The subpackages are:
+\begin{itemize}
+\item \code{ica}: independent component analysis (\cref{sec:bss-ica}): JADE \cite{cardoso1993blind}, EASI \cite{cardoso1996equivariant} and
+  multidimensional ICA projectors;
+\item \code{periodic}: pseudo-periodic component analysis (PiCA) \cite{sameni2008multichannel}, driven by the R-peaks of
+  a cardiac signal, and AMUSE \cite{tong1990amuse} (\cref{sec:bss-periodic});
+\item \code{spectral}: spectral component analysis (SCA), driven by a frequency band
+  (\cref{sec:bss-spectral});
+\item \code{nonstationary}: nonstationary component analysis (NSCA) \cite{sameni2010deflation}, driven by time
+  segments (\cref{sec:bss-nonstationary});
+\item \code{deflation}: suppression (or extraction) of a cardiac signal by deflation, PiCA
+  followed by a nonlinear denoiser at each iteration (\cref{sec:bss-deflation}).
+\end{itemize}
+Every function is also available at the domain level in Python
+(\code{from oset.bss import pica}).
+
+\begin{note}
+Eigenvector-based outputs are defined up to a sign. \oset{} fixes the signs
+deterministically (the entry of largest magnitude of each row of $W$ is positive), so that
+MATLAB and Python give identical components (\cref{sec:parity}). The generalized eigenvalue
+decompositions regularize the second matrix when it is nearly singular (\code{gevd\_spd},
+\cref{chap:generic}); the functions whose results changed in 2026 accept
+\code{legacy=True} in Python (a trailing argument in MATLAB) to run the earlier
+implementation.
+\end{note}
+
+\begin{table}[htbp]
+\centering
+\caption{The functions of the BSS domain}
+\label{tab:bss-functions}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small ica} \\
+\code{jade\_r} & Blind separation of real signals with JADE (joint approximate
+  diagonalization of eigenmatrices); a third-party port \cite{cardoso1993blind,cardoso1999high} \\
+\code{easi} & Adaptive blind source separation with the EASI (equivariant adaptive
+  separation via independence) algorithm \cite{cardoso1996equivariant,laheld1994adaptive} \\
+\code{mica\_projectors} & Multidimensional ICA (MICA) projection matrices from an estimated
+  mixing matrix \cite{cardoso1998multidimensional} \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small periodic} \\
+\code{pica} & Pseudo-periodic component analysis (PiCA): components ranked by their
+  beat-to-beat periodicity (alias \code{periodic\_component\_analysis}) \cite{sameni2008multichannel} \\
+\code{pica\_matrices} & Covariance and phase-matched lagged covariance matrices of PiCA \cite{sameni2008multichannel} \\
+\code{pica\_matrices\_double\_peaks} & The same, for two R-peak sequences \cite{sameni2008multichannel} \\
+\code{calculate\_time\_lags} & Phase-matched time lags of PiCA from the R-peaks and the ECG
+  phase \cite{sameni2008multichannel} \\
+\code{amuse} & Algorithm for Multiple Unknown Signals Extraction (AMUSE): separation at a
+  fixed lag by generalized eigenvalue decomposition \cite{tong1990amuse,tong1991indeterminacy} \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small spectral} \\
+\code{sca\_dft} & Spectral component analysis (SCA) in the Fourier domain: mixtures ranked
+  by their energy in a frequency band (alias \code{spectral\_component\_analysis\_dft}) \cite{sameni2010deflation,parra2003blind} \\
+\code{sca\_bp} & SCA with time-domain band-pass filtering (alias
+  \code{spectral\_component\_analysis\_bp}) \cite{sameni2010deflation,parra2003blind} \\
+\code{sca\_ma} & SCA with a multi-stage moving-average band-pass filter (alias
+  \code{spectral\_component\_analysis\_ma}) \cite{sameni2010deflation,parra2003blind} \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small nonstationary} \\
+\code{nsca} & Nonstationary component analysis (NSCA): extraction of temporal
+  nonstationarities from multichannel data (alias
+  \code{nonstationary\_component\_analysis}) \cite{sameni2010deflation,sameni2014iterative,sameni2006ica} \\
+\code{sca\_nsca} & Components ranked by in-band (spectral) energy versus energy over
+  selected samples (nonstationary) \cite{sameni2010deflation} \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small deflation} \\
+\code{deflation\_pica\_den\_kf} & Cardiac (e.g.\ maternal ECG) signal suppression by
+  deflation, with PiCA and extended Kalman smoothing \cite{sameni2010deflation,sameni2008multichannel,sameni2007nonlinear} \\
+\code{deflation\_pica\_den\_wden} & The same, with wavelet denoising \cite{sameni2010deflation,sameni2008multichannel} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==========================================================================================
+\section{Independent component analysis}
+\label{sec:bss-ica}
+
+\apientry{jade\_r}{Separating matrix of real signals by JADE}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+B = jade_r(varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+jade_r(X, m=None)
+\end{lstlisting}
+JADE (J.-F.~Cardoso) \cite{cardoso1993blind,cardoso1999high} whitens the data, computes their fourth-order cumulant matrices and
+diagonalizes them jointly by Jacobi rotations.
+\begin{params}
+\item[X] Real data, $n$ channels $\times$ $T$ samples (any amplitude unit, the same for all
+  channels).
+\item[m] Number of sources to extract (default $n$); \code{m} must not exceed $n$.
+\end{params}
+\returns{The separating matrix $B$ ($m \times n$, inverse units of \code{X}): $BX$ are the
+estimated sources, dimensionless with unit variance, sorted by decreasing norm of the
+columns of the mixing matrix $B^{+}$.}
+\references{\cite{cardoso1993blind,cardoso1999high}}
+\raises{If \code{m} $> n$ (MATLAB error \code{jade\_r:sources}, Python
+\code{ValueError}).}
+
+\begin{note}[Third-party code]
+\code{jade\_r} is the \oset{} entry point of a port of Cardoso's \code{jadeR}, which is kept
+under its own (BSD-like) licence in \file{third\_party/jade/}: the MATLAB port is the
+package \file{third\_party/jade/oset-port/}, put on the path by \code{setup\_oset}, and the
+Python port ships with the \code{oset} package, with its licence file, in
+\file{python/src/oset/\_third\_party/jade/}. The \oset{} function holds none of its code
+(\cref{chap:third-party}).
+\end{note}
+
+\apientry{easi}{Adaptive blind source separation with EASI}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[y, B, conv] = easi(x, nsou, lambda, nlintype)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+easi(x, nsou, lambda_, nlintype)
+\end{lstlisting}
+Separates \code{nsou} sources ($\le$ the number of channels) sample by sample, with the
+positive adaptation step \code{lambda} (\code{lambda\_} in Python, since \code{lambda} is a
+Python keyword) and the componentwise nonlinearity \code{nlintype} (1 to 8, listed in the
+help). Returns the sources (dimensionless; the first samples are not yet separated), the
+final separation matrix and the spectral norm of the update at each sample, which decays as
+the algorithm converges.
+\references{\cite{cardoso1996equivariant,laheld1994adaptive}}
+
+\begin{note}
+The separation matrix of \code{easi} is initialized with random numbers drawn by each
+language's own generator, so its results are not reproducible across MATLAB and Python.
+\end{note}
+
+% ==========================================================================================
+\section{Pseudo-periodic component analysis}
+\label{sec:bss-periodic}
+
+Samples of equal cardiac phase in consecutive beats of a pseudo-periodic source such as the
+ECG are similar. PiCA pairs every sample $t$ with the sample of the same phase in the next
+beat (a time-varying lag that follows the RR intervals) and finds the linear combinations
+$y = w^{\top}x$ that are most periodic in this sense: the maximizers of the Rayleigh
+quotient $w^{\top}A_1w / w^{\top}Bw$, with $A_1$ the symmetrized phase-matched lagged
+covariance and $B$ the covariance. With the R-peaks of a second rhythm (for example the
+fetal and the maternal heart beats), the components can be ranked by the difference or the
+ratio of the two periodicities.
+
+\apientry{pica}{Pseudo-periodic component analysis (PiCA)}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[y, W, A] = pica(x, peaks1, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+pica(x, peaks1, peaks2=None, mode=None, legacy=False)
+\end{lstlisting}
+\begin{params}
+\item[x] Data, channels $\times$ samples, zero-mean (e.g.\ a baseline-removed ECG; the
+  channel means are not removed).
+\item[peaks1] R-peak impulse train of the first (desired) rhythm: as long as the signal,
+  nonzero at the R-peaks, with at least three peaks (the first output of the peak detectors
+  of \cref{sec:ecg-peaks}).
+\item[peaks2] R-peak impulse train of a second rhythm (same format). Default: none.
+\item[mode] 0: the pair $(A_1, B)$, ranked by periodicity at the \code{peaks1} rhythm
+  (default without \code{peaks2}); 1: $(A_1 - A_2, B)$, the difference of the periodicities
+  at the two rhythms (default with \code{peaks2}); 2: $(A_1, A_2)$, their ratio.
+\item[legacy] True to run the implementation before 2026. Default false.
+\end{params}
+\returns{The components $y$ (channels $\times$ samples, dimensionless, ranked from the most
+to the least periodic at the \code{peaks1} rhythm), the separation matrix $W$ (inverse units
+of \code{x}) and the mixing matrix $A = W^{+}$ (units of \code{x}).}
+\references{\cite{sameni2008multichannel}}
+\raises{If \code{mode} is not 0, 1 or 2, or if mode 1 or 2 is requested without
+\code{peaks2}.}
+
+\apientry{amuse}{AMUSE: separation at a fixed lag}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[y, W, A, lambda] = amuse(x, tau)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+amuse(x, tau)
+\end{lstlisting}
+The generalized eigenvalue decomposition of the covariance at the lag \code{tau} (samples)
+and the covariance; returns the components, the separation and mixing matrices and the
+generalized eigenvalues.
+\references{\cite{tong1990amuse,tong1991indeterminacy}}
+
+% ==========================================================================================
+\section{Spectral component analysis}
+\label{sec:bss-spectral}
+
+SCA finds the spatial filters $w$ that maximize the fraction of the energy of the component
+$w^{\top}x$ in a frequency band: the generalized eigenvectors of the in-band and the total
+covariance matrices. The three variants differ in how the in-band matrix is computed: from
+the DFT bins of the band (\code{sca\_dft}), from a band-pass filtered copy of the data
+(\code{sca\_bp}) or from a multi-stage moving-average filter (\code{sca\_ma}).
+
+\apientry{sca\_dft}{Spectral component analysis in the Fourier domain}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[y, W, A] = sca_dft(x, fl, fu, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+sca_dft(x, fl, fu, legacy=False)
+\end{lstlisting}
+\begin{params}
+\item[x] Data, channels $\times$ samples (any amplitude unit, the same for all channels).
+\item[fl] Lower edge of the band, normalized by the sampling frequency ($f/f_s$,
+  dimensionless).
+\item[fu] Upper edge of the band, normalized by the sampling frequency ($f/f_s$).
+\item[legacy] True for the plain Cholesky-based decomposition without regularization, as
+  before 2026. Default false.
+\end{params}
+\returns{The spectral components (dimensionless, unit energy), ranked by decreasing fraction
+of their energy in the band, the separation matrix and the mixing matrix.}
+\references{\cite{sameni2010deflation,parra2003blind}}
+
+% ==========================================================================================
+\section{Nonstationary component analysis}
+\label{sec:bss-nonstationary}
+
+NSCA finds the linear combinations of the channels whose energy is largest in a time window
+$I$ relative to a reference window $J$: the generalized eigenvectors of the pair $(B, C)$ of
+the second-order statistics of $x$ over $I$ and $J$. It extracts transient sources, such as
+ocular artifacts (\cref{sec:eeg-artifacts}) or event-related responses
+(\cref{sec:eeg-erp}).
+
+\apientry{nsca}{Nonstationary component analysis (NSCA)}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[y, W, A, B, C, lambda] = nsca(x, I, J, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+nsca(x, I, J, mode=None, legacy=False)
+\end{lstlisting}
+\begin{params}
+\item[x] Multichannel signal, channels $\times$ samples (any amplitude unit, the same for
+  all channels).
+\item[I] Sample indexes of the window of interest (1-based in MATLAB, 0-based in Python).
+\item[J] Sample indexes of the reference window, often all the samples.
+\item[mode] Second-order statistic of each window: \code{'COV'} (covariance, the default),
+  \code{'CORR'} (correlation, the channel means kept) or \code{'SYMM-COV'} (covariance of the
+  samples mirrored about zero).
+\item[legacy] True for the implementation before 2026. Default false.
+\end{params}
+\returns{The components (dimensionless, unit power over $J$, sorted by decreasing
+generalized eigenvalue), the separation and mixing matrices, the statistics $B$ and $C$
+(squared units of \code{x}) and the generalized eigenvalues (\code{lambda}; \code{lambda\_}
+in Python).}
+\references{\cite{sameni2010deflation,sameni2014iterative,sameni2006ica}}
+
+% ==========================================================================================
+\section{Deflation}
+\label{sec:bss-deflation}
+
+The deflation procedure of Sameni et al.\ (2010) \cite{sameni2010deflation} removes a cardiac signal (typically the
+maternal ECG of an abdominal recording) from multichannel data in \code{Itr} iterations.
+Each iteration extracts the most periodic components at the R-peaks given (PiCA), denoises
+them with a nonlinear denoiser, and subtracts the denoised components from the data. The
+denoiser is an extended Kalman smoother built on a sum-of-Gaussians model of the mean beat
+(\code{deflation\_pica\_den\_kf}; \cref{sec:ecg-denoising}) or a wavelet denoiser
+(\code{deflation\_pica\_den\_wden}). Run on the fetal R-peaks, the same procedure gives the
+fetal ECG subspace: the data minus the result of one iteration.
+
+\apientry{deflation\_pica\_den\_kf}{Cardiac signal suppression by deflation, with PiCA and an EKS}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[output, criterion] = deflation_pica_den_kf(x, Itr, peaks, bins, f0, fs, fitter, innov_wlen_s, r_adapt_wlen_s, X0, P0, gamma, tau)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+deflation_pica_den_kf(x, Itr, peaks, bins, f0, fs, fitter=None, innov_wlen_s=None, r_adapt_wlen_s=None, X0=None, P0=None, gamma=None, tau=None)
+\end{lstlisting}
+\begin{params}
+\item[x] Multichannel data, channels $\times$ samples (any amplitude unit).
+\item[Itr] Number of deflation iterations.
+\item[peaks] R-peak impulse train of the cardiac signal to remove.
+\item[bins] Number of phase bins of the mean beat.
+\item[f0] Baseline wander cutoff frequency (Hz).
+\item[fs] Sampling frequency (Hz).
+\item[fitter] Gaussian kernel fit of the mean beat at each iteration: \code{'gui'}
+  (interactive), \code{'auto'}, or the options of the interactive fitter, e.g.\ the initial
+  phases of the kernels or \code{init\_phases} \code{'extrema'}, for a fit without
+  interaction.
+\item[innov\_wlen\_s] Innovation monitoring window of the smoother (s). Default 0.5\,s.
+\item[r\_adapt\_wlen\_s] Observation covariance adaptation window (s). Default 0.5\,s.
+\item[X0] Initial state $[\text{phase}, \text{amplitude}]$ of the smoother. Default
+  $[-\pi, 0]$.
+\item[P0] Initial state covariance ($2 \times 2$). Default: a large covariance (a phase
+  standard deviation of $2\pi$ and an amplitude standard deviation of ten times the peak of
+  the component), so that the first samples set the state.
+\item[gamma] Observation covariance adaptation rate (dimensionless, $0 < \gamma \le 1$).
+  Default 1: no adaptation.
+\item[tau] Forgetting time of the extended Kalman filter (s). Default: no forgetting.
+\end{params}
+\returns{The data after the deflation (channels $\times$ samples, units of \code{x}) and the
+periodicity criterion (dimensionless) at each iteration.}
+\references{\cite{sameni2010deflation,sameni2008multichannel,sameni2007nonlinear}}
+
+\apientry{deflation\_pica\_den\_wden}{Cardiac signal suppression by deflation, with wavelet denoising}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[y, criterion] = deflation_pica_den_wden(x, Itr, MM, T0, T1, TPTR, SORH, SCAL, NDEN, WNAME)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+deflation_pica_den_wden(x, Itr, MM, T0, T1, TPTR, SORH, SCAL, NDEN, WNAME)
+\end{lstlisting}
+The PiCA lags are given as the phase-matched sample pairs \code{T0}, \code{T1}
+(\code{calculate\_time\_lags}), and the wavelet denoiser by the threshold rule \code{TPTR},
+soft or hard thresholding \code{SORH}, the threshold scaling \code{SCAL}, the decomposition
+level \code{NDEN} and the wavelet \code{WNAME}.
+\references{\cite{sameni2010deflation,sameni2008multichannel}}
+
+% ==========================================================================================
+\section{Examples: fetal ECG extraction}
+\label{sec:bss-examples}
+
+The examples of \file{matlab/examples/fetal-ecg/} and \file{matlab/examples/bss/} (and their
+Python twins in \file{python/examples/}) use the sample record \code{fetal\_ecg\_0001}: the
+eight channels of the DaISy fetal ECG recording (abdominal and thoracic leads of a pregnant
+woman), 10\,s at 250\,Hz, units not documented (\cref{chap:datasets}). In Python, the examples load the records
+with \code{load\_sample}, a helper of the examples (\file{python/examples/oset\_examples.py},
+not part of the \code{oset} package).
+
+\paragraph{JADE and PiCA.} The example
+\file{matlab/examples/fetal-ecg/example\_fecg\_bss\_comparison.m} (and
+\file{python/examples/fetal-ecg/example\_fecg\_bss\_comparison.py}) removes the baseline wander
+(a lowpass at 1.5\,Hz subtracted), separates the channels with JADE, detects the maternal
+R-peaks on channel 6 and the fetal R-peaks on a fetal independent component, and runs PiCA on
+the maternal, the fetal and both R-peak sequences.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('fetal_ecg_0001.mat');
+data = rec.data;
+fs = rec.fs;                                    % 250 Hz
+x = data - lp_filter_zero_phase(data, 1.5/fs);  % baseline wander removed
+
+W_jade = jade_r(x);                             % ICA (JADE)
+s_jade = W_jade*x;
+A_jade = pinv(W_jade);
+xden_jade = A_jade(:, [7 8])*s_jade([7 8], :);  % fetal components 7 and 8
+
+mpeaks = peak_det_local_search(x(6, :), 1.4/fs);       % maternal R-peaks (about 1.4 Hz)
+fpeaks = peak_det_local_search(s_jade(7, :), 2.2/fs);  % fetal R-peaks (about 2.2 Hz)
+
+s_pica_m = pica(x, mpeaks);                     % ranked by maternal periodicity
+[s_pica_f, W_pica_f, A_pica_f] = pica(x, fpeaks);
+xden_pica_f = A_pica_f(:, [1 2])*s_pica_f([1 2], :);
+s_pica_mf = pica(x, mpeaks, fpeaks);            % fetal versus maternal periodicity
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+import numpy as np
+from oset_examples import load_sample
+from oset.bss import jade_r, pica
+from oset.ecg import peak_det_local_search
+from oset.generic.filters import lp_filter_zero_phase
+
+rec = load_sample("fetal_ecg_0001")
+data, fs = rec["data"], rec["fs"]               # 250 Hz
+x = data - lp_filter_zero_phase(data, 1.5 / fs) # baseline wander removed
+
+W_jade = jade_r(x)                              # ICA (JADE)
+s_jade = W_jade @ x
+A_jade = np.linalg.pinv(W_jade)
+xden_jade = A_jade[:, [6, 7]] @ s_jade[[6, 7]]  # fetal components (MATLAB 7 and 8)
+
+mpeaks, Jm = peak_det_local_search(x[5], 1.4 / fs)       # maternal R-peaks (about 1.4 Hz)
+fpeaks, Jf = peak_det_local_search(s_jade[6], 2.2 / fs)  # fetal R-peaks (about 2.2 Hz)
+
+s_pica_m = pica(x, mpeaks)[0]                   # ranked by maternal periodicity
+s_pica_f, W_pica_f, A_pica_f = pica(x, fpeaks)
+xden_pica_f = A_pica_f[:, [0, 1]] @ s_pica_f[[0, 1]]
+s_pica_mf = pica(x, mpeaks, fpeaks)[0]          # fetal versus maternal periodicity
+\end{lstlisting}
+The fetal independent component (number 7 in MATLAB, 6 in Python) was selected by visual
+inspection; with the deterministic signs of \oset{}, it is the same component in both
+languages. The second argument of \code{peak\_det\_local\_search} is the expected heart rate
+divided by \code{fs} (a normalized frequency; \cref{sec:ecg-peaks}).
+
+\paragraph{Deflation.} The example
+\file{matlab/examples/fetal-ecg/example\_mecg\_cancellation\_deflation\_kf.m} (and its Python
+twin) removes the maternal ECG by two deflation iterations on the maternal R-peaks of
+channel 1, with 250 phase bins, a baseline cutoff of 0.7\,Hz and a non-interactive beat fit,
+then extracts the fetal ECG subspace by one iteration on the fetal R-peaks.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('fetal_ecg_0001.mat');
+data = rec.data;
+fs = rec.fs;
+fitter = struct('init_phases', 'extrema');  % kernels at the extrema of the mean beats
+ref = data(1, :) - lp_filter_zero_phase(data(1, :), 1.5/fs);
+mpeaks = peak_det_local_search(ref, 1.1/fs);
+% maternal ECG cancellation; EKS windows (s): innovation monitoring, covariance adaptation
+data2 = deflation_pica_den_kf(data, 2, mpeaks, fs, 0.7, fs, fitter, 0.5, 3);
+fref = data2(1, :) - lp_filter_zero_phase(data2(1, :), 1.5/fs);
+fpeaks = peak_det_local_search(fref, 2.2/fs);
+fetal_ecg = data2 - deflation_pica_den_kf(data2, 1, fpeaks, fs, 0.7, fs, fitter, 0.5, 3);
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+from oset_examples import load_sample
+from oset.bss import deflation_pica_den_kf
+from oset.ecg import peak_det_local_search
+from oset.generic.filters import lp_filter_zero_phase
+
+rec = load_sample("fetal_ecg_0001")
+data, fs = rec["data"], rec["fs"]
+fitter = {"init_phases": "extrema"}         # kernels at the extrema of the mean beats
+ref = data[0] - lp_filter_zero_phase(data[0], 1.5 / fs)
+mpeaks, _ = peak_det_local_search(ref, 1.1 / fs)
+# maternal ECG cancellation; EKS windows (s): innovation monitoring, covariance adaptation
+data2, _ = deflation_pica_den_kf(data, 2, mpeaks, int(fs), 0.7, fs, fitter, 0.5, 3)
+fref = data2[0] - lp_filter_zero_phase(data2[0], 1.5 / fs)
+fpeaks, _ = peak_det_local_search(fref, 2.2 / fs)
+fetal_ecg = data2 - deflation_pica_den_kf(data2, 1, fpeaks, int(fs), 0.7, fs, fitter, 0.5, 3)[0]
+\end{lstlisting}
+The other examples of \file{matlab/examples/bss/} study ICA on simulated sources (the
+distribution of the sources, the asymmetry of their densities, spikes and bumps, simulated
+loops), the correction of the permutation ambiguity and the sensitivity of the results to the
+dimension reduction.

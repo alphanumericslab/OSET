@@ -1,0 +1,59 @@
+{
+  "function": "_compat_movstd",
+  "domain": "_compat",
+  "matlab": "movstd",
+  "python": "oset._compat.movstd",
+  "cases": [
+    {
+      "name": "omitnan",
+      "args": [
+        {
+          "input": "nan_gaps_1x60"
+        },
+        {
+          "value": [
+            3,
+            3
+          ]
+        },
+        "omitnan"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "window",
+      "args": [
+        {
+          "input": "randn_1x1000"
+        },
+        7
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "even_window",
+      "args": [
+        {
+          "input": "randn_1x1000"
+        },
+        8
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+benchmark,method,records,median_s,q25_s,q75_s,mean_s,relative_to_default
+timing,average,30,0.1259,0.107,0.1391,0.123,0.6951
+timing,wavedet,30,0.1701,0.1579,0.1974,0.1754,0.9391
+timing,per_beat_median,30,0.1812,0.1677,0.1971,0.181,1.0
+timing,bayes,30,0.8147,0.7644,0.8836,0.8148,4.4973
+timing,lsim,30,16.2575,14.8515,16.7095,15.6986,89.7419

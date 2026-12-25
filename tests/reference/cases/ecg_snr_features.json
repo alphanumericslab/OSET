@@ -1,0 +1,37 @@
+{
+  "function": "ecg_snr_features",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "ecg",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_rpeaks",
+          "as_index": true
+        },
+        1.0,
+        0.4,
+        0.6
+      ],
+      "outputs": [
+        {
+          "name": "feature_vec",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "feature_info",
+          "compare": "skip"
+        },
+        {
+          "name": "mean_beat",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

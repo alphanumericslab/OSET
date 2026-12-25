@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use OSET, please cite it as below."
+title: "OSET: The Open-Source Electrophysiological Toolbox"
+version: 5.0.0
+date-released: 2026-12-23
+authors:
+  - family-names: Sameni
+    given-names: Reza
+repository-code: "https://github.com/alphanumericslab/OSET"
+url: "https://github.com/alphanumericslab/OSET"
+license: AGPL-3.0-or-later
+license-url: "https://github.com/alphanumericslab/OSET/blob/main/LICENSE"
+type: software
+keywords:
+  - biosignal processing
+  - electrophysiology
+  - ECG
+  - EEG
+  - MATLAB
+  - Python

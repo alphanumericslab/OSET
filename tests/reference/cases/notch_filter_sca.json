@@ -1,0 +1,54 @@
+{
+  "function": "notch_filter_sca",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "mains",
+      "args": [
+        {
+          "input": "mains_2x600"
+        },
+        {
+          "value": [
+            50,
+            100
+          ]
+        },
+        {
+          "value": [
+            30,
+            30
+          ]
+        },
+        500
+      ],
+      "outputs": [
+        {
+          "name": "s",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "B",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "C",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "function": "phase_est",
+  "domain": "eeg",
+  "cases": [
+    {"name": "alpha_band", "random": 3, "args": [{"input": "erp_4x3000", "row": 1}, 250, 10, 4, 3],
+     "outputs": [{"name": "phase_avg", "rtol": 1e-9}, {"name": "freq_avg", "rtol": 1e-8},
+                 {"name": "amp_avg", "rtol": 1e-9}, {"name": "analytic_sig_avg", "rtol": 1e-9}]},
+    {"name": "beta_band", "random": 4, "args": [{"input": "erp_4x3000", "row": 3}, 250, 22, 20, 2],
+     "outputs": [{"name": "phase_avg", "rtol": 1e-9}, {"name": "freq_avg", "rtol": 1e-8},
+                 {"name": "amp_avg", "rtol": 1e-9}, {"name": "analytic_sig_avg", "rtol": 1e-9}]}
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "function": "peak_det_pan_tompkins",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "ecg_1k",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "qtdb_250",
+      "args": [
+        {
+          "input": "ecg_0005_60s"
+        },
+        250
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "qtdb_as_200",
+      "args": [
+        {
+          "input": "ecg_0005_60s"
+        },
+        200
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "qtdb_as_257_3",
+      "args": [
+        {
+          "input": "ecg_0005_60s"
+        },
+        257.3
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "qtdb_as_360",
+      "args": [
+        {
+          "input": "ecg_0005_60s"
+        },
+        360
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "ptb_1k",
+      "args": [
+        {
+          "input": "ecg_0007_lead2_20s"
+        },
+        1000
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "ecg_0006_lead2_500",
+      "args": [
+        {
+          "input": "ecg_0006_uv",
+          "row": 2
+        },
+        500
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "maternal_250_legacy_args",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "row": 1
+        },
+        250,
+        0,
+        0.12,
+        0.3
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    }
+  ]
+}

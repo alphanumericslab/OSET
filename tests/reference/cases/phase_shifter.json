@@ -1,0 +1,38 @@
+{
+  "function": "phase_shifter",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "lead",
+      "args": [
+        {
+          "input": "ecg_1k_phase"
+        },
+        0.7
+      ],
+      "outputs": [
+        {
+          "name": "phase",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    },
+    {
+      "name": "lag",
+      "args": [
+        {
+          "input": "ecg_1k_phase"
+        },
+        -2.5
+      ],
+      "outputs": [
+        {
+          "name": "phase",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    }
+  ]
+}

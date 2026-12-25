@@ -1,0 +1,56 @@
+{
+  "function": "read_binary_signal",
+  "domain": "io",
+  "cases": [
+    {
+      "name": "sample",
+      "args": [
+        {
+          "path": "binsig_3x40.bin"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x",
+          "compare": "close",
+          "rtol": 0
+        },
+        {
+          "name": "fs",
+          "compare": "close",
+          "rtol": 0
+        },
+        {
+          "name": "status",
+          "compare": "close",
+          "rtol": 0
+        }
+      ]
+    },
+    {
+      "name": "missing",
+      "args": [
+        {
+          "path": "no_such_file.bin"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x",
+          "compare": "close",
+          "rtol": 0
+        },
+        {
+          "name": "fs",
+          "compare": "close",
+          "rtol": 0
+        },
+        {
+          "name": "status",
+          "compare": "close",
+          "rtol": 0
+        }
+      ]
+    }
+  ]
+}

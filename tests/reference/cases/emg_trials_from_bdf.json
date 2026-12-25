@@ -1,0 +1,14 @@
+{
+  "function": "emg_trials_from_bdf",
+  "domain": "emg",
+  "cases": [
+    {"name": "drift", "args": [2, 4, {"index": [5]}, {"index": [2, 4]}, {"path": "emg_trial_%d.bdf"}],
+     "outputs": [{"name": "eeg_data", "compare": "cell"}, {"name": "emg_data", "compare": "cell"},
+                 {"name": "fs", "compare": "exact"}, {"name": "emg_onset_sampl", "compare": "index"},
+                 {"name": "emg_onset_time", "compare": "exact"}]},
+    {"name": "nodrift", "args": [2, 4, {"index": [5]}, {"index": [2]}, {"path": "emg_trial_%d.bdf"}, "nodrift", 1],
+     "outputs": [{"name": "eeg_data", "compare": "cell"}, {"name": "emg_data", "compare": "cell"},
+                 {"name": "fs", "compare": "exact"}, {"name": "emg_onset_sampl", "compare": "index"},
+                 {"name": "emg_onset_time", "compare": "exact"}]}
+  ]
+}

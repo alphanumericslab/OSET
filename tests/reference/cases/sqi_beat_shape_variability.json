@@ -1,0 +1,153 @@
+{
+  "function": "sqi_beat_shape_variability",
+  "domain": "sqi",
+  "cases": [
+    {
+      "name": "stacked_beat_eig",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        "STACKED_BEAT_EIG"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "avg_beat_max",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        "AVG_BEAT_MAX"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "avg_beat_max_peak_aligned",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        "AVG_BEAT_MAX_PEAK_ALIGNED"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "avg_beat_var",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        "AVG_BEAT_VAR"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "avg_beat_var_peak_aligned",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        "AVG_BEAT_VAR_PEAK_ALIGNED"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "width_ascend",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        "STACKED_BEAT_EIG",
+        2,
+        101,
+        "ascend"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "bad_method",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        "NOPE"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        }
+      ],
+      "expect_error": true
+    }
+  ]
+}

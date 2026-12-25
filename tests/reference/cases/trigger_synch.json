@@ -1,0 +1,14 @@
+{
+  "function": "trigger_synch",
+  "domain": "eeg",
+  "cases": [
+    {"name": "p300_trials", "args": [{"input": "erp_trials_p300"}, 512, [2, 2.5, 2.25, 3]],
+     "outputs": [{"name": "ensemble_eeg", "compare": "exact"}, {"name": "synch_eeg", "compare": "cell:exact"},
+                 {"name": "trigger_time_sec", "compare": "exact"}, {"name": "time_vec"}]},
+    {"name": "with_emg", "args": [{"input": "erp_trials_p300"}, 512, [2, 2.5, 2.25, 3], 1, {"input": "erp_trials_p300"}],
+     "outputs": [{"name": "ensemble_eeg", "compare": "exact"}, {"name": "synch_eeg", "compare": "cell:exact"},
+                 {"name": "trigger_time_sec", "compare": "exact"}, {"name": "time_vec"},
+                 {"name": "synch_emg", "compare": "cell:exact"}]},
+    {"name": "non_integer_fs", "args": [{"input": "erp_trials_p300"}, 512.3, [2, 2.5, 2.25, 3], 1, {"input": "erp_trials_p300"}], "outputs": [{"name": "ensemble_eeg", "compare": "exact"}, {"name": "synch_eeg", "compare": "cell:exact"}, {"name": "trigger_time_sec", "compare": "exact"}, {"name": "time_vec"}, {"name": "synch_emg", "compare": "cell:exact"}]}
+  ]
+}

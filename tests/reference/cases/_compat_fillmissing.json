@@ -1,0 +1,68 @@
+{
+  "function": "_compat_fillmissing",
+  "domain": "_compat",
+  "matlab": "fillmissing",
+  "python": "oset._compat.fillmissing",
+  "cases": [
+    {
+      "name": "linear",
+      "args": [
+        {
+          "input": "nan_gaps_1x60"
+        },
+        "linear"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "nearest",
+      "args": [
+        {
+          "input": "nan_gaps_1x60"
+        },
+        "nearest"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "previous",
+      "args": [
+        {
+          "input": "nan_gaps_1x60"
+        },
+        "previous"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "next",
+      "args": [
+        {
+          "input": "nan_gaps_1x60"
+        },
+        "next"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close"
+        }
+      ]
+    }
+  ]
+}

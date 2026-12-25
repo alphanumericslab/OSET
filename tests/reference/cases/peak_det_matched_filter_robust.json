@@ -1,0 +1,93 @@
+{
+  "function": "peak_det_matched_filter_robust",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "itr1",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000,
+        {
+          "input": "ecg_1k",
+          "slice": [
+            160,
+            259
+          ]
+        },
+        1.3,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "r",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "itr2",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000,
+        {
+          "input": "ecg_1k",
+          "slice": [
+            160,
+            259
+          ]
+        },
+        1.3,
+        2
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "r",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "odd_template",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000,
+        {
+          "input": "ecg_1k",
+          "slice": [
+            160,
+            260
+          ]
+        },
+        1.3,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "r",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    }
+  ]
+}

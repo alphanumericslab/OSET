@@ -1,0 +1,80 @@
+{
+ "function": "sqi_rank_channels",
+ "domain": "sqi",
+ "cases": [
+  {
+   "name": "ecg_channel_ranking_set",
+   "args": [
+    {
+     "input": "sqi_channels_5x2000"
+    },
+    {
+     "struct": [
+      {"name": "sqi_zero_crossing", "args": [], "weight": 1, "better": null, "threshold": 60, "threshold_side": "above"},
+      {"name": "sqi_fetal_band_energy", "args": [250], "weight": 2, "better": "higher", "threshold": null, "threshold_side": null},
+      {"name": "sqi_power_fluctuation", "args": [50], "weight": 1, "better": "higher", "threshold": null, "threshold_side": null},
+      {"name": "sqi_power_fluctuation", "args": [750], "weight": 0.5, "better": "lower", "threshold": null, "threshold_side": null},
+      {"name": "sqi_negentropy", "args": [], "weight": 0.5, "better": "higher", "threshold": null, "threshold_side": null},
+      {"name": "sqi_zero_crossing", "args": [], "weight": 0.5, "better": "lower", "threshold": null, "threshold_side": null}
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ranking",
+     "compare": "index"
+    },
+    {
+     "name": "score",
+     "compare": "close",
+     "rtol": 1e-12,
+     "atol": 0
+    },
+    {
+     "name": "details",
+     "rtol": 1e-09,
+     "atol": 1e-12,
+     "fields": {
+      "index": "close",
+      "rank": "exact"
+     }
+    }
+   ]
+  },
+  {
+   "name": "threshold_below",
+   "args": [
+    {
+     "input": "sqi_channels_5x2000"
+    },
+    {
+     "struct": [
+      {"name": "sqi_fetal_band_energy", "args": [250], "weight": 1, "better": null, "threshold": 20, "threshold_side": "below"},
+      {"name": "sqi_negentropy", "args": [], "weight": 3, "better": "higher", "threshold": null, "threshold_side": null}
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ranking",
+     "compare": "index"
+    },
+    {
+     "name": "score",
+     "compare": "close",
+     "rtol": 1e-12,
+     "atol": 0
+    },
+    {
+     "name": "details",
+     "rtol": 1e-09,
+     "atol": 1e-12,
+     "fields": {
+      "index": "close",
+      "rank": "exact"
+     }
+    }
+   ]
+  }
+ ]
+}

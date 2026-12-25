@@ -1,0 +1,409 @@
+{
+  "function": "ecg_strip_viewer_waterfall",
+  "domain": "plot",
+  "cases": [
+    {
+      "name": "default_1k",
+      "args": [
+        {
+          "input": "ecg_mains_1k"
+        },
+        1000,
+        50,
+        "",
+        {
+          "struct": {
+            "plot_results": 0
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x_denoised",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "baseline_reference",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "x_mains_cancelled",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "results",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "fields": {
+            "peak_indexes": "index",
+            "max_snr_index": "index"
+          }
+        }
+      ]
+    },
+    {
+      "name": "iir_2nd_harmonic_1k",
+      "args": [
+        {
+          "input": "ecg_mains_1k"
+        },
+        1000,
+        50,
+        "",
+        {
+          "struct": {
+            "plot_results": 0,
+            "remove_2nd_mains_harmonic": 1,
+            "Q_factor": 20
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x_denoised",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "baseline_reference",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "x_mains_cancelled",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "results",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "fields": {
+            "peak_indexes": "index",
+            "max_snr_index": "index"
+          }
+        }
+      ]
+    },
+    {
+      "name": "kfnotch_1k",
+      "args": [
+        {
+          "input": "ecg_mains_1k"
+        },
+        1000,
+        50,
+        "",
+        {
+          "struct": {
+            "plot_results": 0,
+            "mains_notch_method": "KFNOTCH"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x_denoised",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "baseline_reference",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "x_mains_cancelled",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "results",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "fields": {
+            "peak_indexes": "index",
+            "max_snr_index": "index"
+          }
+        }
+      ]
+    },
+    {
+      "name": "kfnotch2_1k",
+      "args": [
+        {
+          "input": "ecg_mains_1k"
+        },
+        1000,
+        50,
+        "",
+        {
+          "struct": {
+            "plot_results": 0,
+            "mains_notch_method": "KFNOTCH2"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x_denoised",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "baseline_reference",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "x_mains_cancelled",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "results",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "fields": {
+            "peak_indexes": "index",
+            "max_snr_index": "index"
+          }
+        }
+      ]
+    },
+    {
+      "name": "gp_filter_1k",
+      "args": [
+        {
+          "input": "ecg_mains_1k"
+        },
+        1000,
+        50,
+        "",
+        {
+          "struct": {
+            "plot_results": 0,
+            "denoising_method": "GP_FILTER"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x_denoised",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "baseline_reference",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "x_mains_cancelled",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "results",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "fields": {
+            "peak_indexes": "index",
+            "max_snr_index": "index"
+          }
+        }
+      ]
+    },
+    {
+      "name": "segment_wise_1k",
+      "args": [
+        {
+          "input": "ecg_mains_1k"
+        },
+        1000,
+        50,
+        "",
+        {
+          "struct": {
+            "plot_results": 0,
+            "denoising_method": "SEGMENTWISETIKHONOV",
+            "seg_lcurve_length": 20
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x_denoised",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "baseline_reference",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "x_mains_cancelled",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "results",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "fields": {
+            "peak_indexes": "index",
+            "max_snr_index": "index"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tikhonov_phase_1k",
+      "args": [
+        {
+          "input": "ecg_mains_1k"
+        },
+        1000,
+        50,
+        "",
+        {
+          "struct": {
+            "plot_results": 0,
+            "baseline_removal_method": "TIKHONOV",
+            "denoising_method": "TIKHONOV",
+            "beat_avg_method": "PHASE"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x_denoised",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "baseline_reference",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "x_mains_cancelled",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "results",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "fields": {
+            "peak_indexes": "index",
+            "max_snr_index": "index"
+          }
+        }
+      ]
+    },
+    {
+      "name": "mc_bss_wavelet",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        250,
+        50,
+        "",
+        {
+          "struct": {
+            "plot_results": 0,
+            "apply_source_separation": 1,
+            "denoising_method": "WAVELET",
+            "w1": 0.2,
+            "w2": 0.25,
+            "w3": 0.3,
+            "w4": 0.4
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x_denoised",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "baseline_reference",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "x_mains_cancelled",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "results",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-09,
+          "fields": {
+            "peak_indexes": "index",
+            "max_snr_index": "index"
+          }
+        }
+      ]
+    },
+    {
+      "name": "lp_without_fc",
+      "args": [
+        {
+          "input": "ecg_mains_1k"
+        },
+        1000,
+        50,
+        "",
+        {
+          "struct": {
+            "plot_results": 0,
+            "baseline_removal_method": "LP"
+          }
+        }
+      ],
+      "expect_error": true,
+      "outputs": []
+    }
+  ]
+}

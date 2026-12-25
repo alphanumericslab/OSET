@@ -1,0 +1,48 @@
+{
+  "function": "vcg_loop_alignment",
+  "domain": "ecg",
+  "note": "QRS loops (100 ms, shifts up to 10 ms) of the Frank leads of PTB record ecg_0008 (fs = 1 kHz, mV) around the R-peaks of the vector magnitude; centres are 1-based (Python: - 1)",
+  "cases": [
+    {
+      "name": "unconstrained",
+      "args": [
+        {"input": "vcg_frank_1k"},
+        {"input": "vcg_frank_1k_rpeaks", "as_index": true},
+        100,
+        10
+      ],
+      "outputs": [
+        {"name": "aligned"}, {"name": "tau", "compare": "exact"}, {"name": "alpha"}, {"name": "Q"},
+        {"name": "residual"}, {"name": "theta"}, {"name": "euler"}
+      ]
+    },
+    {
+      "name": "proper_rotation",
+      "args": [
+        {"input": "vcg_frank_1k"},
+        {"input": "vcg_frank_1k_rpeaks", "as_index": true},
+        100,
+        10,
+        {"value": []},
+        true
+      ],
+      "outputs": [
+        {"name": "aligned"}, {"name": "tau", "compare": "exact"}, {"name": "alpha"}, {"name": "Q"},
+        {"name": "residual"}, {"name": "theta"}, {"name": "euler"}
+      ]
+    },
+    {
+      "name": "edge_window",
+      "args": [
+        {"input": "vcg_frank_1k", "slice": [1, 3000]},
+        {"value": [30, 1266, 2293], "as_index": true},
+        80,
+        5
+      ],
+      "outputs": [
+        {"name": "aligned"}, {"name": "tau", "compare": "exact"}, {"name": "alpha"}, {"name": "Q"},
+        {"name": "residual"}, {"name": "theta"}, {"name": "euler"}
+      ]
+    }
+  ]
+}

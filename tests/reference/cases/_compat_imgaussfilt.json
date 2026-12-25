@@ -1,0 +1,56 @@
+{
+  "function": "_compat_imgaussfilt",
+  "domain": "_compat",
+  "matlab": "imgaussfilt",
+  "python": "oset._compat.imgaussfilt",
+  "cases": [
+    {
+      "name": "sigma_0.7",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        0.7
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "sigma_1.5",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        1.5
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "sigma_3",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        3
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    }
+  ]
+}

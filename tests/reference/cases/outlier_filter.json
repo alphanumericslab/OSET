@@ -1,0 +1,42 @@
+{
+  "function": "outlier_filter",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "median",
+      "args": [
+        {
+          "input": "spiky_3x400"
+        },
+        "MEDIAN",
+        5,
+        95
+      ],
+      "outputs": [
+        {
+          "name": "x_filtered",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "mean",
+      "args": [
+        {
+          "input": "spiky_3x400"
+        },
+        "MEAN",
+        3,
+        90
+      ],
+      "outputs": [
+        {
+          "name": "x_filtered",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,429 @@
+% The benchmarks of the ECG delineators and R-peak detectors (benchmarks/, results in
+% benchmarks/<application>/<benchmark>/results/LATEST/). Every number is copied from the stored
+% reports and leaderboards of the validation run 20261224T162447Z_93b9d5c (OSET commit 93b9d5c,
+% 2026-12-24, protocol version 2, test_set = validation_disclosed); rerunning the suite replaces them.
+\chapter{Benchmarks}
+\label{chap:benchmarks}
+
+The folder \file{benchmarks/} holds the benchmark suite of \oset{}: the \oset{} methods of an
+application scored on public annotated databases, with one report per benchmark. The suite is
+not part of the \code{oset} package and calls the public \code{oset} API only. Each application
+is a folder (\file{benchmarks/ecg-fiducial-points/}, \file{benchmarks/ecg-r-peak-detection/},
+\file{benchmarks/ecg-st-level/}, \file{benchmarks/ecg-12lead-measurements/}) with its chapter
+(\file{README.md}, a paper-style summary of its results), its leaderboard (\file{LEADERBOARD.md})
+and its benchmarks; each benchmark keeps, beside its code, a
+report (summary, data, counts, methods, protocol, results with confidence intervals, figures,
+limitations, references and how to reproduce), its scores, its figures and the metadata of its
+run, in \file{<application>/<benchmark>/results/LATEST/}. This chapter summarizes the stored
+results of the delineation and R-peak benchmarks of the validation run
+\code{20261224T162447Z\_93b9d5c} (\oset{} commit 93b9d5c, run on 24 December 2026), under protocol
+version 2 (below) with \code{test\_set = validation\_disclosed}: the validation lists are scored, and
+no test list is; the reports are the reference. The ST-level and measurement
+results are summarized in the chapters of their folders.
+
+The results pages are on the web site: \url{https://sameni.org/OSET/benchmarks/} (the Benchmarks tab), with the
+overview of the results (\url{https://sameni.org/OSET/benchmarks/OVERVIEW.html}: which method, for which
+reference, with the evidence), how to read them, the protocol and one page per application.
+
+% ==========================================================================================
+\section{Protocol}
+\label{sec:bench-protocol}
+
+The protocol of the suite (\file{benchmarks/config/protocol.json}, defined in
+\file{benchmarks/PROTOCOL.md}) follows a pre-publication review of the benchmarks, whose findings
+(no untouched test set, beats dropped silently, missed points not counted, comparisons not paired
+on records, no multiple-comparison control) were each turned into a rule of the suite, and the
+reviewers' changes of protocol version 2 (robust statistics, the bold rule, the data-use labels,
+a PTB-XL split by patient, cross-fitting):
+\begin{itemize}
+\item \textbf{References, in order:} the human annotations first (LUDB, QTDB, BUT PDB,
+  the MIT-BIH P-wave annotations, the MIT-BIH beat labels), the GE 12SL program (PTB-XL+)
+  second, never another algorithm. Each table names its reference, and rankings are never merged
+  across references.
+\item \textbf{One reference beat set per database}, built from the annotations alone. Every
+  method is matched to it one to one, within a stated tolerance, by an optimal assignment. A
+  missed beat or point is a counted miss, never an exclusion; sensitivity (Se) and positive
+  predictive value (PPV) are given for every point.
+\item \textbf{Named statistics}, computed from the unrounded errors (in ms): the headline robust
+  bias (the median of the per-record median errors) and robust SD (1.4826 times the median
+  absolute deviation of the per-record medians), beside the mean, SD and RMS pooled over the
+  pairs, the mean within-record SD, the median, the mean absolute error and the share of gross
+  errors. Each table header names its statistic; the RMS is never shown alone. The headline
+  sensitivity of a point is its Se within the CSE tolerance; the 150\,ms pairing tolerance only
+  defines the true and false detections.
+\item \textbf{Record bootstrap} (percentile intervals, 4000 resamples, seed 0) for every
+  statistic and paired comparison \cite{efron1993introduction}, the comparisons paired against
+  the reference row on the same resampled records, with Holm's correction within each table
+  \cite{holm1979simple} and the Benjamini-Hochberg procedure across the tables of a report
+  \cite{benjamini1995controlling}; Bland-Altman plots per method \cite{bland1986statistical}.
+  A value is bold only when its paired interval excludes zero on the better side, never on
+  tuning data.
+\item \textbf{Floors}: the sampling floor ($T_s/\sqrt{6}$ per point, $T_s/\sqrt{3}$ per
+  interval), the inter-observer floor (QTDB, second annotator against first) and the spread of
+  the LUDB marks across leads, on the same beats as the scores.
+\item \textbf{Splits and data use}: the record lists are stored in
+  \file{benchmarks/config/splits/}, with their history and the data use of their numbers; the
+  results on tuning lists are in appendices and never ranked; MIT-BIH DS1 (development) and DS2
+  (test) are reported apart, as in AAMI EC57 \cite{aami2012ec57}; the fusion trained on the
+  human annotations is scored on LUDB by 5-fold record-level cross-fitting.
+\item \textbf{Provenance}: the commit, the package versions, the platform, the protocol and the
+  sha256 of the shipped calibrations are stored with each run; a run on a tree with uncommitted changes is refused unless requested,
+  and then named as such.
+\end{itemize}
+
+\begin{note}[Validation numbers]
+With the default setting of the protocol (\code{test\_set = validation\_disclosed}), the scored
+record lists are the validation lists that were used while the methods were developed and
+tuned. Every LUDB, QTDB, P-wave and noise-stress-test number, and every MIT-BIH DS1 number, is
+therefore a \emph{validation} (or development) number on records seen during development,
+optimistic for the selected methods; each report says so and gives the history of use of its
+lists. The locked test lists are not scored until they are unlocked. The PTB-XL numbers of this
+chapter are scored on the validation list of the split by patient
+(\code{ptbxl\_split = by\_patient\_v2}: PTB-XL folds 1--8, 9 and 10, every patient of a list used
+before left out, the lists frozen by their sha256): fold 9, 1420 records not seen during
+development. The test list (fold 10, 1341 records of 1233 patients) was scored once, on
+2026-12-25, by a sealed run of the rows pre-registered in \code{benchmarks/PROTOCOL.md}, and is now
+spent; its numbers are given beside the validation numbers in the benchmark pages (the fiducial-point
+page, Section 8), and are not used anywhere else. The legacy test list, split by record and scored
+once by the feature-fusion benchmark, is spent as well.
+\end{note}
+
+% ==========================================================================================
+\section{Databases}
+\label{sec:bench-databases}
+
+The databases are public PhysioNet databases \cite{goldberger2000physiobank}
+(\cref{tab:bench-databases}). They are not part of the repository: they are read in place, from
+the folder named by the environment variable \code{OSET\_DATA\_ROOT} (default
+\file{datasets/test-data}); a benchmark whose databases are missing prints a message and writes
+nothing.
+
+\begin{table}[htbp]
+\centering
+\caption{The databases of the benchmarks}
+\label{tab:bench-databases}
+\begin{tabularx}{\linewidth}{@{}P{3.6cm}LP{3.2cm}@{}}
+\toprule
+\tabhead Database & \tabhead Reference annotations & \tabhead Benchmarks \\
+\midrule
+LUDB \cite{kalyakulina2020ludb} & Human annotations: P, QRS and T marks on each of 12 leads (200
+  records, 500\,Hz, 10\,s) & delineation (lead by lead, across leads); R peaks \\
+QTDB \cite{laguna1997database} & Human annotations (first annotator, \code{q1c}; second,
+  \code{q2c}) on selected beats of two-lead records (250\,Hz) & delineation; wavedet
+  literature check \\
+BUT PDB \cite{marsanova2019advanced}, MIT-BIH P-wave annotations & Cardiologists' P-wave
+  annotations & P-wave detection \\
+PTB-XL \cite{wagner2020ptbxl}, PTB-XL+ \cite{strodthoff2023ptbxlplus} & The intervals of the GE
+  12SL program (10\,s, 12 leads, 500\,Hz) & delineation (concordance with 12SL); timing \\
+MIT-BIH Arrhythmia \cite{moody2001impact} & Cardiologists' beat labels, AAMI EC57 classes & R
+  peaks \\
+MIT-BIH Noise Stress Test \cite{moody1984noise} & The beat labels of the clean records & R
+  peaks and delineation under noise \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==========================================================================================
+\section{The methods}
+\label{sec:bench-methods}
+
+The delineation benchmarks score \code{ecg\_delineate\_12lead} (\cref{sec:ecg-fiducial-points}) with
+each of its fiducial sources, the rest of the chain (filtering, R peaks, beat groups, average
+beat) being the same: the Bayesian fusion trained on 12SL
+(\code{fiducial\_source='bayes', bayes\_reference='12sl'}, the default of the function), the
+per-beat median (\code{'per\_beat\_median'}, the reference row of the paired comparisons of the
+suite, except on PTB-XL, where the reference rows are those pre-registered for the locked test: the
+12SL-trained fusion against 12SL and the fusion calibrated to Uni-G against Uni-G,
+\code{reference\_method\_by\_scenario} of \file{config/protocol.json}; the suite's tables and the
+patient-clustered intervals use the same row), the average beat (\code{'average'}), wavedet (\code{'wavedet'}) and LSIM
+(\code{'lsim'}); on LUDB, the Bayesian fusion trained on the human annotations is scored by 5-fold
+cross-fitting (\code{bayes\_reference='cardiologists'}, each record with the calibration of the
+other folds). The delineation benchmarks also score compared methods that are not \oset{}'s and
+are never references: the original wavedet of ecg-kit 1.0 \cite{demski2016ecgkit} (MATLAB), on
+the signal as recorded and after a median baseline removal, NeuroKit2 0.3.0
+\cite{makowski2021neurokit2} (\code{ecg\_delineate}, methods \code{dwt}, \code{cwt} and
+\code{peak}) and, on PTB-XL only, the points of ECGDeli \cite{pilia2021ecgdeli} precomputed by
+PTB-XL+ (read, never run); they are given the R peaks of the pipeline. The R-peak benchmarks score the R peaks of \code{ecg\_delineate\_12lead}, the
+multilead modes of \code{peak\_det\_likelihood} (ENV, the default; EIG; EIG-ENV with one to three
+components) after \code{ecg\_prefilter\_diagnostic} with a 0.5\,Hz high-pass cut-off, and
+\code{peak\_det\_modified\_pan\_tompkins} (\cref{sec:ecg-peaks}). The exact calls and keyword
+arguments of every method are in \file{benchmarks/config/methods.json}, and are repeated in each
+report.
+
+% ==========================================================================================
+\section{Delineation}
+\label{sec:bench-delineation}
+
+\Cref{tab:bench-delineation} gives the headline results of the delineation benchmarks: for each
+benchmark and measure, the reference row of the paired comparisons (the per-beat median; on
+PTB-XL, the pre-registered 12SL-trained Bayesian fusion), with its RMS pooled over the pairs, its robust bias and robust SD (ms) and its Se within the CSE tolerance
+(\%, for the points that have one), each with its 95\,\% record-bootstrap interval, and the methods
+that are bold against it, with the statistics on which they are (RMS, robust bias, Se). A method
+is bold only by the bold rule of the protocol; a method not named is not distinguishable from the
+reference row, or is worse. Every table of a report, with every method's values, is in its
+\file{report.md} and the leaderboard \file{benchmarks/ecg-fiducial-points/LEADERBOARD.md}.
+
+\begingroup
+\small
+\begin{xltabular}{\linewidth}{@{}P{2.4cm}P{1.6cm}LP{4.0cm}@{}}
+\caption{Delineation, protocol version 2: the reference row (the per-beat median; on PTB-XL, the
+12SL-trained Bayesian fusion; RMS pooled over the pairs, robust bias and robust SD in ms; Se within
+the CSE tolerance in \%; 95\,\% record-bootstrap intervals) and the methods bold against it (LUDB,
+QTDB: validation lists, records seen during development; PTB-XL: the validation list, fold 9,
+records not seen during development)}
+\label{tab:bench-delineation}\\
+\toprule
+\tabhead Benchmark & \tabhead Measure & \tabhead Reference row & \tabhead Bold against it \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead Benchmark & \tabhead Measure & \tabhead Reference row & \tabhead Bold against it \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+LUDB, lead by lead & QRS onset & RMS $12.8$ [$10.5$, $15.2$]; robust bias $+2.0$ [$+0.0$, $+2.0$], robust SD $3.0$; Se $55.5$ [$51.4$, $59.5$]\,\% & none \\
+ & QRS end & RMS $11.6$ [$10.5$, $13.0$]; robust bias $+0.0$ [$+0.0$, $+2.0$], robust SD $3.0$; Se $73.7$ [$70.5$, $76.7$]\,\% & none \\
+ & T end & RMS $22.0$ [$19.2$, $24.8$]; robust bias $+0.0$ [$-2.0$, $+2.0$], robust SD $4.4$; Se $83.8$ [$80.6$, $87.0$]\,\% & none \\
+ & QT interval & RMS $26.0$ [$23.1$, $28.9$]; robust bias $-2.0$ [$-4.0$, $+0.0$], robust SD $5.9$ & none \\
+\midrule
+LUDB, across leads & QRS onset & RMS $14.7$ [$13.5$, $15.8$]; robust bias $+10.0$ [$+8.0$, $+12.0$], robust SD $5.9$; Se $26.2$ [$21.0$, $31.9$]\,\% & wavedet reimplementation (RMS, bias, Se); ecg-kit wavedet (RMS, bias, Se); ecg-kit wavedet, baseline removed (RMS, bias, Se); NeuroKit2 cwt (bias, Se) \\
+ & QRS end & RMS $16.8$ [$15.2$, $18.4$]; robust bias $-11.5$ [$-14.0$, $-10.0$], robust SD $6.7$; Se $46.3$ [$40.0$, $52.5$]\,\% & 12SL-trained Bayesian fusion (RMS, Se); wavedet reimplementation (RMS, bias, Se); ecg-kit wavedet (RMS, bias, Se); ecg-kit wavedet, baseline removed (RMS, bias, Se); the fusion calibrated to Uni-G (RMS, Se) \\
+ & T end & RMS $31.0$ [$25.0$, $36.9$]; robust bias $-9.0$ [$-12.0$, $-8.0$], robust SD $8.2$; Se $79.9$ [$73.8$, $85.6$]\,\% & 12SL-trained Bayesian fusion (bias) \\
+ & QT interval & RMS $38.3$ [$32.8$, $43.9$]; robust bias $-20.0$ [$-22.0$, $-18.0$], robust SD $11.9$ & wavedet reimplementation (bias); ecg-kit wavedet (bias); ecg-kit wavedet, baseline removed (bias); NeuroKit2 dwt (bias) \\
+\midrule
+LUDB, across leads, cross-fitted (200 records) & QRS onset & RMS $15.0$ [$13.4$, $16.9$]; robust bias $+10.0$ [$+9.0$, $+10.0$], robust SD $5.9$; Se $29.3$ [$24.9$, $33.6$]\,\% & the fusion trained on the human annotations, cross-fitted (RMS, bias, Se); wavedet reimplementation (RMS, bias, Se); ecg-kit wavedet (RMS, bias, Se); ecg-kit wavedet, baseline removed (RMS, bias, Se); NeuroKit2 cwt (bias, Se) \\
+ & QRS end & RMS $16.5$ [$15.2$, $17.8$]; robust bias $-11.0$ [$-12.0$, $-10.0$], robust SD $7.4$; Se $49.4$ [$44.5$, $54.1$]\,\% & the fusion trained on the human annotations, cross-fitted (RMS, bias, Se); 12SL-trained Bayesian fusion (RMS, Se); wavedet reimplementation (RMS, bias, Se); LSIM (RMS); ecg-kit wavedet (RMS, bias, Se); ecg-kit wavedet, baseline removed (RMS, bias, Se) \\
+ & T end & RMS $29.4$ [$25.7$, $33.2$]; robust bias $-8.0$ [$-11.0$, $-7.0$], robust SD $10.4$; Se $79.9$ [$75.5$, $84.0$]\,\% & the fusion trained on the human annotations, cross-fitted (RMS, bias, Se); 12SL-trained Bayesian fusion (bias) \\
+ & QT interval & RMS $36.4$ [$32.9$, $40.2$]; robust bias $-20.0$ [$-22.0$, $-18.0$], robust SD $14.8$ & the fusion trained on the human annotations, cross-fitted (RMS, bias); wavedet reimplementation (bias); ecg-kit wavedet (bias); ecg-kit wavedet, baseline removed (bias); NeuroKit2 dwt (bias) \\
+\midrule
+QTDB (\code{q1c}), validation list & QRS onset & RMS $10.3$ [$9.1$, $11.5$]; robust bias $+4.0$ [$+0.0$, $+4.0$], robust SD $5.9$; Se $52.5$ [$48.1$, $56.7$]\,\% & none \\
+ & QRS end & RMS $14.7$ [$12.3$, $17.2$]; robust bias $+4.0$ [$+4.0$, $+8.0$], robust SD $5.9$; Se $56.8$ [$49.1$, $64.6$]\,\% & none \\
+ & T end & RMS $32.4$ [$23.0$, $41.1$]; robust bias $+0.0$ [$-4.0$, $+0.0$], robust SD $13.3$; Se $81.1$ [$73.1$, $88.4$]\,\% & none \\
+ & QT interval & RMS $34.0$ [$25.2$, $42.2$]; robust bias $-6.0$ [$-10.0$, $+0.0$], robust SD $14.8$ & none \\
+\midrule
+QTDB (\code{q1c}), all 3623 beats (tuning half included; never bold) & QRS onset & RMS $11.4$ [$10.1$, $12.9$]; robust bias $+0.0$ [$+0.0$, $+4.0$], robust SD $5.9$; Se $50.5$ [$46.6$, $54.4$]\,\% & none \\
+ & QRS end & RMS $23.3$ [$14.1$, $32.9$]; robust bias $+4.0$ [$+4.0$, $+8.0$], robust SD $5.9$; Se $57.1$ [$51.2$, $63.0$]\,\% & none \\
+ & T end & RMS $40.0$ [$32.4$, $47.0$]; robust bias $+0.0$ [$-4.0$, $+4.0$], robust SD $11.9$; Se $72.7$ [$65.7$, $79.8$]\,\% & none \\
+ & QT interval & RMS $40.2$ [$33.4$, $46.8$]; robust bias $+0.0$ [$-6.0$, $+2.0$], robust SD $14.8$ & none \\
+\midrule
+PTB-XL against 12SL (validation list, fold 9; reference row: the 12SL-trained Bayesian fusion) & PR interval & RMS $11.8$ [$9.8$, $14.0$]; robust bias $+0.0$ [$+0.0$, $+0.0$], robust SD $5.9$ & none \\
+ & P duration & RMS $16.3$ [$14.7$, $18.0$]; robust bias $-2.0$ [$-2.0$, $+0.0$], robust SD $8.9$ & none \\
+ & QRS duration & RMS $7.8$ [$6.9$, $8.7$]; robust bias $+0.0$ [$+0.0$, $+0.0$], robust SD $5.9$ & none \\
+ & QT interval & RMS $15.5$ [$13.6$, $17.4$]; robust bias $+0.0$ [$+0.0$, $+0.0$], robust SD $8.9$ & none \\
+\end{xltabular}
+\endgroup
+
+Lead by lead on LUDB and on the QTDB validation list, no method is bold: the template-based
+sources (per-beat median, Bayesian fusion, average beat) agree closely, with QT RMS errors of
+26.0, 26.0 and 25.4\,ms on LUDB and 34.0, 33.4 and 34.8\,ms on QTDB, the size of the QTDB
+inter-observer floor (QT SD 38.4\,ms, the second annotator against the first, 270 pairs).
+Across leads, the reference is an extreme over the leads (the earliest onset lies 12.6\,ms before
+the median lead mark on the scored beats), and the wavedet reimplementation is bold on the QRS
+onset, QRS end and QT interval (QT robust bias $-14.0$\,ms, bold; its QT RMS, 35.6\,ms, is not).
+The cross-fitted fusion trained on the human annotations removes most of the bias of that convention (QT robust bias $-2.0$
+[$-5.0$, $-1.0$]\,ms, RMS 29.7 [25.6, 33.9]\,ms); the selection of its fused methods was made on
+the LUDB tuning half before the cross-fitting. Against 12SL, the 12SL-trained Bayesian fusion is
+the pre-registered reference row and no method is bold against it; the per-beat median has a
+higher RMS on every interval (QT 17.3 [15.3, 19.3] against 15.5 [13.6, 17.4]\,ms, paired difference
+$+1.8$ [$+1.1$, $+2.6$]\,ms), as expected of a fusion trained against that reference on other
+patients; the refit on 15409 records of the training pool gives the same RMS within 0.1\,ms.
+Against Uni-G, on the same 1420 records, the fusion calibrated to Uni-G (the reference row there)
+has a QT RMS of 14.7 [12.9, 16.6]\,ms (12SL-trained fusion 14.6\,ms, per-beat median 16.6\,ms),
+and no method is bold against it.
+
+\paragraph{P waves.} Within $\pm$60\,ms, on BUT PDB (50 records, 5507 P waves), LSIM finds
+87.5\,\% of the annotated P waves (PPV 89.9\,\%) and the per-beat median 86.9\,\% (PPV
+91.5\,\%); on the MIT-BIH P-wave annotations (12 records, 22108 P waves), the per-beat median,
+the Bayesian fusion and LSIM find 92.0\,\% (PPV 94.8, 94.9 and 94.6\,\%). The P-peak RMS of the
+per-beat median is 19.9 [17.5, 22.5]\,ms on BUT PDB, where the average beat (19.4\,ms), the
+wavedet reimplementation (17.0\,ms) and the ecg-kit wavedet (17.0\,ms) are bold, and 13.2 [8.9, 17.2]\,ms on the MIT-BIH P-wave
+annotations, where no method is bold.
+
+\paragraph{Fused features.} The features of \code{ecg\_features\_12lead} fused by
+\code{fusion\_blue} (\cref{sec:ecg-features}) were compared with the features computed from the
+fused points, against the human annotations (LUDB and QTDB validation lists) and 12SL (the PTB-XL
+validation list), one value per record. The differences are small: the fused features are bold
+only on the RMS of the LUDB PR interval ($-0.47$ [$-0.92$, $-0.02$]\,ms) and of the QTDB P
+duration ($-1.60$ [$-2.73$, $-0.35$]\,ms) and on the robust SD of the PTB-XL QRS duration (5.10
+against 5.93\,ms). On QTDB, the QT RMS over records is 30.04\,ms (fused points) against
+32.33\,ms (fused features), a difference of $+2.29$ [$-1.34$, $+6.88$]\,ms.
+
+\paragraph{Noise.} On the MIT-BIH Noise Stress Test, the R peaks of each delineation are scored
+against the beat labels at each SNR (the headline); the other points are scored for
+self-consistency only (the noisy record against the clean one, in the same windows), a measure of
+stability, not of accuracy, in a secondary table that is never bold. At 6\,dB every \oset{}
+source gives the same R peaks (they share the chain up to the points): Se 98.5 [97.9, 99.0]\,\%,
+PPV 76.9 [74.2, 79.6]\,\% (144 windows, 1693 beats).
+
+\paragraph{Time.} On the first 30 records of the PTB-XL validation list (10\,s, 12 leads,
+500\,Hz), the median time per record (\cref{tab:bench-timing}) was measured on one machine (Apple
+M2 Max, 12 logical CPUs); times depend on
+the machine, the numerical libraries and the load, and are compared within one run only. The
+Bayesian fusion runs its component delineators, so its time is about their sum.
+
+\begin{table}[htbp]
+\centering
+\caption{Delineation: median time per PTB-XL record (s; 10\,s, 12 leads)}
+\label{tab:bench-timing}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\tabhead Method & \tabhead Time (s) \\
+\midrule
+Average beat & 0.13 \\
+wavedet reimplementation & 0.17 \\
+Per-beat median & 0.18 \\
+Bayesian fusion, 12SL-trained & 0.81 \\
+LSIM & 16.26 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------------------------------
+\subsection{wavedet against the published results}
+\label{sec:bench-wavedet}
+
+The wavedet scores of this chapter are those of \oset{}'s reimplementation of wavedet, inspired by the ecg-kit code and the authors' published
+papers and made for
+these comparisons; the reference design and implementation of wavedet are those of its authors
+and of ecg-kit (\cref{sec:ecg-wavedet}), and these scores are not a reference benchmark of
+wavedet.
+
+The benchmark \code{wavedet\_martinez} compares the wavedet reimplementation with the published results of
+wavedet on QTDB (Mart\'inez et al.\ 2004, Table III) \cite{martinez2004wavelet}, with the paper's
+convention: the error is automatic minus the human annotation (ms), m is the mean of the errors, s the
+average of the within-record standard deviations, and for each point the lead with the smaller
+error is used (``best of two leads''), on every annotated beat. The reimplementation is run beat by beat,
+single lead, with the R peaks given, on the signal as recorded (variant \code{faithful\_raw},
+\code{params=\{'faithful': True\}}). \Cref{tab:bench-wavedet} compares the two.
+
+\begin{table}[htbp]
+\centering
+\caption{wavedet on QTDB: the reimplementation (best of two leads, variant \code{faithful\_raw})
+and the published values (m $\pm$ s, ms)}
+\label{tab:bench-wavedet}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\tabhead Point & \tabhead Mart\'inez et al.\ 2004 & \tabhead Reimplementation & \tabhead Se (\%) \\
+\midrule
+P onset & $+2.0 \pm 14.8$ & $-6.3 \pm 20.4$ & 96.5 \\
+P peak & $+3.6 \pm 13.2$ & $-5.2 \pm 18.2$ & 96.5 \\
+P end & $+1.9 \pm 12.8$ & $-10.1 \pm 15.4$ & 96.5 \\
+QRS onset & $+4.6 \pm 7.7$ & $-0.4 \pm 8.6$ & 100.0 \\
+QRS end & $+0.8 \pm 8.7$ & $-1.4 \pm 9.2$ & 99.9 \\
+T peak & $+0.2 \pm 13.9$ & $-4.4 \pm 14.2$ & 99.2 \\
+T end & $-1.6 \pm 18.1$ & $-5.9 \pm 19.1$ & 99.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Within one $s_\mathrm{CSE}$ (half the 2\,$s_\mathrm{CSE}$ tolerance of
+\cite{cse1985recommendations}), the reimplementation agrees with the paper for the P end s, the
+QRS onset s, the QRS end m and s and the T end m and s, and does not for the P onset m and s, the
+P end m and the QRS onset m: the P points are earlier than published, by 8 to 12\,ms in the mean,
+and the QRS onset is unbiased where the paper reports $+4.6$\,ms. The report traces the P shift
+to a few records on which the reimplementation places the P wave 40 to 140\,ms early on most
+beats; its cause, and that of the QRS onset, are open. The R peaks are the database's
+annotations, not wavedet's own detector, which is not reimplemented, and the best-of-two-leads
+rule picks the lead with the reference, so it is optimistic. On the same input and R peaks, the
+reimplementation gives the same marks as the original ecg-kit 1.0 code on 99.94 to 100.00\,\% of
+the marks compared. A slow test of the Python suite
+checks this comparison; the checks that fail today are marked as expected failures.
+
+% ==========================================================================================
+\section{R-peak detection}
+\label{sec:bench-peaks}
+
+\Cref{tab:bench-peaks} gives the R-peak results (protocol version 2). A detected peak is matched
+one to one with a reference beat within the EC57 window of $\pm$150\,ms. The LUDB rows are the
+validation list (100 records, records seen during development), the tuning list being in an
+appendix of the report. A value is bold when its paired interval against the reference row (the
+R peaks of \code{ecg\_delineate\_12lead} on MIT-BIH and the noise stress test,
+\code{peak\_det\_likelihood} ENV on LUDB) excludes zero above.
+
+\begin{table}[htbp]
+\centering
+\caption{R-peak detection, protocol version 2: sensitivity and positive predictive value (\%)}
+\label{tab:bench-peaks}
+\begin{tabularx}{\linewidth}{@{}P{3.3cm}LP{3.0cm}@{}}
+\toprule
+\tabhead Database & \tabhead Detector & \tabhead Se / PPV (\%) \\
+\midrule
+MIT-BIH, DS1 (22 records, development; EC57 learning period and VF episodes not scored) & R peaks of
+  \code{ecg\_delineate\_12lead} (reference row) & 99.73 / 99.49 \\
+ & \code{peak\_det\_likelihood} ENV & 99.54 / 99.49 \\
+ & \code{peak\_det\_likelihood} EIG & 99.39 / 99.27 \\
+ & \code{peak\_det\_likelihood} EIG-ENV, $k = 1$ & 99.38 / 99.26 \\
+ & \code{peak\_det\_likelihood} EIG-ENV, $k = 2$ & 99.56 / 99.50 \\
+ & \code{peak\_det\_modified\_pan\_tompkins} & 95.65 / 98.80 \\
+ & \code{peak\_det\_modified\_pan\_tompkins}, without the refractory period (the behaviour before
+  2026) & 95.85 / 98.14 \\
+\midrule
+LUDB (12 leads, validation list, 100 records) & R peaks of \code{ecg\_delineate\_12lead} & 100.00 / 100.00 \\
+ & \code{peak\_det\_likelihood} ENV (reference row) & 100.00 / 100.00 \\
+ & \code{peak\_det\_likelihood} EIG & 99.78 / 100.00 \\
+ & \code{peak\_det\_likelihood} EIG-ENV, $k = 1$ & 99.78 / 100.00 \\
+ & \code{peak\_det\_likelihood} EIG-ENV, $k = 3$ & 100.00 / 100.00 \\
+ & \code{peak\_det\_modified\_pan\_tompkins} & 99.12 / 95.54 \\
+ & \code{peak\_det\_modified\_pan\_tompkins}, without the refractory period (the behaviour before
+  2026) & 99.12 / 92.49 \\
+\midrule
+MIT-BIH Noise Stress Test, 6\,dB, electrode motion & R peaks of \code{ecg\_delineate\_12lead}
+  (reference row) & 98.88 / 77.50 \\
+ & \code{peak\_det\_likelihood} ENV & 98.88 / \textbf{80.33} \\
+ & \code{peak\_det\_likelihood} EIG & 98.29 / 75.19 \\
+ & \code{peak\_det\_likelihood} EIG-ENV, $k = 1$ & 98.35 / 75.27 \\
+ & \code{peak\_det\_likelihood} EIG-ENV, $k = 2$ & 98.82 / \textbf{79.97} \\
+ & \code{peak\_det\_modified\_pan\_tompkins} & 86.83 / 65.36 \\
+ & \code{peak\_det\_modified\_pan\_tompkins}, without the refractory period (the behaviour before
+  2026) & 89.13 / 62.51 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The six R-peak detectors of NeuroKit2 0.3.0 (\code{ecg\_peaks}: its default, Hamilton 2002, Engzee
+modified 2012, Christov 2004, Elgendi 2010 and Kalidas 2017; compared methods, never references, run
+on one lead) reach Se 87.27 to 98.29\,\% and PPV 92.90 to 99.73\,\% on DS1, Se 78.28 to 99.23\,\%
+and PPV 85.27 to 100.00\,\% on LUDB, and Se 66.10 to 92.91\,\% and PPV 57.31 to 84.97\,\% at
+6\,dB; none is bold.
+
+On the four paced records of MIT-BIH (in neither DS1 nor DS2), the R peaks of
+\code{ecg\_delineate\_12lead} reach Se 98.80\,\% and PPV 99.64\,\%, with a robust bias of $+73.6$\,ms
+against the beat labels, where \code{peak\_det\_likelihood} ENV reaches 99.66 / 99.84\,\% with a
+robust bias of $-5.6$\,ms; the report does not analyse that offset.
+The MIT-BIH DS2 list is the locked test list and is not reported. The detectors were developed
+with the MIT-BIH results in view, so the DS1 numbers are development numbers. The pairing rule is
+an optimal one-to-one assignment, not the time-ordered rule of the \code{bxb} program of the WFDB
+software; both use the $\pm$150\,ms window.
+
+% ==========================================================================================
+\section{Caveats}
+\label{sec:bench-caveats}
+
+\begin{itemize}
+\item The scored lists are validation lists, used during development (see the note of
+  \cref{sec:bench-protocol}): the numbers are optimistic for the methods that were selected on
+  them; the only unseen-test numbers are those of the PTB-XL test list, published beside the
+  validation numbers in the benchmark pages. A value is bold only by the bold rule; the
+  best printed value of a table is not a ranking.
+\item 12SL is an algorithm: the PTB-XL benchmark measures concordance with it, not accuracy, and
+  is read after the benchmarks against human annotations, which can rank the methods differently.
+\item The per-beat points of a record are strongly correlated (they are derived from templates
+  of the record), so the uncertainty comes from resampling records, not beats; small beat
+  classes (QTDB beats other than normal) sit in few records, and their numbers are indicative.
+\item The R peaks of the wavedet literature check are given, and its best-of-two-leads rule is
+  an oracle.
+\item Times depend on the machine.
+\end{itemize}
+
+\paragraph{Reproducing the results.} From the root of the repository, with \code{oset}, \href{https://wfdb-x.org}{WFDB-x}
+and the wavedet package installed (\cref{sec:install-extras}) and the databases under
+\code{OSET\_DATA\_ROOT}:
+\begin{lstlisting}[style=shell]
+export OSET_DATA_ROOT=/path/to/physionet.org/files     # default: datasets/test-data
+python -m benchmarks.run_all --workers 11              # every report and leaderboard
+python -m benchmarks.ecg_fiducial_points.qtdb --methods per_beat_median,bayes
+python -m benchmarks.run_all --report-only             # the report text only, from stored results
+\end{lstlisting}
+The delineation benchmarks need the wavedet reimplementation (the default Bayesian fusion runs it), and
+stop with an error naming the extra without it.

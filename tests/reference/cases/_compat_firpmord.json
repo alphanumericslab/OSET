@@ -1,0 +1,102 @@
+{
+  "function": "_compat_firpmord",
+  "domain": "_compat",
+  "matlab": "firpmord",
+  "python": "oset._compat.firpmord",
+  "cases": [
+    {
+      "name": "lowpass",
+      "args": [
+        {
+          "value": [
+            0.02,
+            0.05
+          ]
+        },
+        {
+          "value": [
+            1,
+            0
+          ]
+        },
+        {
+          "value": [
+            0.001,
+            0.1
+          ]
+        },
+        1
+      ],
+      "outputs": [
+        {
+          "name": "n",
+          "compare": "exact"
+        },
+        {
+          "name": "fo",
+          "compare": "close",
+          "rtol": 1e-14
+        },
+        {
+          "name": "ao",
+          "compare": "close",
+          "rtol": 1e-14
+        },
+        {
+          "name": "w",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    },
+    {
+      "name": "bandpass",
+      "args": [
+        {
+          "value": [
+            100,
+            200,
+            400,
+            500
+          ]
+        },
+        {
+          "value": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "value": [
+            0.01,
+            0.02,
+            0.01
+          ]
+        },
+        2000
+      ],
+      "outputs": [
+        {
+          "name": "n",
+          "compare": "exact"
+        },
+        {
+          "name": "fo",
+          "compare": "close",
+          "rtol": 1e-14
+        },
+        {
+          "name": "ao",
+          "compare": "close",
+          "rtol": 1e-14
+        },
+        {
+          "name": "w",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "oset"
+version = "5.0.0"
+description = "The Open-Source Electrophysiological Toolbox (OSET): biosignal generation, modeling, processing and filtering"
+readme = "README.md"  # python/README.md
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Reza Sameni" }]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.23",
+    "scipy>=1.9",
+    "PyWavelets>=1.4",
+    "matplotlib>=3.5",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+
+[project.optional-dependencies]
+# WFDB-x (pure Python, needs only numpy): reads WFDB records
+# (ecg.features.load_and_preprocess_ecg); optional and installed separately (pip install "./python[wfdb-x]"),
+# imported lazily, only by the functions that read records (oset._optional.require_wfdbx)
+wfdb-x = ["wfdb-x>=1.2.3"]
+# third-party tools kept in third_party/ with their own terms (see third_party/README.md), each a separate package imported lazily by its
+# OSET entry point (oset._optional); install them from the repository root (the folder that contains python/
+# and third_party/):  pip install ./third_party/wavedet/python ./third_party/eeg-read-bdf/python
+# wavedet: the ecg-kit wavedet port, used by ecg.delineation.ecg_delineate_wavedet and by the default
+# 12-lead delineation (fiducial_source "bayes" fuses it) and features (pip install ./third_party/wavedet/python)
+wavedet = ["oset-wavedet>=1.0.0.dev0"]
+# bdf: the BioSemi BDF reader of G. Tcheslavski, used by io.eeg_read_bdf and
+# emg.emg_trials_from_bdf (pip install ./third_party/eeg-read-bdf/python)
+bdf = ["oset-eeg-read-bdf>=1.0.0.dev0"]
+# development: the tests, the notebooks and the linter, with every optional dependency (full test run; install
+# the third_party packages above first)
+dev = ["oset[wfdb-x,wavedet,bdf]", "pytest>=7", "nbmake>=1.4", "ruff>=0.4"]
+
+[project.urls]
+Homepage = "https://github.com/alphanumericslab/OSET"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oset"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/oset", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "parity: cross-language parity tests against MATLAB golden data",
+    "unit: language-specific unit tests",
+    "examples: paired MATLAB/Python examples reproduce the same results; example scripts and notebooks run",
+    "slow: long-running tests",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint.per-file-ignores]
+# generated from the examples (devtools/example_notebooks.py): the demo notebooks repeat the imports of
+# each example, and the file-level noqa comments of the examples are not copied to the cells
+"notebooks/**/*.ipynb" = ["F811", "C408"]

@@ -1,0 +1,129 @@
+{
+ "function": "ecg_beat_fitter_gmm",
+ "domain": "ecg",
+ "note": "five_kernels: from these initial kernels the fit of the stored mean beat degenerates (two kernels become constants: widths of about 1e4 rad and centres of about 1e6 rad, jacobian_sv_ratio near 0), so the parameters are not unique and only the model (within 1e-5) and the error are compared; the legacy rem phase distance gave an equally degenerate fit (a centre at 29 rad).",
+ "cases": [
+  {
+   "name": "five_kernels",
+   "args": [
+    {
+     "input": "ecg_beat_mean"
+    },
+    {
+     "input": "ecg_beat_phase"
+    },
+    [
+     0.1,
+     -0.2,
+     1.0,
+     -0.3,
+     0.3,
+     0.1,
+     0.05,
+     0.03,
+     0.03,
+     0.2,
+     -1.2,
+     -0.15,
+     0.0,
+     0.15,
+     1.5
+    ]
+   ],
+   "outputs": [
+    {
+     "name": "params",
+     "compare": "skip"
+    },
+    {
+     "name": "model",
+     "compare": "close",
+     "rtol": 0,
+     "atol": 1e-05
+    },
+    {
+     "name": "error_pct",
+     "compare": "close",
+     "rtol": 0,
+     "atol": 1e-06
+    },
+    {
+     "name": "info",
+     "compare": "skip"
+    }
+   ]
+  },
+  {
+   "name": "bounded",
+   "args": [
+    {
+     "input": "ecg_beat_mean"
+    },
+    {
+     "input": "ecg_beat_phase"
+    },
+    [
+     0.1,
+     1.0,
+     0.3,
+     0.1,
+     0.03,
+     0.2,
+     -1.2,
+     0.0,
+     1.5
+    ],
+    {
+     "struct": {
+      "lb": [
+       -5,
+       -5,
+       -5,
+       0.01,
+       0.01,
+       0.01,
+       -3.14,
+       -3.14,
+       -3.14
+      ],
+      "ub": [
+       5,
+       5,
+       5,
+       0.5,
+       0.5,
+       0.5,
+       3.14,
+       3.14,
+       3.14
+      ]
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "params",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-09
+    },
+    {
+     "name": "model",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-09
+    },
+    {
+     "name": "error_pct",
+     "compare": "close",
+     "rtol": 1e-05,
+     "atol": 1e-09
+    },
+    {
+     "name": "info",
+     "compare": "skip"
+    }
+   ]
+  }
+ ]
+}

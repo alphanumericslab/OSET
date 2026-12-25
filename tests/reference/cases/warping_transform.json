@@ -1,0 +1,167 @@
+{
+  "function": "warping_transform",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "len_order1",
+      "args": [
+        50,
+        57,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "M",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "len_order2",
+      "args": [
+        50,
+        57,
+        2
+      ],
+      "outputs": [
+        {
+          "name": "M",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "len_order3",
+      "args": [
+        50,
+        57,
+        3
+      ],
+      "outputs": [
+        {
+          "name": "M",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "len_order4",
+      "args": [
+        50,
+        57,
+        4
+      ],
+      "outputs": [
+        {
+          "name": "M",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "len_char1",
+      "args": [
+        50,
+        57,
+        "1"
+      ],
+      "outputs": [
+        {
+          "name": "M",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "len_char2",
+      "args": [
+        50,
+        57,
+        "2"
+      ],
+      "outputs": [
+        {
+          "name": "M",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "len_char3",
+      "args": [
+        50,
+        57,
+        "3"
+      ],
+      "outputs": [
+        {
+          "name": "M",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "knots",
+      "args": [
+        {
+          "index": [
+            1,
+            5,
+            10,
+            15
+          ]
+        },
+        {
+          "index": [
+            1,
+            7,
+            14,
+            20
+          ]
+        },
+        1
+      ],
+      "outputs": [
+        {
+          "name": "M",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "knots_order3",
+      "args": [
+        {
+          "index": [
+            5,
+            10,
+            15
+          ]
+        },
+        {
+          "index": [
+            7,
+            14,
+            20
+          ]
+        },
+        3
+      ],
+      "outputs": [
+        {
+          "name": "M",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    }
+  ]
+}

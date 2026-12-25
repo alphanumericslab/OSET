@@ -1,0 +1,429 @@
+{
+  "function": "optimal_smoothness_factor",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "mode0",
+      "args": [
+        {
+          "input": "osf_x"
+        },
+        {
+          "input": "osf_b"
+        },
+        {
+          "input": "osf_s"
+        },
+        0,
+        2.0,
+        0.5,
+        1.3,
+        1e-06,
+        100,
+        0.8,
+        20,
+        10
+      ],
+      "outputs": [
+        {
+          "name": "penalty_factor",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "cc",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "ee",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "L_curveC",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "L_curveE",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "mode1",
+      "args": [
+        {
+          "input": "osf_x"
+        },
+        {
+          "input": "osf_b"
+        },
+        {
+          "input": "osf_s"
+        },
+        1,
+        2.0,
+        0.5,
+        1.3,
+        1e-06,
+        100,
+        0.8,
+        20,
+        10
+      ],
+      "outputs": [
+        {
+          "name": "penalty_factor",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "cc",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "ee",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "L_curveC",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "L_curveE",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "mode2",
+      "args": [
+        {
+          "input": "osf_x"
+        },
+        {
+          "input": "osf_b"
+        },
+        {
+          "input": "osf_s"
+        },
+        2,
+        2.0,
+        0.5,
+        1.3,
+        1e-06,
+        100,
+        0.8,
+        20,
+        10
+      ],
+      "outputs": [
+        {
+          "name": "penalty_factor",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "cc",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "ee",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "L_curveC",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "L_curveE",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "mode3",
+      "args": [
+        {
+          "input": "osf_x"
+        },
+        {
+          "input": "osf_b"
+        },
+        {
+          "input": "osf_s"
+        },
+        3,
+        2.0,
+        0.5,
+        1.3,
+        1e-06,
+        100,
+        0.8,
+        20,
+        10
+      ],
+      "outputs": [
+        {
+          "name": "penalty_factor",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "cc",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "ee",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "L_curveC",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "L_curveE",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "mode4",
+      "args": [
+        {
+          "input": "osf_x"
+        },
+        {
+          "input": "osf_b"
+        },
+        {
+          "input": "osf_s"
+        },
+        4,
+        2.0,
+        0.5,
+        1.3,
+        1e-06,
+        100,
+        0.8,
+        20,
+        10
+      ],
+      "outputs": [
+        {
+          "name": "penalty_factor",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "mode5",
+      "args": [
+        {
+          "input": "osf_x"
+        },
+        {
+          "input": "osf_b"
+        },
+        {
+          "input": "osf_s"
+        },
+        5,
+        2.0,
+        0.5,
+        1.3,
+        1e-06,
+        100,
+        0.8,
+        20,
+        10
+      ],
+      "outputs": [
+        {
+          "name": "penalty_factor",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "mode5_legacy",
+      "args": [
+        {
+          "input": "osf_x"
+        },
+        {
+          "input": "osf_b"
+        },
+        {
+          "input": "osf_s"
+        },
+        5,
+        2.0,
+        0.5,
+        1.3,
+        1e-06,
+        100,
+        0.8,
+        20,
+        10,
+        true
+      ],
+      "outputs": [
+        {
+          "name": "penalty_factor",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "mode6",
+      "args": [
+        {
+          "input": "osf_x"
+        },
+        {
+          "input": "osf_b"
+        },
+        {
+          "input": "osf_s"
+        },
+        6,
+        2.0,
+        0.5,
+        1.3,
+        1e-06,
+        100,
+        0.8,
+        20,
+        10
+      ],
+      "outputs": [
+        {
+          "name": "penalty_factor",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "cc",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "ee",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "L_curveC",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "L_curveE",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "mode7",
+      "args": [
+        {
+          "input": "osf_x"
+        },
+        {
+          "input": "osf_b"
+        },
+        {
+          "input": "osf_s"
+        },
+        7,
+        2.0,
+        0.5,
+        1.3,
+        1e-06,
+        100,
+        0.8,
+        20,
+        10
+      ],
+      "outputs": [
+        {
+          "name": "penalty_factor",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "cc",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "ee",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "L_curveC",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "L_curveE",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "mode2_inf_prior",
+      "args": [
+        {
+          "input": "osf_x"
+        },
+        {
+          "input": "osf_b"
+        },
+        {
+          "input": "osf_s"
+        },
+        2,
+        2.0,
+        {
+          "special": "inf"
+        },
+        1,
+        1e-06,
+        100,
+        0.8,
+        20,
+        10
+      ],
+      "outputs": [
+        {
+          "name": "penalty_factor",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    }
+  ]
+}

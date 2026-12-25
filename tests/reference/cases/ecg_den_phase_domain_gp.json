@@ -1,0 +1,187 @@
+{
+  "function": "ecg_den_phase_domain_gp",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "defaults",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_peak_train"
+        },
+        {
+          "struct": {
+            "BEAT_AVG_METHOD": "MEAN"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data_posterior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "data_prior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "n_var",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "median_avglower_ma",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "peaks_maternal_250"
+        },
+        {
+          "struct": {
+            "BEAT_AVG_METHOD": "MEDIAN",
+            "NOISE_VAR_EST_METHOD": "AVGLOWER",
+            "SMOOTH_PHASE": "MA",
+            "wlen_time": 3,
+            "wlen_phase": 4,
+            "bins": 100
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data_posterior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "data_prior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "n_var",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "gaussian_percentile_shaping",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "row": 1
+        },
+        {
+          "input": "peaks_maternal_250"
+        },
+        {
+          "struct": {
+            "BEAT_AVG_METHOD": "MEAN",
+            "NOISE_VAR_EST_METHOD": "PERCENTILE",
+            "p": 10,
+            "SMOOTH_PHASE": "GAUSSIAN",
+            "gaussianstd": 1.5,
+            "Q_onset_lead": 10,
+            "T_offset_lag": 40
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data_posterior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "data_prior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "n_var",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "medlower_nvar",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_peak_train"
+        },
+        {
+          "struct": {
+            "BEAT_AVG_METHOD": "MEAN",
+            "NOISE_VAR_EST_METHOD": "MEDLOWER",
+            "avg_bins": 5,
+            "nvar_factor": 2
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data_posterior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "data_prior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "n_var",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "percentile_default_p",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_peak_train"
+        },
+        {
+          "struct": {
+            "BEAT_AVG_METHOD": "MEAN",
+            "NOISE_VAR_EST_METHOD": "PERCENTILE"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data_posterior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "data_prior_est",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "n_var",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

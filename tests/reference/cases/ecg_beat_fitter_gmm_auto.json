@@ -1,0 +1,185 @@
+{
+ "function": "ecg_beat_fitter_gmm_auto",
+ "domain": "ecg",
+ "cases": [
+  {
+   "name": "min_error",
+   "random": 11,
+   "args": [
+    {
+     "input": "ecg_beat_mean"
+    },
+    {
+     "input": "ecg_beat_phase"
+    },
+    "min error",
+    1,
+    10,
+    2
+   ],
+   "outputs": [
+    {
+     "name": "params",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-09
+    },
+    {
+     "name": "model",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-09
+    },
+    {
+     "name": "error_pct",
+     "compare": "close",
+     "rtol": 1e-05,
+     "atol": 1e-09
+    },
+    {
+     "name": "indexes",
+     "compare": "index"
+    },
+    {
+     "name": "method",
+     "compare": "exact"
+    }
+   ]
+  },
+  {
+   "name": "fixed_number",
+   "random": 12,
+   "args": [
+    {
+     "input": "ecg_beat_mean"
+    },
+    {
+     "input": "ecg_beat_phase"
+    },
+    "fixed number",
+    0.5,
+    8,
+    3
+   ],
+   "outputs": [
+    {
+     "name": "params",
+     "compare": "close",
+     "rtol": 1e-05,
+     "atol": 1e-09
+    },
+    {
+     "name": "model",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-09
+    },
+    {
+     "name": "error_pct",
+     "compare": "close",
+     "rtol": 1e-05,
+     "atol": 1e-09
+    },
+    {
+     "name": "indexes",
+     "compare": "index"
+    },
+    {
+     "name": "method",
+     "compare": "exact"
+    }
+   ]
+  },
+  {
+   "name": "min_error_energyth",
+   "random": 13,
+   "args": [
+    {
+     "input": "ecg_beat_mean"
+    },
+    {
+     "input": "ecg_beat_phase"
+    },
+    "min error",
+    1,
+    10,
+    2,
+    0.0003,
+    null,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "name": "params",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-09
+    },
+    {
+     "name": "model",
+     "compare": "close",
+     "rtol": 1e-06,
+     "atol": 1e-09
+    },
+    {
+     "name": "error_pct",
+     "compare": "close",
+     "rtol": 1e-05,
+     "atol": 1e-09
+    },
+    {
+     "name": "indexes",
+     "compare": "index"
+    },
+    {
+     "name": "method",
+     "compare": "exact"
+    }
+   ]
+  },
+  {
+   "name": "min_error_energyth_legacy",
+   "random": 13,
+   "args": [
+    {
+     "input": "ecg_beat_mean"
+    },
+    {
+     "input": "ecg_beat_phase"
+    },
+    "min error",
+    1,
+    10,
+    2,
+    0.0003,
+    null,
+    false,
+    true
+   ],
+   "outputs": [
+    {
+     "name": "params",
+     "compare": "skip"
+    },
+    {
+     "name": "model",
+     "compare": "skip"
+    },
+    {
+     "name": "error_pct",
+     "compare": "skip"
+    },
+    {
+     "name": "indexes",
+     "compare": "index"
+    },
+    {
+     "name": "method",
+     "compare": "exact"
+    }
+   ]
+  }
+ ],
+ "note": "min_error_energyth_legacy: the legacy rule stores sample 30 twice (two identical initial kernels); the fit from that rank-deficient start is ill-conditioned and MATLAB and Python reach different parameters, so only the initial kernel positions (indexes) and the method are compared; fixed_number: the parameters agree to 4e-6 (rtol 1e-5), the model to 1e-6"
+}

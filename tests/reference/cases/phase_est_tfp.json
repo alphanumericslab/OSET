@@ -1,0 +1,43 @@
+{
+ "function": "phase_est_tfp",
+ "domain": "eeg",
+ "cases": [
+  {
+   "name": "alpha_band",
+   "random": 22,
+   "args": [
+    {
+     "input": "eeg_bonn_z",
+     "row": 1
+    },
+    173.61,
+    10,
+    4,
+    [],
+    [],
+    [],
+    5
+   ],
+   "outputs": [
+    {
+     "name": "phase_avg",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    {
+     "name": "freq_avg",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-06
+    },
+    {
+     "name": "amp_avg",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    }
+   ]
+  }
+ ]
+}

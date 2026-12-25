@@ -1,0 +1,29 @@
+{
+  "function": "adaptive_filter_lms",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "line_canceller",
+      "args": [
+        {
+          "input": "ecg_mains_1k"
+        },
+        5,
+        10,
+        0.01
+      ],
+      "outputs": [
+        {
+          "name": "e",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "n",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    }
+  ]
+}

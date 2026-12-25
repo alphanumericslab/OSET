@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "oset-wavedet"
+version = "1.0.0.dev0"
+description = "The wavelet-based ECG delineator wavedet of ecg-kit, ported to Python; an optional extra of OSET (oset[wavedet])"
+readme = "README.md"
+license = { file = "LICENSE" }  # GPL-2.0, the licence of ecg-kit
+authors = [
+    { name = "Juan Pablo Martinez" }, { name = "Rute Almeida" }, { name = "Salvador Olmos" },
+    { name = "Ana Paula Rocha" }, { name = "Pablo Laguna" }, { name = "Mariano Llamedo Soria" },
+    { name = "Andres Demski" }, { name = "Reza Sameni" },
+]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.23", "scipy>=1.9"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: GNU General Public License v2 (GPLv2)",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+
+[project.urls]
+Homepage = "https://github.com/alphanumericslab/OSET"
+"ecg-kit" = "https://github.com/marianux/ecg-kit"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oset_wavedet"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/oset_wavedet", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.ruff]
+line-length = 120
+src = ["src"]
+
+[tool.ruff.lint.per-file-ignores]
+# the control flow of the MATLAB original is kept line by line (nested ifs, closures called inside the loop that
+# defines them, manual counters)
+"src/oset_wavedet/*.py" = ["B023", "SIM102", "SIM113", "PLC0206"]

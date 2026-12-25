@@ -1,0 +1,93 @@
+{
+  "function": "_compat_modwt",
+  "domain": "_compat",
+  "matlab": "modwt",
+  "python": "oset._compat.modwt",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "w",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "sym4_L5",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        5
+      ],
+      "outputs": [
+        {
+          "name": "w",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "db2_L4",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        "db2",
+        4
+      ],
+      "outputs": [
+        {
+          "name": "w",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "short",
+      "args": [
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "coif2",
+        2
+      ],
+      "outputs": [
+        {
+          "name": "w",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1211 @@
+% The ECG chapter of the OSET user's manual (first part: overview, R-peak detection,
+% delineation, beats and denoising). The sections on features, modeling, rhythm, morphology,
+% pacing and phase continue the chapter in chapters/ecg-analysis.tex. The signature listings
+% are the function lines of the MATLAB files and the Python signatures, as check_manual.py
+% prints them (--print-signature NAME).
+\chapter{Electrocardiogram (ECG)}
+\label{chap:ecg}
+
+The ECG toolbox is the largest domain of \oset{}: the MATLAB folder \file{matlab/tools/ecg}
+and the Python subpackage \code{oset.ecg} (\file{python/src/oset/ecg}). Both have the same
+tree of subfolders (\cref{tab:ecg-subpackages}); every function has the same name, argument
+order and outputs in the two languages, and every function of a subpackage is also available
+at the domain level in Python (\code{oset.ecg.peak\_det\_likelihood} is
+\code{oset.ecg.peak\_detection.peak\_det\_likelihood}). In MATLAB, \code{setup\_oset} puts
+every subfolder on the path and the functions are called by name.
+
+\begin{table}[htbp]
+\centering
+\caption{The subpackages of \code{oset.ecg} (and subfolders of \file{matlab/tools/ecg})}
+\label{tab:ecg-subpackages}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Subpackage & \tabhead Content \\
+\midrule
+\code{peak\_detection} & R-peak detection (\cref{sec:ecg-peaks}) \\
+\code{delineation} & ECG delineation and QT-interval estimation: the 12-lead chain, LSIM-Deli,
+  sum-of-Gaussians (GMM) models, the wavedet entry point (\cref{sec:ecg-fiducial-points}) \\
+\code{beats} & average beats, beat clustering and beat selection (\cref{sec:ecg-beats}) \\
+\code{denoising} & diagnostic pre-filter, smoothness priors, Kalman filters, Gaussian
+  processes and wavelets (\cref{sec:ecg-denoising}) \\
+\code{features} & intervals, amplitudes, areas, slopes, axes, HRV and heart rate
+  fragmentation, feature-extraction runners (\cref{sec:ecg-features}) \\
+\code{modeling} & sum-of-Gaussians beat fitting, synthetic ECG and VCG generation
+  (\cref{sec:ecg-modeling}) \\
+\code{rhythm} & heart rate, atrial activity, AV conduction, beat classes and runs of beats \\
+\code{morphology} & wave morphology of average beats (QRS waves, notches and slurs, delta and
+  J waves, ST and T shapes) \\
+\code{pacing} & pacemaker stimuli: detection, removal and classification \\
+\code{phase} & ECG phase calculation, phase shifting and phase-domain sampling
+  (\cref{sec:ecg-phase}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The MATLAB folder \file{matlab/tools/ecg/detections\_12lead} holds the helpers shared by the
+12-lead detectors of the rhythm, morphology and pacing subpackages (lead names, constants,
+per-lead tables); they are MATLAB-only files, and their Python counterparts are the private
+module \code{oset.ecg.\_detections\_12lead}. They are not meant to be called directly.
+
+\paragraph{Conventions of this chapter.} Multichannel ECGs are leads $\times$ samples, sample
+indexes are 1-based in MATLAB and 0-based in Python, and every sampling frequency is in Hz
+(\cref{chap:conventions}). The amplitude unit is stated in the help of each function: most
+detectors accept any unit, since their thresholds are relative, whereas the 12-lead chain
+(\code{ecg\_delineate\_12lead} and the functions it calls) expects microvolts (\textmu V).
+Several MATLAB functions take their options as name-value pairs, declared in an
+\code{arguments} block: their function line ends with \code{opts} (or \code{varargin}), and
+they are called as \code{f(x, fs, name=value)}; the same options are the keyword arguments of
+the Python function. The MATLAB signature listings of this chapter are the function lines of
+the code.
+
+% ==========================================================================================
+\section{R-peak detection}
+\label{sec:ecg-peaks}
+
+The subpackage \code{peak\_detection} (\file{matlab/tools/ecg/peak\_detection},
+\code{oset.ecg.peak\_detection}) detects the R peaks of single-lead and multilead ECGs. The
+detectors range from simple sliding-window extremum searches (\code{peak\_det\_simple},
+\code{peak\_det\_local\_search}) and the classical Pan-Tompkins detector \cite{pan1985realtime} and its modified
+form, through matched filters, to the probabilistic detector \code{peak\_det\_likelihood}, which
+refines its candidates by a weighted vote of several morphology and rhythm criteria and
+returns an R-peak likelihood. The multilead helpers \code{peak\_det\_refine\_multilead},
+\code{peak\_det\_reject\_low\_energy} and \code{peak\_det\_gap\_search} are the R-peak stage of
+the 12-lead chain (\cref{sec:ecg-12lead}).
+
+Most detectors return an impulse train (\code{peaks}, ones at the R peaks, of the length of the
+signal) and the sample indexes of the peaks. Their thresholds are relative (percentiles,
+fractions of a maximum or standard deviations), so the ECG may be in any amplitude unit; the
+baseline wander should be removed first (for example with \code{lp\_filter\_zero\_phase} or
+\code{ecg\_prefilter\_diagnostic}, \cref{sec:ecg-denoising}). The benchmark of the detectors on
+public databases is in \cref{chap:benchmarks}.
+
+\begin{xltabular}{\linewidth}{@{}P{0.38\linewidth}L@{}}
+\caption{The functions of \code{peak\_detection}}\label{tab:ecg-peak-functions}\\
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\code{peak\_det\_adaptive\_hr} & R-peak detection by a sliding-window extremum search with a heart-rate adaptive width \\
+\code{peak\_det\_amp\_threshold} & R-peak detection by sliding-window extremum search and amplitude thresholding \\
+\code{peak\_det\_gap\_search} & Search the long RR gaps of an R-peak series for missed beats \cite{pan1985realtime} \\
+\code{peak\_det\_intermed} & Intermediate peak detection between landmark peaks (for example T or P waves between R peaks) \\
+\code{peak\_det\_likelihood} & Probabilistic R-peak detector with multi-criteria peak refinement and an R-peak likelihood \\
+\code{peak\_det\_likelihood\_long\_recs} & Block-wise probabilistic R-peak detection for long ECG records \\
+\code{peak\_det\_local\_search} & R-peak detection by a local extremum search, with optional heart-rate refinement rounds \\
+\code{peak\_det\_matched\_filter} & R-peak detection by template matched filtering and local-maximum search \cite{turin1960introduction} \\
+\code{peak\_det\_matched\_filter\_pwr\_env} & R-peak detection on the power envelope of a matched filter output, with RR-interval outlier correction \\
+\code{peak\_det\_matched\_filter\_robust} & R-peak detection by template matched filtering and an iterated sliding-window maximum search \cite{turin1960introduction} \\
+\code{peak\_det\_matched\_filter\_segment} & Matched-filter R-peak detection with a template cut from the signal, and RR-interval outlier correction \\
+\code{peak\_det\_modified\_pan\_tompkins} & R-peak detection by a modified Pan-Tompkins energy envelope with a fixed threshold \cite{pan1985realtime} \\
+\code{peak\_det\_pan\_tompkins} & R-peak detector of Pan and Tompkins (1985) \cite{pan1985realtime,hamilton1986quantitative} \\
+\code{peak\_det\_refine\_multilead} & Moves R-peak candidates to the main peak of the QRS complex, one global fiducial per beat for all leads \cite{kligfield2007recommendations} \\
+\code{peak\_det\_reject\_low\_energy} & Remove the R-peak candidates whose multilead QRS-band energy is far below that of the other beats \cite{pan1985realtime} \\
+\code{peak\_det\_simple} & R-peak detection by a fixed-width sliding-window extremum search \\
+\code{peak\_det\_top\_local\_maxima} & Impulse train of the largest local maxima of the absolute value of a signal \\
+\code{peak\_det\_two\_stage\_matched\_filter} & Two-stage (wide and narrow template) matched-filter R-peak detector with rule-based correction of the R-peaks \\
+\end{xltabular}
+
+\apientry{peak\_det\_local\_search}{R peaks by a local extremum search}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[peaks, peak_indexes] = peak_det_local_search(x, ff, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+peak_det_local_search(x, ff, flag=None, num_rounds=None, hr_update_fraction=None, omit_close_peaks=None)
+\end{lstlisting}
+Every sample that is the maximum (or minimum) of \code{x} within a window of about one expected
+beat period, centred on it, is an R peak (\code{peak\_det\_simple}). With
+\code{num\_rounds} $> 1$, the expected rate is re-estimated from the detected peaks and the
+detection is repeated, which adapts a rough initial rate to the heart rate of the record. The
+MATLAB optional inputs are, in order, those of the Python function.
+\begin{params}
+\item[x] ECG, a vector (any orientation), baseline wander removed; any amplitude unit.
+\item[ff] Approximate heart rate normalized by the sampling frequency, \code{HR/fs} with
+  \code{HR} in Hz (beats per sample; for example \code{1.2/1000} for 72 beats per minute at
+  1000\,Hz).
+\item[flag] 1 for positive peaks, 0 for negative peaks, 2 for an automatic choice. Default: the
+  sign of the larger of \code{abs(max(x))} and \code{abs(min(x))}.
+\item[num\_rounds] Number of detection rounds, 1 to 3. Default 1. The rounds stop early, with
+  the last valid detection, when fewer than two peaks were detected or the refined rate is not
+  finite and positive.
+\item[hr\_update\_fraction] The rate of the next round is this fraction divided by the median
+  RR interval. Default 1.05.
+\item[omit\_close\_peaks] Remove the earlier of two peaks closer than half the expected beat
+  period. Default false.
+\end{params}
+\returns{\code{peaks}, the impulse train of the R peaks (length of \code{x}), and
+\code{peak\_indexes}, their sample indexes.}
+
+\apientry{peak\_det\_likelihood}{Probabilistic R-peak detector with an R-peak likelihood}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[peaks, peak_indexes, peak_indexes_consensus, qrs_likelihood] = peak_det_likelihood(data, fs, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+peak_det_likelihood(data, fs, params=None)
+\end{lstlisting}
+Detects R-peak candidates on the power envelope of a QRS-enhanced ECG (by default a
+maximal-overlap discrete wavelet transform that keeps a pass band of about 8 to 60\,Hz), then
+refines them by a weighted vote of morphology and rhythm criteria (the \code{OMIT\_*} flags of
+\code{params}), and computes an R-peak likelihood from the agreement of the voters. Multichannel
+input is detected on the multilead power envelope (\code{MULTILEAD\_MODE} \code{'ENV'}, the
+default), on the first principal component of the QRS-band leads (\code{'EIG'}), or on the
+envelope of the first \code{NUM\_EIG\_COMPONENTS} components (\code{'EIG-ENV'}).
+\begin{params}
+\item[data] ECG, channels $\times$ samples (a vector is one channel); any amplitude unit.
+  Records longer than 60\,s give a warning: use \code{peak\_det\_likelihood\_long\_recs}.
+\item[fs] Sampling frequency (Hz).
+\item[params] Parameters, a struct in MATLAB and a dict in Python with the same field names;
+  missing fields take their defaults. Among them: \code{filter\_type} (\code{'WAVELET'},
+  \code{'MDMN'}, \code{'MD3MN'}, \code{'BANDPASS\_FILTER'}, \code{'GAUSSIAN\_MATCHED\_FILTER'},
+  \code{'MULT\_MATCHED\_FILTER\_ENV'} or \code{'BYPASS'}), \code{power\_env\_wlen} (0.025\,s),
+  \code{min\_peak\_distance} (0.2\,s), \code{REFINE\_PEAKS} (true), \code{RETURN\_SIGNAL\_PEAKS}
+  (true: the envelope peaks are moved to the ECG peaks), \code{PEAK\_SIGN}, \code{MULTILEAD\_MODE},
+  \code{verbose} (true lists every default), \code{PLOT\_RESULTS}.
+\end{params}
+\returns{\code{peaks} (impulse train), \code{peak\_indexes} (the candidates before the vote),
+\code{peak\_indexes\_consensus} (the peaks kept by the vote: the recommended R peaks) and
+\code{qrs\_likelihood} (unitless, 0 to 1, of the length of the signal).}
+
+\apientry{peak\_det\_likelihood\_long\_recs}{Block-wise probabilistic R-peak detection}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[peaks, peak_indexes, peak_indexes_consensus, qrs_likelihood] = peak_det_likelihood_long_recs(data, fs, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+peak_det_likelihood_long_recs(data, fs, seg_len_time=None, pad_len_time=None, peak_detector_params=None)
+\end{lstlisting}
+Runs \code{peak\_det\_likelihood} segment by segment, each segment of \code{seg\_len\_time}
+seconds padded with \code{pad\_len\_time} seconds of the neighbouring samples, so that its
+thresholds follow the changes of amplitude and noise of a long record. The outputs are those of
+\code{peak\_det\_likelihood}, on the whole record.
+
+\apientry{peak\_det\_refine\_multilead}{One global R fiducial per beat for all leads}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[r_peaks, energy] = peak_det_refine_multilead(x, fs, peaks, opts)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+peak_det_refine_multilead(x, fs, peaks, search_ms=100.0, refractory_ms=200.0)
+\end{lstlisting}
+Moves R-peak candidates to the main peak of the QRS complex, within \code{search\_ms}
+milliseconds, with one global fiducial per beat for all the leads, and keeps the peaks at least
+\code{refractory\_ms} milliseconds apart.
+\references{\cite{kligfield2007recommendations}}
+
+\subsection{Example: three classical detectors}
+
+The example \file{matlab/examples/ecg/example\_peak\_detection.m} (Python twin
+\file{python/examples/ecg/example\_peak\_detection.py}) runs the local search, the modified
+Pan-Tompkins detector and a matched filter on the single-lead sample record \code{ecg\_0001}
+(1000\,Hz), then on a 15\,min Holter ECG (\code{ecg\_0005}, lead 2), where they disagree on six
+beats (an artefact spike, low-amplitude beats in noise, an artefact between two beats), and on
+large T waves (\code{ecg\_0004}); each disagreement is explained by how the detector works. The
+other single-lead detectors (\code{peak\_det\_simple}, \code{peak\_det\_amp\_threshold},
+\code{peak\_det\_adaptive\_hr}, \code{peak\_det\_pan\_tompkins},
+\code{peak\_det\_matched\_filter\_robust}, \code{peak\_det\_matched\_filter\_segment}) are shown,
+one property each, in \file{matlab/examples/ecg/example\_peak\_detectors.m}, and the matched
+filters with a power envelope in \file{example\_peak\_det\_matched\_filter\_pwr\_env.m} and
+\file{example\_peak\_det\_two\_stage\_matched\_filter.m} (same folder, with Python twins). The
+Python examples load the sample records with \code{load\_sample}, the helper of the examples in
+\file{python/examples/oset\_examples.py} (\cref{chap:datasets}). The first part, on
+\code{ecg\_0001}:
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('ecg_0001.mat');
+data = rec.data;
+fs = rec.fs;                                     % 1000 Hz
+f = 1;                                           % approximate heart rate (Hz)
+x = data - lp_filter_zero_phase(data, 0.7/fs);   % baseline wander removal (0.7 Hz)
+
+peaks1 = peak_det_local_search(x, f/fs);                       % local maxima
+peaks2 = peak_det_modified_pan_tompkins(x, fs);                % modified Pan-Tompkins
+[~, I] = max(abs(x));
+peaks3 = peak_det_matched_filter(x, fs, x(I-50:I+49), 0.2, 1.5);   % matched filter
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+import numpy as np
+from oset_examples import load_sample
+from oset.ecg import peak_det_local_search, peak_det_matched_filter, peak_det_modified_pan_tompkins
+from oset.generic.filters import lp_filter_zero_phase
+
+rec = load_sample("ecg_0001")
+data = rec["data"][0]
+fs = rec["fs"]                                   # 1000 Hz
+f = 1                                            # approximate heart rate (Hz)
+x = data - lp_filter_zero_phase(data, 0.7 / fs)  # baseline wander removal (0.7 Hz)
+
+peaks1 = peak_det_local_search(x, f / fs)[0]                  # local maxima
+peaks2 = peak_det_modified_pan_tompkins(x, fs)[0]             # modified Pan-Tompkins
+I = int(np.argmax(np.abs(x)))
+peaks3 = peak_det_matched_filter(x, fs, x[I - 50:I + 50], 0.2, 1.5)[0]   # matched filter
+\end{lstlisting}
+The matched filter uses the 100 samples (100\,ms) around the largest sample as its template, a
+threshold of 0.2 of the maximum of its output and a maximum heart rate of 1.5\,Hz.
+
+\subsection{Example: the probabilistic detector}
+
+The tutorial \file{matlab/examples/ecg/example\_peak\_det\_likelihood.m} (Python twin
+\file{python/examples/ecg/example\_peak\_det\_likelihood.py}, with identical printed results) shows
+the method step by step: the candidates and the vote on the 12 leads of \code{ecg\_0006} (PTB-XL),
+the long-record detection on the 15\,min Holter ECG \code{ecg\_0005} scored against its 30
+annotated beats within 150\,ms (Se and PPV of 100\,\% on both leads), the sensitivity and positive
+predictive value under baseline wander, muscle artefact, electrode motion and mains noise from
+12 to $-6$\,dB, and the effect of the main parameters. A minimal version: the R peaks of each lead
+of \code{ecg\_0005} (250\,Hz, 15\,min, from the QT Database), in segments of 10\,s with 1\,s of
+padding, and the heart rate in beats per minute.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('ecg_0005.mat');
+data = rec.data;
+fs = rec.fs;                                     % 250 Hz
+params.RETURN_SIGNAL_PEAKS = true;               % R peaks on the ECG, not on its envelope
+params.PLOT_RESULTS = false;
+params.verbose = false;
+for ch = 1 : size(data, 1)
+    [peaks, idx, idx_consensus, qrs_likelihood] = ...
+        peak_det_likelihood_long_recs(data(ch, :), fs, 10.0, 1.0, params);
+    hr = fs * 60.0 ./ diff(idx_consensus);       % heart rate (beats per minute)
+    fprintf('channel %d: %d beats, median HR %.1f bpm\n', ch, numel(idx_consensus), median(hr));
+end
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+import numpy as np
+from oset_examples import load_sample
+from oset.ecg.peak_detection import peak_det_likelihood_long_recs
+
+rec = load_sample("ecg_0005")
+data, fs = rec["data"], rec["fs"]                # 250 Hz
+params = {"RETURN_SIGNAL_PEAKS": True, "PLOT_RESULTS": False, "verbose": False}
+for ch in range(data.shape[0]):
+    peaks, idx, idx_consensus, qrs_likelihood = peak_det_likelihood_long_recs(
+        data[ch], fs, 10.0, 1.0, params)
+    hr = fs * 60.0 / np.diff(idx_consensus)      # heart rate (beats per minute)
+    print(f"channel {ch + 1}: {len(idx_consensus)} beats, median HR {np.median(hr):.1f} bpm")
+\end{lstlisting}
+The shipped example also plots the candidates (\code{idx}), the peaks kept by the vote
+(\code{idx\_consensus}) and the QRS likelihood with its 0.5 consensus threshold.
+
+\subsection{Example: multilead R peaks of a 12-lead ECG}
+\label{sec:ecg-multilead-rpeaks-example}
+
+The R-peak stage of the 12-lead chain, from the notebook
+\file{python/notebooks/ecg/tutorial\_ecg\_beats\_multilead.ipynb}: the 12 leads of the sample record
+\code{ecg\_0006} (10\,s at 500\,Hz, from PTB-XL \cite{wagner2020ptbxl}; stored as ADC samples at 1000 per mV with a
+zero of 0, so that the samples are in \textmu V) are pre-filtered, detected on all leads, and
+the consensus peaks are moved to one global R fiducial per beat.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('ecg_0006.mat');
+raw = double(rec.data);                          % 12 x 5000, uV
+fs = rec.fs;                                     % 500 Hz
+x = ecg_prefilter_diagnostic(raw, fs);           % 0.5 Hz zero-phase high-pass, mains notch
+[~, ~, r0] = peak_det_likelihood(x, fs);
+r = peak_det_refine_multilead(x, fs, r0);        % 1-based R peaks, one per beat
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+import numpy as np
+from oset_examples import load_sample
+from oset.ecg.denoising import ecg_prefilter_diagnostic
+from oset.ecg.peak_detection import peak_det_likelihood, peak_det_refine_multilead
+
+rec = load_sample("ecg_0006")
+raw, fs = rec["data"], rec["fs"]                 # 12 x 5000, uV; 500 Hz
+x, _ = ecg_prefilter_diagnostic(raw, fs)         # 0.5 Hz zero-phase high-pass, mains notch
+r0 = np.asarray(peak_det_likelihood(x, fs)[2], dtype=int)
+r, _ = peak_det_refine_multilead(x, fs, r0)      # 0-based R peaks, one per beat
+\end{lstlisting}
+
+% ==========================================================================================
+\section{Delineation}
+\label{sec:ecg-fiducial-points}
+
+Delineation finds the fiducial points of the beats: the onsets, peaks and ends of the P wave,
+the QRS complex and the T wave. The subpackage \code{delineation}
+(\file{matlab/tools/ecg/delineation}, \code{oset.ecg.delineation}) has four families of
+methods:
+\begin{itemize}
+\item \textbf{LSIM-Deli} (\code{ecg\_delineate\_lsim}, \code{ecg\_delineate\_lsim\_long}):
+  single-lead delineators based on latent structure influence models (coupled hidden Markov
+  chains), by S. Karimi and R. Sameni \cite{karimi2024lsimdeli,karimi2023tractable}; their guide is \file{docs/lsim-deli/README.md}.
+\item \textbf{GMM-Deli}, the sum-of-Gaussians models (\code{qt\_estimator\_sum\_of\_gaussians},
+  \code{qt\_analysis\_gaussian\_fit}, \code{qt\_params\_gaus\_fit}, \code{qt\_params\_gaus\_fit\_cl},
+  \code{qt\_int\_gaus\_fit} and the segments of interest
+  \code{ecg\_waves\_soi\_*}): the Q and T waves of every beat are fitted by Gaussian kernels,
+  by maximum likelihood (ML) or Bayesian (BYS) estimation, and the QT interval follows from the
+  kernels; their guide is \file{docs/gmm-deli/README.md}.
+\item \textbf{The multilead delineators of average beats} (\code{ecg\_delineate\_avg\_beat},
+  \code{ecg\_delineate\_per\_beat\_median}, \code{ecg\_beat\_points\_template} and their
+  building blocks \code{half\_gaussian\_bounds}, \code{tangent\_baseline\_bound},
+  \code{envelope\_poly\_peak}, \code{segment\_line} and \code{model\_curve}; the ST level of
+  their average beats is read by \code{st\_level\_model}, among the ECG features), chained with the R-peak detection, the beat clustering and the
+  Bayesian fusion \code{ecg\_delineate\_fusion\_bayes} by the 12-lead pipeline
+  \code{ecg\_delineate\_12lead} (\cref{sec:ecg-12lead}).
+\item \textbf{wavedet}, the wavelet delineator of Mart\'inez et al.\ (2004) \cite{martinez2004wavelet}, ported from ecg-kit.
+  It is a third-party tool under the GPL-2.0, kept apart from \oset{} and installed as an option;
+  \code{ecg\_delineate\_wavedet} is the \oset{} function that calls it (\cref{sec:ecg-wavedet}).
+\end{itemize}
+All the delineators give their points in \oset{}'s fiducial format, the fields (MATLAB) or keys
+(Python) \code{Pon}, \code{P}, \code{Poff}, \code{QRSon}, \code{R}, \code{QRSoff}, \code{Ton},
+\code{T} and \code{Toff}, as sample indexes (1-based in MATLAB, 0-based in Python), NaN where a
+point is missing. The benchmarks of the delineators against cardiologists' annotations and the
+GE 12SL program are in \cref{chap:benchmarks}.
+
+\begin{xltabular}{\linewidth}{@{}P{0.38\linewidth}L@{}}
+\caption{The functions of \code{delineation}}\label{tab:ecg-fiducial-points-functions}\\
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\code{compute\_qt\_rr\_prior} & Per-cluster QT and RR prior from clean, slow, high-quality beats \\
+\code{ecg\_beat\_points\_template} & Fiducial points of every beat of a record by template matching to a delineated template beat (multilead) \cite{laguna1994automatic} \\
+\code{ecg\_delineate\_12lead} & Fiducial points of a 12-lead (multilead) ECG: filtering, R peaks, beat grouping, the average beat, its delineation, the per-beat median and the Bayesian fusion of several delineators \cite{kligfield2007recommendations,surawicz2009aha,martinez2004wavelet,karimi2024lsimdeli,wagner2020ptbxl,strodthoff2023ptbxlplus} \\
+\code{ecg\_delineate\_avg\_beat} & Fiducial points of multilead average (median) beats: global points by multilead methods and the points of every lead, delineated on the average beats themselves \cite{zhang2006algorithm,laguna1994automatic,martinez2004wavelet,rautaharju2009aha,ge2019marquette,fattahi2022cramer,li2026fusion,welchallyn2016means,philips2016dxl,kalyakulina2020ludb} \\
+\code{ecg\_delineate\_fusion\_bayes} & Bayesian (bias-corrected, inverse-covariance weighted) fusion of the global fiducial points of several delineators \cite{aitken1936least,rautaharju2009aha} \\
+\code{ecg\_delineate\_fusion\_bayes\_fit} & Calibration of one fiducial point of the Bayesian fusion of delineators (ecg\_delineate\_fusion\_bayes) from the training errors of its methods \cite{aitken1936least} \\
+\code{ecg\_delineate\_lsim} & ECG fiducial points detector based on latent structure influence models (LSIM) \cite{karimi2023tractable} \\
+\code{ecg\_delineate\_lsim\_long} & ECG fiducial points detector based on latent structure influence models (LSIM), for long recordings (Holter, exercise and stress tests) \cite{karimi2023tractable} \\
+\code{ecg\_delineate\_per\_beat\_median} & Fiducial points of an average beat replaced, wave by wave, by the medians of the points of its beats delineated one by one \cite{li2026fusion} \\
+\code{ecg\_delineate\_wavedet} & Wavelet-based ECG delineator (wavedet) with given R peaks: P-wave, QRS and T-wave onsets, peaks and ends per lead, and the multilead marks of the single-lead rules (SLR) \cite{martinez2004wavelet,demski2016ecgkit,almeida2009multilead,laguna1994automatic} \\
+\code{ecg\_wave\_components\_nsca} & One component per ECG wave (P, QRS, T) by nonstationary component analysis \cite{sameni2010deflation} \\
+\code{ecg\_waves\_soi\_crr} & Approximate onsets, peaks and offsets of the P, Q, R, S and T waves of every beat from the RR intervals, with the Q wave bounded by its zero crossings (segments of interest for the Gaussian wave fits) \cite{fattahi2022cramer} \\
+\code{ecg\_waves\_soi\_k} & Approximate P, Q, R, S and T wave onsets, peaks and offsets of every beat from ECG knots (segments of interest for the Gaussian wave fits) \cite{fattahi2022cramer} \\
+\code{ecg\_waves\_soi\_rr} & Approximate onsets, peaks and offsets of the P, Q, R, S and T waves of every beat from the RR intervals (segments of interest for the Gaussian wave fits) \cite{fattahi2022cramer} \\
+\code{ecg\_waves\_soi\_rrt} & Approximate onsets, peaks and offsets of the P, Q, R, S and T waves of every beat from the RR intervals and fixed durations (segments of interest for the Gaussian wave fits) \cite{fattahi2022cramer} \\
+\code{envelope\_poly\_peak} & Peak of a wave on its power envelope (a sign-free curve: the RMS over leads, or /x/ of one lead) from an even-order polynomial fitted by least squares on the expected wave segment \\
+\code{half\_gaussian\_bounds} & Onset and offset of an ECG wave from two half-Gaussians fitted by least squares, one on either side of the wave's peak \cite{fattahi2022cramer} \\
+\code{lsim\_fit\_detect} & Detects the on/off transition of every beat segment with a two-channel latent structure influence model (LSIM) \\
+\code{model\_curve} & A smooth model of one side of a wave on the sample axis 0..n-1, NaN outside the fitted part, for the \code{curve} input of tangent\_baseline\_bound \\
+\code{qt\_analysis\_gaussian\_fit} & QT interval of every beat and channel by Gaussian fits of the Q and T waves, by maximum likelihood (ML) and Bayesian (BYS) estimation \cite{fattahi2022cramer} \\
+\code{qt\_estimator\_sum\_of\_gaussians} & QT interval and Q/T wave boundaries of every beat from Gaussian models of the Q and T segments, by maximum likelihood (ML) and Bayesian (BYS) estimation \cite{fattahi2022cramer,gollob2011short,sagie1992improved} \\
+\code{qt\_int\_gaus\_fit} & QT interval of every beat by fitting Gaussian kernels to the Q and T waves, with fixed segments of interest (\code{'fixed'}: Q: [-80, -20] ms, T: [100, 500] ms relative to the R-peak), per-beat segments from the RR intervals (\code{'rr'}, ecg\_waves\_soi\_rr) or from the ECG knots (\code{'knots'}, ecg\_waves\_soi\_k) \cite{fattahi2022cramer} \\
+\code{qt\_params\_gaus\_fit} & Q- and T-wave parameters and QT interval of every beat by fitting sums of Gaussian kernels to the Q and T segments \cite{fattahi2022cramer} \\
+\code{qt\_params\_gaus\_fit\_cl} & Q/T-wave Gaussian parameters and QT interval of every beat, with level-corrected segments \cite{fattahi2022cramer} \\
+\code{require\_wavedet} & Stop with a clear error when the wavedet port is not on the path (MATLAB only) \\
+\code{segment\_line} & The least-squares straight line through a segment of a curve, as (slope per sample, value at sample 0): the baseline beside a wave, for the tangent intersection of tangent\_baseline\_bound \\
+\code{tangent\_baseline\_bound} & The boundary of a wave on one side of its peak, as the intersection of the tangent at the steepest point of the wave's slope on that side with the baseline (the tangent method) \cite{rautaharju2009aha} \\
+\end{xltabular}
+
+\subsection{Single-lead delineation: LSIM-Deli and the Gaussian models}
+
+\apientry{ecg\_delineate\_lsim}{Fiducial points of a single-lead ECG by LSIM}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[positions, EXITFLAG] = ecg_delineate_lsim(data, fs, ecg_rpeaks_index, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_delineate_lsim(data, fs, ecg_rpeaks_index=None, flag_post_processing=None, flag_prune_P=None, win_qrs=None, win_T=None, win_P=None, max_clusters=None, twave_shape=None, time_prior_mode=None)
+\end{lstlisting}
+The R peaks are re-located on a band-passed copy of the ECG and the beats are grouped into
+morphology clusters by fuzzy c-means. For each wave, two features are computed in a search
+segment around every R peak (the absolute local difference and the moving standard
+deviation), a two-channel LSIM is fitted to them (\code{lsim\_fit\_detect}), and the onset and
+the end are where the decoded state switches between the active and the isoelectric state. The
+MATLAB optional inputs are, in order, those of the Python function.
+\code{ecg\_delineate\_lsim\_long} has the same syntax and outputs and rescales the T-wave search
+window of each beat from a per-cluster QT/RR prior (\code{compute\_qt\_rr\_prior}), for Holter
+recordings and exercise or stress tests.
+\begin{params}
+\item[data] Single-lead ECG (vector), powerline noise and baseline wander removed.
+\item[fs] Sampling frequency (Hz).
+\item[ecg\_rpeaks\_index] R-peak indexes; empty or omitted: detected with
+  \code{peak\_det\_likelihood\_long\_recs}.
+\item[flag\_post\_processing] 1: the RR-interval priors refine the points. Default 0.
+\item[flag\_prune\_P] 1: P waves with a low \code{P\_score} are removed (NaN). Default 0.
+\item[win\_qrs, win\_T, win\_P] Feature windows of the QRS, T-wave and P-wave detection (s).
+  Defaults 0.01, 0.02 and 0.01\,s.
+\item[max\_clusters] Largest number of morphology clusters. Default
+  \code{max(3, min(6, ceil(N/(10*fs))))} for $N$ samples.
+\item[twave\_shape] \code{'none'} (detected, the default), \code{'bi-phasic'}, \code{'min'} or
+  \code{'max'}.
+\item[time\_prior\_mode] \code{'disabled'} (default) or \code{'normalized'}.
+\end{params}
+\returns{\code{positions}, one value per R peak (NaN for removed beats) of each fiducial point,
+with \code{P\_score} (0 to 1), \code{beat\_quality\_score}, \code{beat\_snr} (dB) and
+\code{index\_clustering}, and \code{rpeak\_bp\_lower\_cutoff\_hz}, the high-pass cutoff (Hz) of
+the internal R-peak detection (NaN when the R peaks are given); \code{EXITFLAG}, with \code{status} (\code{'succeeded'} or
+\code{'failed'}) and \code{message}.}
+\references{\cite{karimi2023tractable}}
+
+\begin{note}
+The fuzzy c-means clustering of LSIM-Deli draws random numbers: in Python from \oset{}'s
+replay of MATLAB's random stream, so that from the same random state the two languages give
+the same points. In MATLAB, LSIM-Deli needs the Signal Processing and the Statistics and
+Machine Learning toolboxes; the Parallel Computing Toolbox is optional.
+\end{note}
+
+\begin{note}
+The open issues of LSIM-Deli (for example a failed decoding replaced by the end of its search
+window, the edge beats and the polarity of the P-wave score) are listed in \file{docs/TODO.md};
+they are kept unchanged in this release for reproducibility of the published results.
+\end{note}
+
+\apientry{qt\_estimator\_sum\_of\_gaussians}{QT intervals from Gaussian models of the Q and T waves}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+fiducials = qt_estimator_sum_of_gaussians(ecg, fs, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+qt_estimator_sum_of_gaussians(ecg, fs, params=None)
+\end{lstlisting}
+The main estimator of GMM-Deli: baseline removal (a median filter of \code{w1} = 0.75\,s and a
+moving average of \code{w2} = 0.9\,s), R-peak detection, ML and Bayesian fits of Gaussian
+kernels to the Q segment (by default $-80$ to $-20$\,ms from the R peak) and the T segment (100
+to 500\,ms), and removal of the outliers (QT intervals outside \code{shortest\_qt} = 0.2\,s and
+\code{widest\_qt} = 0.6\,s are NaN).
+\begin{params}
+\item[ecg] ECG, channels $\times$ samples; any amplitude unit.
+\item[fs] Sampling frequency (Hz).
+\item[params] Optional settings (struct or dict), among them \code{BayesianEstimation} (true),
+  \code{initial\_q} and \code{initial\_t} (s, relative to the R peak) and \code{beta}, the width
+  multiplier of the wave boundaries (3).
+\end{params}
+\returns{\code{fiducials}, per channel: \code{R\_peaks}, \code{QT\_ML} (s), the Q and T onsets
+and ends of the ML fits (s, relative to each R peak), and their \code{\_BYS} counterparts with
+Bayesian estimation.}
+\references{\cite{fattahi2022cramer,gollob2011short,sagie1992improved}}
+In MATLAB the fits use \code{lsqnonlin} (Optimization Toolbox), in Python SciPy's
+\code{least\_squares}; they agree on well-posed fits, and unbounded fits of beats that one
+kernel does not describe may converge to different solutions in the two languages
+(\file{docs/gmm-deli/README.md}).
+
+\subsubsection{Example: LSIM-Deli on a QT Database record}
+
+Shortened from \file{matlab/examples/ecg/example\_ecg\_delineation.m} (Python twin
+\file{python/examples/ecg/example\_ecg\_delineation.py}), which also removes the 50\,Hz mains
+interference and compares the points with the cardiologists' annotations stored in the record
+(\code{ann\_qrs\_on}, \code{ann\_t\_off}, \ldots). Here the first lead of the sample record
+\code{ecg\_0005} (250\,Hz) is band-limited, its R peaks are detected, and it is delineated.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('ecg_0005.mat');
+fs = rec.fs;                                         % 250 Hz
+ecg = rec.data(1, 1 : round(60*fs));                 % the first 60 s of lead 1
+ecg = ecg - lp_filter_zero_phase(ecg, 0.7/fs);       % baseline wander removal
+ecg = lp_filter_zero_phase(ecg, 30/fs);              % low-pass at 30 Hz
+params.REFINE_PEAKS = true;
+[~, ~, r] = peak_det_likelihood_long_recs(ecg, fs, 10.0, 1.0, params);
+[positions, EXITFLAG] = ecg_delineate_lsim(ecg, fs, r, 1, 0, [], [], [], [], 'none', 'disabled');
+disp(EXITFLAG.status)
+qt_ms = 1000 * (positions.Toff - positions.QRSon) / fs;   % QT interval of every beat (ms)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+from oset_examples import load_sample
+from oset.ecg.delineation import ecg_delineate_lsim
+from oset.ecg.peak_detection import peak_det_likelihood_long_recs
+from oset.generic.filters import lp_filter_zero_phase
+
+rec = load_sample("ecg_0005")
+fs = rec["fs"]                                       # 250 Hz
+ecg = rec["data"][0, :round(60 * fs)]                # the first 60 s of lead 1
+ecg = ecg - lp_filter_zero_phase(ecg, 0.7 / fs)      # baseline wander removal
+ecg = lp_filter_zero_phase(ecg, 30 / fs)             # low-pass at 30 Hz
+r = peak_det_likelihood_long_recs(ecg, fs, 10.0, 1.0, {"REFINE_PEAKS": True})[2]
+positions, EXITFLAG = ecg_delineate_lsim(ecg, fs, r, 1, 0, None, None, None, None, "none", "disabled")
+print(EXITFLAG["status"])
+qt_ms = 1000 * (positions["Toff"] - positions["QRSon"]) / fs   # QT interval of every beat (ms)
+\end{lstlisting}
+
+\subsection{The 12-lead pipeline}
+\label{sec:ecg-12lead}
+
+\code{ecg\_delineate\_12lead} delineates a 12-lead (or any multilead) resting ECG from the raw
+signal, in one call. It came to \oset{} from the ecg-diagnosis project (2026), and chains:
+\begin{enumerate}
+\item the removal of pacemaker spikes (\code{pace\_spike\_detect}, \code{pace\_spike\_remove});
+\item the diagnostic pre-filter \code{ecg\_prefilter\_diagnostic} (a zero-phase linear
+  high-pass at \code{hp\_cutoff\_hz} = 0.5\,Hz and a zero-phase mains notch when a 50 or 60\,Hz
+  line stands out), or another baseline filter (\code{baseline\_method});
+\item the R peaks: \code{peak\_det\_likelihood} on all leads (\code{peak\_det\_likelihood\_long\_recs}
+  beyond 60\,s), \code{peak\_det\_refine\_multilead}, \code{peak\_det\_reject\_low\_energy} and
+  \code{peak\_det\_gap\_search};
+\item the QRS-shape clusters of the beats (\code{beat\_clustering\_correlation}); the largest
+  is the dominant cluster (1 in MATLAB, 0 in Python);
+\item the average beat of the dominant beats (\code{avg\_beat\_multilead}, the median by
+  default), from \code{avg\_pre\_ms} = 500\,ms before to at most \code{avg\_post\_ms} = 700\,ms
+  after the R peak;
+\item the points of the average beat (\code{ecg\_delineate\_avg\_beat}), then, by
+  \code{fiducial\_source}:
+  \begin{itemize}
+  \item \code{'per\_beat\_median'}: every dominant beat is delineated on its own and each wave
+    is the median over the beats that have it (\code{ecg\_delineate\_per\_beat\_median});
+  \item \code{'average'}: the points of the average beat;
+  \item \code{'wavedet'}: the per-beat marks of wavedet, given the R peaks of the chain, merged
+    as the per-beat medians (\cref{sec:ecg-wavedet});
+  \item \code{'lsim'}: the per-beat marks of \code{ecg\_delineate\_lsim} (the global point of a
+    beat is the median over the leads), merged likewise;
+  \item \code{'bayes'} (the default): \code{'per\_beat\_median'}, then the global P onset and end,
+    QRS onset and end and T end replaced by the Bayesian fusion
+    (\code{ecg\_delineate\_fusion\_bayes}) of this delineator, wavedet and a third configuration
+    per wave, each corrected by its training bias and weighted by the minimum-variance (BLUE)
+    weights of its training error covariance; a method more than \code{bayes\_gate\_ms} = 40\,ms
+    from the median of the corrected estimates is left out;
+  \end{itemize}
+\item the P wave of the average beat counts only when the dominant beats' P waves are
+  time-locked to it (\code{wave\_synchrony\_index} $\ge$ \code{p\_sync\_min} = 0.5);
+\item the points of every beat, by template matching of every cluster's median beat
+  (\code{ecg\_beat\_points\_template});
+\item on paced beats, a QRS onset found up to \code{paced\_onset\_max\_ms} = 40\,ms before a
+  removed pace spike is moved to the spike.
+\end{enumerate}
+The fusion is calibrated to the ground truth chosen with \code{bayes\_reference}:
+\code{'12sl'} (the default: the global points of the GE 12SL program on 400 PTB-XL records \cite{wagner2020ptbxl,strodthoff2023ptbxlplus},
+for measurements read against device conventions) or \code{'cardiologists'} (the LUDB \cite{kalyakulina2020ludb}
+cardiologists' marks taken across the 12 leads). The calibrations ship with \oset{} (in
+\file{python/src/oset/data}); a calibration refitted on other annotations
+(\code{ecg\_delineate\_fusion\_bayes\_fit}) is passed with \code{bayes\_calibration}. When
+\code{fiducial\_source} is left at its default and another parameter differs from those the
+calibration was fitted with, the record is delineated by \code{'per\_beat\_median'} and the
+reason is kept in \code{info.fallback}; an explicit \code{'bayes'} with such parameters is an
+error. The calibrations were fitted at 500\,Hz on the 12 standard leads: at another sampling
+frequency the function warns. The fusion runs three delineators, so it costs about four times
+the per-beat median alone.
+
+\apientry{ecg\_delineate\_12lead}{Fiducial points of a 12-lead ECG}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+out = ecg_delineate_12lead(ecg, fs, lead_names, opts)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_delineate_12lead(ecg, fs, lead_names, *, fiducial_source=None, hp_cutoff_hz=0.5, baseline_method='highpass', baseline_lp_hz=0.5, baseline_median_ms=200, baseline_median2_ms=600, mains='auto', remove_pace_spikes=True, pace_spike_half_width_ms=10.0, paced_onset_at_spike=True, paced_onset_max_ms=40.0, paced_spike_extra_ms=100.0, rpeak_search_ms=100.0, rpeak_refractory_ms=200.0, rpeak_min_energy_frac=0.02, rpeak_gap_factor=1.6, cluster_corr=0.9, cluster_amp_ratio=2.0, cluster_width_tol_ms=None, cluster_tie_beats=1, avg_kind='median', avg_pre_ms=500.0, avg_post_ms=700.0, avg_post_rr_margin_ms=60.0, delineator_params=None, global_points='multilead', global_curve_leads='independent', t_end_global='per_beat', wavedet_params=None, wavedet_slr_leads=None, bayes_reference='12sl', bayes_calibration=None, bayes_gate_ms=40.0, wavedet='required', beat_min_corr=0.6, beat_lag_ms=None, beat_p_min_corr_other=0.8, p_sync_min=0.5)
+\end{lstlisting}
+In MATLAB the options are name-value pairs of the same names
+(\code{ecg\_delineate\_12lead(ecg, fs, leads, fiducial\_source='average')}).
+\begin{params}
+\item[ecg] The ECG, leads $\times$ samples, in \textmu V (samples $\times$ leads is accepted when
+  its column count is the number of lead names and its row count is not). A lead that is
+  entirely NaN or flat is left out; isolated NaN samples are interpolated.
+\item[fs] Sampling frequency (Hz).
+\item[lead\_names] One name per row of \code{ecg}: I, II, III, aVR, aVL, aVF, V1 to V6 (case and
+  punctuation are normalized). The 8 independent leads I, II, V1 to V6 make the global curves.
+\item[fiducial\_source] \code{'bayes'} (the default when empty or \code{None}),
+  \code{'per\_beat\_median'}, \code{'average'}, \code{'wavedet'} or \code{'lsim'}.
+\item[hp\_cutoff\_hz] Cut-off of the diagnostic high-pass (Hz). Default 0.5.
+\item[mains] \code{'auto'} (a notch when a 50 or 60\,Hz line stands out), a frequency (Hz), or
+  empty / \code{None} (no notch).
+\item[avg\_kind] \code{'median'} (default), \code{'mean'}, \code{'robust\_median'},
+  \code{'robust\_mean'} or \code{'best\_beat'}.
+\item[avg\_pre\_ms, avg\_post\_ms] Window of the average beat before and after the R peak (ms).
+  Defaults 500 and 700; the window after the R peak ends \code{avg\_post\_rr\_margin\_ms}
+  (60\,ms) before the next R peak at fast rates.
+\item[bayes\_reference] \code{'12sl'} (default) or \code{'cardiologists'}.
+\item[bayes\_calibration] A calibration (struct or dict, or the path of its JSON file); default
+  the shipped calibration of \code{bayes\_reference}.
+\item[bayes\_gate\_ms] Outlier gate of the fusion (ms). Default 40.
+\item[wavedet] \code{'required'} (default) or \code{'exclude'} (\cref{sec:ecg-wavedet}).
+\end{params}
+The other options set the filters (\code{baseline\_method}, \code{baseline\_lp\_hz},
+\code{baseline\_median\_ms}, \code{baseline\_median2\_ms}), the pace spikes
+(\code{remove\_pace\_spikes}, \code{pace\_spike\_half\_width\_ms}, \code{paced\_onset\_at\_spike},
+\code{paced\_onset\_max\_ms}, \code{paced\_spike\_extra\_ms}), the R peaks (\code{rpeak\_*}), the
+clusters (\code{cluster\_*}), the global points (\code{global\_points},
+\code{global\_curve\_leads}, \code{t\_end\_global}), the delineators
+(\code{delineator\_params}, \code{wavedet\_params}, \code{wavedet\_slr\_leads}) and the per-beat
+points (\code{beat\_min\_corr}, \code{beat\_lag\_ms}, \code{beat\_p\_min\_corr\_other},
+\code{p\_sync\_min}); their units and defaults are in the help of the function.
+\returns{\code{out}, a struct (MATLAB) or dict (Python): \code{leads}, \code{r\_peaks},
+\code{beat\_labels}, \code{dominant}, \code{beat\_lags}, \code{avg\_beat} (\textmu V) and
+\code{avg\_center}, the final global points \code{global\_points} (on the axis of the average
+beat), the points of the delineator before the fusion \code{own\_points}, the points of every
+lead \code{lead\_points} and of every beat \code{beat\_points} (record axis), the same points in
+the delineator's naming \code{named\_points}, the filtered leads \code{ecg\_filtered} (\textmu V),
+and \code{info} (the method run, the fallback, the fusion weights and the methods failed,
+gated out or excluded, the RR interval in ms, the pace spikes, the dropped leads and the full
+parameters).}
+\references{\cite{kligfield2007recommendations,surawicz2009aha,martinez2004wavelet,karimi2024lsimdeli,wagner2020ptbxl,strodthoff2023ptbxlplus}}
+\raises{MATLAB \code{ecg\_delineate\_12lead:input} and \code{ecg\_delineate\_12lead:param},
+Python \code{ValueError} (a \code{ParamError}) for invalid inputs and parameters;
+\code{OSET:missingDependency} (MATLAB) or \code{ModuleNotFoundError} (Python) when the default
+fusion needs wavedet and it is not installed.}
+
+\apientry{ecg\_delineate\_fusion\_bayes}{Bayesian fusion of the global points of several delineators}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[fused, weights] = ecg_delineate_fusion_bayes(estimates, opts)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_delineate_fusion_bayes(estimates, reference='12sl', calibration=None, gate_ms=40.0, gate_min_methods=3)
+\end{lstlisting}
+The fusion stage of the pipeline, on its own: each method's estimate of a point is corrected by
+its training bias and the corrected estimates are combined with the minimum-variance weights
+of their training error covariance (\code{fusion\_blue}, \cref{chap:generic}).
+\begin{params}
+\item[estimates] For each method (\code{ours}, \code{wavedet}, \code{third:<configuration>}, the
+  names of the calibration), its points in ms from the aligned R peak of the average beat
+  (\code{qrs\_onset}, \ldots); missing points empty or NaN.
+\item[reference] \code{'12sl'} (default) or \code{'cardiologists'}, or a reference of a custom
+  calibration.
+\item[calibration] A calibration (struct or dict) or the path of its JSON file; default the
+  shipped one.
+\item[gate\_ms] Outlier gate (ms); empty or \code{None}: no gate. Default 40.
+\item[gate\_min\_methods] Fewest methods for the gate to apply. Default 3.
+\end{params}
+\returns{\code{fused}, the fused value of every point (ms; NaN when no method gives it), and
+\code{weights}, the weight of each method for each point.}
+\references{\cite{aitken1936least,rautaharju2009aha}}
+
+\apientry{ecg\_beat\_points\_template}{The points of every beat by template matching}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[points, corr] = ecg_beat_points_template(x, fs, positions, template, center, template_points, opts)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_beat_points_template(x, fs, positions, template, center, template_points, lag_ms=None, margin_ms=20.0, min_corr=0.6)
+\end{lstlisting}
+Transfers the points of a delineated template beat (\code{template\_points}, on the axis of
+\code{template} with its R peak at \code{center}) to every beat at \code{positions}, wave by
+wave, by the lag of the best correlation within \code{lag\_ms} (ms; per wave); a wave whose
+correlation is below \code{min\_corr} is not transferred. Since the per-beat points of the
+pipeline are made this way, they are strongly correlated within a record.
+\references{\cite{laguna1994automatic}}
+
+\subsubsection{Example: a 12-lead ECG}
+
+From the notebook \file{python/notebooks/ecg/tutorial\_ecg\_delineation\_12lead.ipynb}: the sample
+record \code{ecg\_0006} (12 leads, 10\,s at 500\,Hz, in \textmu V) is delineated with the
+default fusion, and the PR, QRS and QT intervals are computed from the global points, in ms;
+then the fusion calibrated to the cardiologists, and the per-beat median without fusion.
+The default fusion runs wavedet, an optional package: without it, the calls with the default
+\code{fiducial\_source} need \code{wavedet='exclude'} (\cref{sec:ecg-wavedet}).
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('ecg_0006.mat');
+ecg = double(rec.data);                          % 12 x 5000, uV
+fs = rec.fs;                                     % 500 Hz
+leads = strsplit(rec.channel_names, ',');        % I, II, III, aVR, ..., V6
+out = ecg_delineate_12lead(ecg, fs, leads);      % default: the Bayesian fusion (12SL)
+g = out.global_points;
+ms = 1000 / fs;
+fprintf('PR %.0f ms, QRS %.0f ms, QT %.0f ms\n', (g.QRSon - g.Pon)*ms, ...
+    (g.QRSoff - g.QRSon)*ms, (g.Toff - g.QRSon)*ms);
+card = ecg_delineate_12lead(ecg, fs, leads, bayes_reference='cardiologists');
+pbm = ecg_delineate_12lead(ecg, fs, leads, fiducial_source='per_beat_median');
+qt_beats_ms = (out.beat_points.Toff - out.beat_points.QRSon) * ms;   % QT of every beat
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+from oset_examples import load_sample
+from oset.ecg.delineation import ecg_delineate_12lead
+
+rec = load_sample("ecg_0006")
+ecg, fs = rec["data"], rec["fs"]                 # 12 x 5000, uV; 500 Hz
+leads = rec["channel_names"]                     # I, II, III, aVR, ..., V6
+out = ecg_delineate_12lead(ecg, fs, leads)       # default: the Bayesian fusion (12SL)
+g = out["global_points"]
+ms = 1000.0 / fs
+print(f"PR {(g['QRSon'] - g['Pon']) * ms:.0f} ms, QRS {(g['QRSoff'] - g['QRSon']) * ms:.0f} ms, "
+      f"QT {(g['Toff'] - g['QRSon']) * ms:.0f} ms")
+print(out["info"]["fusion"]["weights"])          # the weight of each method, point by point
+card = ecg_delineate_12lead(ecg, fs, leads, bayes_reference="cardiologists")
+pbm = ecg_delineate_12lead(ecg, fs, leads, fiducial_source="per_beat_median")
+qt_beats_ms = (out["beat_points"]["Toff"] - out["beat_points"]["QRSon"]) * ms   # QT of every beat
+\end{lstlisting}
+
+\subsection{The wavedet option}
+\label{sec:ecg-wavedet}
+
+wavedet, the wavelet-based delineator of Mart\'inez, Almeida, Olmos, Rocha and Laguna (IEEE
+Trans Biomed Eng 2004;51(4):570--581) \cite{martinez2004wavelet}, is included as a reimplementation for \oset{} inspired by the ecg-kit code and the authors'
+published papers, made for \oset{}'s own comparisons (the 12-lead delineation fusion and the
+delineation benchmarks), with only the corrections those comparisons needed, each switchable
+(\code{params.faithful} = true restores ecg-kit's behaviour); it is not meant as an alternative to,
+or a replacement for, ecg-kit, whose repository (\url{https://github.com/marianux/ecg-kit}) holds
+the original code. The reference design and implementation of wavedet are those of its authors and
+of ecg-kit; this reimplementation is not a standard or reference implementation of wavedet, and
+the results obtained with it, including the benchmark scores of \cref{chap:benchmarks}, are
+those of this reimplementation, not of wavedet. Its licence, the GPL-2.0, is not \oset{}'s: the port is kept in
+\file{third\_party/wavedet} as a package of its own (MATLAB package \code{oset\_wavedet},
+Python package \code{oset-wavedet}, imported as \code{oset\_wavedet}), so that an installation
+of \oset{} without it holds no GPL-2.0 code (\cref{chap:third-party,sec:wavedet-licence}). It is
+installed as an option (\cref{sec:install-extras}):
+\begin{itemize}
+\item Python: from the root of a clone of the repository,
+  \cmd{pip install ./third\_party/wavedet/python} (the extra \code{oset[wavedet]} names the same
+  package);
+\item MATLAB: \code{setup\_oset} adds \file{third\_party/wavedet/matlab} to the path when the
+  folder is present.
+\end{itemize}
+
+The \oset{} function \code{ecg\_delineate\_wavedet} holds none of wavedet's code: it checks that
+the package is installed and calls it. Without it, \code{ecg\_delineate\_wavedet} stops with the
+error \code{OSET:missingDependency} (MATLAB) or a \code{ModuleNotFoundError} (Python), whose
+message says that wavedet is kept apart under the GPL-2.0 and gives the commands that install
+it.
+
+The default of \code{ecg\_delineate\_12lead} (\code{fiducial\_source='bayes'}) uses wavedet: the
+calibrations of the fusion include wavedet-based components (\code{wavedet} for the
+\code{'12sl'} reference; \code{wavedet} and \code{third:E\_wd\_Kron} for
+\code{'cardiologists'}). Its option \code{wavedet} decides what happens to them:
+\begin{itemize}
+\item \code{wavedet='required'} (the default): they run; without the package the fusion stops
+  with the missing-dependency error, whose message also suggests \code{wavedet="exclude"};
+\item \code{wavedet='exclude'}: they are not run, even when the package is installed, so that the
+  result is the same on every installation. The warning \code{OSET:wavedetExcluded} (MATLAB) or
+  \code{WavedetExcludedWarning} (Python) is issued, and the methods left out are listed in
+  \code{info.fusion.excluded}. The calibration is not refitted: each point is fused from the
+  methods left, with their own biases and the calibration's covariance restricted to them (the
+  weights are recomputed and sum to 1). With two methods left the outlier gate, which needs
+  three, does not apply, and with the \code{'cardiologists'} reference the QRS onset and end come
+  from \oset{}'s delineator alone. The results therefore differ from those of the full fusion,
+  to which the benchmark figures of the calibration refer.
+\end{itemize}
+Without the fusion (another \code{fiducial\_source}, or the fallback to
+\code{'per\_beat\_median'}) the option changes nothing, and \code{fiducial\_source='wavedet'} with
+\code{wavedet='exclude'} is an error. The fiducial sources \code{'per\_beat\_median'},
+\code{'average'} and \code{'lsim'} never need wavedet. In MATLAB, \code{require\_wavedet} is the
+check that raises the error; it is called by the functions that need wavedet.
+
+\begin{note}
+With \code{wavedet='exclude'} or a fiducial source other than \code{'bayes'} and
+\code{'wavedet'}, the 12-lead delineation runs without GPL-2.0 code.
+\end{note}
+
+\apientry{ecg\_delineate\_wavedet}{Wavelet-based delineation (wavedet) with given R peaks}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+out = ecg_delineate_wavedet(varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_delineate_wavedet(data, fs, ecg_rpeaks_index, params=None, leads=None)
+\end{lstlisting}
+In MATLAB the syntax is \code{out = ecg\_delineate\_wavedet(data, fs, ecg\_rpeaks\_index)}, with
+the optional \code{params} and the name-value option \code{leads}.
+\begin{params}
+\item[data] ECG in \textmu V, leads $\times$ samples, or one lead; baseline wander removed.
+\item[fs] Sampling frequency (Hz).
+\item[ecg\_rpeaks\_index] R-peak samples (required), increasing.
+\item[params] Overrides of the defaults of the port; \code{faithful} = true turns every fix off
+  (the behaviour of the original).
+\item[leads] The rows of \code{data} to delineate. Default all.
+\end{params}
+\returns{The multilead marks (\code{Pon}, \code{P}, \code{Poff}, \code{QRSon}, \code{R},
+\code{QRSoff}, \code{Ton}, \code{T}, \code{Tprima}, \code{Toff}; one per R peak, NaN where not
+found), \code{per\_lead}, \code{multilead\_mode}, \code{filter\_bank} and \code{params}.}
+\references{\cite{martinez2004wavelet,demski2016ecgkit,almeida2009multilead,laguna1994automatic}}
+\raises{\code{OSET:missingDependency} (MATLAB) or \code{ModuleNotFoundError} (Python) when the
+wavedet package is not installed.}
+
+\subsubsection{Example: the 12-lead pipeline without wavedet}
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('ecg_0006.mat');
+leads = strsplit(rec.channel_names, ',');
+out = ecg_delineate_12lead(double(rec.data), rec.fs, leads, wavedet='exclude');
+disp(out.info.fusion.excluded)                   % the wavedet-based methods left out
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+import warnings
+from oset_examples import load_sample
+from oset.ecg.delineation import ecg_delineate_12lead
+
+rec = load_sample("ecg_0006")
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    out = ecg_delineate_12lead(rec["data"], rec["fs"], rec["channel_names"], wavedet="exclude")
+print(out["info"]["fusion"]["excluded"])         # the wavedet-based methods left out
+print([str(w.message) for w in caught])          # WavedetExcludedWarning
+\end{lstlisting}
+
+% ==========================================================================================
+\section{Beats}
+\label{sec:ecg-beats}
+
+The subpackage \code{beats} (\file{matlab/tools/ecg/beats}, \code{oset.ecg.beats}) averages
+ECG beats and groups them by shape. \code{avg\_beat\_calculator} is the classical ensemble
+average of a single-lead ECG around its R peaks, and \code{avg\_beat\_calculator\_phase\_domain}
+averages beats of varying length in the cardiac phase domain (\cref{sec:ecg-phase}). The
+multilead functions come from the ecg-diagnosis project and serve the 12-lead pipeline:
+\code{beat\_clustering\_correlation} groups the beats by the multilead correlation of their QRS
+complexes; \code{avg\_beat\_multilead} and \code{avg\_beat\_trimmed\_multilead} average the
+aligned beats of all the leads on one common time axis, so that sample $k$ of the average beat is
+the same instant in every lead; \code{beat\_select\_similar} keeps the beats whose segment (for
+example the ST-T segment) matches the median one; \code{wave\_synchrony\_index} tells whether a
+wave is time-locked to the beats, that is whether averaging it is meaningful; and
+\code{beat\_classify\_12lead} classifies the beats of a delineated 12-lead ECG.
+
+\begin{xltabular}{\linewidth}{@{}P{0.38\linewidth}L@{}}
+\caption{The functions of \code{beats}}\label{tab:ecg-beat-functions}\\
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\code{avg\_beat\_calculator} & Mean and standard deviation of ECG beats around R-peaks \\
+\code{avg\_beat\_calculator\_phase\_domain} & Mean, median and standard deviation of the ECG beats in the cardiac phase domain \cite{sameni2007nonlinear} \\
+\code{avg\_beat\_multilead} & Median (or mean) beat of every lead on one common time axis, aligned on the R-peaks \cite{kligfield2007recommendations,ge2019marquette,leski2002robust} \\
+\code{avg\_beat\_trimmed\_multilead} & Trimmed-mean beat of every lead on one common time axis, aligned on the R-peaks \cite{welchallyn2025veritas,kligfield2007recommendations} \\
+\code{beat\_classify\_12lead} & Class of every beat of a delineated 12-lead ECG and whether it is usable for measurement \cite{welchallyn2016means,philips2025dxl,fatemi2016overview,drezner2017international} \\
+\code{beat\_clustering\_correlation} & Groups the beats of a multilead ECG by the shape of their QRS complex (template matching by correlation) and names the dominant group \cite{kligfield2007recommendations,ge2019marquette} \\
+\code{beat\_select\_similar} & Selects the beats of a group whose segment matches the group's median segment \cite{welchallyn2016means,philips2025dxl,kligfield2007recommendations} \\
+\code{wave\_synchrony\_index} & How well a wave of an average beat is time-locked to the beats it was averaged from \cite{ge2019marquette} \\
+\end{xltabular}
+
+\apientry{avg\_beat\_calculator}{Mean and standard deviation of the beats around the R peaks}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[ECGmean, ECGsd] = avg_beat_calculator(x, peaks, wlen, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+avg_beat_calculator(x, peaks, wlen, offset_method=None)
+\end{lstlisting}
+\begin{params}
+\item[x] Single-lead ECG (vector, any orientation); any amplitude unit.
+\item[peaks] R-peak impulse train of the length of \code{x} (for example the first output of
+  \code{peak\_det\_local\_search}).
+\item[wlen] Half window (samples): each beat window has \code{2*wlen} samples.
+\item[offset\_method] \code{'none'} (default), \code{'mean'} (the window mean is removed from
+  each beat) or \code{'peak'} (the R-peak amplitude is removed).
+\end{params}
+\returns{The mean beat and the sample-wise standard deviation of the beats (normalized by the
+number of beats), \code{2*wlen} samples, in the units of \code{x}.}
+
+\apientry{avg\_beat\_multilead}{Median (or mean) beat of every lead on one common time axis}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[avg, n_beats] = avg_beat_multilead(x, peaks, pre, post, opts)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+avg_beat_multilead(x, peaks, pre, post, method='median', min_beats=1)
+\end{lstlisting}
+\begin{params}
+\item[x] ECG, channels $\times$ samples; any unit (the average has the same unit).
+\item[peaks] Alignment samples (R peaks) of the beats to average.
+\item[pre, post] Samples before and after the alignment sample; the average beat has
+  \code{pre + post + 1} samples.
+\item[method] \code{'median'} (default), \code{'mean'}, \code{'robust\_median'} and
+  \code{'robust\_mean'} (the robust weighted average of Leski \cite{leski2002robust}, lead by lead) or
+  \code{'best\_beat'} (the recorded beat closest to the median beat over all the leads).
+\item[min\_beats] A sample covered by fewer beats is NaN. Default 1.
+\end{params}
+\returns{\code{avg}, channels $\times$ (\code{pre + post + 1}), and \code{n\_beats}, the number of
+beats averaged at each sample.}
+\references{\cite{kligfield2007recommendations,ge2019marquette,leski2002robust}}
+
+\apientry{beat\_clustering\_correlation}{QRS-shape clusters of the beats of a multilead ECG}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[labels, lags, corr] = beat_clustering_correlation(x, fs, peaks, opts)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+beat_clustering_correlation(x, fs, peaks, pre_ms=60.0, post_ms=80.0, corr_threshold=0.9, amp_ratio=2.0, max_lag_ms=10.0, width_tol_ms=None, width_frac=0.2, tie_beats=1, premature_ratio=0.9, tie_min_beats=3)
+\end{lstlisting}
+Greedy template matching by correlation: each beat is the concatenation over the leads of its
+QRS window (\code{pre\_ms} = 60\,ms before to \code{post\_ms} = 80\,ms after the R peak), and
+the beats, visited from the most typical, join the cluster whose median template they match best
+within a lag of $\pm$\code{max\_lag\_ms} (10\,ms) and an amplitude (norm) ratio within
+\code{amp\_ratio}, when the correlation is at least \code{corr\_threshold} (unitless, 0.9);
+otherwise they start a new cluster. The clusters are numbered by size; near ties of cluster sizes
+(bigeminy) go to the cluster whose beats are not premature, then to the narrower one.
+\returns{\code{labels}, the cluster of every beat (1 is the dominant cluster in MATLAB, 0 in
+Python), \code{lags}, the lag of the best match (samples), and \code{corr}, the correlation of
+every beat with its cluster template.}
+\references{\cite{kligfield2007recommendations,ge2019marquette}}
+
+\subsection{Example: clusters and average beats of a 12-lead ECG}
+
+From the notebook \file{python/notebooks/ecg/tutorial\_ecg\_beats\_multilead.ipynb}, following the
+multilead R-peak example of \cref{sec:ecg-multilead-rpeaks-example}, which must be run first: it
+defines \code{x} (the filtered 12 leads in \textmu V), \code{r} (the R peaks) and \code{fs}
+(500\,Hz). The beats are clustered, and the median beat of the
+dominant beats is computed from 500\,ms before to 700\,ms after the R peak.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+% x, fs, r: from the multilead R-peak example (run it first)
+[labels, lags, corr] = beat_clustering_correlation(x, fs, r);
+pos = r + lags;                                  % R peaks aligned on the cluster templates
+pre = round(0.5*fs); post = round(0.7*fs);       % 500 ms and 700 ms, in samples
+use = pos(labels == 1);                          % the dominant beats
+use = use(use - pre >= 1 & use + post <= size(x, 2));
+[avg, n_beats] = avg_beat_multilead(x, use, pre, post, method='median');
+[avg_t, n_t] = avg_beat_trimmed_multilead(x, use, pre, post, trim=0.25);   % 25 % trimmed mean
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+# x, fs, r: from the multilead R-peak example (run it first)
+from oset.ecg.beats import avg_beat_multilead, avg_beat_trimmed_multilead, beat_clustering_correlation
+
+labels, lags, corr = beat_clustering_correlation(x, fs, r)
+pos = r + lags                                   # R peaks aligned on the cluster templates
+pre, post = round(0.5 * fs), round(0.7 * fs)     # 500 ms and 700 ms, in samples
+use = [p for p in pos[labels == 0] if p - pre >= 0 and p + post < x.shape[1]]   # dominant beats
+avg, n_beats = avg_beat_multilead(x, use, pre, post, "median")
+avg_t, n_t = avg_beat_trimmed_multilead(x, use, pre, post, trim=0.25)   # 25 % trimmed mean
+\end{lstlisting}
+
+% ==========================================================================================
+\section{Denoising}
+\label{sec:ecg-denoising}
+
+The subpackage \code{denoising} (\file{matlab/tools/ecg/denoising}, \code{oset.ecg.denoising})
+removes the noise that overlaps the ECG in frequency (muscle noise, electrode motion,
+measurement noise), which simple filters cannot remove without distorting the waves. Its
+methods rest on different prior knowledge of the ECG:
+\begin{itemize}
+\item \textbf{smoothness priors} (Tikhonov regularization): the ECG is smooth, so the denoised
+  signal is the smoothest signal close to the data, with a smoothness factor $\lambda$ that sets
+  the trade-off: \code{ecg\_den\_lti\_smoother} (a zero-phase IIR filter), the segment-wise
+  smoothers \code{ecg\_den\_seg\_wise\_smoother}, \code{\_adaptive} and \code{\_filtfilt}, their
+  Kalman form \code{ecg\_den\_smoothness\_priors\_kf}, and \code{optimal\_smoothness\_factor} to
+  choose $\lambda$;
+\item \textbf{wavelets} (\code{ecg\_den\_wavelet}): the median or mean of several wavelet
+  denoisers;
+\item \textbf{Gaussian processes} (\code{ecg\_den\_time\_domain\_gp},
+  \code{ecg\_den\_phase\_domain\_gp}): the ECG is quasi-periodic, so the average beat and its
+  variance form the prior of each beat of a maximum a posteriori estimator;
+\item \textbf{the ECG dynamical model} (\code{ecg\_den\_ekf\_smoother}): the extended Kalman
+  filter and smoother of the phase-domain sum-of-Gaussians model of the ECG.
+\end{itemize}
+\code{ecg\_prefilter\_diagnostic} is the diagnostic-grade pre-filter of the 12-lead pipeline: a
+zero-phase linear high-pass for the baseline wander and an optional zero-phase mains notch,
+designed not to distort the ST segment. The general-purpose filters (baseline removal, notch
+filters, Kalman filters and smoothers) are in \code{generic.filters} (\cref{chap:generic}).
+
+\begin{xltabular}{\linewidth}{@{}P{0.38\linewidth}L@{}}
+\caption{The functions of \code{denoising}}\label{tab:ecg-denoising-functions}\\
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\code{ecg\_den\_ekf\_smoother} & ECG denoising with the extended Kalman filter (EKF) and smoother (EKS) of the phase-domain sum-of-Gaussians ECG dynamical model \cite{sameni2007nonlinear,mcsharry2003dynamical,barshalom2001estimation} \\
+\code{ecg\_den\_lti\_smoother} & Linear time-invariant (LTI) ECG denoising by penalized least squares with smoothness priors (Tikhonov regularization), implemented as a zero-phase IIR filter \cite{sameni2017online} \\
+\code{ecg\_den\_phase\_domain\_gp} & ECG denoiser based on a data-driven Gaussian process (MAP) filter in the ECG phase domain \cite{dumitru2023data,sameni2008multichannel} \\
+\code{ecg\_den\_seg\_wise\_smoother} & Piece-wise ECG smoother using smoothness priors (fixed or adaptive lambda), with guard samples to remove segment-border discontinuities \cite{sameni2017online} \\
+\code{ecg\_den\_seg\_wise\_smoother\_adaptive} & Segment-wise (block-wise) ECG denoising with smoothness priors and an adaptive (optimized) smoothness factor per segment \cite{sameni2017online} \\
+\code{ecg\_den\_seg\_wise\_smoother\_filtfilt} & Segment-wise (block-wise) ECG denoising with smoothness priors, with the segment-wise solution and its equivalent forward-backward recursive filter \cite{sameni2017online} \\
+\code{ecg\_den\_smoothness\_priors\_kf} & ECG denoising by a Kalman filter and smoother with a smoothness prior \cite{sameni2017online} \\
+\code{ecg\_den\_time\_domain\_gp} & ECG denoiser based on a data-driven Gaussian process (MAP) estimator in the time domain \cite{dumitru2023data} \\
+\code{ecg\_den\_wavelet} & Wavelet ECG denoiser combining multiple wavelet denoising configurations by median or mean \cite{sameni2017online} \\
+\code{ecg\_prefilter\_diagnostic} & Diagnostic-grade ECG pre-filter: zero-phase linear high-pass for baseline wander and an optional zero-phase mains notch, designed not to distort the ST segment \cite{kligfield2007recommendations} \\
+\code{optimal\_smoothness\_factor} & Smoothness factor selection for the piece-wise Tikhonov regularization ECG filter (fixed, bisection, naive adaptive and L-curve modes) \cite{sameni2017online} \\
+\end{xltabular}
+
+\apientry{ecg\_prefilter\_diagnostic}{Diagnostic-grade ECG pre-filter}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[y, info] = ecg_prefilter_diagnostic(x, fs, opts)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_prefilter_diagnostic(x, fs, hp_cutoff=0.5, hp_order=2, mains='auto', notch_q=30.0, harmonics=1, mains_detect_db=10.0)
+\end{lstlisting}
+A Butterworth high-pass applied forward and backward (zero phase, so the waves are not
+delayed), and a zero-phase notch at the mains frequency, detected from the prominence of the
+50 or 60\,Hz line in the spectrum.
+\begin{params}
+\item[x] ECG, channels $\times$ samples, or one channel; any amplitude unit.
+\item[fs] Sampling frequency (Hz).
+\item[hp\_cutoff] $-3$\,dB frequency of the zero-phase high-pass (Hz), below the 0.67\,Hz that
+  the AHA allows for zero-phase linear filters; empty or \code{None} skips it. Default 0.5.
+\item[hp\_order] Order of the single-pass Butterworth high-pass (the zero-phase response has
+  twice this order). Default 2.
+\item[mains] \code{'auto'} (default: 50 or 60\,Hz when a line stands out), a frequency (Hz), or
+  empty / \code{None} (no notch).
+\item[notch\_q] Quality factor of the notch (centre frequency over bandwidth). Default 30.
+\item[harmonics] Number of mains multiples to notch (1: the fundamental only). Default 1.
+\item[mains\_detect\_db] With \code{'auto'}, a line is notched when its power exceeds the
+  neighbouring bins by this many dB. Default 10.
+\end{params}
+\returns{\code{y}, the filtered signal (same size and units as \code{x}), and \code{info}, with
+the cut-off and the mains frequency applied, the measured line prominence (dB) and a one-line
+summary \code{text}.}
+\references{\cite{kligfield2007recommendations}}
+
+\apientry{ecg\_den\_lti\_smoother}{ECG denoising by smoothness priors, as a zero-phase filter}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+y = ecg_den_lti_smoother(x, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_den_lti_smoother(x, filter_param=None, SmoothnessFactor=None, mode=None, stable_pole_mag_th=None)
+\end{lstlisting}
+Each channel is smoothed by the $y$ that minimizes
+$\|x - y\|^2 + \lambda \|h * y\|^2$ (mode 0) or $\|h * y\|^2 + \gamma \|x - y\|^2$ (mode 1),
+where $h$ is a high-pass roughness filter (by default the second-order difference). For long
+signals the minimizer is a linear time-invariant filter, realized forward and backward with a
+gain of one at 0\,Hz, so the baseline level is preserved. The MATLAB optional inputs are, in
+order, those of the Python function.
+\begin{params}
+\item[x] ECG, channels $\times$ samples, or a vector; any amplitude unit.
+\item[filter\_param] The roughness filter $h$, or the order of the finite difference. Default:
+  second-order difference.
+\item[SmoothnessFactor] $\lambda$ (mode 0) or $\gamma$ (mode 1), dimensionless for a finite
+  difference. Default 1.0, with a warning: it is to be set by the caller, by orders of
+  magnitude.
+\item[mode] 0 (fixed smoothness penalty) or 1 (fixed error penalty). Default 0, with a warning.
+\item[stable\_pole\_mag\_th] Magnitude below which a root of the denominator counts as stable.
+  Default 0.9999.
+\end{params}
+\returns{The denoised ECG, of the size and units of \code{x}.}
+\references{\cite{sameni2017online}}
+
+\apientry{ecg\_den\_wavelet}{Wavelet ECG denoiser combining several configurations}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[y_med, y_mean] = ecg_den_wavelet(x, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_den_wavelet(x, params=None)
+\end{lstlisting}
+Runs every combination of the wavelets \code{WNAME} (by default nine: \code{coif2} to
+\code{coif5}, \code{sym5} to \code{sym8}, \code{db2}) and the decomposition levels
+\code{WLEVELS} (5, 7 and 9), with the thresholding rules of \code{TPTR}, \code{SORH} and
+\code{SCAL}, and returns the sample-wise median (\code{y\_med}) and mean (\code{y\_mean}) of the
+outputs, in the units of \code{x}. In MATLAB it needs the Wavelet Toolbox (\code{wden}).
+\references{\cite{sameni2017online}}
+
+\apientry{ecg\_den\_ekf\_smoother}{ECG denoising by the extended Kalman filter and smoother}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[Xhat,Phat,X,PSmoothed,a] = ecg_den_ekf_smoother(Y,X0,P0,Q,R0,Wmean,Vmean,Inits,innov_wlen_s,tau,gamma,r_adapt_wlen_s,varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_den_ekf_smoother(Y, X0, P0, Q, R, Wmean, Vmean, Inits, innov_wlen_s, tau, gamma, r_adapt_wlen_s, flag=0)
+\end{lstlisting}
+The extended Kalman filter (EKF) and smoother (EKS) of the phase-domain sum-of-Gaussians ECG
+dynamical model: \code{Y} holds the observed phase and ECG, \code{Inits} the Gaussian parameters
+of the model (for example from \code{ecg\_beat\_fitter\_gmm}, \cref{sec:ecg-modeling}), and
+\code{X0}, \code{P0}, \code{Q} and the observation noise covariance (\code{R0} in MATLAB,
+\code{R} in Python) are inputs of the caller, as for every Kalman filter of \oset{}; the
+innovation-monitoring and adaptation windows \code{innov\_wlen\_s} and \code{r\_adapt\_wlen\_s} are
+in seconds. The example \file{matlab/examples/ecg/example\_ecg\_ekf\_denoising.m} (Python twin
+\file{python/examples/ecg/example\_ecg\_ekf\_denoising.py}) shows the whole procedure.
+\references{\cite{sameni2007nonlinear,mcsharry2003dynamical,barshalom2001estimation}}
+
+\subsection{Example: the diagnostic pre-filter}
+
+From the notebook \file{python/notebooks/ecg/tutorial\_ecg\_prefilter\_diagnostic.ipynb}: the sample
+record \code{ecg\_0006} (12 leads, 500\,Hz, \textmu V) is filtered with the defaults, then with a
+50\,Hz interference of 80\,\textmu V and its 100\,Hz harmonic of 30\,\textmu V added; the filter
+detects the line and removes both (\code{harmonics=2}).
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('ecg_0006.mat');
+raw = double(rec.data);                          % uV
+fs = rec.fs;                                     % 500 Hz
+[y, info] = ecg_prefilter_diagnostic(raw, fs);
+disp(info.text)
+t = (0 : size(raw, 2) - 1) / fs;                 % s
+noisy = raw + 80.0 * sin(2*pi*50.0*t) + 30.0 * sin(2*pi*100.0*t);   % uV
+[y2, info2] = ecg_prefilter_diagnostic(noisy, fs, harmonics=2);
+disp(info2.text)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+import numpy as np
+from oset_examples import load_sample
+from oset.ecg.denoising import ecg_prefilter_diagnostic
+
+rec = load_sample("ecg_0006")
+raw, fs = rec["data"], rec["fs"]                 # uV; 500 Hz
+y, info = ecg_prefilter_diagnostic(raw, fs)
+print(info["text"])
+t = np.arange(raw.shape[1]) / fs                 # s
+noisy = raw + 80.0 * np.sin(2 * np.pi * 50.0 * t) + 30.0 * np.sin(2 * np.pi * 100.0 * t)   # uV
+y2, info2 = ecg_prefilter_diagnostic(noisy, fs, harmonics=2)
+print(info2["text"])
+\end{lstlisting}
+
+\subsection{Example: comparing denoisers}
+
+From the notebook \file{python/notebooks/ecg/tutorial\_ecg\_denoising.ipynb}: 8\,s of the sample
+record \code{ecg\_0001} (1000\,Hz) with white noise added at an SNR of 10\,dB, denoised by the
+smoothness-priors filter ($\lambda = 100$, second-order difference), the wavelet denoiser and
+the time-domain Gaussian process, and scored by the output SNR (dB). The notebook replays
+MATLAB's random draws, so that its noise is that of MATLAB; the Python listing below uses
+NumPy's generator, so its noise, and its scores, differ from those of the MATLAB listing.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('ecg_0001.mat');
+fs = rec.fs;                                     % 1000 Hz
+s = rec.data(1, 1:8000);
+s = s - lp_filter_zero_phase(s, 0.7/fs);         % the clean reference
+rng(0);
+noise = randn(1, length(s));
+x = s + std(s) / std(noise) * 10^(-10/20) * noise;   % SNR = 10 dB
+peaks = peak_det_likelihood(s, fs);              % R-peak impulse train
+snr = @(y) 10*log10(sum(s.^2) / sum((y - s).^2));
+y1 = ecg_den_lti_smoother(x, 2, 100, 0);
+y2 = ecg_den_wavelet(x);
+gp.BEAT_AVG_METHOD = 'MEAN';
+y3 = ecg_den_time_domain_gp(x, peaks, gp);
+fprintf('SNR (dB): LTI %.1f, wavelet %.1f, GP %.1f\n', snr(y1), snr(y2), snr(y3));
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+import numpy as np
+from oset_examples import load_sample
+from oset.ecg.denoising import ecg_den_lti_smoother, ecg_den_time_domain_gp, ecg_den_wavelet
+from oset.ecg.peak_detection import peak_det_likelihood
+from oset.generic.filters import lp_filter_zero_phase
+
+rec = load_sample("ecg_0001")
+fs = rec["fs"]                                   # 1000 Hz
+s = rec["data"][0, :8000]
+s = s - lp_filter_zero_phase(s, 0.7 / fs)        # the clean reference
+noise = np.random.default_rng(0).standard_normal(len(s))
+x = s + np.std(s) / np.std(noise) * 10 ** (-10 / 20) * noise   # SNR = 10 dB
+peaks = peak_det_likelihood(s, fs)[0]            # R-peak impulse train
+
+
+def snr(y):
+    return 10 * np.log10(np.sum(s ** 2) / np.sum((y - s) ** 2))
+
+
+y1 = ecg_den_lti_smoother(x, 2, 100, 0)
+y2 = ecg_den_wavelet(x)[0]
+y3 = ecg_den_time_domain_gp(x, peaks, {"BEAT_AVG_METHOD": "MEAN"})[0]
+print(f"SNR (dB): LTI {snr(y1):.1f}, wavelet {snr(y2):.1f}, GP {snr(y3):.1f}")
+\end{lstlisting}

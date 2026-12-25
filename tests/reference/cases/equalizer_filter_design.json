@@ -1,0 +1,162 @@
+{
+  "function": "equalizer_filter_design",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "defaults_smoothed",
+      "args": [
+        {
+          "input": "psd_x_256"
+        },
+        {
+          "input": "psd_y_256"
+        },
+        {
+          "struct": {
+            "filter_len": 101
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "h",
+          "compare": "close",
+          "rtol": 1e-10,
+          "atol": 1e-12
+        },
+        {
+          "name": "H2",
+          "compare": "close",
+          "rtol": 1e-10,
+          "atol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "raw_even_length",
+      "args": [
+        {
+          "input": "psd_x_256"
+        },
+        {
+          "input": "psd_y_256"
+        },
+        {
+          "struct": {
+            "filter_len": 64,
+            "smooth_spectrum": 0
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "h",
+          "compare": "close",
+          "rtol": 1e-10,
+          "atol": 1e-12
+        },
+        {
+          "name": "H2",
+          "compare": "close",
+          "rtol": 1e-10,
+          "atol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "raw_longer_than_spectrum",
+      "args": [
+        {
+          "input": "psd_x_256"
+        },
+        {
+          "input": "psd_y_256"
+        },
+        {
+          "struct": {
+            "filter_len": 301,
+            "smooth_spectrum": 0
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "h",
+          "compare": "close",
+          "rtol": 1e-10,
+          "atol": 1e-12
+        },
+        {
+          "name": "H2",
+          "compare": "close",
+          "rtol": 1e-10,
+          "atol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "smoothing_parameters",
+      "args": [
+        {
+          "input": "psd_x_256"
+        },
+        {
+          "input": "psd_y_256"
+        },
+        {
+          "struct": {
+            "filter_len": 127,
+            "smooth_wlen": 9,
+            "smooth_threshold": 0.5,
+            "epsilon": 1e-06
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "h",
+          "compare": "close",
+          "rtol": 1e-10,
+          "atol": 1e-12
+        },
+        {
+          "name": "H2",
+          "compare": "close",
+          "rtol": 1e-10,
+          "atol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "min_phase",
+      "args": [
+        {
+          "input": "psd_x_256"
+        },
+        {
+          "input": "psd_y_256"
+        },
+        {
+          "struct": {
+            "filter_len": 65,
+            "innovation_filter_type": "MIN_PHASE"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "h",
+          "compare": "close",
+          "rtol": 1e-08,
+          "atol": 1e-10
+        },
+        {
+          "name": "H2",
+          "compare": "close",
+          "rtol": 1e-08,
+          "atol": 1e-10
+        }
+      ]
+    }
+  ]
+}

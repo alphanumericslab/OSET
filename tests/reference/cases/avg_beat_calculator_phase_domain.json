@@ -1,0 +1,94 @@
+{
+  "function": "avg_beat_calculator_phase_domain",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "flag0",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_phase"
+        },
+        250,
+        0
+      ],
+      "outputs": [
+        {
+          "name": "ECGmean",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "ECGsd",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "meanPhase",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "ECGmedian",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "SamplesPerBin",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "flag1_sparse_bins",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            2000
+          ]
+        },
+        {
+          "input": "ecg_1k_phase",
+          "slice": [
+            1,
+            2000
+          ]
+        },
+        900,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "ECGmean",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "ECGsd",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "meanPhase",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "ECGmedian",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "SamplesPerBin",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

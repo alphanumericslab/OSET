@@ -1,0 +1,505 @@
+{
+  "function": "arma_filter_kalman",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "observer",
+      "args": [
+        {
+          "input": "ar2_noisy"
+        },
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            -1.5,
+            0.7
+          ]
+        },
+        1,
+        0.25,
+        null,
+        6
+      ],
+      "outputs": [
+        {
+          "name": "y_kf_prior",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_kf_post",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_ks",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_prior",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_post",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_ks",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "kf_gain",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "eta",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_kf_pred",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_pred",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "r",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "controller_adaptive",
+      "args": [
+        {
+          "input": "ar2_noisy"
+        },
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            -1.5,
+            0.7
+          ]
+        },
+        1,
+        0.25,
+        0.9,
+        20,
+        "controller",
+        3
+      ],
+      "outputs": [
+        {
+          "name": "y_kf_prior",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_kf_post",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_ks",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_prior",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_post",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_ks",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "kf_gain",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "eta",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_kf_pred",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_pred",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "r",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "controller_adaptive_legacy",
+      "args": [
+        {
+          "input": "ar2_noisy"
+        },
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            -1.5,
+            0.7
+          ]
+        },
+        1,
+        0.25,
+        0.9,
+        20,
+        "controller",
+        3,
+        null,
+        null,
+        true
+      ],
+      "outputs": [
+        {
+          "name": "y_kf_prior",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_kf_post",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_ks",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_prior",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_post",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_ks",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "kf_gain",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "eta",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_kf_pred",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_pred",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "r",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "missing_samples",
+      "args": [
+        {
+          "input": "ar2_missing"
+        },
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            -1.5,
+            0.7
+          ]
+        },
+        null,
+        null,
+        null,
+        6
+      ],
+      "outputs": [
+        {
+          "name": "y_kf_prior",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_kf_post",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_ks",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_prior",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_post",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_ks",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "kf_gain",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "eta",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_kf_pred",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_pred",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "r",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "observer_arma_numerator",
+      "args": [
+        {
+          "input": "ar2_noisy"
+        },
+        {
+          "value": [
+            1,
+            0.5
+          ]
+        },
+        {
+          "value": [
+            1,
+            -1.5,
+            0.7,
+            -0.1
+          ]
+        },
+        1,
+        0.25,
+        1,
+        20,
+        "observer"
+      ],
+      "outputs": [
+        {
+          "name": "y_kf_prior",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_kf_post",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_ks",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_prior",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_post",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_ks",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "kf_gain",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "eta",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_kf_pred",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_pred",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "r",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "controller_arma_numerator",
+      "args": [
+        {
+          "input": "ar2_noisy"
+        },
+        {
+          "value": [
+            1,
+            0.5
+          ]
+        },
+        {
+          "value": [
+            1,
+            -1.5,
+            0.7,
+            -0.1
+          ]
+        },
+        1,
+        0.25,
+        1,
+        20,
+        "controller"
+      ],
+      "outputs": [
+        {
+          "name": "y_kf_prior",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_kf_post",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_ks",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_prior",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_post",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_ks",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "kf_gain",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "eta",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_kf_pred",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "P_kf_pred",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "r",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    }
+  ]
+}

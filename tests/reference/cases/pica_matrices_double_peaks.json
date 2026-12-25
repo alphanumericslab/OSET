@@ -1,0 +1,69 @@
+{
+  "function": "pica_matrices_double_peaks",
+  "domain": "bss",
+  "cases": [
+    {
+      "name": "maternal_fetal",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "peaks_maternal_250"
+        },
+        {
+          "input": "peaks_fetal_250"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "AA",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "B",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "maternal_fetal_legacy",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "peaks_maternal_250"
+        },
+        {
+          "input": "peaks_fetal_250"
+        },
+        true
+      ],
+      "outputs": [
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "AA",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "B",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

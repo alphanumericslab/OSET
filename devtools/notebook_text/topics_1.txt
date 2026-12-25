@@ -1,0 +1,418 @@
+=== ecg/tutorial_acoustic_peak_detection.ipynb
+@cell 0
+# Heart beat detection in acoustic and mechanical cardiac signals
+
+The heart beat is visible not only in the ECG but also in mechanical and acoustic signals: the
+phonocardiogram (PCG, heart sounds recorded with a stethoscope or a microphone) and the
+seismocardiogram (SCG, chest vibrations recorded with an accelerometer). These signals are useful
+in wearables and home monitoring, but their beats are less sharp than the ECG R-peaks, and they
+contain motion artifacts and large transients.
+
+`peak_det_acoustic` detects the beats in four steps:
+
+1. soft saturation (`tanh`) of large transients, so that a few artifacts do not dominate;
+2. bandpass (wavelet) filtering of the frequency band of the heart sounds or vibrations;
+3. a power envelope (moving average of the squared signal);
+4. peak picking on the envelope, and the beat-wise and smoothed heart rate.
+
+**What you will learn:** how an envelope-based beat detector works and how to read its
+intermediate signals.
+
+**Data:** an SCG recording (`datasets/sample-data/scg_0001.mat`, 100 Hz).
+@before 2
+## Beat detection
+The function returns the beat indexes, the beat-wise and smoothed heart rates, and its intermediate
+signals (the saturated and bandpass-filtered signals and the envelope), which are plotted to show how
+the detection works.
+@end
+## Things to try
+
+- Plot a longer segment (`set_xlim`) and look for beats that are missed or detected twice; the
+  smoothed heart rate hides them, the beat-wise rate shows them.
+- Set `plot_results` to `True` in the options to see the function's own diagnostic figures.
+
+=== generic/tutorial_adaptive_filters.ipynb
+@cell 0
+# Adaptive filters
+
+An adaptive filter changes its coefficients sample by sample to minimize an error, so it can track
+signals and interferences whose properties change over time. Two classical algorithms are used in
+OSET:
+
+- **LMS** (least mean squares): the weights move along the instantaneous gradient of the squared
+  error, $w \leftarrow w + \mu\, e(n)\, r(n)$; simple and robust, but slow to converge when the
+  reference is colored. The step size $\mu$ must stay below about $1/(\text{taps} \times
+  \text{power})$ for stability.
+- **RLS** (recursive least squares): the weights minimize the exponentially weighted sum of past
+  squared errors; faster convergence at a higher computational cost.
+
+A classical use is the **adaptive line enhancer**: a periodic interference (here the 50 Hz power
+line) is predictable from a delayed copy of the signal, while the broadband ECG is not; the filter
+therefore learns the interference, and the prediction error is the cleaned ECG.
+
+**What you will learn:** how to use `adaptive_filter_lms`, `adaptive_filter_lms_multi_lag` and `adaptive_filter_rls`, and how
+the delay and the step size affect them.
+
+**Data:** 10 s of a real abdominal ECG with real 50 Hz power-line interference
+(`datasets/sample-data/fetal_ecg_0006.mat`, 1600 Hz).
+@cell 3
+## LMS line enhancer
+The delayed signal is the reference: the periodic interference is predictable from it, the ECG
+(much less correlated at that lag) is not, so the residual `e` is the ECG and the filter output `n`
+the interference. A delay of 32 samples is one mains period at 1600 Hz; `adaptive_filter_lms_multi_lag`
+uses several delays (30 to 34 samples) at once, which is more robust when the mains frequency
+drifts. The printed power fractions at 50 Hz measure the cancellation.
+@cell 5
+## Recursive least squares
+`adaptive_filter_rls` identifies an unknown FIR system $h = [1, 0.5, -0.3]$ from its input and noisy output (a
+system identification problem). The a-priori error drops by orders of magnitude within a few tens
+of samples: RLS converges much faster than LMS.
+@end
+## Things to try
+
+- Change the LMS step size `mu` by a factor of 10 in both directions: a larger step converges
+  faster but distorts the ECG more; a too large step diverges.
+- Use a delay that is not a multiple of the mains period and compare the residual interference.
+- Change the forgetting factor of `adaptive_filter_rls` (0.99) to 0.9: the filter tracks faster but is noisier.
+
+=== generic/tutorial_bandpass_filters.ipynb
+@cell 0
+# Band-pass, low-pass and frequency-domain filters
+
+Filtering is the first step of most ECG pipelines: a highpass (or baseline removal) for the slow
+drifts, a lowpass for the high-frequency noise, and notch or bandpass filters for narrowband
+interference. This notebook shows the filters of `oset.generic.filters`:
+
+- **zero-phase DFT filters**: the DFT bins outside the passband are set to zero; ideal (brick-wall)
+  responses, no phase distortion, but non-causal and with ringing near sharp transitions;
+- **zero-phase IIR filters** (`lp_filter_zero_phase`): forward-backward filtering, no phase lag;
+- **complex bandpass filters**: moving-average lowpass filters shifted to a center frequency, which
+  extract a narrowband component (here the power line) as a complex signal;
+- a **Kalman lowpass filter** and a frequency-domain equalizer.
+
+In OSET, cut-off frequencies are normalized by the sampling frequency ($f / f_s$); for example
+`40 / fs` is 40 Hz.
+
+**What you will learn:** how the filters differ in time (ringing, delay) and in frequency
+(selectivity), and how to analyze the power-line interference.
+
+**Data:** 10 s of a real abdominal ECG (maternal and fetal ECG) with real 50 Hz power-line
+interference (`datasets/sample-data/fetal_ecg_0006.mat`, 1600 Hz).
+@cell 3
+## Zero-phase DFT band-pass filters
+`bp_filter_dft` zeroes the DFT outside [fl, fu]; `bp_filter_dft_varlen` uses a given DFT length
+(zero padding); `bp_filter_dft_windowed` applies a smooth frequency-domain window, which reduces the
+ringing of the brick-wall response. `lp_filter_zero_phase_2nd` is a second-order zero-phase lowpass
+filter. Compare the waveforms (left) and the spectra (right): all remove the 50 Hz line and its
+harmonics outside the passband.
+@cell 5
+## Complex band-pass filters (narrow-band component extraction)
+A moving average is a lowpass filter; multiplying the signal by $e^{-j 2\pi f_0 n}$ before it and by
+$e^{j 2\pi f_0 n}$ after it shifts its passband to $f_0$. The real part of the output is the
+narrowband component around $f_0$ (here the 50 Hz power line). The variants differ in how the
+filter length is set; `bp_filter_complex_equiripple` uses an equiripple FIR lowpass prototype.
+@cell 7
+## Power-line analysis
+`relative_spectral_power` gives the power at chosen frequencies (with a notch of quality factor Q)
+relative to the total power, and `ifm_correlator` tracks the instantaneous frequency around 50 Hz
+(it returns the deviation $f_0 - f$, normalized by $f_s$). The mains frequency of the power grid is
+not exactly 50 Hz and drifts slowly; adaptive notch filters must follow it.
+@cell 9
+## Kalman low-pass filter and frequency-domain equalizer
+`lp_filter_kalman` is a lowpass filter implemented as a Kalman smoother of a random-walk model;
+`freq_domain_equalizer` equalizes the spectra of several records (here two consecutive 10-s
+segments) with a regularized (smoothness-penalized) frequency response.
+@end
+## Things to try
+
+- Lower the cut-off of `bp_filter_dft` to 20 Hz and observe the ringing around the QRS complexes.
+- Extract the 100 Hz harmonic with `bp_filter_complex_ma` and compare its amplitude with the 50 Hz
+  component.
+- Plot the spectrum of the cleaned signals on a logarithmic frequency axis to inspect the
+  low-frequency (baseline) region.
+
+=== generic/tutorial_baseline_wander_removal.ipynb
+@cell 0
+# Baseline wander and outlier removal
+
+Baseline wander is the slow drift of the ECG (below about 0.5-1 Hz) caused by respiration, body
+movements and changes of the electrode-skin impedance. It must be removed before measuring
+amplitudes (ST segment, wave amplitudes) or detecting beats. A good baseline estimator follows the
+drift but ignores the ECG waves, which is difficult because the P and T waves are slow too.
+
+Three families of estimators are compared:
+
+- **sliding windows** of medians or means (`baseline_sliding_window`, `baseline_sliding_window_twice`,
+  `baseline_filter` with 'MDMN', `trimmed_filter`): the median of a window longer than the QRS
+  complex ignores it;
+- **regularized smoothing** (Tikhonov: `smoothness_prior_filter_tikhonov`, `baseline_filter` with
+  'TIKHONOV'): the smoothest signal close to the data, with a penalty on its second derivative;
+- **polynomial fitting** (`polynomial_fit`).
+
+The second part shows two filters for spikes, outliers and missing samples (`outlier_filter`,
+`outlier_filter_median`).
+
+**What you will learn:** how to estimate and remove the baseline, how to compare estimators with a
+known ground truth, and how to clean spikes and gaps.
+
+**Data:** a real ECG (`datasets/sample-data/ecg_0001.mat`) with real baseline wander
+(record `bw` of the MIT-BIH Noise Stress Test Database, added by `biosignal_noise_gen` at 0 dB SNR),
+so the true baseline is known.
+@before 3
+## Baseline estimators
+Each method estimates the baseline, which is compared with the true baseline (its part below 0.7
+Hz, since the noise record also contains faster components) by the RMS error. The corrected ECG is
+the signal minus the estimated baseline. Window lengths are in samples (301 samples = 0.3 s).
+@cell 4
+## Spikes and outliers
+`outlier_filter` replaces the samples whose first differences exceed a percentile;
+`outlier_filter_median` median-filters the samples that deviate from the local median by more
+than a threshold (and fills the NaNs), then smooths the result. Here 30 random spikes and a gap of
+10 missing samples (NaN) are added to 3 s of the ECG.
+@end
+## Things to try
+
+- Change the window lengths (e.g. 201 and 401 samples) and compare the RMS errors: too short windows
+  follow the T waves, too long ones miss fast baseline changes.
+- Increase `lambda` of the Tikhonov methods by a factor of 100: the baseline becomes stiffer.
+- Add the baseline wander at a lower SNR (e.g. -10 dB) and see which estimator degrades first.
+
+=== fetal-ecg/tutorial_bss_fetal_ecg.ipynb
+@cell 0
+# Fetal ECG extraction by periodic and nonstationary component analysis
+
+Non-invasive fetal ECG extraction uses electrodes on the mother's abdomen. The recordings contain
+the maternal ECG (much stronger), the fetal ECG and noise, all mixed in every channel. Since the
+mixture is approximately linear and instantaneous, linear decompositions of the multichannel
+recording can separate the sources.
+
+This notebook shows the decompositions of OSET based on prior knowledge about the sources rather
+than on statistical independence alone:
+
+- **periodic component analysis (PiCA)**: given R-peaks, find the linear mixtures of the channels
+  that are the most periodic with the beats (a generalized eigenvalue problem between the
+  covariance of the signal with itself one beat later and its zero-lag covariance). With the
+  maternal R-peaks, the first components are maternal; with the fetal R-peaks, fetal (Sameni et
+  al., "Multichannel electrocardiogram decomposition using periodic component analysis", IEEE
+  Trans. Biomed. Eng., 2008);
+- **nonstationary component analysis (NSCA)**: the mixtures with the largest energy in chosen
+  samples (e.g. the fetal QRS complexes) relative to the whole recording;
+- **multidimensional ICA projectors**, the adaptive **EASI** algorithm and **JADE**;
+- **periodic deflation**: iterative removal of the maternal ECG subspace, with the maternal ECG of
+  each component denoised by wavelets or by an extended Kalman smoother.
+
+**What you will learn:** the complete chain from maternal R-peaks to the fetal ECG, and the role of
+each decomposition.
+
+**Data:** the DaISy recording (`datasets/sample-data/fetal_ecg_0001.mat`, 8 channels, 250 Hz: 5
+abdominal and 3 thoracic leads of a pregnant woman): maternal ECG (about 81 bpm), fetal ECG
+(about 134 bpm) and noise.
+@cell 3
+## Maternal ECG: PiCA with the maternal R-peaks
+The maternal R-peaks are detected on a thoracic channel (channel 7), where the maternal ECG is
+strong and the fetal ECG absent. `pica` returns the components (most
+maternal-periodic first), the separating matrix `W` and the mixing matrix `A`. The building blocks
+are also public: `pica_matrices` (the lagged and zero-lag covariance matrices) and
+`calculate_time_lags` (the pairs of samples with the same cardiac phase in consecutive beats).
+@cell 5
+## Maternal ECG cancellation and fetal R-peaks
+The three most maternal components are projected out of the channels (the data minus their
+contribution $A_{:,1:3}\, y_{1:3}$); the fetal R-peaks are detected on the residual of abdominal
+channel 1 (expected rate about 2.2 Hz).
+@cell 7
+## Fetal PiCA and the double-peak (maternal + fetal) PiCA matrices
+With the fetal R-peaks, PiCA ranks the components by their fetal periodicity; with both peak trains
+(`pica_matrices_double_peaks`), it finds the components periodic with one rhythm and not the other.
+@end
+## Things to try
+
+- Project out 2 or 4 maternal components instead of 3 and look at the residual fetal ECG.
+- Run PiCA on the abdominal channels only (`x[:5]`).
+- Compare the fetal components of PiCA, NSCA and JADE: which one gives the cleanest fetal ECG?
+
+=== generic/tutorial_common_mode_noise_canceller.ipynb
+@cell 0
+# Common-mode noise cancellation
+
+In multichannel recordings, some noise is shared by all channels: interference coupled through a
+common reference electrode, power-line or movement artifacts. If this common-mode noise appears in
+each channel with a different gain, it cannot be removed by simple re-referencing.
+`common_mode_noise_canceller` estimates the common-mode signal and the gain of each channel by an
+iterative optimization (with a regularization `lambda`, optionally on a subset of the samples),
+subtracts it, and also returns a lowpass-smoothed version of the result.
+
+**What you will learn:** how the canceller separates a shared component from the channel-specific
+signals.
+
+**Data:** the legacy notebook used a private CSV recording; the same synthetic 4-channel signal as
+the paired example `examples/*/generic/example_common_mode_noise_canceller` is used: a shared random
+walk with gains 1, 0.8, 1.2 and 0.6, independent noise and a different linear trend in each channel.
+@before 3
+## Results
+Each channel before and after the cancellation (the estimated baseline `bl` is added back for the
+comparison). The shared random walk is removed; the channel-specific trend remains.
+@end
+## Things to try
+
+- Change the regularization `lambda_val` (e.g. 0.05 and 5) and the number of iterations `itr`.
+- Make the common-mode gains equal: the problem then becomes a simple re-referencing.
+
+=== ecg/tutorial_ecg_beat_fitting.ipynb
+@cell 0
+# ECG beat modeling with Gaussian kernels: automatic and interactive fitting
+
+An ECG beat is modeled in the cardiac phase domain (the phase goes from $-\pi$ to $\pi$ over a beat,
+with the R-peak at 0) by a sum of Gaussian kernels,
+
+$$x(\theta) = \sum_i \alpha_i \exp\left(-\frac{(\theta - \theta_i)^2}{2 b_i^2}\right),$$
+
+with one or a few kernels per wave (P, Q, R, S, T): $\alpha_i$ is the amplitude, $b_i$ the width
+and $\theta_i$ the center (rad) of kernel $i$ (`ecg_gen_from_phase` evaluates the model). This
+compact model (3 parameters per kernel) is the basis of the extended Kalman filters of OSET, of the
+synthetic ECG generators and of morphology features.
+
+The kernels are fitted to the mean beat by nonlinear least squares, from initial kernels that can
+be chosen in three ways:
+
+- from given initial kernels: `ecg_beat_fitter_gmm` (Levenberg-Marquardt with the analytic Jacobian,
+  identical in MATLAB and Python) and `ecg_beat_fitter_gmm_optimize` (kernels at given samples);
+- automatically: `ecg_beat_fitter_gmm_auto_segments` (placement rules on the segments between zero
+  crossings) and `ecg_beat_fitter_gmm_auto` (peaks, zero crossings and random trials until a target
+  error);
+- interactively: `ecg_beat_fitter_gmm_gui`.
+
+The fitted model drives the extended Kalman filter and smoother `ecg_den_ekf_smoother` (ECG
+denoising, last section) and the deflation of `deflation_pica_den_kf`.
+
+**What you will learn:** how to compute the mean beat in the phase domain, fit and inspect a
+Gaussian-kernel model, use the interactive fitter, and denoise an ECG with the model.
+
+**Data:** 15 s of lead II of `ecg_0011` (1 kHz).
+@end
+## Things to try
+
+- Fit with 3 kernels only (remove the P and T kernels from `centers`) and compare the error.
+- Add noise to the ECG before computing the mean beat: the mean beat is robust (it averages the
+  beats), so the fit hardly changes.
+- In the EKS section, increase the noise level from 0.15 to 0.5 standard deviations.
+
+=== ecg/tutorial_ecg_delineation_lsim.ipynb
+@cell 0
+# ECG delineation with latent structure influence models (LSIM)
+
+ECG delineation finds the onset, peak and offset of the P wave, the QRS complex and the T wave of
+every beat; the intervals between them (PR, QRS, QT) are the basic clinical measurements of the
+ECG. `ecg_delineate_lsim` (LSIM-Deli, Sajjad Karimi and Reza Sameni; see
+`docs/lsim-deli/README.md`) works as follows:
+
+1. the beats are grouped into morphology clusters with fuzzy c-means (`fuzzy_c_means`), so that each
+   morphology is modeled separately;
+2. around each wave, two features (a difference feature and a local standard deviation) are
+   computed;
+3. the transitions between the isoelectric and active parts of the wave are decoded by a
+   two-channel latent structure influence model (`lsim_fit_detect`): a network of coupled hidden
+   Markov models, built on the chmm-lsim toolbox by Sajjad Karimi (`em_lsim`, `im_para_eqhmm`,
+   `chmm_cartesian_product`, `viterbi_chmm`, `gmm_pdf`, `gmm_pdf_fast`);
+4. optionally, the fiducials are refined with priors on the RR and QT intervals;
+   `ecg_delineate_lsim_long` adds a QT/RR prior for long recordings (Holter, exercise and stress
+   tests).
+
+**What you will learn:** how to run the delineator, evaluate it against expert annotations, and the
+role of its building blocks.
+
+**Data:** sample record ecg_0005 (QT Database, `datasets/sample-data/ecg_0005.mat`, 250 Hz), whose
+expert annotations of 30 beats are the reference.
+@cell 2
+## Delineation and comparison with the expert annotations
+The delineator runs on a segment around the annotated beats; each annotated beat is matched with the
+nearest detected beat, and the median absolute errors (ms) of the nine fiducial points are printed.
+Errors of a few to about 20 ms are typical (the expert annotations themselves vary by several ms).
+@before 4
+The fiducial points of four seconds of the ECG (onsets ">", peaks "^", offsets "<"; P in green, QRS
+in blue, T in red):
+@before 5
+The options of the delineator: post-processing with RR-interval priors and pruning of low-quality P
+waves, and the long-recording variant. The beat SNR and the P-wave score measure the quality of
+each beat.
+@end
+## Things to try
+
+- Add white noise to `x` (e.g. at 10 dB SNR) and compare the errors.
+- Compare the QT intervals with and without post-processing beat by beat.
+- Cluster the beats into three morphologies with `fuzzy_c_means`.
+
+=== ecg/tutorial_ecg_denoising.ipynb
+@cell 0
+# ECG denoising
+
+ECG denoising removes the noise that overlaps the ECG in frequency (muscle noise, electrode motion,
+measurement noise), which simple filters cannot remove without distorting the waves. OSET has
+denoisers based on different prior knowledge about the ECG:
+
+- **smoothness priors** (Tikhonov regularization): the ECG is smooth, so the denoised signal is the
+  smoothest signal close to the data (`ecg_den_lti_smoother`, the segment-wise smoothers, and the
+  Kalman form `ecg_den_smoothness_priors_kf`); a single smoothness factor $\lambda$ sets the
+  trade-off;
+- **wavelet denoising** (`ecg_den_wavelet`): the ECG is sparse in a wavelet basis, so the small
+  wavelet coefficients (mostly noise) are shrunk;
+- **Gaussian process (MAP) denoisers** (`ecg_den_time_domain_gp`, `ecg_den_phase_domain_gp`): the ECG
+  is quasi-periodic, so the average beat and its variance form the prior of each beat.
+
+The results are compared by the output SNR, since the clean ECG is known.
+
+**What you will learn:** how the denoisers compare, how to choose the smoothness factor, and how the
+segment-wise and Kalman forms are related.
+
+**Data:** a single-lead adult ECG, 1 kHz (`datasets/sample-data/ecg_0001.mat`), with
+white noise at 10 dB SNR.
+@cell 3
+## Smoothness priors and wavelets
+`ecg_den_lti_smoother`: Tikhonov smoothing written as a zero-phase LTI filter (second-order
+difference penalty, $\lambda = 100$); `ecg_den_seg_wise_smoother`: the same solved segment by segment
+(for long records); `ecg_den_wavelet`: the median or mean of several wavelet denoisers.
+@cell 9
+## Knots of a beat
+`findknots` selects knot positions on a signal (iteratively, the sample farthest from the polyline
+through the current knots), e.g. for a spline approximation of a beat: here 9 knots on one beat.
+@end
+## Things to try
+
+- Change the input SNR (e.g. 0 dB and 20 dB) and see which denoisers gain most.
+- Use a longer record (e.g. 20 s) for the Gaussian process denoisers: their prior improves with the
+  number of beats.
+- Plot the L-curve for another segment and check how the selected $\lambda$ changes.
+
+=== ecg/tutorial_ecg_features.ipynb
+@cell 0
+# ECG features
+
+ECG features are the measurements used in diagnosis and machine learning: intervals (PR, QRS,
+QT), wave amplitudes and areas, heart rate variability (HRV), beat quality and morphology. This
+notebook shows the feature functions of `oset.ecg.features`:
+
+- **from the fiducial points** (onsets, peaks and offsets of the waves): time intervals, amplitudes
+  and areas, amplitude-to-interval ratios;
+- **from the R-peaks**: HRV and heart rate fragmentation, beat SNR, singular values of the beat
+  matrix, Hjorth parameters;
+- **average beats** in the time and phase domains, with a quality index per beat;
+- **polarity and electrical axes** from several leads;
+- the complete extraction from OSET MAT-file or WFDB records (`extract_ecg_features`), which writes
+  CSV files.
+
+Each feature function returns the feature values and a structure with their names, descriptions and
+units.
+
+**What you will learn:** which features are available, what they need as input, and how to run
+the complete extraction on a database.
+
+**Data:** sample record ecg_0005 (QT Database, `datasets/sample-data/ecg_0005.mat`, 250 Hz), whose
+expert annotations of 30 beats (P, QRS and T onsets, peaks and offsets) give the fiducial points,
+and the PTB-XL record `datasets/sample-data/ecg_0006.mat` (12 leads, 500 Hz). The annotations are 1-based in the record; the Python
+functions use 0-based indexes.
+@end
+## Things to try
+
+- Replace the expert fiducial points by those of `ecg_delineate_lsim` and compare the interval
+  features.
+- Compute the HRV features of the full 15-min record (`rec["data"]`).
+- Open the CSV files written by `extract_ecg_features` and inspect the feature names.

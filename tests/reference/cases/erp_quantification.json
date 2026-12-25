@@ -1,0 +1,12 @@
+{
+  "function": "erp_quantification",
+  "domain": "eeg",
+  "cases": [
+    {"name": "defaults", "args": [{"input": "erp_curve"}, 512, 2],
+     "outputs": [{"name": "erd_area", "compare": "cell"}, {"name": "ers_area", "compare": "cell"},
+                 {"name": "quant_erp"}]},
+    {"name": "reference_and_interval", "args": [{"input": "erp_curve"}, 512, 2, [-1.5, -0.5], 2],
+     "outputs": [{"name": "erd_area", "compare": "cell"}, {"name": "ers_area", "compare": "cell"},
+                 {"name": "quant_erp"}]}
+  ]
+}

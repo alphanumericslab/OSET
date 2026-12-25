@@ -1,0 +1,106 @@
+{
+  "function": "peak_det_likelihood_long_recs",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "segments",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000,
+        3.0,
+        0.5
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "peak_indexes_consensus",
+          "compare": "index"
+        },
+        {
+          "name": "qrs_likelihood",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "multichannel_mdmn",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        250,
+        4.0,
+        1.0,
+        {
+          "struct": {
+            "filter_type": "MDMN"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "peak_indexes_consensus",
+          "compare": "index"
+        },
+        {
+          "name": "qrs_likelihood",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "gaussian_matched_filter",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1000,
+        3.0,
+        0.5,
+        {
+          "struct": {
+            "filter_type": "GAUSSIAN_MATCHED_FILTER"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "peak_indexes_consensus",
+          "compare": "index"
+        },
+        {
+          "name": "qrs_likelihood",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    }
+  ]
+}

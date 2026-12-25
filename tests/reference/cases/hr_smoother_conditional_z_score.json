@@ -1,0 +1,87 @@
+{
+  "function": "hr_smoother_conditional_z_score",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "rpeaks",
+      "args": [
+        {
+          "input": "qt_rpeaks",
+          "column": true,
+          "as_index": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "rr",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "irregular_rr",
+      "args": [
+        {
+          "input": "rr_ms_irregular",
+          "column": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "rr",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "intervals_custom",
+      "args": [
+        {
+          "input": "qt_clusters"
+        },
+        0.2,
+        0.15,
+        10
+      ],
+      "outputs": [
+        {
+          "name": "rr",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "three_args",
+      "args": [
+        {
+          "input": "qt_rpeaks",
+          "column": true,
+          "as_index": true
+        },
+        0.3,
+        0.2
+      ],
+      "outputs": [
+        {
+          "name": "rr",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "row_rpeaks",
+      "args": [
+        {
+          "input": "qt_rpeaks",
+          "as_index": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "rr",
+          "compare": "close"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "function": "event_stacker",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "symmetric",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_rpeaks",
+          "as_index": true
+        },
+        301
+      ],
+      "outputs": [
+        {
+          "name": "stacked_events",
+          "compare": "exact"
+        },
+        {
+          "name": "num_non_zeros",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "even_width",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_rpeaks",
+          "as_index": true
+        },
+        300
+      ],
+      "outputs": [
+        {
+          "name": "stacked_events",
+          "compare": "exact"
+        },
+        {
+          "name": "num_non_zeros",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "asymmetric",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_rpeaks",
+          "as_index": true
+        },
+        {
+          "value": [
+            100,
+            250
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "stacked_events",
+          "compare": "exact"
+        },
+        {
+          "name": "num_non_zeros",
+          "compare": "exact"
+        }
+      ]
+    }
+  ]
+}

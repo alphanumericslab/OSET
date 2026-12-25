@@ -1,0 +1,55 @@
+{
+ "function": "plv_raw_sig",
+ "domain": "eeg",
+ "cases": [
+  {
+   "name": "three_channels",
+   "args": [
+    "Trad",
+    {
+     "input": "eeg_bonn_z"
+    },
+    173.61,
+    8,
+    4,
+    [],
+    []
+   ],
+   "outputs": [
+    {
+     "name": "PLV",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-09
+    }
+   ]
+  },
+  {
+   "name": "two_signals",
+   "args": [
+    "Trad",
+    {
+     "input": "eeg_bonn_z",
+     "row": 1
+    },
+    173.61,
+    6,
+    4,
+    [],
+    [],
+    {
+     "input": "eeg_bonn_z",
+     "row": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "PLV",
+     "compare": "close",
+     "rtol": 1e-07,
+     "atol": 1e-09
+    }
+   ]
+  }
+ ]
+}

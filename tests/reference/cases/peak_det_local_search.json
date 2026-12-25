@@ -1,0 +1,70 @@
+{
+  "function": "peak_det_local_search",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "default_flag",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        0.0012
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "three_rounds",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        0.0012,
+        null,
+        3
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "maternal_250",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "row": 1
+        },
+        0.0052,
+        1,
+        2,
+        1.1,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    }
+  ]
+}

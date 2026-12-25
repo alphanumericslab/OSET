@@ -1,0 +1,108 @@
+{
+  "function": "_compat_pwelch",
+  "domain": "_compat",
+  "matlab": "pwelch",
+  "python": "oset._compat.pwelch",
+  "cases": [
+    {
+      "name": "hamming_even_nfft",
+      "args": [
+        {
+          "input": "randn_1x2000",
+          "column": true
+        },
+        256,
+        128,
+        256,
+        100
+      ],
+      "outputs": [
+        {
+          "name": "pxx",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "f",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    },
+    {
+      "name": "odd_window_long_nfft",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "column": true
+        },
+        1001,
+        500,
+        2048,
+        1000
+      ],
+      "outputs": [
+        {
+          "name": "pxx",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "f",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    },
+    {
+      "name": "window_longer_than_nfft",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "column": true
+        },
+        5000,
+        1250,
+        1024,
+        250
+      ],
+      "outputs": [
+        {
+          "name": "pxx",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "f",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    },
+    {
+      "name": "odd_nfft",
+      "args": [
+        {
+          "input": "randn_1x997",
+          "column": true
+        },
+        100,
+        30,
+        255,
+        2
+      ],
+      "outputs": [
+        {
+          "name": "pxx",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "f",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    }
+  ]
+}

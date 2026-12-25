@@ -1,0 +1,329 @@
+{
+  "function": "hrf",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "hand_worked",
+      "args": [
+        {
+          "value": [
+            0.0,
+            0.78,
+            1.57,
+            2.37,
+            3.19,
+            4.03,
+            4.86,
+            5.69,
+            6.52,
+            7.34,
+            8.18,
+            9.0,
+            9.84,
+            10.66,
+            11.46,
+            12.25,
+            13.03,
+            13.83
+          ]
+        },
+        [],
+        [],
+        [],
+        0.001
+      ],
+      "outputs": [
+        {
+          "name": "pip",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "ials",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "pss",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "pas",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-12,
+          "fields": {
+            "ip_index": "index",
+            "segment_start": "index",
+            "segment_end": "index"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hand_worked_non_sinus",
+      "args": [
+        {
+          "value": [
+            0.0,
+            0.78,
+            1.57,
+            2.37,
+            3.19,
+            4.03,
+            4.86,
+            5.69,
+            6.52,
+            7.34,
+            8.18,
+            9.0,
+            9.84,
+            10.66,
+            11.46,
+            12.25,
+            13.03,
+            13.83
+          ]
+        },
+        {
+          "value": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        [],
+        [],
+        0.001
+      ],
+      "outputs": [
+        {
+          "name": "pip",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "ials",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "pss",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "pas",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-12,
+          "fields": {
+            "ip_index": "index",
+            "segment_start": "index",
+            "segment_end": "index"
+          }
+        }
+      ]
+    },
+    {
+      "name": "synthetic",
+      "args": [
+        {
+          "input": "hrf_synthetic_times"
+        },
+        {
+          "input": "hrf_synthetic_sinus"
+        },
+        [],
+        [],
+        0.004
+      ],
+      "outputs": [
+        {
+          "name": "pip",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "ials",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "pss",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "pas",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-12,
+          "fields": {
+            "ip_index": "index",
+            "segment_start": "index",
+            "segment_end": "index"
+          }
+        }
+      ]
+    },
+    {
+      "name": "synthetic_nn_max_1p5",
+      "args": [
+        {
+          "input": "hrf_synthetic_times"
+        },
+        {
+          "input": "hrf_synthetic_sinus"
+        },
+        0.3,
+        1.5,
+        0.004
+      ],
+      "outputs": [
+        {
+          "name": "pip",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "ials",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "pss",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "pas",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-12,
+          "fields": {
+            "ip_index": "index",
+            "segment_start": "index",
+            "segment_end": "index"
+          }
+        }
+      ]
+    },
+    {
+      "name": "synthetic_all_sinus_no_time_step",
+      "args": [
+        {
+          "input": "hrf_synthetic_times"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "pip",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "ials",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "pss",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "pas",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-12,
+          "fields": {
+            "ip_index": "index",
+            "segment_start": "index",
+            "segment_end": "index"
+          }
+        }
+      ]
+    },
+    {
+      "name": "too_short",
+      "args": [
+        {
+          "value": [
+            0,
+            0.8,
+            1.7
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "pip",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "ials",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "pss",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "pas",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-12,
+          "fields": {
+            "ip_index": "index",
+            "segment_start": "index",
+            "segment_end": "index"
+          }
+        }
+      ]
+    }
+  ]
+}

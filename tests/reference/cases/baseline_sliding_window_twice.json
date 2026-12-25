@@ -1,0 +1,50 @@
+{
+  "function": "baseline_sliding_window_twice",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "median",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        201,
+        301,
+        "md"
+      ],
+      "outputs": [
+        {
+          "name": "baseline",
+          "compare": "close"
+        },
+        {
+          "name": "baseline1",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "mean_matrix",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        21,
+        31,
+        "mn"
+      ],
+      "outputs": [
+        {
+          "name": "baseline",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "baseline1",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    }
+  ]
+}

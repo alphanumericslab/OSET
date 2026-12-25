@@ -1,0 +1,10 @@
+{
+  "function": "lsim_fit_detect",
+  "domain": "ecg",
+  "cases": [
+    {"name": "qrson", "args": [{"input": "lsim_beats"}, "qrson", {"input": "lsim_beats_init_1"}, {"input": "lsim_beats_init_2"}],
+     "outputs": [{"name": "viterbi_trans_detection", "compare": "exact"}]},
+    {"name": "off", "args": [{"input": "lsim_beats"}, "off", {"input": "lsim_beats_init_1"}, {"input": "lsim_beats_init_2"}],
+     "outputs": [{"name": "viterbi_trans_detection", "compare": "exact"}]}
+  ]
+}

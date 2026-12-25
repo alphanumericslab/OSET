@@ -1,0 +1,105 @@
+{
+  "function": "fiducial_det_ppg",
+  "domain": "ppg",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "ppg_250"
+        },
+        {
+          "input": "ppg_rpeaks",
+          "as_index": true
+        },
+        250
+      ],
+      "outputs": [
+        {
+          "name": "positions",
+          "compare": "close",
+          "fields": {
+            "R": "index",
+            "onset": "index",
+            "sys_peak": "index",
+            "d_notch": "index",
+            "dias_peak": "index",
+            "u_peak": "index",
+            "w_peak": "index"
+          }
+        },
+        {
+          "name": "exitflag",
+          "compare": "skip"
+        }
+      ]
+    },
+    {
+      "name": "post_processing",
+      "args": [
+        {
+          "input": "ppg_250"
+        },
+        {
+          "input": "ppg_rpeaks",
+          "as_index": true
+        },
+        250,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "positions",
+          "compare": "close",
+          "fields": {
+            "R": "index",
+            "onset": "index",
+            "sys_peak": "index",
+            "d_notch": "index",
+            "dias_peak": "index",
+            "u_peak": "index",
+            "w_peak": "index"
+          }
+        },
+        {
+          "name": "exitflag",
+          "compare": "skip"
+        }
+      ]
+    },
+    {
+      "name": "too_few_beats",
+      "args": [
+        {
+          "input": "ppg_250"
+        },
+        {
+          "index": [
+            100,
+            300
+          ]
+        },
+        250
+      ],
+      "outputs": [
+        {
+          "name": "positions",
+          "compare": "close",
+          "fields": {
+            "R": "index",
+            "onset": "index",
+            "sys_peak": "index",
+            "d_notch": "index",
+            "dias_peak": "index",
+            "u_peak": "index",
+            "w_peak": "index"
+          }
+        },
+        {
+          "name": "exitflag",
+          "compare": "skip"
+        }
+      ]
+    }
+  ]
+}

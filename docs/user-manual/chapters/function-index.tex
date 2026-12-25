@@ -1,0 +1,421 @@
+% The index of every public function of OSET, in both languages. The rows are generated from
+% the code (the first line of each MATLAB help, the folder of each function, and the functions
+% defined in matlab/tools and python/src/oset), cross-checked with the folder READMEs and
+% migration inventory of the repository; regenerate them rather than edit them by hand.
+\chapter{Function index}
+\label{chap:function-index}
+
+\Cref{tab:function-index} lists every public function of \oset{} \osetversion{}, by folder
+(\file{matlab/tools/<folder>} and \file{python/src/oset/<folder>}, with \code{/} for a
+subpackage), with the first line of its help and the languages in which it exists (\avail:
+available, \navail: not available). The deprecated names are in \cref{chap:migration}; the
+third-party entry points (\code{ecg\_delineate\_wavedet}, \code{jade\_r},
+\code{eeg\_read\_bdf}) are \oset{} functions that call the packages of \cref{chap:third-party}.
+
+Almost every function exists in both languages. The exceptions are:
+\begin{itemize}
+\item \textbf{MATLAB only}, by design: the functions of \file{matlab/tools/generic/compat/}
+  (\code{np\_*} and \code{scipy\_*}), which reproduce the semantics of the
+  NumPy and SciPy functions that the Python code calls, so that the MATLAB ports match their
+  Python twins exactly (Python uses NumPy and SciPy directly); the shared helpers of the 12-lead
+  detectors (\file{matlab/tools/ecg/detections\_12lead/}) and \code{gevd\_spd}, whose Python
+  counterparts are private modules (a MATLAB \file{private/} folder cannot be shared across
+  folders); and the \code{require\_*} functions, which stop with \code{OSET:missingDependency}
+  when an optional dependency is missing (their Python counterparts are private, in
+  \code{oset.\_optional}).
+\end{itemize}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{xltabular}{\linewidth}{@{}P{4.3cm}P{2.3cm}Lcc@{}}
+\caption{The functions of \oset{} \osetversion{}}
+\label{tab:function-index}\\
+\toprule
+\tabhead Function & \tabhead Folder & \tabhead Description & \tabhead M & \tabhead Py \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead Function & \tabhead Folder & \tabhead Description & \tabhead M & \tabhead Py \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\code{peak\_det\_acoustic} & acoustic & Detects heart beats in acoustic cardiac signals (SCG, PCG, 1-D Doppler) for heart rate analysis & \avail & \avail \\
+\code{deflation\_pica\_den\_kf} & bss/\allowbreak deflation & Cardiac (e.g. maternal ECG) signal suppression from multichannel recordings by deflation, using periodic component analysis and extended Kalman smoothing & \avail & \avail \\
+\code{deflation\_pica\_den\_wden} & bss/\allowbreak deflation & Cardiac (e.g. maternal ECG) signal suppression from multichannel recordings by deflation, using periodic component analysis and wavelet denoising & \avail & \avail \\
+\code{easi} & bss/\allowbreak ica & Adaptive blind source separation with the EASI (equivariant adaptive separation via independence) algorithm & \avail & \avail \\
+\code{jade\_r} & bss/\allowbreak ica & Blind separation of real signals with JADE (joint approximate diagonalization of eigenmatrices) & \avail & \avail \\
+\code{mica\_projectors} & bss/\allowbreak ica & Multidimensional independent component analysis (MICA) projection matrices & \avail & \avail \\
+\code{nonstationary\_component\_analysis} & bss/\allowbreak nonstationary & Nonstationary component analysis (NSCA): alias of nsca (same arguments and outputs) & \avail & \avail \\
+\code{nsca} & bss/\allowbreak nonstationary & Nonstationary component analysis (NSCA): extraction of temporal nonstationarities from multichannel data & \avail & \avail \\
+\code{sca\_nsca} & bss/\allowbreak nonstationary & Components ranked by in-band (spectral) energy versus energy over selected samples (nonstationary) & \avail & \avail \\
+\code{amuse} & bss/\allowbreak periodic & Algorithm for Multiple Unknown Signals Extraction (AMUSE): blind source separation at a fixed lag by generalized eigenvalue decomposition & \avail & \avail \\
+\code{calculate\_time\_lags} & bss/\allowbreak periodic & Phase-matched time lags of pseudo-periodic component analysis (PiCA) from the R-peaks and the ECG phase & \avail & \avail \\
+\code{periodic\_component\_analysis} & bss/\allowbreak periodic & Pseudo-periodic component analysis (PiCA): alias of pica (same arguments and outputs; see pica for the help) & \avail & \avail \\
+\code{pica} & bss/\allowbreak periodic & Pseudo-periodic component analysis (PiCA): linear decomposition of multichannel data into components ranked by their beat-to-beat periodicity & \avail & \avail \\
+\code{pica\_matrices} & bss/\allowbreak periodic & Covariance and phase-matched lagged covariance matrices of pseudo-periodic component analysis (PiCA) & \avail & \avail \\
+\code{pica\_matrices\_double\_peaks} & bss/\allowbreak periodic & Covariance and phase-matched lagged covariance matrices of pseudo-periodic component analysis (PiCA) for two R-peak sequences & \avail & \avail \\
+\code{sca\_bp} & bss/\allowbreak spectral & Spectral component analysis (SCA) with time-domain bandpass filtering & \avail & \avail \\
+\code{sca\_dft} & bss/\allowbreak spectral & Spectral component analysis (SCA) in the Fourier domain & \avail & \avail \\
+\code{sca\_ma} & bss/\allowbreak spectral & Spectral component analysis (SCA) with a multi-stage moving-average (MA) bandpass filter & \avail & \avail \\
+\code{spectral\_component\_analysis\_bp} & bss/\allowbreak spectral & Spectral component analysis (SCA), time-domain bandpass filtering: alias of sca\_bp (same arguments and outputs; see sca\_bp for the help) & \avail & \avail \\
+\code{spectral\_component\_analysis\_dft} & bss/\allowbreak spectral & Spectral component analysis (SCA), Fourier domain: alias of sca\_dft (same arguments and outputs; see sca\_dft for the help) & \avail & \avail \\
+\code{spectral\_component\_analysis\_ma} & bss/\allowbreak spectral & Spectral component analysis (SCA), multi-stage moving average filtering: alias of sca\_ma (same arguments and outputs; see sca\_ma for the help) & \avail & \avail \\
+\code{avg\_beat\_calculator} & ecg/\allowbreak beats & Mean and standard deviation of the ECG beats around R-peaks & \avail & \avail \\
+\code{avg\_beat\_calculator\_phase\_domain} & ecg/\allowbreak beats & Mean, median and SD of the ECG beats in the cardiac phase domain & \avail & \avail \\
+\code{avg\_beat\_multilead} & ecg/\allowbreak beats & Median (or mean) beat of every lead on one common time axis, aligned on the R-peaks & \avail & \avail \\
+\code{avg\_beat\_trimmed\_multilead} & ecg/\allowbreak beats & Trimmed-mean beat of every lead on one common time axis, aligned on the R-peaks & \avail & \avail \\
+\code{beat\_classify\_12lead} & ecg/\allowbreak beats & Class of every beat of a delineated 12-lead ECG and whether it is usable for measurement & \avail & \avail \\
+\code{beat\_clustering\_correlation} & ecg/\allowbreak beats & Groups the beats of a multilead ECG by the shape of their QRS complex and names the dominant group & \avail & \avail \\
+\code{beat\_select\_similar} & ecg/\allowbreak beats & Selects the beats of a group whose segment matches the group's median segment & \avail & \avail \\
+\code{wave\_synchrony\_index} & ecg/\allowbreak beats & How well a wave of an average beat is time-locked to the beats it was averaged from & \avail & \avail \\
+\code{compute\_qt\_rr\_prior} & ecg/\allowbreak delineation & Per-cluster QT and RR prior from clean, slow, high-quality beats & \avail & \avail \\
+\code{ecg\_beat\_points\_template} & ecg/\allowbreak delineation & Fiducial points of every beat of a record by template matching to a delineated template beat (multilead) & \avail & \avail \\
+\code{ecg\_delineate\_12lead} & ecg/\allowbreak delineation & Fiducial points of a 12-lead (multilead) ECG: filtering, R peaks, beat grouping, the average beat, its delineation, the per-beat median and the Bayesian fusion of several delineators & \avail & \avail \\
+\code{ecg\_delineate\_avg\_beat} & ecg/\allowbreak delineation & Fiducial points of multilead average (median) beats: global points by multilead methods and the points of every lead, delineated on the average beats themselves & \avail & \avail \\
+\code{ecg\_delineate\_fusion\_bayes} & ecg/\allowbreak delineation & Bayesian fusion of the global fiducial points of several delineators & \avail & \avail \\
+\code{ecg\_delineate\_fusion\_bayes\_fit} & ecg/\allowbreak delineation & Calibration of one fiducial point of the Bayesian fusion of delineators (ecg\_delineate\_fusion\_bayes) from the training errors of its methods & \avail & \avail \\
+\code{ecg\_delineate\_lsim} & ecg/\allowbreak delineation & ECG fiducial points detector based on the LSIM energy approach & \avail & \avail \\
+\code{ecg\_delineate\_lsim\_long} & ecg/\allowbreak delineation & ECG fiducial points detector based on the LSIM energy approach & \avail & \avail \\
+\code{ecg\_delineate\_per\_beat\_median} & ecg/\allowbreak delineation & Fiducial points of an average beat replaced, wave by wave, by the medians of the points of its beats delineated one by one & \avail & \avail \\
+\code{ecg\_delineate\_wavedet} & ecg/\allowbreak delineation & Wavelet-based ECG delineator (wavedet) with given R peaks, per lead and multilead P-wave, QRS and T-wave onsets, peaks and ends per lead, and the multilead marks of the single-lead rules (SLR), by the wavedet port of ecg-kit (Martinez et al. 2004) & \avail & \avail \\
+\code{ecg\_wave\_components\_nsca} & ecg/\allowbreak delineation & One component per ECG wave (P, QRS, T) by nonstationary component analysis & \avail & \avail \\
+\code{ecg\_waves\_soi\_crr} & ecg/\allowbreak delineation & Approximate onsets, peaks and offsets of the P, Q, R, S and T waves of every beat from the RR intervals, with the Q wave bounded by its zero crossings (segments of interest for the Gaussian wave fits) & \avail & \avail \\
+\code{ecg\_waves\_soi\_k} & ecg/\allowbreak delineation & Approximate P, Q, R, S and T wave onsets, peaks and offsets of every beat from ECG knots & \avail & \avail \\
+\code{ecg\_waves\_soi\_rr} & ecg/\allowbreak delineation & Approximate onsets, peaks and offsets of the P, Q, R, S and T waves of every beat from the RR intervals & \avail & \avail \\
+\code{ecg\_waves\_soi\_rrt} & ecg/\allowbreak delineation & Approximate onsets, peaks and offsets of the P, Q, R, S and T waves of every beat from the RR intervals and fixed durations (segments of interest for the Gaussian wave fits) & \avail & \avail \\
+\code{envelope\_poly\_peak} & ecg/\allowbreak delineation & Peak of a wave on its power envelope (a sign-free curve: the RMS over leads, or |x| of one lead) from an even-order polynomial fitted by least squares on the expected wave segment & \avail & \avail \\
+\code{half\_gaussian\_bounds} & ecg/\allowbreak delineation & Onset and offset of an ECG wave from two half-Gaussians fitted by least squares, one on either side of the wave's peak & \avail & \avail \\
+\code{lsim\_fit\_detect} & ecg/\allowbreak delineation & Detects the on/off transition of every beat segment with a two-channel latent structure influence model (LSIM) & \avail & \avail \\
+\code{model\_curve} & ecg/\allowbreak delineation & A smooth model of one side of a wave on the sample axis 1..n, NaN outside the fitted part, for the curve input of tangent\_baseline\_bound & \avail & \avail \\
+\code{qt\_analysis\_gaussian\_fit} & ecg/\allowbreak delineation & QT interval of every beat and channel by Gaussian fits of the Q and T waves, by maximum likelihood (ML) and Bayesian (BYS) estimation & \avail & \avail \\
+\code{qt\_estimator\_sum\_of\_gaussians} & ecg/\allowbreak delineation & Estimates Q-T interval and related parameters using ECG data & \avail & \avail \\
+\code{qt\_int\_gaus\_fit} & ecg/\allowbreak delineation & QT interval of every beat by fitting Gaussian kernels to the Q and T waves, with fixed, RR-based or knot-based segments of interest & \avail & \avail \\
+\code{qt\_params\_gaus\_fit} & ecg/\allowbreak delineation & Q- and T-wave parameters and QT interval of every beat by fitting sums of Gaussian kernels to the Q and T segments & \avail & \avail \\
+\code{qt\_params\_gaus\_fit\_cl} & ecg/\allowbreak delineation & Q/T-wave Gaussian parameters and QT interval of every beat, with level-corrected segments & \avail & \avail \\
+\code{require\_wavedet} & ecg/\allowbreak delineation & Stop with a clear error when the wavedet port is not on the path & \avail & \navail \\
+\code{segment\_line} & ecg/\allowbreak delineation & The least-squares straight line through a segment of a curve, as [slope per sample, value at sample index 0]: the baseline beside a wave, for the tangent intersection of tangent\_baseline\_bound & \avail & \avail \\
+\code{tangent\_baseline\_bound} & ecg/\allowbreak delineation & The boundary of a wave on one side of its peak, as the intersection of the tangent at the steepest point of the wave's slope on that side with the baseline (the tangent method) & \avail & \avail \\
+\code{ecg\_den\_ekf\_smoother} & ecg/\allowbreak denoising & ECG denoising with the extended Kalman filter (EKF) and smoother (EKS) of the phase-domain sum-of-Gaussians ECG dynamical model & \avail & \avail \\
+\code{ecg\_den\_lti\_smoother} & ecg/\allowbreak denoising & Linear time invariant (LTI) ECG denoising based on penalized least squares with smoothness priors (Tikhonov regularization) & \avail & \avail \\
+\code{ecg\_den\_phase\_domain\_gp} & ecg/\allowbreak denoising & An ECG denoiser based on a data-driven Gaussian process (GP) filter in the phase domain & \avail & \avail \\
+\code{ecg\_den\_seg\_wise\_smoother} & ecg/\allowbreak denoising & Implementation of the piece-wise ECG filter using smoothness priors & \avail & \avail \\
+\code{ecg\_den\_seg\_wise\_smoother\_adaptive} & ecg/\allowbreak denoising & Segment-wise (block-wise) ECG denoising with smoothness priors and an adaptive (optimized) smoothness factor per segment & \avail & \avail \\
+\code{ecg\_den\_seg\_wise\_smoother\_filtfilt} & ecg/\allowbreak denoising & Segment-wise (block-wise) ECG denoising with smoothness priors, with the segment-wise solution and its equivalent forward-backward recursive filter & \avail & \avail \\
+\code{ecg\_den\_smoothness\_priors\_kf} & ecg/\allowbreak denoising & ECG denoising by a Kalman filter and smoother with a smoothness prior & \avail & \avail \\
+\code{ecg\_den\_time\_domain\_gp} & ecg/\allowbreak denoising & An ECG denoiser based on a data-driven Gaussian process (GP) MAP estimator in the time domain & \avail & \avail \\
+\code{ecg\_den\_wavelet} & ecg/\allowbreak denoising & A wavelet-based ECG denoiser using majority voting or averaging between multiple wavelet denoising configurations & \avail & \avail \\
+\code{ecg\_prefilter\_diagnostic} & ecg/\allowbreak denoising & Diagnostic-grade ECG pre-filter: zero-phase linear high-pass for baseline wander and an optional zero-phase mains notch, designed not to distort the ST segment & \avail & \avail \\
+\code{optimal\_smoothness\_factor} & ecg/\allowbreak denoising & Calculate the optimal smoothness factor for a piece-wise Tikhonov regularization algorithm & \avail & \avail \\
+\code{detections\_12lead\_artifact\_windows} & ecg/\allowbreak detections\_12lead & Muscle-artifact flags of a multilead ECG in 1-s windows (Philips AFACT criterion) & \avail & \navail \\
+\code{detections\_12lead\_atrial\_state} & ecg/\allowbreak detections\_12lead & Working form of an atrial\_activity\_12lead result for the beat and rhythm detectors & \avail & \navail \\
+\code{detections\_12lead\_constants} & ecg/\allowbreak detections\_12lead & Constants shared by the 12-lead detectors (lead sets, unit factors, guards) & \avail & \navail \\
+\code{detections\_12lead\_corr\_at} & ecg/\allowbreak detections\_12lead & Multilead correlation of the atrial residual at a P onset with the average-beat P template & \avail & \navail \\
+\code{detections\_12lead\_lead\_name} & ecg/\allowbreak detections\_12lead & Standard spelling of an ECG lead name (e.g. 'AVR' -\textgreater{} 'aVR', 'MLII' -\textgreater{} 'II') & \avail & \navail \\
+\code{detections\_12lead\_local\_p\_search} & ecg/\allowbreak detections\_12lead & Local search for a P wave missed by the record-wide threshold of the atrial envelope & \avail & \navail \\
+\code{detections\_12lead\_mains\_notched} & ecg/\allowbreak detections\_12lead & Multilead ECG with the mains frequencies removed by zero-phase notch filters & \avail & \navail \\
+\code{detections\_12lead\_morph} & ecg/\allowbreak detections\_12lead & Calls a beat-morphology function, giving [] when the lead's beat contains NaN & \avail & \navail \\
+\code{detections\_12lead\_number} & ecg/\allowbreak detections\_12lead & A delineation value (or point-struct field) as an optional number, with a validity flag & \avail & \navail \\
+\code{detections\_12lead\_per\_lead} & ecg/\allowbreak detections\_12lead & Per-lead output of a detector in the order of the delineated leads & \avail & \navail \\
+\code{detections\_12lead\_qrs\_leads} & ecg/\allowbreak detections\_12lead & QRS window on the average beat of every lead whose QRS can be analysed & \avail & \navail \\
+\code{detections\_12lead\_raw\_rows} & ecg/\allowbreak detections\_12lead & Rows of the recorded ECG for the leads of a delineation, in their order, NaN runs interpolated & \avail & \navail \\
+\code{detections\_12lead\_rr\_clusters} & ecg/\allowbreak detections\_12lead & Single-linkage clustering of 1-D values (e.g. RR intervals) split at gaps above a limit & \avail & \navail \\
+\code{detections\_12lead\_rr\_patterned} & ecg/\allowbreak detections\_12lead & Tests RR intervals for a repeating ('regularly irregular') pattern such as bigeminy & \avail & \navail \\
+\code{detections\_12lead\_view} & ecg/\allowbreak detections\_12lead & One record's 12-lead delineation as a flat view (leads, signals, beats, points) for the detectors & \avail & \navail \\
+\code{ecg\_amp\_to\_int\_ratio\_features} & ecg/\allowbreak features & Amplitude-to-interval ratio (average slope) features of a single ECG lead & \avail & \avail \\
+\code{ecg\_angle\_features} & ecg/\allowbreak features & Electrical axis features of a multilead ECG (QRS, P and T wave axes) & \avail & \avail \\
+\code{ecg\_angles} & ecg/\allowbreak features & Angle (degrees) of a vector given by two orthogonal ECG components & \avail & \avail \\
+\code{ecg\_area\_amp\_features} & ecg/\allowbreak features & Amplitude and area features of the P wave, QRS complex, T wave and ST segment of one ECG lead & \avail & \avail \\
+\code{ecg\_axis\_angle} & ecg/\allowbreak features & Operations on ECG axis angles (degrees): wrap into a 360-degree range, angular separation, signed difference and circular mean & \avail & \avail \\
+\code{ecg\_features\_12lead} & ecg/\allowbreak features & The diagnostic measurement set of a 12-lead ECG as a struct of named features: rate and rhythm, global intervals and QTc, frontal axes, the QRS waves, P wave, ST segment and T wave of every lead, and the QRS loop of the vectorcardiogram & \avail & \avail \\
+\code{ecg\_features\_phase\_domain} & ecg/\allowbreak features & Phase-domain average beats, beat covariance and per-beat SQI of multichannel ECG & \avail & \avail \\
+\code{ecg\_features\_time\_domain} & ecg/\allowbreak features & Time-domain average beats, beat covariance matrices and per-beat quality indexes of a multichannel ECG & \avail & \avail \\
+\code{ecg\_fiducials\_avg\_amp} & ecg/\allowbreak features & Mean and median amplitudes of the ECG waves at the fiducial points & \avail & \avail \\
+\code{ecg\_frontal\_axis} & ecg/\allowbreak features & Frontal-plane electrical axis (degrees) from the projections of the heart vector on two frontal leads & \avail & \avail \\
+\code{ecg\_hjorth\_features} & ecg/\allowbreak features & Hjorth parameters (activity, mobility, complexity) of a single-lead ECG & \avail & \avail \\
+\code{ecg\_hrv\_features} & ecg/\allowbreak features & Heart rate variability (HRV) and heart rate fragmentation features & \avail & \avail \\
+\code{ecg\_mean\_phase\_beat} & ecg/\allowbreak features & Mean ECG beat in the cardiac phase domain, as a morphology feature vector & \avail & \avail \\
+\code{ecg\_polarity} & ecg/\allowbreak features & Polarity of each lead of a multilead ECG from the sign of its skewness & \avail & \avail \\
+\code{ecg\_qrs\_wave\_labels} & ecg/\allowbreak features & Split a QRS complex (or a P or T wave) into labelled deflections (Q, R, S, R', ...) & \avail & \avail \\
+\code{ecg\_reference\_level} & ecg/\allowbreak features & Reference level of an ECG lead (the baseline an amplitude, area or wave split is measured against): the signal at a point, its mean or median over a segment, or the straight line between two points & \avail & \avail \\
+\code{ecg\_snr\_features} & ecg/\allowbreak features & Beat signal-to-noise ratio (SNR) features of a single-lead ECG & \avail & \avail \\
+\code{ecg\_svd\_features} & ecg/\allowbreak features & Normalized singular values of the stacked ECG beats (beat-to-beat morphology variability) & \avail & \avail \\
+\code{ecg\_time\_intervals\_features} & ecg/\allowbreak features & ECG time interval features from the fiducial points & \avail & \avail \\
+\code{ecg\_wave\_amplitude} & ecg/\allowbreak features & Amplitude of one ECG lead at a point or over a window, against a reference level & \avail & \avail \\
+\code{ecg\_wave\_area} & ecg/\allowbreak features & Area between one ECG lead and a reference level over a window (amplitude unit x ms) & \avail & \avail \\
+\code{ecg\_wave\_peaks} & ecg/\allowbreak features & Separate peaks inside one ECG wave on one side of a reference level: how often the wave changes direction without leaving its side (e.g. a notched R wave has two peaks), with their times and amplitudes & \avail & \avail \\
+\code{ecg\_wave\_point} & ecg/\allowbreak features & New ECG points (sample indexes) derived from delineated points: a shift, a fraction of a segment, or the extreme of a lead in a window & \avail & \avail \\
+\code{ecg\_wave\_slope} & ecg/\allowbreak features & Slope of the line between two points of one ECG lead (amplitude unit per ms), or its angle in degrees as drawn on paper & \avail & \avail \\
+\code{ecg\_wave\_timing} & ecg/\allowbreak features & Timing of ECG points in ms: a duration between two points, or the time of a point from an origin & \avail & \avail \\
+\code{extract\_ecg\_features} & ecg/\allowbreak features & Lead-wise and multilead ECG features of an ECG record or of every record of a folder & \avail & \avail \\
+\code{extract\_ecg\_features\_leadwise} & ecg/\allowbreak features & All lead-wise features of one ECG record, written to a CSV file & \avail & \avail \\
+\code{extract\_ecg\_features\_multileads} & ecg/\allowbreak features & Multilead features of one ECG record (electrical axes), written to a CSV file & \avail & \avail \\
+\code{heart\_rate\_fragmentation} & ecg/\allowbreak features & Heart rate fragmentation (HRF) indexes of a beat series: alias of hrf (same arguments and outputs; see hrf for the help) & \avail & \avail \\
+\code{hrf} & ecg/\allowbreak features & Heart rate fragmentation (HRF) indexes of a beat series: PIP, IALS, PSS and PAS & \avail & \avail \\
+\code{load\_and\_preprocess\_ecg} & ecg/\allowbreak features & Read an ECG record (WFDB, or an OSET MAT-file record) in microvolts and order its leads for feature extraction & \avail & \avail \\
+\code{preprocess\_ecg\_leads\_for\_leadwise\_features} & ecg/\allowbreak features & ECG preprocessing for the lead-wise features & \avail & \avail \\
+\code{preprocess\_for\_ecg\_angle\_features} & ecg/\allowbreak features & ECG preprocessing for the electrical axis (angle) features & \avail & \avail \\
+\code{qt\_correction} & ecg/\allowbreak features & Heart-rate correction of the QT interval (QTc, ms) by the formula of Bazett, Fridericia, Framingham or Hodges & \avail & \avail \\
+\code{st\_level\_model} & ecg/\allowbreak features & ST level of one lead of an average beat read from a model fitted on the ST segment, against a reference level fitted on the PR segment & \avail & \avail \\
+\code{t\_wave\_alternans\_index} & ecg/\allowbreak features & Beat-to-beat (ABAB) alternation of the T-wave amplitude in consecutive beats of a multilead ECG & \avail & \avail \\
+\code{vcg\_at} & ecg/\allowbreak features & The vector of a vectorcardiographic loop at a fractional sample index, by linear interpolation & \avail & \avail \\
+\code{vcg\_loop\_alignment} & ecg/\allowbreak features & Beat-to-beat VCG loop alignment by time shift, rotation and scaling (Sornmo 1998) & \avail & \avail \\
+\code{vcg\_magnitude} & ecg/\allowbreak features & Magnitude of every vector of a VCG loop, spatial or projected on a body plane & \avail & \avail \\
+\code{vcg\_max\_vector} & ecg/\allowbreak features & The maximum vector of a VCG loop over a window of samples & \avail & \avail \\
+\code{vcg\_mean\_spatial\_velocity} & ecg/\allowbreak features & Mean spatial velocity of a VCG loop over a window (amplitude unit per second) & \avail & \avail \\
+\code{vcg\_mean\_vector} & ecg/\allowbreak features & The mean vector of a VCG loop over a window: the area of each lead divided by the window length & \avail & \avail \\
+\code{vcg\_plane\_angle} & ecg/\allowbreak features & Angle (degrees) of a VCG vector, or of each vector of a loop, projected on a body plane & \avail & \avail \\
+\code{vcg\_rotation\_index} & ecg/\allowbreak features & Direction of rotation of a VCG loop in one plane, -100 to 100 & \avail & \avail \\
+\code{vcg\_spatial\_velocity} & ecg/\allowbreak features & Spatial velocity of a VCG loop at every sample (amplitude unit per second) & \avail & \avail \\
+\code{ecg\_beat\_fitter\_gmm} & ecg/\allowbreak modeling & Fit a sum of Gaussian kernels in the cardiac phase domain to an ECG beat & \avail & \avail \\
+\code{ecg\_beat\_fitter\_gmm\_auto} & ecg/\allowbreak modeling & Automatic fit of Gaussian kernels in the phase domain to an ECG beat & \avail & \avail \\
+\code{ecg\_beat\_fitter\_gmm\_auto\_segments} & ecg/\allowbreak modeling & Automatic fit of Gaussian kernels to an ECG beat, with initial kernels placed by six rules on the segments between zero crossings & \avail & \avail \\
+\code{ecg\_beat\_fitter\_gmm\_gui} & ecg/\allowbreak modeling & Interactive fit of a sum of Gaussian kernels (Gaussian mixture model) to an ECG beat in the cardiac phase domain & \avail & \avail \\
+\code{ecg\_beat\_fitter\_gmm\_optimize} & ecg/\allowbreak modeling & Fit Gaussian kernels in the phase domain to an ECG beat, starting from kernels centered at given samples & \avail & \avail \\
+\code{ecg\_gen\_from\_phase} & ecg/\allowbreak modeling & Synthetic ECG from a cardiac phase signal using a Gaussian mixture model & \avail & \avail \\
+\code{ecg\_gen\_gmm} & ecg/\allowbreak modeling & Synthetic ECG from a phase signal using a Gaussian mixture model & \avail & \avail \\
+\code{ecg\_gen\_inv\_t\_wave} & ecg/\allowbreak modeling & Stochastic synthetic ECG with inverted T-waves & \avail & \avail \\
+\code{ecg\_gen\_rr\_tachogram} & ecg/\allowbreak modeling & Synthetic RR-interval tachogram with a bimodal (LF/HF) power spectrum & \avail & \avail \\
+\code{ecg\_gen\_stochastic} & ecg/\allowbreak modeling & Synthetic single-channel ECG with beat-wise stochastic deviations & \avail & \avail \\
+\code{ecg\_gen\_twa} & ecg/\allowbreak modeling & Stochastic synthetic ECG with T-wave alternans (TWA) & \avail & \avail \\
+\code{ecg\_gen\_warping} & ecg/\allowbreak modeling & Stochastic synthetic ECG by warping randomized phase-domain beat templates & \avail & \avail \\
+\code{findknots} & ecg/\allowbreak modeling & Knots of an ECG segment for spline or polynomial fitting & \avail & \avail \\
+\code{gaus\_fit} & ecg/\allowbreak modeling & Fit a sum of Gaussian kernels to data (maximum likelihood or Bayesian) & \avail & \avail \\
+\code{gaus\_grad} & ecg/\allowbreak modeling & Gradient of a sum of Gaussian kernels with respect to their parameters & \avail & \avail \\
+\code{gaus\_val} & ecg/\allowbreak modeling & Values of a sum of Gaussian kernels at given time samples & \avail & \avail \\
+\code{gaussian\_mixture\_model} & ecg/\allowbreak modeling & Sum of Gaussian kernels evaluated on a time or phase axis & \avail & \avail \\
+\code{vcg\_construction} & ecg/\allowbreak modeling & Vectorcardiogram (VCG): the Frank X, Y, Z leads from a set of ECG leads, by least squares through their lead vectors or by a published 12-lead transform & \avail & \avail \\
+\code{vcg\_gen\_abnormal} & ecg/\allowbreak modeling & Synthetic cardiac dipole/VCG with beat types switched by a Markov chain & \avail & \avail \\
+\code{vcg\_gen\_direct\_sum} & ecg/\allowbreak modeling & Synthetic cardiac dipole/VCG from the closed-form sum of Gaussian kernels & \avail & \avail \\
+\code{vcg\_gen\_state\_space} & ecg/\allowbreak modeling & Synthetic cardiac dipole/VCG from the state-space form of the sum of Gaussian model & \avail & \avail \\
+\code{vcg\_gen\_stochastic} & ecg/\allowbreak modeling & Synthetic cardiac dipole/VCG with beat-wise stochastic deviations & \avail & \avail \\
+\code{vcg\_gen\_var\_hr} & ecg/\allowbreak modeling & Synthetic cardiac dipole/VCG with a beat-by-beat variable heart rate & \avail & \avail \\
+\code{ecg\_morphology\_p\_12lead} & ecg/\allowbreak morphology & P-wave shape detections of the average beats of a delineated 12-lead ECG: notches, the notch interval, the terminal P axis, and low-amplitude or undetected P waves & \avail & \avail \\
+\code{ecg\_morphology\_qrs\_12lead} & ecg/\allowbreak morphology & QRS shape detections of the average beats of a delineated 12-lead ECG: delta wave, the QRS waves with their notches and slurs, broad and monophasic waves, the end-QRS notch or slur (J wave), the epsilon wave, the precordial transition, the terminal QRS axis and the bizarre QRS & \avail & \avail \\
+\code{ecg\_morphology\_st\_t\_12lead} & ecg/\allowbreak morphology & ST segment, T and U wave shape detections and secondary ST-T changes on the average beats of a delineated 12-lead ECG & \avail & \avail \\
+\code{epsilon\_wave\_detect} & ecg/\allowbreak morphology & Epsilon wave between the QRS offset and the T onset, in one lead & \avail & \avail \\
+\code{p\_wave\_notches} & ecg/\allowbreak morphology & Notches of the P wave of one lead of an average beat and the largest notch interval & \avail & \avail \\
+\code{precordial\_transition} & ecg/\allowbreak morphology & Where the QRS transition lies in the precordial leads V1..V6 & \avail & \avail \\
+\code{qrs\_delta\_wave} & ecg/\allowbreak morphology & Delta-wave (slurred initial QRS upstroke) test on one lead of an average beat & \avail & \avail \\
+\code{qrs\_wave\_segments} & ecg/\allowbreak morphology & Split the QRS complex of an average beat into its waves (Q, R, S, R', S', ... or QS) & \avail & \avail \\
+\code{rs\_interval} & ecg/\allowbreak morphology & The RS complex of one QRS and its RS interval: from the QRS onset to the S nadir & \avail & \avail \\
+\code{st\_segment\_shape} & ecg/\allowbreak morphology & Shape of the ST segment of one lead: slope, curvature, course after J, Brugada type & \avail & \avail \\
+\code{t\_wave\_morphology} & ecg/\allowbreak morphology & Shape descriptors of the T wave of one lead of an average beat & \avail & \avail \\
+\code{terminal\_qrs\_notch\_slur} & ecg/\allowbreak morphology & End-QRS notch (J wave) or slur on the downslope of the terminal R wave & \avail & \avail \\
+\code{wave\_notches} & ecg/\allowbreak morphology & Notches, slurs and plateau inside one deflection (wave) of an ECG beat & \avail & \avail \\
+\code{pace\_spike\_classify} & ecg/\allowbreak pacing & Chamber of each pacemaker stimulus (atrial, ventricular, biventricular) and the paced kind of each beat & \avail & \avail \\
+\code{pace\_spike\_detect} & ecg/\allowbreak pacing & Detection of artificial pacemaker stimuli (pace spikes) in a multichannel surface ECG & \avail & \avail \\
+\code{pace\_spike\_remove} & ecg/\allowbreak pacing & Removal of pacemaker stimuli (pace spikes) from a multichannel ECG before filtering and QRS detection & \avail & \avail \\
+\code{pacing\_analysis\_12lead} & ecg/\allowbreak pacing & Pacemaker analysis of a delineated 12-lead ECG: the pace spikes and their chambers, the paced beats, the spike count per lead, right-ventricular paced rhythm, enough unpaced beats, and spikes before the P waves and the QRS complexes & \avail & \avail \\
+\code{peak\_det\_adaptive\_hr} & ecg/\allowbreak peak\_detection & R-peak detection by a sliding-window extremum search with a heart-rate adaptive width & \avail & \avail \\
+\code{peak\_det\_amp\_threshold} & ecg/\allowbreak peak\_detection & R-peak detection by sliding-window extremum search and amplitude thresholding & \avail & \avail \\
+\code{peak\_det\_gap\_search} & ecg/\allowbreak peak\_detection & Search the long RR gaps of an R-peak series for missed beats & \avail & \avail \\
+\code{peak\_det\_intermed} & ecg/\allowbreak peak\_detection & Intermediate peak detection between landmark peaks (e.g. T- or P-waves between R-peaks) & \avail & \avail \\
+\code{peak\_det\_likelihood} & ecg/\allowbreak peak\_detection & Probabilistic R-peak detector with multi-criteria peak refinement and an R-peak likelihood & \avail & \avail \\
+\code{peak\_det\_likelihood\_long\_recs} & ecg/\allowbreak peak\_detection & Block-wise probabilistic R-peak detection for long ECG records & \avail & \avail \\
+\code{peak\_det\_local\_search} & ecg/\allowbreak peak\_detection & R-peak detection by a local extremum search, with optional heart-rate refinement rounds & \avail & \avail \\
+\code{peak\_det\_matched\_filter} & ecg/\allowbreak peak\_detection & R-peak detection by template matched filtering and local-maximum search & \avail & \avail \\
+\code{peak\_det\_matched\_filter\_pwr\_env} & ecg/\allowbreak peak\_detection & R-peak detection on the power envelope of a matched filter output, with RR-interval outlier correction & \avail & \avail \\
+\code{peak\_det\_matched\_filter\_robust} & ecg/\allowbreak peak\_detection & R-peak detection by template matched filtering and an iterated sliding-window maximum search & \avail & \avail \\
+\code{peak\_det\_matched\_filter\_segment} & ecg/\allowbreak peak\_detection & Matched-filter R-peak detection with a template cut from the signal, and RR-interval outlier correction & \avail & \avail \\
+\code{peak\_det\_modified\_pan\_tompkins} & ecg/\allowbreak peak\_detection & R-peak detection by a modified Pan-Tompkins energy envelope with a fixed threshold & \avail & \avail \\
+\code{peak\_det\_pan\_tompkins} & ecg/\allowbreak peak\_detection & R-peak detector of Pan and Tompkins (1985) & \avail & \avail \\
+\code{peak\_det\_refine\_multilead} & ecg/\allowbreak peak\_detection & Moves R-peak candidates to the main peak of the QRS complex, one global fiducial per beat for all leads & \avail & \avail \\
+\code{peak\_det\_reject\_low\_energy} & ecg/\allowbreak peak\_detection & Remove the R-peak candidates whose multilead QRS-band energy is far below that of the other beats & \avail & \avail \\
+\code{peak\_det\_simple} & ecg/\allowbreak peak\_detection & R-peak detection by a fixed-width sliding-window extremum search & \avail & \avail \\
+\code{peak\_det\_top\_local\_maxima} & ecg/\allowbreak peak\_detection & Impulse train of the largest local maxima of the absolute value of a signal & \avail & \avail \\
+\code{peak\_det\_two\_stage\_matched\_filter} & ecg/\allowbreak peak\_detection & Two-stage (wide and narrow template) matched-filter R-peak detector with rule-based correction of the R-peaks & \avail & \avail \\
+\code{ecg\_phase\_to\_matrix} & ecg/\allowbreak phase & Binary (phase bin x time) matrix of an ECG phase signal & \avail & \avail \\
+\code{find\_in\_phase\_samples} & ecg/\allowbreak phase & Pairs of samples of equal cardiac phase in consecutive beats, by phase matching between the shortest and the longest RR interval & \avail & \avail \\
+\code{phase2kernel} & ecg/\allowbreak phase & Circular kernel representation of a phase time series over uniform phase bins & \avail & \avail \\
+\code{phase\_calculator} & ecg/\allowbreak phase & ECG phase calculation from a given set of R-peaks & \avail & \avail \\
+\code{phase\_shifter} & ecg/\allowbreak phase & Phase shifter; used for shifting the ECG phase signal & \avail & \avail \\
+\code{synchronous\_phase\_samples} & ecg/\allowbreak phase & Calculation of synchronous time instants from beat to beat given a set of R-peaks, required for the periodic component analysis (PiCA) algorithm & \avail & \avail \\
+\code{atrial\_activity\_12lead} & ecg/\allowbreak rhythm & Atrial activity of a delineated 12-lead ECG: every atrial event (P, F or f wave, conducted or not), the type of atrial activity (discrete P waves, flutter, fibrillation or none), its cycle, and the atrial detections (flutter waves, irregular atrial activity, one P morphology, varying P axis, the P-wave class) & \avail & \avail \\
+\code{atrial\_activity\_spectrum} & ecg/\allowbreak rhythm & Dominant frequency and organisation index of the atrial activity per channel & \avail & \avail \\
+\code{atrial\_event\_select} & ecg/\allowbreak rhythm & Select the atrial events (P waves) of a record among candidate events & \avail & \avail \\
+\code{atrial\_peak\_detect} & ecg/\allowbreak rhythm & Atrial peaks of a QRS-T-cancelled multilead ECG & \avail & \avail \\
+\code{atrial\_rhythm\_march} & ecg/\allowbreak rhythm & Regular atrial rhythm ('marching out' the P waves) through detected atrial events & \avail & \avail \\
+\code{av\_conduction\_pattern} & ecg/\allowbreak rhythm & AV relation of a record: PR per beat, blocked P waves, conduction ratio and pattern & \avail & \avail \\
+\code{beat\_class\_rhythm} & ecg/\allowbreak rhythm & Class of every beat from its shape cluster, QRS width, timing and preceding P wave & \avail & \avail \\
+\code{ecg\_rate} & ecg/\allowbreak rhythm & Rate (beats or events per minute) from intervals in ms, or from a list of event times by count & \avail & \avail \\
+\code{hr\_calculation} & ecg/\allowbreak rhythm & Average heart rate (beats per minute) of an ECG segment from detected R-peaks & \avail & \avail \\
+\code{hr\_from\_peaks} & ecg/\allowbreak rhythm & Average heart rate (beats per minute) from an R-peak impulse train & \avail & \avail \\
+\code{hr\_smoother} & ecg/\allowbreak rhythm & Heart rate series smoothing: replaces outliers by the local median & \avail & \avail \\
+\code{hr\_smoother\_conditional} & ecg/\allowbreak rhythm & Conditional heart rate series smoothing: replaces the samples that deviate from their local median by the local median (or NaN) & \avail & \avail \\
+\code{hr\_smoother\_conditional\_z\_score} & ecg/\allowbreak rhythm & Robust RR (or any beat-wise) interval series: intervals that deviate from a moving median are replaced in two passes, then by a z-score test, and the gaps are filled by linear interpolation & \avail & \avail \\
+\code{p\_qrs\_pairing} & ecg/\allowbreak rhythm & Relation of the P waves to the QRS complexes: P waves per RR interval and P-to-QRS pairing & \avail & \avail \\
+\code{qrst\_cancel\_template} & ecg/\allowbreak rhythm & QRS-T cancellation of a multilead ECG by cluster template subtraction & \avail & \avail \\
+\code{rhythm\_analysis\_12lead} & ecg/\allowbreak rhythm & Rhythm of a delineated 12-lead ECG: sinus origin, the rhythm label, AV conduction, RR regularity, ventricular ectopy and runs, chaotic ventricular activity, paroxysmal onset, T-wave alternans and blocked premature atrial beats & \avail & \avail \\
+\code{rhythm\_regularity} & ecg/\allowbreak rhythm & Rate and regularity of the atrial and ventricular rhythms of an ECG record & \avail & \avail \\
+\code{rhythm\_repeat\_period} & ecg/\allowbreak rhythm & Smallest period (1 to max\_period) with which a beat series repeats within a tolerance & \avail & \avail \\
+\code{rhythm\_runs} & ecg/\allowbreak rhythm & Runs in per-beat sequences of an ECG record, as (first beat, length) pairs & \avail & \avail \\
+\code{rr\_interval\_series} & ecg/\allowbreak rhythm & Beat-interval series of an ECG record: RR, event and per-beat intervals (ms), RR ratios & \avail & \avail \\
+\code{eog\_canceller\_nsca} & eeg/\allowbreak artifacts & Removes ocular (EOG) artifacts from multichannel EEG by iterative nonstationary component analysis (NSCA) & \avail & \avail \\
+\code{plv\_phase\_seq} & eeg/\allowbreak connectivity & Pairwise phase locking value (PLV) of instantaneous phase sequences & \avail & \avail \\
+\code{plv\_raw\_sig} & eeg/\allowbreak connectivity & Phase locking value (PLV) of multichannel signals (or of two signals) at one frequency, from the raw signals & \avail & \avail \\
+\code{pw\_coherence} & eeg/\allowbreak connectivity & Pairwise magnitude squared coherence (MSC) of EEG channels in 1-s steps around the movement onset & \avail & \avail \\
+\code{pw\_plv} & eeg/\allowbreak connectivity & Pairwise phase locking value (PLV) of EEG channels in 1-s steps around the movement onset & \avail & \avail \\
+\code{tc\_plv} & eeg/\allowbreak connectivity & Time course of the phase locking value (PLV) between EEG channels in 1-s steps around the movement onset & \avail & \avail \\
+\code{erp\_extractor\_rwa} & eeg/\allowbreak erp & Event-related potential (ERP) extraction by robust weighted synchronous averaging & \avail & \avail \\
+\code{erp\_quantification} & eeg/\allowbreak erp & ERP quantification: areas of the event-related desynchronization (ERD) and synchronization (ERS) events relative to a reference period & \avail & \avail \\
+\code{trigger\_avg\_erp} & eeg/\allowbreak erp & Trigger-averaged ERP time course (band power) of an EEG rhythm around the movement onset & \avail & \avail \\
+\code{trigger\_avg\_tf\_erp} & eeg/\allowbreak erp & Trigger-averaged time-frequency power map of the EEG around the movement onset (STFT, CWT or narrow-band channels) & \avail & \avail \\
+\code{trigger\_synch} & eeg/\allowbreak erp & Synchronizes EEG (and EMG) trials on their movement onsets & \avail & \avail \\
+\code{eeg\_gen\_ar} & eeg/\allowbreak modeling & Synthetic EEG from the autoregressive (AR) models of consecutive windows of a real EEG & \avail & \avail \\
+\code{phase\_est} & eeg/\allowbreak phase & Instantaneous phase, frequency and envelope of a signal in one band by the transfer function perturbation (TFP) method & \avail & \avail \\
+\code{phase\_est\_tfp} & eeg/\allowbreak phase & Instantaneous phase, frequency and amplitude of a signal in one band by the transfer function perturbation (TFP) method & \avail & \avail \\
+\code{phase\_est\_trad} & eeg/\allowbreak phase & Instantaneous phase, frequency and amplitude of a signal in 1-Hz-spaced narrow bands (1 to max\_f Hz) by the conventional analytic-signal approach & \avail & \avail \\
+\code{phase\_est\_zppp} & eeg/\allowbreak phase & Instantaneous phase, frequency and amplitude of a signal in 1-Hz-spaced narrow bands (1 to max\_f Hz) by the zero-pole perturbation phase estimation method (Z-PPP) & \avail & \avail \\
+\code{phase\_features} & eeg/\allowbreak phase & Phase features of one or two phase sequences: instantaneous frequency and phase resetting, phase shift and phase locking events & \avail & \avail \\
+\code{phase\_features\_multi\_ch} & eeg/\allowbreak phase & Phase difference features of two signals at one frequency: phase resetting, phase shift and phase locking events, phase difference and its variation & \avail & \avail \\
+\code{phase\_features\_single\_ch} & eeg/\allowbreak phase & Phase features of a signal at one frequency: instantaneous frequency and phase resetting, phase shift and phase locking events & \avail & \avail \\
+\code{emg\_onset} & emg & EMG (movement) onset detection by thresholding the trend of the windowed standard deviation & \avail & \avail \\
+\code{emg\_quantification} & emg & EMG quantification: ECG removal, onset synchronization and averaged rectified EMG of all trials & \avail & \avail \\
+\code{emg\_trials\_from\_bdf} & emg & Reads EEG/EMG trials from BioSemi BDF files, removes the baseline drift and detects the EMG (movement) onsets & \avail & \avail \\
+\code{np\_convolve} & generic/\allowbreak compat & Discrete linear convolution with numpy.convolve modes & \avail & \navail \\
+\code{np\_geomspace} & generic/\allowbreak compat & Numbers evenly spaced on a log scale (numpy.geomspace) & \avail & \navail \\
+\code{np\_gradient} & generic/\allowbreak compat & Numerical gradient with numpy.gradient semantics (unit spacing) & \avail & \navail \\
+\code{np\_interp} & generic/\allowbreak compat & One-dimensional linear interpolation with numpy.interp semantics & \avail & \navail \\
+\code{np\_linspace} & generic/\allowbreak compat & Evenly spaced numbers with numpy.linspace arithmetic & \avail & \navail \\
+\code{np\_percentile} & generic/\allowbreak compat & Percentile with numpy's default 'linear' method (numpy.percentile) & \avail & \navail \\
+\code{np\_round} & generic/\allowbreak compat & Round to the nearest integer, ties to even (numpy.round) & \avail & \navail \\
+\code{scipy\_butter\_sos} & generic/\allowbreak compat & Digital Butterworth filter in second-order sections, as scipy.signal.butter(..., output='sos') & \avail & \navail \\
+\code{scipy\_filtfilt} & generic/\allowbreak compat & Zero-phase forward-backward filtering with scipy.signal.filtfilt semantics & \avail & \navail \\
+\code{scipy\_find\_peaks} & generic/\allowbreak compat & Local maxima of a signal with scipy.signal.find\_peaks semantics (height, distance) & \avail & \navail \\
+\code{scipy\_iirnotch} & generic/\allowbreak compat & Second-order IIR notch filter design (scipy.signal.iirnotch) & \avail & \navail \\
+\code{scipy\_lfilter} & generic/\allowbreak compat & One-pass IIR or FIR filtering with scipy.signal.lfilter semantics & \avail & \navail \\
+\code{scipy\_lfilter\_zi} & generic/\allowbreak compat & Steady-state initial conditions of a direct-form II transposed filter (scipy.signal.lfilter\_zi) & \avail & \navail \\
+\code{scipy\_median\_filter} & generic/\allowbreak compat & Sliding median along the samples with scipy.ndimage.median\_filter semantics (mode='nearest') & \avail & \navail \\
+\code{scipy\_sosfilt\_zi} & generic/\allowbreak compat & Steady-state initial conditions of a second-order-section cascade (scipy.signal.sosfilt\_zi) & \avail & \navail \\
+\code{scipy\_sosfiltfilt} & generic/\allowbreak compat & Zero-phase forward-backward second-order-section filtering (scipy.signal.sosfiltfilt) & \avail & \navail \\
+\code{scipy\_welch} & generic/\allowbreak compat & Welch power spectral density with scipy.signal.welch defaults & \avail & \navail \\
+\code{event\_canceller} & generic/\allowbreak events & Synchronous event cancellation: subtracts an event template at given event indexes & \avail & \avail \\
+\code{event\_snr} & generic/\allowbreak events & Signal-to-noise ratio of synchronous events against an average event template & \avail & \avail \\
+\code{event\_stacker} & generic/\allowbreak events & Synchronous event stacking from a signal and event indexes & \avail & \avail \\
+\code{robust\_weighted\_average} & generic/\allowbreak events & Robust weighted averaging of the ensembles of an event-related signal & \avail & \avail \\
+\code{adaptive\_filter\_lms} & generic/\allowbreak filters & LMS adaptive noise canceller / line enhancer with a delayed self-reference & \avail & \avail \\
+\code{adaptive\_filter\_lms\_multi\_lag} & generic/\allowbreak filters & Adaptive Noise-Canceller/Line-Enhancer with variable delay line length & \avail & \avail \\
+\code{adaptive\_filter\_rls} & generic/\allowbreak filters & Exponentially weighted recursive least squares (RLS) adaptive FIR filter & \avail & \avail \\
+\code{arma\_filter\_kalman} & generic/\allowbreak filters & Kalman filter and smoother of a signal with an ARMA model observed in white noise & \avail & \avail \\
+\code{baseline\_filter} & generic/\allowbreak filters & Different approaches for baseline wander estimation using OSET functions & \avail & \avail \\
+\code{baseline\_knot\_lines} & generic/\allowbreak filters & Baseline removal by straight lines joining the signal levels at knots & \avail & \avail \\
+\code{baseline\_sliding\_window} & generic/\allowbreak filters & Baseline wander extraction with a single sliding median or moving-average window & \avail & \avail \\
+\code{baseline\_sliding\_window\_twice} & generic/\allowbreak filters & Baseline wander extraction from biomedical recordings using two stages of median or moving average filtering & \avail & \avail \\
+\code{bp\_filter\_complex\_equiripple} & generic/\allowbreak filters & Bandpass filtering by an equiripple FIR lowpass prototype and complex frequency shifts & \avail & \avail \\
+\code{bp\_filter\_complex\_ma} & generic/\allowbreak filters & Zero-phase bandpass filter from cascaded moving averages applied to frequency-shifted signals & \avail & \avail \\
+\code{bp\_filter\_complex\_ma\_alt} & generic/\allowbreak filters & Bandpass filter using multi-stage moving average filter with frequency shift (an alternative implementation for bp\_filter\_complex\_ma) & \avail & \avail \\
+\code{bp\_filter\_complex\_ma\_fixed\_tap} & generic/\allowbreak filters & Complex bandpass filter by an N-tap moving average and complex frequency shifts & \avail & \avail \\
+\code{bp\_filter\_dft} & generic/\allowbreak filters & Bandpass filter by zeroing the DFT bins outside a frequency band & \avail & \avail \\
+\code{bp\_filter\_dft\_varlen} & generic/\allowbreak filters & Bandpass filter using discrete Fourier transform (DFT) filtering with variable DFT points & \avail & \avail \\
+\code{bp\_filter\_dft\_windowed} & generic/\allowbreak filters & Zero-phase bandpass filtering by a windowed DFT mask & \avail & \avail \\
+\code{butterworth\_filter\_zero\_phase} & generic/\allowbreak filters & Zero-phase Butterworth low-pass, high-pass, band-pass or band-stop filter (second-order sections, forward and backward) & \avail & \avail \\
+\code{common\_mode\_noise\_canceller} & generic/\allowbreak filters & Estimates and removes common-mode noise from multichannel data & \avail & \avail \\
+\code{equalizer\_filter\_design} & generic/\allowbreak filters & Designs an FIR equalizer that gives a signal of power spectrum Sx the target power spectrum Sy & \avail & \avail \\
+\code{freq\_domain\_equalizer} & generic/\allowbreak filters & Frequency-domain equalization: smooths the Fourier magnitude while preserving the phase & \avail & \avail \\
+\code{lp\_filter\_kalman} & generic/\allowbreak filters & Lowpass filtering with a first-order Kalman filter and smoother & \avail & \avail \\
+\code{lp\_filter\_zero\_phase} & generic/\allowbreak filters & Second-order zero-phase Lowpass filter & \avail & \avail \\
+\code{lp\_filter\_zero\_phase\_2nd} & generic/\allowbreak filters & Fourth-order zero-phase Butterworth lowpass filter (a second-order section applied forward and backward) & \avail & \avail \\
+\code{notch\_filter\_cls} & generic/\allowbreak filters & Constrained least squares (regularized) notch filter for powerline interference & \avail & \avail \\
+\code{notch\_filter\_iir} & generic/\allowbreak filters & Second-order IIR notch filter (scipy.signal.iirnotch), zero phase by forward-backward filtering (scipy.signal.filtfilt) & \avail & \avail \\
+\code{notch\_filter\_kalman} & generic/\allowbreak filters & Power-line (single-frequency) noise removal with a linear Kalman filter and smoother & \avail & \avail \\
+\code{notch\_filter\_kalman\_adaptive} & generic/\allowbreak filters & Powerline interference removal with a Kalman notch filter and smoother whose model-error variance adapts to the innovations & \avail & \avail \\
+\code{notch\_filter\_kalman\_ar} & generic/\allowbreak filters & Power-line (single-frequency) noise removal with a linear Kalman filter and smoother, using a second-order autoregressive (resonator) model of the sinusoid & \avail & \avail \\
+\code{notch\_filter\_sca} & generic/\allowbreak filters & Multichannel power-line removal by spectral component analysis (SCA) with notch filters & \avail & \avail \\
+\code{outlier\_filter} & generic/\allowbreak filters & Replace outlier samples by the mean or median of a sliding window around them & \avail & \avail \\
+\code{outlier\_filter\_median} & generic/\allowbreak filters & Outlier replacement by a conditional median filter, followed by lowpass smoothing & \avail & \avail \\
+\code{saturation\_tanh} & generic/\allowbreak filters & Soft saturation of outlier samples by a tanh shape function & \avail & \avail \\
+\code{sig\_trend} & generic/\allowbreak filters & Signal trend from the midpoints of successive local maxima and minima & \avail & \avail \\
+\code{smoothness\_prior\_filter\_kalman} & generic/\allowbreak filters & Kalman filter, Kalman smoother and H-infinity filter of a signal with a smoothness prior (a random walk of order 'order') & \avail & \avail \\
+\code{smoothness\_prior\_filter\_tikhonov} & generic/\allowbreak filters & Smoothing by Tikhonov regularization with a smoothness prior (offline, zero-phase) & \avail & \avail \\
+\code{tf\_filter\_kalman} & generic/\allowbreak filters & Kalman filter and smoother of a signal modeled as the output of a transfer function driven by white noise & \avail & \avail \\
+\code{trimmed\_filter} & generic/\allowbreak filters & Sliding-window mean, median, trimmed-mean, weighted-median (L-filter), max and min filtering (pure MATLAB version of the C++/MEX trimmed\_filter in cpp/trimmed-mean-filter) & \avail & \avail \\
+\code{cartesian\_spherical\_transform} & generic/\allowbreak linear\_algebra & Transform between Cartesian and n-dimensional spherical coordinates & \avail & \avail \\
+\code{column\_subspace\_angle} & generic/\allowbreak linear\_algebra & Pairwise angles between the columns of two matrices, with summary statistics & \avail & \avail \\
+\code{dimension\_estimation} & generic/\allowbreak linear\_algebra & Estimate the signal subspace dimension of noisy multichannel data & \avail & \avail \\
+\code{generalized\_svd} & generic/\allowbreak linear\_algebra & Generalized singular value decomposition with row and column metrics & \avail & \avail \\
+\code{gevd\_spd} & generic/\allowbreak linear\_algebra & Generalized eigenvalue decomposition of a symmetric-definite matrix pair, in descending order & \avail & \navail \\
+\code{laplacian\_eigenmap} & generic/\allowbreak linear\_algebra & Laplacian eigenmap embedding of a set of positive definite matrices & \avail & \avail \\
+\code{polar\_decomposition} & generic/\allowbreak linear\_algebra & Polar decomposition of a square (complex) matrix & \avail & \avail \\
+\code{random\_mat\_max\_col\_space\_ang} & generic/\allowbreak linear\_algebra & Random matrix pair with a bounded principal angle between their column subspaces & \avail & \avail \\
+\code{rotation\_matrix\_3d} & generic/\allowbreak linear\_algebra & 3D rotation matrix from rotation angles around the x, y and z axes & \avail & \avail \\
+\code{subspace\_mapping} & generic/\allowbreak linear\_algebra & Diagonal scaling and orthogonal rotation that map one matrix onto another & \avail & \avail \\
+\code{subspace\_principal\_angles} & generic/\allowbreak linear\_algebra & Principal angles (cosines) and principal vectors between two column subspaces & \avail & \avail \\
+\code{amp\_seq\_to\_stm} & generic/\allowbreak machine\_learning & State transition matrix of the high/low fluctuations of an amplitude sequence & \avail & \avail \\
+\code{chmm\_cartesian\_product} & generic/\allowbreak machine\_learning & Equivalent hidden Markov model of a coupled HMM (Cartesian product of the channel states) & \avail & \avail \\
+\code{em\_lsim} & generic/\allowbreak machine\_learning & Expectation-maximization training of a latent structure influence model (LSIM) with Gaussian mixture emissions & \avail & \avail \\
+\code{fuzzy\_c\_means} & generic/\allowbreak machine\_learning & Fuzzy c-means clustering (Bezdek's algorithm) & \avail & \avail \\
+\code{gmm\_pdf} & generic/\allowbreak machine\_learning & Emission probabilities of Gaussian mixture models with full covariance matrices (missing values allowed) & \avail & \avail \\
+\code{gmm\_pdf\_fast} & generic/\allowbreak machine\_learning & Emission probabilities of Gaussian mixture models with diagonal covariances (vectorized) & \avail & \avail \\
+\code{im\_para\_eqhmm} & generic/\allowbreak machine\_learning & Equivalent hidden Markov model of a latent structure influence model (LSIM to CHMM to HMM) & \avail & \avail \\
+\code{markov\_model\_next\_state\_gen} & generic/\allowbreak machine\_learning & Generate next state from current state using a state-transition matrix for first-order Markov model & \avail & \avail \\
+\code{viterbi\_chmm} & generic/\allowbreak machine\_learning & Most likely hidden state sequence of a coupled hidden Markov model (Viterbi decoding) & \avail & \avail \\
+\code{polynomial\_fit} & generic/\allowbreak modeling & Polynomial fit over a signal segment using least square or pseudo-inversion & \avail & \avail \\
+\code{spatio\_temp\_innovs\_flt\_designer} & generic/\allowbreak modeling & Designs an innovations filter from ensembles of multichannel random processes & \avail & \avail \\
+\code{tvar\_identify\_kalman} & generic/\allowbreak modeling & Time variant auto-regressive (AR) model estimated by Kalman Filter and Kalman Smoother & \avail & \avail \\
+\code{tvar\_identify\_kalman\_adaptive} & generic/\allowbreak modeling & Time-varying autoregressive (TV-AR) model identification by a Kalman filter and smoother & \avail & \avail \\
+\code{biosignal\_noise\_gen} & generic/\allowbreak noise & Generate white, colored or real (NSTDB) biosignal noise at a given SNR & \avail & \avail \\
+\code{colored\_noise\_gen} & generic/\allowbreak noise & Generate Gaussian noise with a 1/f\^{}beta power spectrum & \avail & \avail \\
+\code{approximate\_quantizer} & generic/\allowbreak quantization & Normalize data to the [-1, 1] range by a bias and a gain & \avail & \avail \\
+\code{data\_scaling\_quantization} & generic/\allowbreak quantization & Scale, saturate and quantize multichannel data to signed integers & \avail & \avail \\
+\code{double\_to\_binary} & generic/\allowbreak quantization & Sign, exponent and mantissa of IEEE 754 double or single precision numbers & \avail & \avail \\
+\code{mround} & generic/\allowbreak quantization & Round to the nearest integer, halves away from zero (C99 round(), MATLAB round()) & \avail & \avail \\
+\code{rng} & generic/\allowbreak random & Seed the MATLAB-compatible random generator of OSET, as MATLAB's rng(seed) & \navail & \avail \\
+\code{linear\_warp} & generic/\allowbreak resampling & Linear time warping of vectors and matrices to arbitrary lengths & \avail & \avail \\
+\code{polyphase\_decimate\_causal} & generic/\allowbreak resampling & Causal polyphase FIR decimator with continuous block boundaries & \avail & \avail \\
+\code{warping\_transform} & generic/\allowbreak resampling & Matrix that time-warps a vector to another length through matching knot points & \avail & \avail \\
+\code{fusion\_blue} & generic/\allowbreak statistics & Bias-corrected, non-negative minimum-variance (BLUE) fusion of several methods' estimates of one quantity, with an optional outlier gate & \avail & \avail \\
+\code{fusion\_blue\_fit} & generic/\allowbreak statistics & Calibration of the BLUE fusion (fusion\_blue) of several methods' estimates of one quantity, from their training errors: robust bias and SD of each method and the error covariance between the methods & \avail & \avail \\
+\code{fusion\_blue\_load} & generic/\allowbreak statistics & Read and check a calibration of the BLUE fusion (fusion\_blue): a struct or a JSON file, checked strictly against the schema of fusion\_blue\_fit & \avail & \avail \\
+\code{masked\_lag\_correlation} & generic/\allowbreak statistics & Self-similarity of a multilead signal at given lags, over the samples outside a mask: the normalised multilead correlation between the signal and itself shifted by each lag (best lag within a tolerance), computed only where neither sample is masked & \avail & \avail \\
+\code{mean\_percentile} & generic/\allowbreak statistics & Column-wise mean of the data within a percentile range (trimmed mean) & \avail & \avail \\
+\code{skew} & generic/\allowbreak statistics & Skewness, mean and standard deviation of each row (channel) of a data matrix & \avail & \avail \\
+\code{ifm\_correlator} & generic/\allowbreak time\_frequency & Instantaneous frequency deviation by a square-law lagged-correlation (IFM) discriminator & \avail & \avail \\
+\code{instantaneous\_correlation} & generic/\allowbreak time\_frequency & Symmetric instantaneous (local) autocorrelation of a signal at given lags & \avail & \avail \\
+\code{instantaneous\_signal\_params} & generic/\allowbreak time\_frequency & Sliding-window amplitude, spectral moments, skewness and kurtosis of a signal (causal or non-causal) & \avail & \avail \\
+\code{relative\_spectral\_power} & generic/\allowbreak time\_frequency & Fraction of the power of each channel concentrated in narrow bands around given frequencies & \avail & \avail \\
+\code{eeg\_read\_bdf} & io & Reads EEG data and header information from a BioSemi BDF file & \avail & \avail \\
+\code{load\_mat\_v4} & io & Read the first matrix of a MATLAB level 4 MAT-file without load() & \avail & \avail \\
+\code{read\_binary\_signal} & io & Reads multichannel signal from a binary file (generated by write\_binary\_signal) Reads a multichannel signal and its sampling frequency from the simple binary format written by write\_binary\_signal, a compact, language- independent exchange format for long recordings (e.g. multichannel ECG or EEG) between MATLAB, Python and C/C++ code & \avail & \avail \\
+\code{require\_eeg\_read\_bdf} & io & Stop with a clear error when the BDF reader of G. Tcheslavski is not on the path & \avail & \navail \\
+\code{require\_wfdbx} & io & Stop with a clear error when \href{https://wfdb-x.org}{WFDB-x} for MATLAB is not on the path & \avail & \navail \\
+\code{task\_separator} & io & Splits a multi-task data file into one file per task & \avail & \avail \\
+\code{write\_binary\_signal} & io & Save a multichannel signal as a binary file (readable by read\_binary\_signal) Writes a multichannel signal and its sampling frequency in a simple binary format, a compact, language-independent exchange format for long recordings (e.g. multichannel ECG or EEG) between MATLAB, Python and C/C++ code; read\_binary\_signal reads it back & \avail & \avail \\
+\code{ecg\_strip\_viewer\_multichannel} & plot & Multilead ECG overview with the heart rate and average beats of a reference lead & \avail & \avail \\
+\code{ecg\_strip\_viewer\_standard\_grid} & plot & Plot a multilead ECG on a standard ECG paper grid and print it to PDF & \avail & \avail \\
+\code{ecg\_strip\_viewer\_waterfall} & plot & ECG preprocessing chain with a one-page overview: leads and baselines, best lead, heart rate, average beat and beat waterfall & \avail & \avail \\
+\code{html\_generator} & plot & Minimal HTML report writer (title, header and tables) & \avail & \avail \\
+\code{plot\_multichannel\_data} & plot & Plot multichannel signals in several panels and figures & \avail & \avail \\
+\code{fiducial\_det\_ppg} & ppg & Photoplethysmogram (PPG) fiducial points per heart beat, given the ECG R-peaks & \avail & \avail \\
+\code{ppg\_interval\_features} & ppg & Photoplethysmogram (PPG) pulse timing features: mean, RMSSD and SD of the beat-wise PPG intervals & \avail & \avail \\
+\code{sqi\_baseline\_slope} & sqi & Signal quality index: slope of the baseline wander in consecutive windows of each channel & \avail & \avail \\
+\code{sqi\_beat\_shape\_variability} & sqi & Signal quality index from the beat-to-beat consistency of the ECG beat shape & \avail & \avail \\
+\code{sqi\_beat\_snr} & sqi & Signal quality index: signal-to-noise ratio (dB) of the ensemble of beats of each channel, with the beats given & \avail & \avail \\
+\code{sqi\_ecg\_12lead} & sqi & Signal and lead quality of a delineated 12-lead ECG: lead presence, artifact and baseline wander grades, ensemble SNR per lead, identical first channels and Minnesota Code technical problems & \avail & \avail \\
+\code{sqi\_envelope\_periodicity} & sqi & Signal quality index: periodicity of the local energy envelope & \avail & \avail \\
+\code{sqi\_fetal\_band\_energy} & sqi & Signal quality index: percentage of the channel energy in the fetal ECG frequency band & \avail & \avail \\
+\code{sqi\_flat\_segments} & sqi & Signal quality index: the windows of each channel in which the signal is flat (lead off, disconnected electrode, missing channel) or clipped at a constant value & \avail & \avail \\
+\code{sqi\_hr\_deviation} & sqi & Signal quality index: deviation of the heart rate of the detected peaks from the expected heart rate & \avail & \avail \\
+\code{sqi\_level\_crossing} & sqi & Signal quality index based on the percentage of samples within the lower and upper thresholds & \avail & \avail \\
+\code{sqi\_matched\_filter\_rr\_regularity} & sqi & Signal quality index: regularity of the RR intervals of the peaks of fixed-template matched filters & \avail & \avail \\
+\code{sqi\_multi\_matched\_filter} & sqi & Signal quality index based on the output envelope of three fixed-template matched filters and the beat-to-beat variability of that envelope & \avail & \avail \\
+\code{sqi\_negentropy} & sqi & Signal quality index based on negentropy estimation & \avail & \avail \\
+\code{sqi\_periodic\_noise\_detector} & sqi & Signal quality index: detection of channels saturated or modulated by a periodic (sine or square wave) interference & \avail & \avail \\
+\code{sqi\_power\_deviation} & sqi & Signal quality index: deviation of the local power envelope of each normalized channel & \avail & \avail \\
+\code{sqi\_power\_fluctuation} & sqi & Signal quality index based on the fluctuation of the signal power over a sliding window & \avail & \avail \\
+\code{sqi\_power\_level\_crossing} & sqi & Signal quality index: number of level crossings of the power envelope of each channel & \avail & \avail \\
+\code{sqi\_pseudo\_periodicity} & sqi & Signal quality index based on pseudo-periodicity measures & \avail & \avail \\
+\code{sqi\_rank\_channels} & sqi & Channel ranking by a weighted vote between several signal quality indexes & \avail & \avail \\
+\code{sqi\_rank\_non\_gaussianity} & sqi & Channel ranking by non-Gaussianity: a negentropy approximation & \avail & \avail \\
+\code{sqi\_rank\_periodicity} & sqi & Channel ranking by periodicity: the periodic component analysis (PiCA) measure & \avail & \avail \\
+\code{sqi\_rank\_power\_variability} & sqi & Channel ranking by the variability of the local power & \avail & \avail \\
+\code{sqi\_rank\_pseudo\_periodicity} & sqi & Channel ranking by pseudo-periodicity: mean squared deviation of the beats from their robust weighted average & \avail & \avail \\
+\code{sqi\_rank\_rpeak\_amplitude} & sqi & Channel ranking by R-peak amplitude constancy: variance of the amplitudes at the R-peaks & \avail & \avail \\
+\code{sqi\_rank\_spectral\_energy} & sqi & Channel ranking by the energy ratio in the 1-70 Hz band & \avail & \avail \\
+\code{sqi\_rank\_voting} & sqi & Channel ranking by voting between several channel rankings & \avail & \avail \\
+\code{sqi\_saturation\_detector} & sqi & Signal quality index based on saturation detection & \avail & \avail \\
+\code{sqi\_stroke\_count} & sqi & Signal quality index: number of up and down strokes larger than a given amplitude in consecutive windows of each channel (muscle artifact) & \avail & \avail \\
+\code{sqi\_zero\_crossing} & sqi & Signal quality index based on the percentage of zero-crossings & \avail & \avail \\
+\end{xltabular}
+\endgroup

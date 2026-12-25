@@ -1,0 +1,78 @@
+{
+ "function": "phase_features",
+ "domain": "eeg",
+ "cases": [
+  {
+   "name": "single_sequence",
+   "args": [
+    {
+     "input": "eeg_bonn_z",
+     "row": 1
+    },
+    173.61,
+    20
+   ],
+   "outputs": [
+    {
+     "name": "IF",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "PR",
+     "compare": "exact"
+    },
+    {
+     "name": "PS",
+     "compare": "exact"
+    },
+    {
+     "name": "PL",
+     "compare": "exact"
+    }
+   ]
+  },
+  {
+   "name": "two_sequences",
+   "args": [
+    {
+     "input": "eeg_bonn_z",
+     "row": 1
+    },
+    173.61,
+    20,
+    {
+     "input": "eeg_bonn_z",
+     "row": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "PR",
+     "compare": "exact"
+    },
+    {
+     "name": "PS",
+     "compare": "exact"
+    },
+    {
+     "name": "PL",
+     "compare": "exact"
+    },
+    {
+     "name": "PDV",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "PD",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

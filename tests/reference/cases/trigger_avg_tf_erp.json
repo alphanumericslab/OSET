@@ -1,0 +1,26 @@
+{
+  "function": "trigger_avg_tf_erp",
+  "domain": "eeg",
+  "cases": [
+    {"name": "stft", "args": [{"input": "erp_trials_p300"}, 512, [2, 2.5, 2.25, 3], 1, "STFT", null],
+     "outputs": [{"name": "erp_tf", "rtol": 1e-9}, {"name": "synch_eeg", "compare": "cell:exact"},
+                 {"name": "trigger_time_sec", "compare": "exact"}, {"name": "time_vec"}, {"name": "freq_vec"}]},
+    {"name": "nbch", "args": [{"input": "erp_trials_p300"}, 512, [2, 2.5, 2.25, 3], 2, "NBCH", null],
+     "outputs": [{"name": "erp_tf", "rtol": 1e-9}, {"name": "synch_eeg", "compare": "cell:exact"},
+                 {"name": "trigger_time_sec", "compare": "exact"}, {"name": "time_vec"}, {"name": "freq_vec"}]},
+    {"name": "stft_windows_in_seconds", "args": [{"input": "erp_trials_p300"}, 512, [2, 2.5, 2.25, 3], 1, "STFT", null, 0.25, 0.2, 2],
+     "outputs": [{"name": "erp_tf", "rtol": 1e-9}, {"name": "synch_eeg", "compare": "cell:exact"},
+                 {"name": "trigger_time_sec", "compare": "exact"}, {"name": "time_vec"}, {"name": "freq_vec"}]},
+    {"name": "nbch_baseline_windows", "args": [{"input": "erp_trials_p300"}, 512, [2, 2.5, 2.25, 3], 1, "NBCH", null, null, null, null, [0.1, 0.05]],
+     "outputs": [{"name": "erp_tf", "rtol": 1e-9}, {"name": "synch_eeg", "compare": "cell:exact"},
+                 {"name": "trigger_time_sec", "compare": "exact"}, {"name": "time_vec"}, {"name": "freq_vec"}]},
+    {"name": "cwt", "args": [{"input": "erp_trials_p300"}, 512, [2, 2.5, 2.25, 3], 1, "CWT", null],
+     "outputs": [{"name": "erp_tf", "rtol": 1e-9}, {"name": "synch_eeg", "compare": "cell:exact"},
+                 {"name": "trigger_time_sec", "compare": "exact"}, {"name": "time_vec"}, {"name": "freq_vec"}]},
+    {"name": "cwt_freq_grid", "args": [{"input": "erp_trials_p300"}, 512, [2, 2.5, 2.25, 3], 1, "CWT", null, null, null, null, null, [3, 30], 6],
+     "outputs": [{"name": "erp_tf", "rtol": 1e-9}, {"name": "synch_eeg", "compare": "cell:exact"},
+                 {"name": "trigger_time_sec", "compare": "exact"}, {"name": "time_vec"}, {"name": "freq_vec"}]},
+    {"name": "stft_trial_shorter_than_window", "expect_error": true, "args": [{"input": "erp_trials_p300"}, 512, [2, 2.5, 2.25, 3], 1, "STFT", null, 4],
+     "outputs": [{"name": "erp_tf"}]}
+  ]
+}

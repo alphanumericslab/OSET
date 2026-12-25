@@ -1,0 +1,40 @@
+{
+  "function": "notch_filter_cls",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "gamma_1",
+      "args": [
+        {
+          "input": "mains_2x600"
+        },
+        0.1,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "gamma_100",
+      "args": [
+        {
+          "input": "mains_2x600"
+        },
+        0.1,
+        100
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    }
+  ]
+}

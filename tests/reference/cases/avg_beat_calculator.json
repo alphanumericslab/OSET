@@ -1,0 +1,81 @@
+{
+  "function": "avg_beat_calculator",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "none",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_peak_train"
+        },
+        300,
+        "none"
+      ],
+      "outputs": [
+        {
+          "name": "ECGmean",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "ECGsd",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "mean",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_peak_train"
+        },
+        300,
+        "mean"
+      ],
+      "outputs": [
+        {
+          "name": "ECGmean",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "ECGsd",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "peak",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_peak_train"
+        },
+        300,
+        "peak"
+      ],
+      "outputs": [
+        {
+          "name": "ECGmean",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "ECGsd",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

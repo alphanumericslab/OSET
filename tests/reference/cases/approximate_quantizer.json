@@ -1,0 +1,104 @@
+{
+  "function": "approximate_quantizer",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "max_zero",
+      "args": [
+        {
+          "input": "spiky_3x400"
+        },
+        "max",
+        "zero"
+      ],
+      "outputs": [
+        {
+          "name": "quantized",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "gain",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "bias",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "max_plus_eps_mean",
+      "args": [
+        {
+          "input": "spiky_3x400"
+        },
+        "max_plus_eps",
+        "mean"
+      ],
+      "outputs": [
+        {
+          "name": "quantized",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "gain",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "bias",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "max_median",
+      "args": [
+        {
+          "input": "spiky_3x400"
+        },
+        "max",
+        "median"
+      ],
+      "outputs": [
+        {
+          "name": "quantized",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "gain",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "bias",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "bad_mode",
+      "args": [
+        {
+          "input": "spiky_3x400"
+        },
+        "max",
+        "mode"
+      ],
+      "outputs": [
+        {
+          "name": "quantized",
+          "compare": "close"
+        }
+      ],
+      "expect_error": true
+    }
+  ]
+}

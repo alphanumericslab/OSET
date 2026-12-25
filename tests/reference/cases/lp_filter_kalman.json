@@ -1,0 +1,73 @@
+{
+  "function": "lp_filter_kalman",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "defaults",
+      "args": [
+        {
+          "input": "ecg_mains_1k"
+        },
+        0.02,
+        300,
+        300
+      ],
+      "outputs": [
+        {
+          "name": "y_smoothed",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "a",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_hat",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_bar",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "adaptive_matrix",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        0.05,
+        30,
+        20,
+        0.95
+      ],
+      "outputs": [
+        {
+          "name": "y_smoothed",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "a",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_hat",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_bar",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    }
+  ]
+}

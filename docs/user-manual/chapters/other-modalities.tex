@@ -1,0 +1,341 @@
+% The chapter of the EMG, PPG and acoustic domains of the OSET user's manual: oset.emg,
+% oset.ppg and oset.acoustic (Python), matlab/tools/emg, ppg and acoustic (MATLAB).
+% The signatures are copied from the code (check_manual.py --print-signature NAME).
+\chapter{EMG, PPG and acoustic cardiac signals}
+\label{chap:other-modalities}
+
+Three small domains cover the modalities other than the ECG and the EEG:
+\begin{itemize}
+\item \code{emg} (\file{matlab/tools/emg/}, \code{oset.emg}): onset detection and
+  quantification of the surface electromyogram (EMG) in motor tasks
+  (\cref{sec:emg-functions});
+\item \code{ppg} (\file{matlab/tools/ppg/}, \code{oset.ppg}): fiducial points and pulse
+  timing features of the photoplethysmogram (PPG), with the beats given by the ECG R-peaks
+  (\cref{sec:ppg-functions});
+\item \code{acoustic} (\file{matlab/tools/acoustic/}, \code{oset.acoustic}): beat detection
+  in acoustic and vibrational cardiac signals, the seismocardiogram (SCG), the
+  phonocardiogram (PCG) and one-dimensional Doppler signals (\cref{sec:acoustic-functions}).
+\end{itemize}
+\oset{} has no function dedicated to the electrohysterogram (EHG). The general-purpose tools
+of \cref{chap:generic} (filters, time-frequency analysis, statistics) and the source
+separation methods of \cref{chap:bss} apply to any signal sampled at a known frequency, and
+the SCG is handled by the acoustic beat detector.
+
+As in the other domains, the sampling frequency \code{fs} is in Hz and need not be an
+integer, signals are channels $\times$ samples, and sample indexes are 1-based in MATLAB and
+0-based in Python (\cref{chap:conventions}).
+
+\begin{table}[htbp]
+\centering
+\caption{The functions of the EMG, PPG and acoustic domains}
+\label{tab:emg-functions}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small emg} \\
+\code{emg\_onset} & EMG (movement) onset detection by thresholding the trend of the windowed
+  standard deviation \cite{seraj2019essential,bonato1998statistical,drapala2012two} \\
+\code{emg\_quantification} & EMG quantification: ECG removal, onset synchronization and
+  averaged rectified EMG of all trials \cite{seraj2019essential,ricamato2005quantification} \\
+\code{emg\_trials\_from\_bdf} & Reads EEG/EMG trials from BioSemi BDF files, removes the
+  baseline drift and detects the EMG (movement) onsets \cite{seraj2019essential} \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small ppg} \\
+\code{fiducial\_det\_ppg} & PPG fiducial points per heart beat, given the ECG R-peaks: pulse
+  onset, systolic peak, dicrotic notch, diastolic peak and the u and w peaks of the first
+  derivative \cite{elgendi2012analysis} \\
+\code{ppg\_interval\_features} & PPG pulse timing features: mean, RMSSD and SD of the
+  beat-wise PPG intervals \cite{elgendi2012analysis,taskforce1996heart} \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small acoustic} \\
+\code{peak\_det\_acoustic} & Detects heart beats in acoustic cardiac signals (SCG, PCG, 1-D
+  Doppler) for heart rate analysis \cite{percival2000wavelet,schmidt2010segmentation,liu2016open} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==========================================================================================
+\section{Electromyogram (EMG)}
+\label{sec:emg-functions}
+
+The EMG functions come from the ERP\_Connectivity\_EMG\_Analysis toolbox of E.~Seraj and
+K.~Mahalingam \cite{seraj2019essential}, included in \oset{} with its authors' permission
+(\file{docs/emg-toolbox/README.md}); with the ERP and connectivity functions of
+\cref{chap:eeg}, they form a pipeline for motor-task studies in which the EEG and the EMG
+are recorded together: the trials are read and conditioned (\code{emg\_trials\_from\_bdf}),
+the movement onset of each trial is detected on the EMG (\code{emg\_onset}), and the EMG
+activity is quantified over the trials synchronized on their onsets
+(\code{emg\_quantification}). The EEG trials are then synchronized on the same onsets
+(\code{trigger\_synch}, \cref{sec:eeg-erp}).
+
+\apientry{emg\_onset}{EMG onset by thresholding the trend of the windowed standard deviation}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[onset_sampl, onset_time] = emg_onset(emg, fs, W, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+emg_onset(emg, fs, W, Trl=None, th_coeff=None)
+\end{lstlisting}
+The standard deviation of the EMG is computed in consecutive windows of \code{W}+1 samples
+(step \code{W} samples), smoothed by two cascaded moving averages of 51 windows each, and the
+onset is the first window whose smoothed standard deviation reaches \code{th\_coeff} times
+the standard deviation of the whole trial. The function also prints the detected onset.
+\begin{params}
+\item[emg] EMG of one trial, one channel (a vector of any orientation; any amplitude unit),
+  preferably with its baseline drift removed. A matrix is an error: the function is called
+  once per channel.
+\item[fs] Sampling frequency (Hz).
+\item[W] Window step of the standard deviation (samples, a positive integer), e.g. 30
+  samples (15\,ms) at 2048\,Hz.
+\item[Trl] Trial number, used only in the messages. Default 1.
+\item[th\_coeff] Threshold coefficient, a multiple of the standard deviation of the whole
+  trial (dimensionless). Default 1.
+\end{params}
+\returns{The onset sample (1-based in MATLAB, 0-based in Python) and the onset time (s; the
+same value in both languages); NaN, with a warning, when no onset is found or the trial is
+constant (zero variance).}
+\references{\cite{seraj2019essential,bonato1998statistical,drapala2012two}}
+
+\apientry{emg\_quantification}{ECG removal, onset synchronization and averaged rectified EMG}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[emg_quant, synch_emg2, ecg_estimate2_bl, time_vec] = emg_quantification(emg_data, fs, emg_onset_sampl, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+emg_quantification(emg_data, fs, emg_onset_sampl, duration=None, ecg_baseline_windows=None, envelope_baseline_windows=None)
+\end{lstlisting}
+Estimates the ECG that contaminates each trial (a 1--30\,Hz band-pass, zero-phase, smoothed
+by two moving averages) and subtracts it, aligns the trials on their onsets, rectifies and
+averages them, and smooths the average by two moving averages: the result is the quantified
+EMG, whose peak (activation strength) and slope after the onset (activation speed) are
+typical measures.
+\begin{params}
+\item[emg\_data] EMG of each trial, one channel per trial: a cell array in MATLAB, a list in
+  Python (any amplitude unit).
+\item[fs] Sampling frequency (Hz).
+\item[emg\_onset\_sampl] Onset sample of each trial (1-based in MATLAB, 0-based in Python),
+  e.g. from \code{emg\_onset}; a trial with a NaN onset is skipped with a warning.
+\item[duration] Duration kept after the onset (s). Default 2.
+\item[ecg\_baseline\_windows] Lengths of the two moving averages that smooth the ECG
+  estimate (s; a scalar is used for both). Default $[20, 40]/2048$\,s (9.8 and 19.5\,ms).
+\item[envelope\_baseline\_windows] Lengths of the two moving averages of the envelope (s).
+  Default $[200, 200]/2048$\,s (97.7\,ms each).
+\end{params}
+\returns{The quantified EMG (units of the EMG), the synchronized ECG-free trials, the ECG
+estimates and the time vector (s).}
+\references{\cite{seraj2019essential,ricamato2005quantification}}
+
+\apientry{emg\_trials\_from\_bdf}{Read EEG/EMG trials from BioSemi BDF files}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[eeg_data, emg_data, fs, varargout] = emg_trials_from_bdf(trl_num, elec_num, emg_ch, eeg_ch, filename, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+emg_trials_from_bdf(trl_num, elec_num, emg_ch, eeg_ch, filename, drift_flag=None, onset_flag=None)
+\end{lstlisting}
+Reads one BDF file per trial (\code{filename} is a format with one integer field for the
+trial number, e.g.\ \code{'trial\_\%d.bdf'}), removes the baseline drift by two cascaded
+moving averages (0.34 and 0.24\,s) from the EMG and, with \code{drift\_flag} \code{'drift'}
+(the default), from the EEG, and detects the onset of every trial with \code{emg\_onset}
+(\code{onset\_flag} 1, the default). The window lengths were tuned for 2048\,Hz recordings
+and are scaled to the sampling frequency of the files. The EEG and EMG are returned in ADC
+units (the digital values of the file, no gain applied), with the sampling frequency (Hz)
+and, when the onsets are detected, the onset samples and times (s). The files are read with
+the BDF reader \code{eeg\_read\_bdf}, a third-party tool installed with the optional extra
+\code{bdf} in Python (\cref{chap:io,sec:install-extras}).
+\references{\cite{seraj2019essential}}
+
+\paragraph{Example: EMG onsets and quantification.} The example
+\file{matlab/examples/emg/example\_emg\_quantification.m} (and
+\file{python/examples/emg/example\_emg\_quantification.py}) simulates three trials from 10-s
+excerpts of the muscle-artifact noise record \code{noise\_0003} (360\,Hz, ADC units; its amplitude
+scaled by 0.05 before the true onsets at 4.0, 4.5 and 3.6\,s), removes their drift, detects
+their onsets with 10-sample windows and a threshold of 0.5 standard deviation, and
+quantifies the EMG over 2\,s after the onsets.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+ma = load('noise_0003.mat');
+fs = ma.fs;
+onsets_true = [4.0, 4.5, 3.6];                 % s
+clean = cell(1, 3);
+onset_sampl = zeros(1, 3);
+onset_time = zeros(1, 3);
+for k = 1 : 3
+    seg = ma.data(1, (k-1)*3600 + 1 : k*3600); % 10-s excerpts
+    t = (0:length(seg)-1)/fs;
+    gain = ones(size(seg));
+    gain(t < onsets_true(k)) = 0.05;           % rest, then contraction
+    x = gain.*seg;
+    clean{k} = x - baseline_sliding_window_twice(x, 200, 200, 'mn');
+    [onset_sampl(k), onset_time(k)] = emg_onset(clean{k}, fs, 10, k, 0.5);
+end
+[emg_quant, synch_emg, ecg_estimate, time_vec] = emg_quantification(clean, fs, onset_sampl, 2);
+max_slope = max(diff(emg_quant))
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+import numpy as np
+from oset_examples import load_sample
+from oset.emg import emg_onset, emg_quantification
+from oset.generic.filters import baseline_sliding_window_twice
+
+ma = load_sample("noise_0003")
+fs = ma["fs"]
+onsets_true = [4.0, 4.5, 3.6]                  # s
+clean, onset_sampl, onset_time = [], np.zeros(3), np.zeros(3)
+for k, t0 in enumerate(onsets_true):
+    seg = ma["data"][0, k * 3600:(k + 1) * 3600]                    # 10-s excerpts
+    x = np.where(np.arange(len(seg)) / fs < t0, 0.05, 1.0) * seg    # rest, then contraction
+    clean.append(np.ravel(x - baseline_sliding_window_twice(x, 200, 200, "mn")[0]))
+    onset_sampl[k], onset_time[k] = emg_onset(clean[k], fs, 10, k + 1, 0.5)
+emg_quant, synch_emg, ecg_estimate, time_vec = emg_quantification(clean, fs, onset_sampl, 2)
+max_slope = np.max(np.diff(np.ravel(emg_quant)))
+\end{lstlisting}
+The detected onset times (s) are the same in both languages; the onset samples differ by
+one (1-based in MATLAB, 0-based in Python). \code{baseline\_sliding\_window\_twice} returns
+the baseline as its first output in Python (\cref{chap:generic}).
+
+% ==========================================================================================
+\section{Photoplethysmogram (PPG)}
+\label{sec:ppg-functions}
+
+The PPG functions take a PPG recorded synchronously with an ECG, and the ECG R-peaks (for
+example from the detectors of \cref{sec:ecg-peaks}) in the time base of the PPG. Each pulse
+is searched between its R-peak and the next one, at physiological delays (the pulse arrival
+time). The detector is rule-based (local extrema of the PPG and of its first derivative in
+beat-relative windows); it was developed with the LSIM ECG delineator
+(\cref{sec:ecg-fiducial-points}) and shares its R-peak screening.
+
+\apientry{fiducial\_det\_ppg}{PPG fiducial points per heart beat, given the ECG R-peaks}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[positions, EXITFLAG] = fiducial_det_ppg(data, ecg_rpeaks_index, fs, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+fiducial_det_ppg(data, ecg_rpeaks_index, fs, flag_post_processing=0)
+\end{lstlisting}
+\begin{params}
+\item[data] PPG signal, a vector of any orientation, any amplitude unit (it is normalized by
+  its moving standard deviation, so the fiducial points do not depend on the unit).
+\item[ecg\_rpeaks\_index] ECG R-peak sample indexes (1-based in MATLAB, 0-based in Python),
+  one per heart beat, in the time base of \code{data}.
+\item[fs] Sampling frequency (Hz).
+\item[flag\_post\_processing] 0 (default) or 1; 1 regularizes the distance of each fiducial
+  point to the systolic peak across beats.
+\end{params}
+\returns{\code{positions}, a structure (MATLAB) or dict (Python) with one sample index per
+input R-peak (NaN where not detected) for the fields \code{R}, \code{onset}, \code{u\_peak},
+\code{sys\_peak}, \code{d\_notch}, \code{w\_peak} and \code{dias\_peak}, and \code{f\_hp},
+the high-pass parameter selected by the preprocessing (Hz); and an exit flag.}
+\references{\cite{elgendi2012analysis}}
+
+R-peaks whose preceding RR interval is more than 40\,\% shorter than the local mean RR
+interval (unless longer than 0.8\,s), or shorter than 0.25\,s, are treated as false
+detections: their outputs are NaN.
+
+\apientry{ppg\_interval\_features}{Mean, RMSSD and SD of the beat-wise PPG intervals}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[feature_vec, feature_info, positions] = ppg_interval_features(data, ecg_rpeaks_index, fs, flag_post_processing)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ppg_interval_features(data, ecg_rpeaks_index, fs, flag_post_processing=0)
+\end{lstlisting}
+Runs \code{fiducial\_det\_ppg} and summarizes four beat-wise intervals: onset to systolic
+peak (rise time), systole (onset to dicrotic notch), diastole (dicrotic notch to the next
+onset) and pulse interval (onset to the next onset), each by its mean, its root mean square
+of successive differences (RMSSD) and its standard deviation (SD).
+\returns{The 12 features, all in ms; their names, units and descriptions; and the fiducial
+points of \code{fiducial\_det\_ppg}.}
+\references{\cite{elgendi2012analysis,taskforce1996heart}}
+
+No outlier rejection is applied: a misdetected fiducial point enters the statistics. The
+notebook \file{python/notebooks/ecg/tutorial\_vcg\_and\_ppg.ipynb} demonstrates both functions on a
+synthetic PPG built on the R-peaks of an ECG sample record.
+
+% ==========================================================================================
+\section{Acoustic and vibrational cardiac signals}
+\label{sec:acoustic-functions}
+
+In acoustic and vibrational cardiac signals, each beat appears as a burst of energy rather
+than as a sharp wave. \code{peak\_det\_acoustic} detects the beats in five stages: a soft
+tanh saturation of the zero-mean signal, which limits impulsive artifacts; a band-pass
+filter (\code{filter\_type}: \code{'WAVELET'}, the default, keeps a band of maximal overlap
+discrete wavelet transform details, about 2 to 8\,Hz at 1000\,Hz with the default levels,
+suited to the SCG and to Doppler signals; \code{'MATCHED'}, a matched filter with a beat
+template; \code{'CUSTOM'}, a zero-phase filter given by its coefficients; \code{'BYPASS'});
+a power envelope, the geometric mean of three local RMS envelopes; a peak detection with a
+prominence relative to the median peak height; and the beat-to-beat heart rate, smoothed by
+a conditional median filter.
+
+\begin{note}
+The default wavelet band is not suited to a raw PCG, whose heart sounds have their energy
+above about 25\,Hz. The help of the function recommends \code{'CUSTOM'} with a band-pass of
+about 25 to 150\,Hz for a PCG, which needs \code{fs} above 300\,Hz.
+\end{note}
+
+\apientry{peak\_det\_acoustic}{Beat detection in SCG, PCG and 1-D Doppler signals}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[peak_indexes, hr, hr_smoothed, samples_sat, samples_sat_bp, samples_sat_bp_env, amp_inst, f_inst, f_inst_smoothed, f_hilbert, amp_hilbert, bw_inst] = peak_det_acoustic(samples, fs, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+peak_det_acoustic(samples, fs, params=None)
+\end{lstlisting}
+\begin{params}
+\item[samples] Acoustic or vibrational cardiac signal, a vector of any orientation (any
+  amplitude unit).
+\item[fs] Sampling frequency (Hz).
+\item[params] Options (a structure in MATLAB, given as the third argument; a dict in
+  Python); a missing or empty field takes its default, and every duration is in seconds:
+  \code{verbose}, \code{plot\_results} and \code{plot\_inst\_freq} (all true by default),
+  \code{compute\_inst\_params}, \code{filter\_type}, \code{wden\_type},
+  \code{wden\_upper\_level} and \code{wden\_lower\_level}, \code{env\_avg\_wlen1},
+  \code{env\_avg\_wlen2} and \code{env\_avg\_wlen3} (s; defaults 0.13, 0.23 and 0.37),
+  \code{peaks\_min\_dist} (s; default 0.6, at most 100 beats per minute: to adjust to the
+  application), \code{peaks\_prom\_fraction}, \code{hr\_max\_jumps} (bpm) and
+  \code{hr\_smoothing\_window}, among others listed in the help.
+\end{params}
+\returns{The indexes of the detected beats (1-based in MATLAB, 0-based in Python), the
+beat-to-beat heart rate and its smoothed version (bpm), the saturated, filtered and envelope
+signals (units of the input), and the instantaneous amplitude, frequency (Hz) and bandwidth
+(Hz) of the input, computed only when \code{plot\_inst\_freq} or \code{compute\_inst\_params}
+is set (empty in MATLAB, \code{None} in Python otherwise).}
+\references{\cite{percival2000wavelet,schmidt2010segmentation,liu2016open}}
+
+\paragraph{Example: heart rate of a seismocardiogram.} The notebook
+\file{python/notebooks/ecg/tutorial\_acoustic\_peak\_detection.ipynb} detects the beats of the
+sample record \code{scg\_0001} (an SCG, 100\,s at 100\,Hz; its amplitude unit is not
+documented) with the default wavelet filter and no plots. The MATLAB listing is the same
+call.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('scg_0001.mat');
+fs = rec.fs;                                    % 100 Hz
+x = rec.data(1, :);
+params = struct('verbose', false, 'plot_results', false, 'plot_inst_freq', false);
+[peak_indexes, hr, hr_smoothed] = peak_det_acoustic(x, fs, params);
+fprintf('%d beats, median heart rate %.1f bpm\n', numel(peak_indexes), median(hr));
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+import numpy as np
+from oset_examples import load_sample
+from oset.acoustic import peak_det_acoustic
+
+rec = load_sample("scg_0001")
+fs = rec["fs"]                                  # 100 Hz
+x = rec["data"][0]
+out = peak_det_acoustic(x, fs, {"verbose": False, "plot_results": False, "plot_inst_freq": False})
+peak_indexes, hr, hr_smoothed = out[:3]
+print(f"{len(peak_indexes)} beats, median heart rate {np.median(hr):.1f} bpm")
+\end{lstlisting}

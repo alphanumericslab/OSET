@@ -1,0 +1,16 @@
+{
+  "function": "eeg_read_bdf",
+  "domain": "io",
+  "cases": [
+    {"name": "all_records", "args": [{"path": "emg_trial_1.bdf"}, "all", "n"],
+     "outputs": [{"name": "data", "compare": "exact"}, {"name": "numChan", "compare": "exact"},
+                 {"name": "labels", "compare": "cell"}, {"name": "txt", "compare": "cell"},
+                 {"name": "fs", "compare": "exact"}, {"name": "gain"},
+                 {"name": "prefiltering", "compare": "cell"}, {"name": "ChanDim", "compare": "cell"}]},
+    {"name": "first_seconds", "args": [{"path": "emg_trial_2.bdf"}, 2.5, "n"],
+     "outputs": [{"name": "data", "compare": "exact"}, {"name": "numChan", "compare": "exact"},
+                 {"name": "labels", "compare": "cell"}, {"name": "txt", "compare": "cell"},
+                 {"name": "fs", "compare": "exact"}, {"name": "gain"},
+                 {"name": "prefiltering", "compare": "cell"}, {"name": "ChanDim", "compare": "cell"}]}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "function": "calculate_time_lags",
+  "domain": "bss",
+  "cases": [
+    {
+      "name": "maternal",
+      "args": [
+        {
+          "input": "peaks_maternal_250"
+        },
+        {
+          "input": "ecg_mc_250_phase"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "T0",
+          "compare": "index"
+        },
+        {
+          "name": "T1",
+          "compare": "index"
+        }
+      ]
+    }
+  ]
+}

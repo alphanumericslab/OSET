@@ -1,0 +1,77 @@
+{
+  "function": "peak_det_adaptive_hr",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "ecg",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1.2,
+        1000
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "maternal",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "row": 1
+        },
+        1.3,
+        250,
+        1,
+        null,
+        0.4
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "thresholds",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1.2,
+        1000,
+        0,
+        {
+          "value": [
+            0.4,
+            0.7
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    }
+  ]
+}

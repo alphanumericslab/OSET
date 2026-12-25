@@ -1,0 +1,11 @@
+{
+  "function": "pw_coherence",
+  "domain": "eeg",
+  "cases": [
+    {"name": "alpha_band", "args": [{"input": "eeg_trials_2048hz_3ch"}, 2048, 2, [8, 13], [-1, 1], "noplot"],
+     "outputs": [{"name": "pwcoher", "compare": "cell", "rtol": 1e-9}]},
+    {"name": "default_band", "args": [{"input": "eeg_trials_2048hz"}, 2048, 2.5, null, [-2, 1], "noplot"],
+     "outputs": [{"name": "pwcoher", "compare": "cell", "rtol": 1e-9}]},
+    {"name": "non_integer_fs", "args": [{"input": "eeg_trials_2048hz_3ch"}, 2048.3, 2, [8, 13], [-1, 1], "noplot"], "outputs": [{"name": "pwcoher", "compare": "cell", "rtol": 1e-09}]}
+  ]
+}

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: "en-US" }}">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+{% seo %}
+    <link rel="stylesheet" href="{{ "/assets/css/style.css?v=" | append: site.github.build_revision | relative_url }}">
+    {% include head-custom.html %}
+  </head>
+  <body>
+    <div class="wrapper">
+      <header>
+        <h1><a href="{{ "/" | relative_url }}">{{ site.title }}</a></h1>
+        <p>{{ site.description }}</p>
+        <p class="view"><a href="https://github.com/{{ site.repository }}">View the project on GitHub <small>{{ site.repository }}</small></a></p>
+        <p class="view links"><a href="{{ "/docs/install.html" | relative_url }}">Install</a><br>
+          <a href="{{ "/docs/user-manual/oset-user-manual.pdf" | relative_url }}">Read the user's manual</a><br>
+          <a href="https://github.com/{{ site.repository }}/tree/v4-archived">Legacy OSET v4 (archived)</a></p>
+        <p class="notice"><small>Research software, not a medical device.</small></p>
+      </header>
+      <section>
+
+      {% if site.tabs %}
+      {% comment %}
+        Tabs (_config.yml). A page belongs to the tab whose prefix (`match`, default its url, or
+        one of `also`) is the longest that starts the page's URL; the "/" tab matches every page.
+        The tab it belongs to is marked aria-current: "page" on the tab's own page, "true" on
+        the other pages of its section. A tab with `sub` adds a second row, chosen the same way.
+      {% endcomment %}
+      {% assign best = "" %}
+      {% assign current = "" %}
+      {% for tab in site.tabs %}
+        {% assign m = tab.match | default: tab.url %}
+        {% assign prefix = page.url | slice: 0, m.size %}
+        {% if prefix == m and m.size > best.size %}{% assign best = m %}{% assign current = tab.title %}{% endif %}
+        {% for m in tab.also %}
+          {% assign prefix = page.url | slice: 0, m.size %}
+          {% if prefix == m and m.size > best.size %}{% assign best = m %}{% assign current = tab.title %}{% endif %}
+        {% endfor %}
+      {% endfor %}
+      <nav class="tabs" aria-label="Sections">
+        {% for tab in site.tabs %}
+          <a href="{{ tab.url | relative_url }}"{% if tab.title == current %} class="active" aria-current="{% if page.url == tab.url %}page{% else %}true{% endif %}"{% endif %}>{{ tab.title }}</a>
+        {% endfor %}
+      </nav>
+      {% for tab in site.tabs %}
+        {% if tab.title == current and tab.sub %}
+          {% assign best = "" %}
+          {% assign sub_current = "" %}
+          {% for s in tab.sub %}
+            {% assign m = s.match | default: s.url %}
+            {% assign prefix = page.url | slice: 0, m.size %}
+            {% if prefix == m and m.size > best.size %}{% assign best = m %}{% assign sub_current = s.title %}{% endif %}
+          {% endfor %}
+      <nav class="tabs subtabs" aria-label="{{ tab.title }}">
+        {% for s in tab.sub %}
+          <a href="{{ s.url | relative_url }}"{% if s.title == sub_current %} class="active" aria-current="{% if page.url == s.url %}page{% else %}true{% endif %}"{% endif %}>{{ s.title }}</a>
+        {% endfor %}
+      </nav>
+        {% endif %}
+      {% endfor %}
+      {% endif %}
+
+      {{ content }}
+
+      </section>
+      <footer>
+        <p>OSET is developed and maintained by <a href="https://sameni.org">Reza Sameni</a> and
+          <a href="https://github.com/alphanumericslab">alphanumericslab</a> since 2006.</p>
+        <p><small>Hosted on GitHub Pages &mdash; Theme by <a href="https://github.com/orderedlist">orderedlist</a></small></p>
+      </footer>
+    </div>
+    <script>
+      // Links to files that are not published on the site (sources, settings, scripts) lead to
+      // them on GitHub; links to pages and published files stay here.
+      (function () {
+        // the site's path: "/OSET" under sameni.org, "" at a domain's root (GitHub Pages
+        // sets baseurl; it may be unset, or "/")
+        var base = ({{ site.baseurl | default: "" | jsonify }} || '').replace(/\/+$/, '');
+        var published = {};
+        {% for p in site.pages %}published[{{ p.url | jsonify }}] = 1;{% endfor %}
+        {% for f in site.static_files %}published[{{ f.path | jsonify }}] = 1;{% endfor %}
+        var repo = 'https://github.com/{{ site.repository }}';
+        var links = document.querySelectorAll('section a[href]');
+        for (var i = 0; i < links.length; i++) {
+          var a = links[i];
+          var href = a.getAttribute('href');
+          if (/^([a-z]+:|#|\/\/)/i.test(href)) continue;
+          // a malformed link (a stray %) is left as it is, and the others are still rewritten
+          var u, path;
+          try {
+            u = new URL(href, location.href);
+            path = decodeURIComponent(u.pathname.slice(base.length));
+          } catch (e) { continue; }
+          if (u.origin !== location.origin || u.pathname.indexOf(base + '/') !== 0) continue;
+          var dir = path.endsWith('/') ? path : path + '/';
+          if (published[path] || published[dir]) continue;
+          var html = path.replace(/\.md$/, '.html');
+          if (html !== path && published[html]) { a.href = base + html + u.hash; continue; }
+          var last = path.split('/').pop();
+          var file = /\.[A-Za-z0-9]+$/.test(last);
+          a.href = repo + (file ? '/blob/main' : '/tree/main') + path.replace(/\/$/, '') + u.hash;
+        }
+      })();
+      // Tables written with an empty header row (`| | |`: pictures side by side, or a list of
+      // properties) show no header row.
+      (function () {
+        var heads = document.querySelectorAll('section table > thead');
+        for (var i = 0; i < heads.length; i++) {
+          if (!heads[i].textContent.trim()) heads[i].style.display = 'none';
+        }
+      })();
+      // GitHub's alerts (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`)
+      // become titled boxes, as on GitHub (kramdown leaves the marker as text).
+      (function () {
+        var titles = {NOTE: 'Note', TIP: 'Tip', IMPORTANT: 'Important', WARNING: 'Warning', CAUTION: 'Caution'};
+        var quotes = document.querySelectorAll('section blockquote');
+        for (var i = 0; i < quotes.length; i++) {
+          var p = quotes[i].querySelector('p');
+          var m = p && p.firstChild && p.firstChild.nodeType === 3 && /^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/.exec(p.firstChild.nodeValue);
+          if (!m) continue;
+          p.firstChild.nodeValue = p.firstChild.nodeValue.slice(m[0].length);
+          quotes[i].className += ' alert alert-' + m[1].toLowerCase();
+          var title = document.createElement('p');
+          title.className = 'alert-title';
+          title.textContent = titles[m[1]];
+          quotes[i].insertBefore(title, quotes[i].firstChild);
+        }
+      })();
+    </script>
+  </body>
+</html>

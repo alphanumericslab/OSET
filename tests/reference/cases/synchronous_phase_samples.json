@@ -1,0 +1,63 @@
+{
+  "function": "synchronous_phase_samples",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "maternal",
+      "args": [
+        {
+          "input": "peaks_maternal_250"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "T0",
+          "compare": "index"
+        },
+        {
+          "name": "T1",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "fetal",
+      "args": [
+        {
+          "input": "peaks_fetal_250"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "T0",
+          "compare": "index"
+        },
+        {
+          "name": "T1",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "phase_mode",
+      "args": [
+        {
+          "input": "ecg_1k_peak_train"
+        },
+        {
+          "input": "ecg_1k_phase"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "T0",
+          "compare": "index"
+        },
+        {
+          "name": "T1",
+          "compare": "index"
+        }
+      ]
+    }
+  ]
+}

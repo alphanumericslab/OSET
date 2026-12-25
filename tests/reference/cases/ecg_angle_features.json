@@ -1,0 +1,47 @@
+{
+ "function": "ecg_angle_features",
+ "domain": "ecg",
+ "cases": [
+  {
+   "name": "ecg_0006",
+   "random": 5,
+   "args": [
+    {
+     "input": "ecg_0006_uv"
+    },
+    500,
+    0.5,
+    40,
+    0.3,
+    0.15,
+    {
+     "cell": [
+      "I",
+      "II",
+      "III",
+      "aVR",
+      "aVL",
+      "aVF",
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6"
+     ]
+    },
+    1
+   ],
+   "outputs": [
+    {
+     "name": "feature_vec",
+     "compare": "exact"
+    },
+    {
+     "name": "feature_info",
+     "compare": "skip"
+    }
+   ]
+  }
+ ]
+}

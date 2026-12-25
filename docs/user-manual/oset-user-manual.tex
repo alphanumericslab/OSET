@@ -1,0 +1,75 @@
+% OSET: User's manual.
+% Built with pdflatex (latexmk or Overleaf; see README.md). The source is ASCII: special
+% characters are written as LaTeX commands. check_manual.py checks this manual against the
+% code (function names, signatures and the calls of the examples).
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\input{preamble}
+
+\begin{document}
+
+% ---- Title page --------------------------------------------------------------------------
+\begin{titlepage}
+  \thispagestyle{empty}
+  \vspace*{0.18\textheight}
+  {\sffamily\color{accent}\large\bfseries USER'S MANUAL\par}
+  \vspace{0.6em}
+  {\color{accent}\rule{\linewidth}{1.2pt}\par}
+  \vspace{1.0em}
+  {\sffamily\bfseries\color{titlecolor}\fontsize{40}{44}\selectfont OSET\par}
+  \vspace{0.8em}
+  {\sffamily\Large\color{titlecolor}The Open-Source Electrophysiological Toolbox\par}
+  \vspace{2.2em}
+  {\sffamily\large\color{mutedtext}Version \osetversion\quad\textbar\quad \osetdate\par}
+  \vfill
+  {\sffamily\large\color{titlecolor}Reza Sameni\par}
+  \vspace{0.3em}
+  {\sffamily\small\color{mutedtext}\url{https://sameni.org/OSET/}\par}
+  \vspace{1.2em}
+  {\small\color{mutedtext}
+  \oset{} is distributed under the GNU Affero General Public License, version 3 or later
+  (AGPL-3.0-or-later), and under commercial licences. The third-party tools that it
+  calls are kept under their own licences (\cref{sec:license}). To cite \oset{}, see
+  \cref{sec:cite}.\par}
+\end{titlepage}
+
+\frontmatter
+\input{chapters/preface}
+\tableofcontents
+
+\mainmatter
+
+% ---- Part I: Concepts --------------------------------------------------------------------
+\part{Concepts}
+\label{part:concepts}
+\input{chapters/introduction}
+\input{chapters/installation}
+\input{chapters/conventions}
+\input{chapters/datasets}
+\input{chapters/testing}
+
+% ---- Part II: The toolboxes --------------------------------------------------------------
+\part{The toolboxes}
+\label{part:toolboxes}
+\input{chapters/ecg}
+\input{chapters/ecg-analysis}
+\input{chapters/eeg}
+\input{chapters/other-modalities}
+\input{chapters/bss}
+\input{chapters/sqi}
+\input{chapters/generic}
+\input{chapters/io}
+\input{chapters/plot}
+
+% ---- Part III: Reference -----------------------------------------------------------------
+\part{Reference}
+\label{part:reference}
+\input{chapters/function-index}
+\input{chapters/third-party}
+\input{chapters/benchmarks}
+\input{chapters/migration}
+\input{chapters/contributors}
+
+\backmatter
+\printbibliography[heading=bibintoc]
+
+\end{document}

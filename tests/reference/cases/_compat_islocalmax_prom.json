@@ -1,0 +1,108 @@
+{
+  "function": "_compat_islocalmax_prom",
+  "domain": "_compat",
+  "matlab": "islocalmax",
+  "python": "oset._compat.islocalmax_prom",
+  "cases": [
+    {
+      "name": "plain",
+      "args": [
+        {
+          "input": "randn_1x1000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tf",
+          "compare": "exact"
+        },
+        {
+          "name": "P",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "plateaus",
+      "args": [
+        {
+          "input": "plateaus_1x400"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tf",
+          "compare": "exact"
+        },
+        {
+          "name": "P",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "min_prom",
+      "args": [
+        {
+          "input": "randn_1x1000"
+        },
+        "MinProminence",
+        1.0
+      ],
+      "outputs": [
+        {
+          "name": "tf",
+          "compare": "exact"
+        },
+        {
+          "name": "P",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "sep_num",
+      "args": [
+        {
+          "input": "plateaus_1x400"
+        },
+        "MaxNumExtrema",
+        5,
+        "MinSeparation",
+        20,
+        "MinProminence",
+        0.1
+      ],
+      "outputs": [
+        {
+          "name": "tf",
+          "compare": "exact"
+        },
+        {
+          "name": "P",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "first_flat",
+      "args": [
+        {
+          "input": "plateaus_1x400"
+        },
+        "FlatSelection",
+        "first"
+      ],
+      "outputs": [
+        {
+          "name": "tf",
+          "compare": "exact"
+        },
+        {
+          "name": "P",
+          "compare": "close"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+ "database": "pwave",
+ "derivation": "every record (no tuning list)",
+ "lists": {
+  "tune": [],
+  "validation": ["100", "101", "103", "106", "117", "119", "122", "207", "214", "222", "223", "231"],
+  "test": []
+ },
+ "test_locked": true,
+ "data_use": {
+  "validation": "validation (records seen during development)",
+  "test": "no fresh records"
+ },
+ "history": {
+  "validation": "reported by ecg-diagnosis during development (snapshot tables)",
+  "test": "no fresh records"
+ }
+}

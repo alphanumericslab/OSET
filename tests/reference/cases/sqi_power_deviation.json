@@ -1,0 +1,23 @@
+{
+ "function": "sqi_power_deviation",
+ "domain": "sqi",
+ "cases": [
+  {
+   "name": "fetal",
+   "args": [
+    {
+     "input": "fecg_5ch"
+    },
+    200
+   ],
+   "outputs": [
+    {
+     "name": "ind",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

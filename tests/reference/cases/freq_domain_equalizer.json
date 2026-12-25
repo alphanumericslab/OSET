@@ -1,0 +1,98 @@
+{
+  "function": "freq_domain_equalizer",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "global_eq",
+      "args": [
+        {
+          "input": "spiky_3x400"
+        },
+        "GLOBAL_EQ",
+        {
+          "struct": {
+            "diff_order_or_filter_coefs": 2,
+            "lambda": 10
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x_filtered",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "med_percentile",
+      "args": [
+        {
+          "input": "spiky_3x400"
+        },
+        "MED_PERCENTILE",
+        {
+          "struct": {
+            "half_wlen": 5,
+            "filtering_perctile": 5,
+            "outlier_percentile": 20
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x_filtered",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "med_mse",
+      "args": [
+        {
+          "input": "spiky_3x400"
+        },
+        "MED_MSE",
+        {
+          "struct": {
+            "half_wlen": 5,
+            "filtering_perctile": 5,
+            "outlier_rel_deviation": 0.5
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x_filtered",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "mean_mse",
+      "args": [
+        {
+          "input": "spiky_3x400"
+        },
+        "MEAN_MSE",
+        {
+          "struct": {
+            "half_wlen": 4,
+            "filtering_perctile": 10,
+            "outlier_rel_deviation": 0.5
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "x_filtered",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ],
+  "note": "MED_PERCENTILE makes strict threshold decisions on FFT magnitudes; MATLAB (FFTW) and NumPy (pocketfft) differ by ~1e-13, so test parameters avoid exact ties"
+}

@@ -1,0 +1,363 @@
+{
+  "function": "peak_det_acoustic",
+  "domain": "acoustic",
+  "cases": [
+    {
+      "name": "wavelet_default",
+      "args": [
+        {
+          "input": "pcg_like_500"
+        },
+        500,
+        {
+          "struct": {
+            "verbose": false,
+            "plot_results": false,
+            "plot_inst_freq": false
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "hr",
+          "compare": "close"
+        },
+        {
+          "name": "hr_smoothed",
+          "compare": "close"
+        },
+        {
+          "name": "samples_sat",
+          "compare": "close"
+        },
+        {
+          "name": "samples_sat_bp",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "samples_sat_bp_env",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "custom_filter",
+      "args": [
+        {
+          "input": "pcg_like_500"
+        },
+        500,
+        {
+          "struct": {
+            "verbose": false,
+            "plot_results": false,
+            "plot_inst_freq": false,
+            "filter_type": "CUSTOM",
+            "h_bp_b": [
+              0.2,
+              0.2,
+              0.2,
+              0.2,
+              0.2
+            ],
+            "h_bp_a": [
+              1.0
+            ],
+            "peaks_min_dist": 0.5,
+            "hr_max_jumps": 10,
+            "hr_smoothing_window": 5
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "hr",
+          "compare": "close"
+        },
+        {
+          "name": "hr_smoothed",
+          "compare": "close"
+        },
+        {
+          "name": "samples_sat",
+          "compare": "close"
+        },
+        {
+          "name": "samples_sat_bp",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "samples_sat_bp_env",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "bypass_minutes",
+      "args": [
+        {
+          "input": "pcg_like_500"
+        },
+        500,
+        {
+          "struct": {
+            "verbose": false,
+            "plot_results": false,
+            "plot_inst_freq": false,
+            "filter_type": "BYPASS",
+            "plot_time_unit": "minutes",
+            "tanh_saturation_ksigma": 3
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "hr",
+          "compare": "close"
+        },
+        {
+          "name": "hr_smoothed",
+          "compare": "close"
+        },
+        {
+          "name": "samples_sat",
+          "compare": "close"
+        },
+        {
+          "name": "samples_sat_bp",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "samples_sat_bp_env",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "inst_freq",
+      "args": [
+        {
+          "input": "pcg_like_500"
+        },
+        500,
+        {
+          "struct": {
+            "verbose": false,
+            "plot_results": false,
+            "plot_inst_freq": true
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "hr",
+          "compare": "close"
+        },
+        {
+          "name": "hr_smoothed",
+          "compare": "close"
+        },
+        {
+          "name": "samples_sat",
+          "compare": "close"
+        },
+        {
+          "name": "samples_sat_bp",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "samples_sat_bp_env",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "amp_inst",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "f_inst",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "f_inst_smoothed",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "f_hilbert",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "amp_hilbert",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "bw_inst",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "matched_filter_inst_params",
+      "args": [
+        {
+          "input": "pcg_like_500"
+        },
+        500,
+        {
+          "struct": {
+            "verbose": false,
+            "plot_results": false,
+            "plot_inst_freq": false,
+            "compute_inst_params": true,
+            "filter_type": "MATCHED",
+            "matched_filter_template": [
+              0.286106,
+              0.450943,
+              0.571968,
+              0.619606,
+              0.573261,
+              0.42682,
+              0.191906,
+              -0.102123,
+              -0.411839,
+              -0.686672,
+              -0.877936,
+              -0.948214,
+              -0.87914,
+              -0.675841,
+              -0.366948,
+              0.0,
+              0.366948,
+              0.675841,
+              0.87914,
+              0.948214,
+              0.877936,
+              0.686672,
+              0.411839,
+              0.102123,
+              -0.191906,
+              -0.42682,
+              -0.573261,
+              -0.619606,
+              -0.571968,
+              -0.450943,
+              -0.286106
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        },
+        {
+          "name": "hr",
+          "compare": "close"
+        },
+        {
+          "name": "hr_smoothed",
+          "compare": "close"
+        },
+        {
+          "name": "samples_sat",
+          "compare": "close"
+        },
+        {
+          "name": "samples_sat_bp",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "samples_sat_bp_env",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "amp_inst",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "f_inst",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "f_inst_smoothed",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "f_hilbert",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "amp_hilbert",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "bw_inst",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "narrow_band_error",
+      "args": [
+        {
+          "input": "pcg_like_500"
+        },
+        500,
+        {
+          "struct": {
+            "verbose": false,
+            "plot_results": false,
+            "plot_inst_freq": false,
+            "wden_upper_level": 8,
+            "wden_lower_level": 7
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ],
+      "expect_error": true
+    }
+  ]
+}

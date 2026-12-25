@@ -1,0 +1,199 @@
+{
+  "function": "sqi_pseudo_periodicity",
+  "domain": "sqi",
+  "cases": [
+    {
+      "name": "stacked_beats",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        "STACKED_BEATS"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "evd",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        "EVD"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "gevd",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        "GEVD"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "trace",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        "TRACE"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "autocorr",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        "AUTOCORR"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "ascend",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        "TRACE",
+        2,
+        "ascend"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "gevd_legacy",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        "GEVD-LEGACY"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "trace_legacy",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        "TRACE-LEGACY"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "ascend_legacy",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.3,
+        250,
+        "TRACE-LEGACY",
+        2,
+        "ascend"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    }
+  ]
+}

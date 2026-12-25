@@ -1,0 +1,46 @@
+{
+  "function": "findknots",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "euclid",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            200,
+            600
+          ]
+        },
+        9,
+        "Euclidean"
+      ],
+      "outputs": [
+        {
+          "name": "k",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "value",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            200,
+            600
+          ]
+        },
+        12,
+        "Value"
+      ],
+      "outputs": [
+        {
+          "name": "k",
+          "compare": "index"
+        }
+      ]
+    }
+  ]
+}

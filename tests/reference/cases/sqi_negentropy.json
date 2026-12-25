@@ -1,0 +1,64 @@
+{
+  "function": "sqi_negentropy",
+  "domain": "sqi",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "J",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        "descend",
+        "J"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "Ja",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        "ascend",
+        "Ja"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        }
+      ]
+    }
+  ]
+}

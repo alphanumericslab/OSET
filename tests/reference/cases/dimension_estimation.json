@@ -1,0 +1,50 @@
+{
+  "function": "dimension_estimation",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "multichannel",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        1.0
+      ],
+      "outputs": [
+        {
+          "name": "lambda",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "AIC",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "MDL",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "NEW",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "ENSTh",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "ENS",
+          "compare": "exact"
+        },
+        {
+          "name": "fhand",
+          "compare": "skip"
+        }
+      ]
+    }
+  ]
+}

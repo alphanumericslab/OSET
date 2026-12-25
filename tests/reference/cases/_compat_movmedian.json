@@ -1,0 +1,74 @@
+{
+  "function": "_compat_movmedian",
+  "domain": "_compat",
+  "matlab": "movmedian",
+  "python": "oset._compat.movmedian",
+  "cases": [
+    {
+      "name": "odd",
+      "args": [
+        {
+          "input": "randn_1x1000"
+        },
+        7
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "even",
+      "args": [
+        {
+          "input": "randn_1x1000"
+        },
+        6
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    },
+    {
+      "name": "omitnan",
+      "args": [
+        {
+          "input": "spiky_nan_1x300"
+        },
+        5,
+        "omitnan"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    },
+    {
+      "name": "dim1_matrix",
+      "args": [
+        {
+          "input": "spiky_3x400"
+        },
+        3,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    }
+  ],
+  "note": "Medians of even-length windows differ by 1 ulp between MATLAB and NumPy"
+}

@@ -1,0 +1,439 @@
+{
+ "schema_version": 1,
+ "fs_hz": 500.0,
+ "reference": "12sl",
+ "source": "OSET benchmarks/ecg-delineation/bayes_calibrate.py (the methods: ecg-diagnosis 6f4ef07)",
+ "oset_commit": "f8c3fc40",
+ "provenance": {
+  "oset_commit": "f8c3fc40",
+  "dataset": "PTB-XL 1.0.3 (500 Hz records) with GE 12SL's global points of PTB-XL+ 1.0.1",
+  "split": "benchmarks/config/splits/ptbxl_patient_v2.json 'tune' (first 15409 records)",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "python": "3.10.13"
+ },
+ "bayes_calibrate_version": "1.3",
+ "description": "Calibration of oset.ecg.delineation.ecg_delineate_fusion_bayes against GE 12SL's global points (PTB-XL+ 12sl_features.csv) on the 400 PTB-XL tuning records only (benchmarks/config/sources/ptbxl_tune_ids.json, the ptbxl_legacy 'tune' list); aggregate parameters only (biases, SDs, covariances, weights). Fitted by benchmarks/ecg-delineation/bayes_calibrate.py from the training errors of the delineators at oset_commit, stored next to it in ecg_delineate_fusion_bayes_12sl_training_errors.json; the fit reproduces this calibration exactly from them (bayes_calibrate.py --from-errors). The methods, and the third method per wave, are those chosen by the ecg-diagnosis delineation benchmark (R104, R107; ecg-diagnosis 6f4ef07; kept, ecg-diagnosis RQ-945).",
+ "points": [
+  "p_onset",
+  "p_offset",
+  "qrs_onset",
+  "qrs_offset",
+  "t_offset"
+ ],
+ "references": {
+  "12sl": {
+   "training": "the 400 PTB-XL tuning records (benchmarks/config/sources/ptbxl_tune_ids.json) against 12SL's global points (PTB-XL+) aligned at the R peak",
+   "n_records": 15409,
+   "third_methods": {
+    "P": {
+     "config": "C_pon_none",
+     "tune_rms_ms": 14.91
+    },
+    "QRS": {
+     "config": "P_hann",
+     "tune_rms_ms": 7.42
+    },
+    "T": {
+     "config": "C_std8",
+     "tune_rms_ms": 11.61
+    }
+   },
+   "methods": {
+    "ours": {
+     "fiducial_source": "per_beat_median",
+     "delineator": {
+      "t_end_rule": "fusion",
+      "p_end_edge_rule": "knee"
+     }
+    },
+    "wavedet": {
+     "fiducial_source": "wavedet",
+     "delineator": {
+      "t_end_rule": "fusion",
+      "p_end_edge_rule": "knee"
+     }
+    },
+    "third:C_pon_none": {
+     "fiducial_source": "per_beat_median",
+     "delineator": {
+      "t_end_rule": "fusion",
+      "p_end_edge_rule": "knee",
+      "p_onset_edge_rule": "not_found"
+     }
+    },
+    "third:P_hann": {
+     "fiducial_source": "average",
+     "delineator": {
+      "t_end_rule": "zhang",
+      "p_end_edge_rule": null,
+      "p_bound_rule": "half_gaussian",
+      "hg_shape": "hann"
+     }
+    },
+    "third:C_std8": {
+     "fiducial_source": "per_beat_median",
+     "delineator": {
+      "t_end_rule": "fusion",
+      "p_end_edge_rule": "knee",
+      "curve_stat": "std"
+     }
+    }
+   },
+   "configs": {
+    "ours": "C_pend_knee",
+    "wavedet": "E_wavedet",
+    "third:C_pon_none": "C_pon_none",
+    "third:P_hann": "P_hann",
+    "third:C_std8": "C_std8"
+   },
+   "alignment": {
+    "n": 15409,
+    "median_diff_ms": 0.0,
+    "sd_diff_ms": 9.52,
+    "robust_sd_diff_ms": 0.0,
+    "pct_equal": 60.8,
+    "pct_over_4ms": 1.5,
+    "note": "difference of the alignments by the leads of the largest and second largest 12SL R wave; the alignment's random error is about this SD / sqrt(2)"
+   },
+   "points": {
+    "p_onset": {
+     "methods": [
+      "ours",
+      "wavedet",
+      "third:C_pon_none"
+     ],
+     "mode": "covariance",
+     "n_records": {
+      "ours": 13844,
+      "wavedet": 13838,
+      "third:C_pon_none": 13672
+     },
+     "n_all_methods": 13626,
+     "n_covariance": 12652,
+     "n_needed_for_covariance": 60,
+     "bias_ms": {
+      "ours": -4.0,
+      "wavedet": -14.0,
+      "third:C_pon_none": -4.0
+     },
+     "sd_ms": {
+      "ours": 5.93,
+      "wavedet": 8.896,
+      "third:C_pon_none": 5.93
+     },
+     "cov_ms2": [
+      [
+       45.381,
+       30.474,
+       44.889
+      ],
+      [
+       30.474,
+       67.397,
+       30.604
+      ],
+      [
+       44.889,
+       30.604,
+       44.874
+      ]
+     ],
+     "corr": [
+      [
+       1.0,
+       0.551,
+       0.995
+      ],
+      [
+       0.551,
+       1.0,
+       0.556
+      ],
+      [
+       0.995,
+       0.556,
+       1.0
+      ]
+     ],
+     "weights": {
+      "ours": 0.0523,
+      "wavedet": 0.2796,
+      "third:C_pon_none": 0.6681
+     },
+     "fused_sd_ms": 6.394
+    },
+    "p_offset": {
+     "methods": [
+      "ours",
+      "wavedet",
+      "third:C_pon_none"
+     ],
+     "mode": "covariance",
+     "n_records": {
+      "ours": 13844,
+      "wavedet": 13838,
+      "third:C_pon_none": 13672
+     },
+     "n_all_methods": 13626,
+     "n_covariance": 12276,
+     "n_needed_for_covariance": 60,
+     "bias_ms": {
+      "ours": -6.0,
+      "wavedet": -8.0,
+      "third:C_pon_none": -6.0
+     },
+     "sd_ms": {
+      "ours": 5.93,
+      "wavedet": 8.896,
+      "third:C_pon_none": 5.93
+     },
+     "cov_ms2": [
+      [
+       38.251,
+       33.482,
+       38.171
+      ],
+      [
+       33.482,
+       57.653,
+       33.437
+      ],
+      [
+       38.171,
+       33.437,
+       38.42
+      ]
+     ],
+     "corr": [
+      [
+       1.0,
+       0.713,
+       0.996
+      ],
+      [
+       0.713,
+       1.0,
+       0.71
+      ],
+      [
+       0.996,
+       0.71,
+       1.0
+      ]
+     ],
+     "weights": {
+      "ours": 0.6107,
+      "wavedet": 0.1645,
+      "third:C_pon_none": 0.2248
+     },
+     "fused_sd_ms": 6.119
+    },
+    "qrs_onset": {
+     "methods": [
+      "ours",
+      "wavedet",
+      "third:P_hann"
+     ],
+     "mode": "covariance",
+     "n_records": {
+      "ours": 15409,
+      "wavedet": 15409,
+      "third:P_hann": 15409
+     },
+     "n_all_methods": 15409,
+     "n_covariance": 14457,
+     "n_needed_for_covariance": 60,
+     "bias_ms": {
+      "ours": -4.0,
+      "wavedet": -12.0,
+      "third:P_hann": -4.0
+     },
+     "sd_ms": {
+      "ours": 2.965,
+      "wavedet": 2.965,
+      "third:P_hann": 2.965
+     },
+     "cov_ms2": [
+      [
+       7.188,
+       4.134,
+       6.282
+      ],
+      [
+       4.134,
+       10.238,
+       3.912
+      ],
+      [
+       6.282,
+       3.912,
+       6.676
+      ]
+     ],
+     "corr": [
+      [
+       1.0,
+       0.482,
+       0.907
+      ],
+      [
+       0.482,
+       1.0,
+       0.473
+      ],
+      [
+       0.907,
+       0.473,
+       1.0
+      ]
+     ],
+     "weights": {
+      "ours": 0.1644,
+      "wavedet": 0.293,
+      "third:P_hann": 0.5426
+     },
+     "fused_sd_ms": 2.409
+    },
+    "qrs_offset": {
+     "methods": [
+      "ours",
+      "wavedet",
+      "third:P_hann"
+     ],
+     "mode": "covariance",
+     "n_records": {
+      "ours": 15409,
+      "wavedet": 15409,
+      "third:P_hann": 15409
+     },
+     "n_all_methods": 15409,
+     "n_covariance": 14113,
+     "n_needed_for_covariance": 60,
+     "bias_ms": {
+      "ours": -2.0,
+      "wavedet": 6.0,
+      "third:P_hann": -2.0
+     },
+     "sd_ms": {
+      "ours": 5.93,
+      "wavedet": 5.93,
+      "third:P_hann": 2.965
+     },
+     "cov_ms2": [
+      [
+       15.395,
+       11.505,
+       14.381
+      ],
+      [
+       11.505,
+       28.805,
+       11.287
+      ],
+      [
+       14.381,
+       11.287,
+       14.643
+      ]
+     ],
+     "corr": [
+      [
+       1.0,
+       0.546,
+       0.958
+      ],
+      [
+       0.546,
+       1.0,
+       0.55
+      ],
+      [
+       0.958,
+       0.55,
+       1.0
+      ]
+     ],
+     "weights": {
+      "ours": 0.1464,
+      "wavedet": 0.1574,
+      "third:P_hann": 0.6962
+     },
+     "fused_sd_ms": 3.752
+    },
+    "t_offset": {
+     "methods": [
+      "ours",
+      "wavedet",
+      "third:C_std8"
+     ],
+     "mode": "covariance",
+     "n_records": {
+      "ours": 15365,
+      "wavedet": 15365,
+      "third:C_std8": 15376
+     },
+     "n_all_methods": 15353,
+     "n_covariance": 13492,
+     "n_needed_for_covariance": 60,
+     "bias_ms": {
+      "ours": -2.0,
+      "wavedet": -2.0,
+      "third:C_std8": -4.0
+     },
+     "sd_ms": {
+      "ours": 8.896,
+      "wavedet": 8.896,
+      "third:C_std8": 8.896
+     },
+     "cov_ms2": [
+      [
+       70.752,
+       40.545,
+       56.569
+      ],
+      [
+       40.545,
+       69.578,
+       36.251
+      ],
+      [
+       56.569,
+       36.251,
+       61.82
+      ]
+     ],
+     "corr": [
+      [
+       1.0,
+       0.578,
+       0.855
+      ],
+      [
+       0.578,
+       1.0,
+       0.553
+      ],
+      [
+       0.855,
+       0.553,
+       1.0
+      ]
+     ],
+     "weights": {
+      "ours": 0.0619,
+      "wavedet": 0.4241,
+      "third:C_std8": 0.514
+     },
+     "fused_sd_ms": 7.117
+    }
+   }
+  }
+ },
+ "refit": {
+  "note": "benchmark-only calibration (benchmarks.ecg_delineation.ptbxl_12sl.refit_12sl); not shipped",
+  "split": "ptbxl_patient_v2",
+  "list": "tune",
+  "records": 15409
+ }
+}

@@ -1,0 +1,53 @@
+{
+  "function": "sqi_power_fluctuation",
+  "domain": "sqi",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        50
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        },
+        {
+          "name": "y",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "descend",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        12.4,
+        "descend"
+      ],
+      "outputs": [
+        {
+          "name": "index",
+          "compare": "close"
+        },
+        {
+          "name": "rank",
+          "compare": "index"
+        },
+        {
+          "name": "y",
+          "compare": "close"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+name: Bug report
+description: A function gives a wrong result, fails, or does not do what its help says.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never attach patient data or private recordings.** Reproduce the problem with a sample
+        record of `datasets/sample-data/` or a synthetic signal.
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - MATLAB
+        - Python
+        - Both
+        - C/C++ (cpp/)
+        - Documentation
+    validations:
+      required: true
+  - type: input
+    id: function
+    attributes:
+      label: Function
+      description: The OSET function (and its folder, e.g. ecg/peak_detection/peak_det_local_search)
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: If the MATLAB and Python versions disagree, give both results.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce
+      description: A short script, with the sample record or the synthetic signal used, its sampling frequency (Hz) and units.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or error message
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: OSET version or commit
+      description: "`python -c \"import oset; print(oset.__version__)\"`, or `git rev-parse --short HEAD`"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: e.g. macOS 15 arm64, Ubuntu 24.04; MATLAB release and toolboxes, or Python, NumPy and SciPy versions
+    validations:
+      required: true

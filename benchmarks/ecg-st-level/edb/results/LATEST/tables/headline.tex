@@ -1,0 +1,25 @@
+\begin{table}[ht]
+\centering
+\caption{ST deviation at the EDB episode peaks against the cardiologists (baseline: first 30 s)}
+\label{tab:st-edb}
+\small
+\begin{tabular}{llllllll}
+\toprule
+Method & Peaks / records & Robust bias (\textmu{}V) {[}95 \% CI{]} & Robust SD (\textmu{}V) {[}95 \% CI{]} & SD pooled (\textmu{}V) {[}95 \% CI{]} & Trimmed SD 90 \% (\textmu{}V) & r {[}95 \% CI{]} & Coverage \% {[}95 \% CI{]} \\
+\midrule
+Per-beat median: EDB reading: J + 80 ms (60 ms above 120 bpm), one sample, 10 ms before the QRS onset (OSET) (reference row) & 368 / 86 & +14.7 {[}+3.3, +26.6{]} & 44.1 {[}30.7, 57.8{]} & 72.6 {[}58.3, 89.5{]} & 46.9 & 0.960 {[}0.933, 0.976{]} & 100.0 {[}100.0, 100.0{]} \\
+Average beat: EDB reading: J + 80 ms (60 ms above 120 bpm), one sample, 10 ms before the QRS onset (OSET) & 368 / 86 & +20.2 {[}+7.0, +37.5{]} & 49.1 {[}37.7, 60.8{]} & 73.3 {[}58.8, 90.5{]} & 46.3 & 0.959 {[}0.934, 0.975{]} & 100.0 {[}100.0, 100.0{]} \\
+wavedet reimplementation: EDB reading: J + 80 ms (60 ms above 120 bpm), one sample, 10 ms before the QRS onset (OSET) & 368 / 86 & +19.0 {[}+6.2, +36.9{]} & 46.2 {[}32.2, 61.6{]} & 71.2 {[}60.2, 82.9{]} & 46.1 & 0.963 {[}0.943, 0.975{]} & 100.0 {[}100.0, 100.0{]} \\
+LSIM: EDB reading: J + 80 ms (60 ms above 120 bpm), one sample, 10 ms before the QRS onset (OSET) & 368 / 86 & +19.0 {[}+3.6, +32.6{]} & 48.2 {[}35.6, 61.3{]} & 86.8 {[}59.2, 124.0{]} & 47.9 & 0.942 {[}0.900, 0.973{]} & 100.0 {[}100.0, 100.0{]} \\
+Per-beat median: J + 80/60 ms, line on the ST segment, 10 ms before the QRS onset (OSET) & 368 / 86 & +14.0 {[}+5.0, +26.6{]} & 44.5 {[}32.4, 60.0{]} & 73.9 {[}60.1, 90.4{]} & 47.7 & 0.959 {[}0.932, 0.975{]} & 100.0 {[}100.0, 100.0{]} \\
+Per-beat median: J + 80/60 ms, quadratic on the ST segment, 10 ms before the QRS onset (OSET) & 368 / 86 & +17.7 {[}+0.3, +27.3{]} & 49.3 {[}36.6, 58.9{]} & 73.3 {[}58.9, 90.5{]} & 47.2 & 0.959 {[}0.932, 0.976{]} & 100.0 {[}100.0, 100.0{]} \\
+Per-beat median: J + 80/60 ms, one sample, line on the PR segment (OSET) & 368 / 86 & +12.3 {[}+6.5, +25.4{]} & 44.6 {[}30.4, 59.3{]} & 71.3 {[}58.1, 86.6{]} & 46.6 & 0.961 {[}0.938, 0.976{]} & 100.0 {[}100.0, 100.0{]} \\
+Per-beat median: J + 80/60 ms, line on the ST segment, line on the PR segment (OSET) & 368 / 86 & +18.4 {[}+1.5, +26.8{]} & 46.6 {[}32.3, 60.4{]} & 72.6 {[}60.1, 87.2{]} & 47.4 & 0.960 {[}0.936, 0.975{]} & 100.0 {[}100.0, 100.0{]} \\
+Per-beat median: J + 80/60 ms, quadratic on the ST segment, line on the PR segment (OSET) & 368 / 86 & +17.9 {[}-0.1, +28.2{]} & 49.5 {[}35.2, 59.4{]} & 71.9 {[}58.6, 87.6{]} & 47.0 & 0.961 {[}0.937, 0.976{]} & 100.0 {[}100.0, 100.0{]} \\
+Per-beat median: ecg\_features\_12lead ST80\_uV, J + 80 ms at every rate (OSET) & 368 / 86 & +10.7 {[}+2.7, +27.1{]} & 44.4 {[}29.9, 58.0{]} & 72.1 {[}58.5, 88.0{]} & 47.3 & 0.961 {[}0.936, 0.976{]} & 100.0 {[}100.0, 100.0{]} \\
+Per-beat median: ecg\_features\_12lead ST\_J40\_uV, J + 40 ms (OSET) & 368 / 86 & +24.1 {[}+6.8, +44.2{]} & 62.0 {[}44.9, 82.8{]} & 78.1 {[}66.8, 90.2{]} & 55.7 & 0.954 {[}0.930, 0.969{]} & 100.0 {[}100.0, 100.0{]} \\
+Per-beat median: ecg\_features\_12lead STJ\_uV, J point (OSET) & 368 / 86 & +28.6 {[}+2.5, +50.1{]} & 75.1 {[}56.5, 89.4{]} & 93.9 {[}82.5, 105.8{]} & 66.9 & 0.932 {[}0.903, 0.952{]} & 100.0 {[}100.0, 100.0{]} \\
+Per-beat median: ecg\_features\_12lead STJ\_iso\_uV, J point, PQ and TP level (OSET) & 329 / 82 & +26.5 {[}+4.7, +44.6{]} & 67.4 {[}51.2, 85.4{]} & 89.9 {[}78.2, 102.1{]} & 63.9 & 0.936 {[}0.902, 0.957{]} & 89.4 {[}81.7, 95.1{]} \\
+\bottomrule
+\end{tabular}
+\end{table}

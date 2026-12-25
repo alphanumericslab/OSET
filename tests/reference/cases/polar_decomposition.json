@@ -1,0 +1,47 @@
+{
+  "function": "polar_decomposition",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "right",
+      "args": [
+        {
+          "input": "mat_4x4"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Q",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "P",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "left",
+      "args": [
+        {
+          "input": "mat_4x4"
+        },
+        "left"
+      ],
+      "outputs": [
+        {
+          "name": "Q",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "P",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

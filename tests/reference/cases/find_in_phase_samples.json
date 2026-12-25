@@ -1,0 +1,27 @@
+{
+ "function": "find_in_phase_samples",
+ "domain": "ecg",
+ "cases": [
+  {
+   "name": "ecg_1k",
+   "args": [
+    {
+     "input": "ecg_1k_peak_train"
+    },
+    {
+     "input": "ecg_1k_phase"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "T0",
+     "compare": "index"
+    },
+    {
+     "name": "T1",
+     "compare": "index"
+    }
+   ]
+  }
+ ]
+}

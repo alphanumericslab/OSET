@@ -1,0 +1,24 @@
+{
+  "function": "ifm_correlator",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "ecg_mains",
+      "args": [
+        {
+          "input": "ecg_mains_1k"
+        },
+        0.049,
+        0.01,
+        3
+      ],
+      "outputs": [
+        {
+          "name": "f",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    }
+  ]
+}

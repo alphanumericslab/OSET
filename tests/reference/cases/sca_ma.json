@@ -1,0 +1,63 @@
+{
+  "function": "sca_ma",
+  "domain": "bss",
+  "cases": [
+    {
+      "name": "band",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        0.03,
+        0.02,
+        2
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    },
+    {
+      "name": "band_legacy",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        0.03,
+        0.02,
+        2,
+        true
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    }
+  ]
+}

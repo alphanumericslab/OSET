@@ -1,0 +1,43 @@
+{
+ "function": "hr_smoother_conditional",
+ "domain": "ecg",
+ "cases": [
+  {
+   "name": "normal",
+   "args": [
+    {
+     "input": "hr_series"
+    },
+    20,
+    2
+   ],
+   "outputs": [
+    {
+     "name": "y",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  },
+  {
+   "name": "nan",
+   "args": [
+    {
+     "input": "hr_series"
+    },
+    20,
+    2,
+    "nan"
+   ],
+   "outputs": [
+    {
+     "name": "y",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

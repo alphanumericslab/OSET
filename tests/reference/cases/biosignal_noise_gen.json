@@ -1,0 +1,123 @@
+{
+  "function": "biosignal_noise_gen",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "white_seeded",
+      "args": [
+        0,
+        2.0,
+        10,
+        500,
+        5
+      ],
+      "outputs": [
+        {
+          "name": "noise",
+          "compare": "close"
+        }
+      ],
+      "random": 0
+    },
+    {
+      "name": "colored",
+      "args": [
+        1,
+        2.0,
+        5,
+        800,
+        500,
+        1.5,
+        7
+      ],
+      "outputs": [
+        {
+          "name": "noise",
+          "compare": "close"
+        }
+      ],
+      "random": 0
+    },
+    {
+      "name": "muscle_360",
+      "args": [
+        2,
+        1.0,
+        0,
+        3000,
+        360,
+        {
+          "index": [
+            101
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "noise",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "electrode_500",
+      "args": [
+        3,
+        1.0,
+        3,
+        4000,
+        500
+      ],
+      "outputs": [
+        {
+          "name": "noise",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "baseline_extended",
+      "args": [
+        4,
+        1.0,
+        -3,
+        12000,
+        250,
+        {
+          "index": [
+            500
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "noise",
+          "compare": "close"
+        }
+      ]
+    },
+    {
+      "name": "mixture",
+      "args": [
+        5,
+        1.0,
+        6,
+        5000,
+        360,
+        {
+          "value": [
+            1,
+            0.5,
+            0.25
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "noise",
+          "compare": "close"
+        }
+      ]
+    }
+  ]
+}

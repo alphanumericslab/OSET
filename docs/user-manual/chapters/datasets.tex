@@ -1,0 +1,123 @@
+% The data of the repository: sample records, their names and format, and how to load them.
+\chapter{Datasets and sample data}
+\label{chap:datasets}
+
+The folder \file{datasets/} holds the data used by the examples, the notebooks and the tests. It
+is part of the repository, not of the Python package, and \code{setup\_oset} puts it on the
+MATLAB path (\cref{tab:datasets}).
+
+\begin{table}[htbp]
+\centering
+\caption{The folders of \file{datasets/}}
+\label{tab:datasets}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Folder & \tabhead Content \\
+\midrule
+\file{sample-data/} & The sample records: real recordings in one format, used identically by
+  MATLAB and Python (\cref{sec:sample-data}); its README lists every record \\
+\file{predesigned/} & Predesigned filter coefficients (FIR impulse responses in the format of
+  the sample records) and MATLAB filterDesigner sessions, used by some examples \\
+\file{ecg-parameters-dataset/} & Gaussian ECG model parameters (\code{params\{k\}.a},
+  \code{.b}, \code{.theta}) of normal and abnormal beats, used by the ECG generators
+  (\cref{sec:ecg-modeling}) \\
+\file{tokarev-fetal-ecg-dataset/} & The Tokarev noninvasive fetal ECG dataset, in the format of
+  the sample records (its README gives its source and licence) \\
+\file{test-data/} & An empty folder (only its README and \code{test\_data\_path} are in the
+  repository) for external and private recordings used by research scripts, and the default
+  location of the benchmark databases (\cref{chap:benchmarks}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==========================================================================================
+\section{The sample records}
+\label{sec:sample-data}
+
+\paragraph{Format.} Every sample record is a MATLAB version 4 MAT-file, readable by MATLAB,
+Octave, SciPy (\code{scipy.io.loadmat}) and most other tools. It holds at least three variables:
+\begin{itemize}
+\item \code{data}: the samples, channels $\times$ samples (one row per channel);
+\item \code{fs}: the sampling frequency in Hz (NaN when it is not documented, which the
+  description then says);
+\item \code{description}: what the record is: its source database, content, channels and
+  units.
+\end{itemize}
+Some records have more variables: \code{channel\_names} (comma-separated channel names, in the
+row order of \code{data}), \code{units} (comma-separated physical units, such as \code{mV}, when
+the source states them), \code{adc\_gain} and \code{adc\_zero} (for records kept as integer ADC
+samples: physical value $= (\code{data} - \code{adc\_zero}) / \code{adc\_gain}$, per channel),
+\code{ann\_*} (annotations, as 1-based sample indexes, the MATLAB convention: 1 is subtracted in
+Python), and other record-specific signals explained in the description. The unit of the samples
+of a record is always taken from its description, \code{units} and ADC gain; it is never
+assumed.
+
+\paragraph{Names.} A record is named \code{<modality>\_<NNNN>.mat}, a name unique across the
+repository. The first digit of the number is the collection: 0 for \file{datasets/sample-data/}
+(\code{ecg\_0001}, \code{fetal\_ecg\_0001}, \ldots), 1 for the Tokarev dataset
+(\code{fetal\_ecg\_1001} to \code{fetal\_ecg\_1026}, and processed versions). The modalities are
+listed in \cref{tab:sample-modalities}. Related records (the same recording or subject) are
+numbered next to each other, and their descriptions name each other.
+
+\begin{table}[htbp]
+\centering
+\caption{The modalities of the sample records of \file{datasets/sample-data/}}
+\label{tab:sample-modalities}
+\begin{tabularx}{\linewidth}{@{}lrL@{}}
+\toprule
+\tabhead Prefix & \tabhead Records & \tabhead Modality \\
+\midrule
+\code{ecg\_} & 13 & Adult ECG: single-lead, two-lead, 12-lead, 15-lead, body-surface and
+  maternal reference ECG \\
+\code{fetal\_ecg\_} & 25 & Fetal ECG: abdominal maternal and fetal mixtures and extracted fetal
+  ECGs \\
+\code{eeg\_} & 5 & EEG (with at most an EOG reference channel) and ERP \\
+\code{eeg\_ecg\_} & 3 & Multimodal EEG, EOG and ECG \\
+\code{ehg\_} & 6 & Electrohysterogram \\
+\code{scg\_} & 1 & Seismocardiogram \\
+\code{speech\_} & 1 & Speech \\
+\code{noise\_} & 5 & Noise recordings: baseline wander, electrode motion and muscle artifact of
+  the MIT-BIH Noise Stress Test Database, and recordings dominated by 60\,Hz interference \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{phibox}
+The sample records carry no subject identifiers: their names hold no subject initials,
+recording dates or database record numbers. They come from public databases or were donated for
+research; the description of each record gives its source, to be cited by work that uses it.
+\end{phibox}
+
+The noise records \code{noise\_0001} to \code{noise\_0003} are also shipped inside the toolboxes
+(\file{python/src/oset/data/}, \file{matlab/tools/generic/noise/data/}), byte-identical, because
+the noise generators must work from an installed package.
+
+% ==========================================================================================
+\section{Loading a record}
+\label{sec:loading}
+
+In MATLAB, once \code{setup\_oset} has put \file{datasets/} on the path, a record is loaded by
+its name. In Python, the examples use the helper \code{load\_sample} of
+\file{python/examples/oset\_examples.py} (a helper of the examples, not part of the \code{oset}
+package), which returns a \code{dict} like the struct of MATLAB's \code{load}, with \code{data} as
+a float array (channels $\times$ samples), \code{fs} as a float and \code{description} as a
+string. The function \code{load\_mat\_v4} of \code{oset.io} reads any MATLAB version 4 MAT-file
+(\cref{chap:io}).
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('fetal_ecg_0001.mat');    % rec.data (8 x 2500), rec.fs (250 Hz), rec.description
+disp(rec.description)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+from oset_examples import load_sample
+
+rec = load_sample("fetal_ecg_0001")  # rec["data"] (8 x 2500), rec["fs"] (250.0 Hz)
+print(rec["description"])
+\end{lstlisting}
+
+Records of public databases in the WFDB (PhysioNet) format are read with the optional \href{https://wfdb-x.org}{WFDB-x}
+(\cref{sec:install-extras}); the example \file{matlab/examples/io/example\_read\_wfdb\_record.m} and
+its Python twin show how such a record is read and converted to an \oset{} record
+(\cref{chap:io}).

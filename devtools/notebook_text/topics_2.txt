@@ -1,0 +1,650 @@
+=== modeling/tutorial_ecg_generators.ipynb
+@cell 0
+# Synthetic ECG generators
+
+Synthetic ECGs are essential to evaluate algorithms: the clean signal, the R-peaks and the wave
+boundaries are known exactly, and every parameter (heart rate, morphology, noise) can be
+controlled. The model of OSET represents the ECG as a sum of Gaussian kernels in the cardiac phase
+domain (McSharry et al., 2003; Sameni et al., 2007): each kernel has an amplitude, a width and a
+center (in radians), and the phase advances by $2\pi$ per beat. Varying the parameters from beat to
+beat, or warping the phase, produces realistic variability and abnormalities.
+
+**What you will learn:** how to generate ECGs from a phase signal, with stochastic beat-to-beat
+variations, with a variable QT/RR relation, with T-wave inversion and with T-wave alternans.
+
+**Data:** kernel parameters fitted to a real ECG beat (`datasets/ecg-parameters-dataset`, file
+`params_01000`, beat 3). More examples: `python/examples/modeling/` (paired with MATLAB).
+@before 2
+## Model parameters
+The amplitudes `alpha`, widths `b` and centers `theta` of the kernels.
+@cell 5
+## Stochastic ECG
+`ecg_gen_stochastic` varies the heart rate and the kernel parameters randomly from beat to beat (here
+10% for the heart rate, amplitudes and widths, and 5% for the centers).
+@end
+## Things to try
+
+- Change the heart rate `f` and see how the beat duration changes (the kernels are in the phase
+  domain, so the waves stretch with the beat).
+- Increase `delta_alpha` to 0.3 in the stochastic ECG.
+- Use the probabilistic transition matrix `[[0.2, 0.8], [0.8, 0.2]]` in `ecg_gen_twa`.
+
+=== ecg/tutorial_ecg_peak_detectors.ipynb
+@cell 0
+# ECG R-peak detectors
+
+R-peak detection is the first step of almost every ECG analysis: heart rate, HRV, beat averaging,
+delineation and the phase of OSET's models all start from the R-peaks. Detectors differ in their
+robustness to noise, to low-amplitude or negative QRS complexes and to abnormal beats. This notebook
+compares the R-peak detectors of `oset.ecg` against expert annotations:
+
+- `peak_det_likelihood`: a preprocessing filter, a power envelope, local peaks and several
+  refinement rules that vote on each peak, with an R-peak likelihood signal (the main detector of
+  OSET); `peak_det_likelihood_long_recs` for long records;
+- heart-rate based local maxima searches (`peak_det_local_search`, `peak_det_adaptive_hr`);
+- matched filters with a beat template (`peak_det_matched_filter`, `..._robust`, `..._pwr_env`,
+  `..._segment`, the two-stage version), and helpers (`peak_det_intermed`,
+  `peak_det_top_local_maxima`).
+
+Detections are scored by the number of annotated beats found within $\pm 50$ ms.
+
+**What you will learn:** how to call each detector, the meaning of their parameters, and how to
+evaluate a detector against annotations.
+
+**Data:** a 40-s segment of sample record ecg_0005 (QT Database, 2-lead Holter ECG, 250 Hz,
+`datasets/sample-data/ecg_0005.mat`), whose expert R-peak annotations (`ann_r`) are the reference.
+The simpler detectors (`peak_det_simple`, `peak_det_amp_threshold`, `peak_det_local_search`,
+`peak_det_modified_pan_tompkins`) have their own notebooks. MATLAB counterparts:
+`matlab/examples/ecg/example_peak_det_likelihood.m` and the functions of `matlab/tools/ecg/`. Indexes are
+0-based in Python.
+@end
+## Things to try
+
+- Add noise (`biosignal_noise_gen`, muscle artifact at 0 dB) to `x` and compare the scores.
+- Use the second lead of the record (`rec["data"][1]`).
+- Change the expected heart rate `f_hr` of the local search to 0.8 or 2 Hz and see the misses and
+  false detections.
+
+=== ecg/tutorial_ecg_phase_and_beats.ipynb
+@cell 0
+# ECG phase and average beats
+
+The cardiac phase is central to OSET: it assigns each sample a position within its beat, from $-\pi$
+to $\pi$ with the R-peak at 0, increasing linearly between consecutive R-peaks. With the phase,
+beats of different lengths can be aligned without time warping; averaged beats, phase-domain
+models and synchronous samples of consecutive beats (used by PiCA and the deflation methods) follow
+directly.
+
+**What you will learn:** how to compute and shift the phase, find samples of equal phase in
+consecutive beats, compute time-domain, phase-domain and robust average beats, measure the beat SNR,
+and cancel beats with a template.
+
+**Data:** a single-lead adult ECG, 1 kHz (`datasets/sample-data/ecg_0001.mat`); its
+R-waves are negative, and `peak_det_likelihood` detects the polarity automatically.
+@cell 3
+## Phase
+`phase_calculator` builds the phase from the R-peak impulse train, `phase_shifter` shifts it (here by
+0.5 rad, e.g. to start the cycle before the P wave), and `ecg_phase_to_matrix` turns it into a binary
+phase-bin image (one column per sample, one row per phase bin).
+@cell 5
+## Synchronous samples and phase kernels
+`synchronous_phase_samples` gives, for each sample, the samples at the same phase in the previous
+and next beats; `phase2kernel` builds a Gaussian phase-similarity kernel (samples at similar phases
+are similar), used by the phase-domain Gaussian process denoiser.
+@cell 7
+## Average beats
+Time-domain average (`avg_beat_calculator`: segments of fixed length around the R-peaks),
+phase-domain average (`avg_beat_calculator_phase_domain`, `ecg_mean_phase_beat`: one value per phase
+bin, independent of the heart rate), and robust weighted averages (`robust_weighted_average`) of the
+stacked beats (`event_stacker`), which down-weight noisy beats.
+@cell 9
+## Beat SNR
+`event_snr` measures the SNR of each beat against the average beat (the deviation from the average
+is considered noise); low values flag noisy or abnormal beats.
+@end
+## Things to try
+
+- Shift the phase by $-\pi/3$ and recompute the phase-domain average: the beat moves in the phase
+  axis.
+- Use fewer phase bins (e.g. 50) and compare the phase-domain mean beats.
+- Add noise to some beats and see the robust weighted average down-weight them.
+
+=== ecg/tutorial_ecg_plots.ipynb
+@cell 0
+# Multichannel ECG plots
+
+Displaying multilead ECGs clearly is part of every analysis. `oset.plot` provides:
+
+- `plot_multichannel_data`: each channel in its own panel, L panels per figure;
+- `ecg_strip_viewer_multichannel`: short strips of all leads and a long strip of a reference lead
+  with its R-peaks;
+- `ecg_strip_viewer_standard_grid`: the same layout on a standard ECG paper grid (0.2 s x 0.5 mV
+  major ticks) with a 1 mV calibration pulse, as on clinical printouts;
+- `ecg_strip_viewer_waterfall`: a preprocessing chain (baseline wander, mains interference,
+  optional denoising) summarized on one page: the leads with their baselines, the lead of highest
+  beat SNR with its R-peaks and heart rate, its average beats and a 3-D waterfall of its beats.
+
+**Data:** the 15-lead sample record ecg_0008 (PTB Diagnostic ECG Database, `datasets/sample-data/ecg_0008.mat`,
+1 kHz), converted to mV with the ADC gains, baseline removed.
+@cell 3
+## Panel plots
+`plot_multichannel_data`: each channel in its own panel, L panels per figure (here the 6 limb leads).
+@cell 5
+## Strip viewer
+`ecg_strip_viewer_multichannel`: short strips of all leads (0-3 s) and a long strip (0-10 s) of a
+reference lead with its R-peaks.
+@cell 7
+## Standard ECG grid
+`ecg_strip_viewer_standard_grid`: the same on a standard ECG paper grid (0.2 s x 0.5 mV), with a 1 mV
+calibration pulse (`pdf_path=None` skips the PDF output).
+@cell 9
+## Preprocessing overview and beat waterfall
+`ecg_strip_viewer_waterfall`: removes the baseline wander (moving medians and a moving average)
+and the 50 Hz mains interference (IIR notch; the PTB records were made in Germany) from the raw
+leads I and II, builds lead III = II - I, finds the lead of highest beat SNR and shows its R-peaks,
+heart rate, average beats and a 3-D waterfall of its beats, where beats that differ from their
+neighbours stand out. It returns the preprocessed leads and a dict of intermediate results.
+@end
+## Things to try
+
+- Plot the three Frank leads (channels 13-15) with `plot_multichannel_data`.
+- Change the reference lead of the strip viewer to V2.
+- Denoise the leads of `ecg_strip_viewer_waterfall` with `{"denoising_method": "WAVELET"}` and
+  average the beats in the phase domain with `{"beat_avg_method": "PHASE"}`; compare the average
+  beats and the SNRs.
+
+=== eeg/tutorial_eeg_artifacts_and_erps.ipynb
+@cell 0
+# EEG: EOG artifact removal and ERP extraction
+
+Two common steps of EEG processing:
+
+- **EOG artifact removal.** Eye blinks and movements create large, slow potentials (the
+  electro-oculogram, EOG) on the frontal EEG channels. `eog_canceller_nsca` removes them by
+  iterative nonstationary component analysis: the EOG periods are detected on a reference channel,
+  the components most energetic during these periods are found by a generalized eigenvalue
+  decomposition, and they are denoised (here by wavelet shrinkage) before the EEG is
+  reconstructed.
+- **ERP extraction.** Event-related potentials are the responses to stimuli, much weaker than the
+  ongoing EEG; they are estimated by averaging the trials time-locked to the stimuli.
+  `erp_extractor_rwa` returns the mean, the median and robust weighted averages (RWA), which
+  down-weight noisy trials.
+
+**What you will learn:** how to use both functions and how to read their outputs.
+
+**Data:** a 26-channel EEG/EOG/ECG recording (`datasets/sample-data/eeg_ecg_0002.mat`, 250 Hz),
+and a P300 recording (`eeg_0004.mat`, 512 Hz; sample ERP data provided by Dr. Marco
+Congedo). Paired MATLAB/Python examples: `examples/*/eeg/`.
+@cell 2
+## EOG removal
+The EEG channels and the EOG reference (`eog2`) are normalized; three NSCA iterations use 0.3-s
+windows, the 75th percentile of the EOG envelope as threshold, wavelet shrinkage of the components,
+and the adaptation of the EOG reference from the strongest components ('top-few-gevd'). `Delta`
+gives the EOG-related energy fraction removed at each iteration.
+@cell 4
+## ERP extraction
+Trials time-locked to the target (code 33285) and non-target (33286) stimuli of the first 110 s are
+averaged by the mean, the median, the robust weighted average (RWA) and the robust weighted median.
+In this P300 (oddball) paradigm, the target ERP has a positive wave about 300 ms after the stimulus
+that the non-target ERP lacks.
+@end
+## Things to try
+
+- Use the 'remove' shrinkage method instead of 'wden' (the EOG components are removed entirely).
+- Plot the ERPs of a frontal channel before and after EOG removal.
+- Average only the first 10 target trials: the robust averages become noticeably better than the
+  mean.
+
+=== eeg/tutorial_eeg_phase_analysis.ipynb
+@cell 0
+# EEG instantaneous phase, frequency and amplitude
+
+The instantaneous phase, frequency and amplitude of EEG rhythms (alpha, beta, ...) are used to study
+synchronization between brain regions and brain-computer interfaces. They are obtained from the
+analytic signal of the band-limited EEG, but the estimates are fragile: they depend on the filter,
+and they are unreliable when the rhythm is weak. The phase analysis toolbox of Esmaeil Seraj and
+Reza Sameni (`oset.eeg.phase`, `docs/eeg-phase-toolbox/`) provides robust estimators:
+
+- `phase_est_trad`: analytic signal of an FIR filter bank (bands every Hz up to `max_f`);
+- `phase_est_zppp`: the same with an elliptic IIR filter applied forward and backward, averaged
+  over filters with randomly perturbed zeros and poles (Z-PPP);
+- `phase_est_tfp` and `phase_est`: one band, averaged over filters with perturbed center frequency
+  and bandwidth plus a narrowband dither (TFP);
+- `phase_features`, `phase_features_single_ch`, `phase_features_multi_ch`: phase shift, phase locking
+  and phase resetting events; `plv_raw_sig`: phase locking values;
+- `eeg_gen_ar`: synthetic EEG from window-wise AR models.
+
+**What you will learn:** how to estimate the instantaneous parameters, how the estimators differ,
+and how to compute phase events and phase locking.
+
+**Data:** three segments of set Z of the Bonn EEG database (`eeg_0002`, 173.61 Hz; healthy
+subjects, eyes open).
+
+**References:**
+
+1. E. Seraj and R. Sameni, "Robust electroencephalogram phase estimation with applications in
+   brain-computer interface systems," Physiological Measurement, 38(3):501-523, 2017,
+   doi:10.1088/1361-6579/aa5bba (Z-PPP and the phase features).
+2. R. Sameni and E. Seraj, "A robust statistical framework for instantaneous electroencephalogram
+   phase and frequency estimation and analysis," Physiological Measurement, 38(12):2141-2163, 2017,
+   doi:10.1088/1361-6579/aa93a1 (the Monte Carlo framework, TFP, and phase locking).
+3. E. Seraj, "Cerebral Signal Instantaneous Parameters Estimation MATLAB Toolbox - User Guide
+   Version 2.3," arXiv:1610.02249, 2016 (the user guide of the toolbox).
+@cell 4
+## Transfer-function perturbation (TFP), one band
+The alpha band (10 Hz, 4 Hz bandwidth) estimated by an ensemble of 20 randomly perturbed filters;
+`phase_est` is the toolbox's main entry point for this method. The instantaneous frequency is
+reliable where the alpha amplitude is large.
+@cell 6
+## Phase events and phase locking
+Phase shift events (abrupt changes of the phase or of the phase difference), phase locking periods
+and phase resetting, from one phase sequence, from one raw signal, and from the phase difference of
+two signals; the PLV matrix of the three segments at 10 Hz.
+@cell 8
+## Synthetic EEG from window-wise AR models
+`eeg_gen_ar` fits an AR(20) model to each 4-s window of the EEG and drives the models with white
+noise: the synthetic EEG has the same time-varying spectrum (compare the Welch spectra).
+@end
+## Things to try
+
+- Estimate the beta band (20 Hz, 8 Hz bandwidth) with `phase_est_tfp`.
+- Compare the instantaneous frequencies of Trad and Z-PPP on another row (frequency).
+- Increase the number of perturbed filters and see the instantaneous frequency stabilize.
+
+=== emg/tutorial_emg_erp_connectivity.ipynb
+@cell 0
+# EMG, ERP and EEG connectivity
+
+The functions of `oset.emg` and `oset.eeg` come from the ERP_Connectivity_EMG_Analysis toolbox by
+Esmaeil Seraj and Karthiga Mahalingam (see `docs/emg-toolbox/`), written for motor experiments in
+which the EEG and the EMG of a muscle are recorded during repeated movements:
+
+- **EMG**: drift removal (the signal minus `baseline_sliding_window_twice`), movement onset detection (`emg_onset`), quantification of
+  the EMG synchronized on the onsets (`emg_quantification`), trend of the rectified EMG
+  (`sig_trend`);
+- **ERP**: trigger synchronization (`trigger_synch`), band-power ERPs (`trigger_avg_erp`),
+  time-frequency maps (`trigger_avg_tf_erp`), and the areas of the event-related desynchronization
+  and synchronization (ERD/ERS, `erp_quantification`);
+- **connectivity**: instantaneous phase (`phase_est`), phase locking values (`plv_phase_seq`,
+  `pw_plv`, `tc_plv`) and coherence (`pw_coherence`);
+- **files**: BioSemi BDF trials (`eeg_read_bdf`, `emg_trials_from_bdf`) and task separation
+  (`task_separator`).
+
+The original study recorded BioSemi BDF files that are not public; this notebook uses the OSET sample
+records instead:
+
+- EMG: the muscle artifact record `ma` of the MIT-BIH Noise Stress Test Database
+  (`noise_0003.mat`, 360 Hz), with a gain step that marks a "movement onset", plus the
+  baseline wander record `bw` (`noise_0001.mat`) as drift;
+- ERP: the P300 recording `eeg_0004.mat` (16 EEG channels, 512 Hz, trigger channel);
+- connectivity: the 31-channel EEG `eeg_0003.mat` (250 Hz), resampled to 2048 Hz, the rate of the
+  BioSemi recordings the toolbox was written for (the coherence uses 0.5-s windows in 1-s steps).
+
+**What you will learn:** the complete chain of a motor EEG/EMG experiment, from the trials to the
+connectivity measures.
+@cell 2
+## EMG trials: drift removal, onset detection and quantification
+Three 10-s trials with a rest period (amplitude scaled by 0.05) before a known onset. The detected
+onsets are compared with the true ones, and `baseline_sliding_window_twice` removes a real baseline wander added to
+trial 1.
+@before 4
+The trials are synchronized on the detected onsets and the rectified EMG is averaged
+(`emg_quantification`); `sig_trend` gives the trend of the rectified EMG of trial 1.
+@cell 8
+## Event-related potentials (P300 recording)
+Six-second trials of channel 8 start 3 to 3.5 s before target stimuli (trigger code 33285);
+`trigger_synch` aligns them on the stimuli, `trigger_avg_erp` averages the band power of the
+synchronized trials, `trigger_avg_tf_erp` gives a time-frequency map (STFT or narrow-band channels)
+and `erp_quantification` the areas of the event-related desynchronization (ERD) and synchronization
+(ERS) events. The visual P300 paradigm has no motor ERD/ERS, so `erp_quantification` is also
+illustrated on a synthetic motor band-power curve.
+@cell 11
+## Functional connectivity: phase, phase locking value and coherence
+Two 4-s trials of six EEG channels, with a pseudo event at 2 s. The instantaneous alpha phase,
+frequency and envelope of one channel (`phase_est`), the PLV matrix of three channels
+(`plv_phase_seq`), and the coherence, PLV and PLV time courses in windows around the event. The phase is
+estimated by the transfer function perturbation method of R. Sameni and E. Seraj, "A robust
+statistical framework for instantaneous electroencephalogram phase and frequency estimation and
+analysis," Physiological Measurement, 38(12):2141-2163, 2017, doi:10.1088/1361-6579/aa93a1.
+@end
+## Things to try
+
+- Change the onset detection threshold of `emg_onset` (0.5) and see the detected onsets move.
+- Compute the connectivity in the beta band ([13, 30] Hz).
+- Use 10 instead of 20 ERP trials.
+
+=== io/tutorial_file_io.ipynb
+@cell 0
+# Reading and writing data files
+
+Biomedical data come in many file formats. OSET reads:
+
+- **MATLAB v4 MAT-files** (`load_mat_v4`), without MATLAB: the format of the OSET sample records
+  (`datasets/sample-data`), with the variables `data` (channels x samples), `fs` (Hz) and
+  `description`;
+- **WFDB records** (the PhysioNet format): a text header (`.hea`) with the sampling frequency,
+  gains, baselines and signal file names, and binary signal files (`.dat`, or MATLAB v4 `.mat`
+  files in the PhysioNet challenges), read with WFDB-x (`wfdbx.read_header` and `wfdbx.read_record`
+  of the `wfdb-x` package, an optional dependency of OSET: `pip install wfdb-x`), an
+  implementation of the WFDB library;
+- its own **binary signal format** (`write_binary_signal`, `read_binary_signal`);
+
+and writes simple **HTML reports** (`html_generator`).
+
+**What you will learn:** how to read a WFDB record and convert it to physical units, and how to
+store signals and results.
+
+**Data:** `datasets/sample-data/ecg_0006.mat` (PTB-XL record of the PhysioNet/CinC Challenge 2021,
+12-lead ECG, 500 Hz, 16-bit ADC samples with `adc_gain` 1000 per mV), written here as a WFDB record
+in a temporary folder (see also the example `python/examples/io/example_read_wfdb_record.py`).
+@before 2
+## The WFDB header
+The OSET record is first written as a WFDB record (format 16: 16-bit samples) with `write_record`
+(WFDB-x), with the gain, ADC resolution, units and name of each signal. `read_header` (WFDB-x)
+returns the fields of the record and one signal specification (`siginfo`) per signal.
+@cell 3
+## The samples in physical units
+`read_record` (WFDB-x) reads the signal files named in the header (here `ecg_0006.dat`) and, with
+`physical=True`, converts the samples to physical units with the gain and baseline of each signal,
+$(\text{sample} - \text{baseline}) / \text{gain}$ (invalid samples are NaN). It returns samples x
+channels: transpose for OSET's channels x samples.
+@cell 5
+## MATLAB v4 files
+`load_mat_v4` reads the first matrix of a MATLAB v4 file without MATLAB: here the 16-bit samples `data`
+of the OSET record `ecg_0006.mat`, in ADC units, the samples that `read_record` returns without
+`physical=True`.
+@end
+## Things to try
+
+- Print the full header of the record (`ecg_0006.hea`, in the temporary folder, is a text file).
+- Write a report table with the heart rate of each lead.
+
+=== ecg/tutorial_heart_rate.ipynb
+@cell 0
+# Heart rate and RR intervals
+
+The heart rate and its beat-to-beat variations are the most widely used information of the ECG. The
+RR-interval series (the times between consecutive R-peaks) must first be cleaned of missed or extra
+beats; its variability (HRV) and its short-term alternations (heart rate fragmentation) are markers
+of the autonomic regulation and of cardiac aging.
+
+This notebook shows:
+
+- heart rate estimation with different beat detectors and averages (`hr_calculation`,
+  `hr_from_peaks`);
+- robust RR-interval series (`hr_smoother_conditional_z_score`) and heart rate smoothing (`hr_smoother`,
+  `hr_smoother_conditional`);
+- heart rate fragmentation indexes (`hrf`, alias `heart_rate_fragmentation`; Costa et al., 2017).
+
+**What you will learn:** how to obtain a reliable heart rate and RR series, and how to compute
+fragmentation indexes.
+
+**Data:** 2 minutes of sample record ecg_0005 (QT Database, `datasets/sample-data/ecg_0005.mat`,
+250 Hz) and 30 s of a single-lead ECG.
+@cell 7
+## Heart rate fragmentation
+`hrf` computes the four indexes of Costa et al. (2017) from the beat times (in seconds): the
+percentage of inflection points (PIP, beats where the heart rate acceleration changes sign or
+starts or stops changing), the inverse of the average length of the acceleration and deceleration
+segments (IALS, per NN interval), and the percentages of NN intervals in short segments (PSS, fewer
+than 3 intervals) and in alternation segments (PAS, at least 4 intervals alternating every beat).
+NN intervals outside (0.3, 1.5) s and non-sinus beats (optional `is_sinus` flags) are excluded,
+together with the segment around them, from the inflection point before to the one after. Give
+the time resolution of the beat times (here 1 / fs) so that equal intervals are compared exactly.
+Higher PIP, IALS, PSS and PAS indicate more fragmented (less physiological) heart rate dynamics.
+@end
+## Things to try
+
+- Remove a few R-peaks (simulating missed beats) and compare the raw and robust RR series.
+- Compute the fragmentation indexes of the whole 15-min record.
+
+=== generic/tutorial_kalman_filters.ipynb
+@cell 0
+# Kalman filters and time-varying AR models
+
+The Kalman filter estimates the state of a linear dynamical system from noisy observations, sample by
+sample; the Kalman smoother also uses the future samples (forward-backward), which reduces the error.
+A signal modeled as an autoregressive (AR) process, $x(n) = -\sum_k a_k x(n-k) + w(n)$, can be put in
+state-space form and denoised by these filters; the AR coefficients themselves can be tracked by a
+Kalman filter when the signal is nonstationary.
+
+**What you will learn:** how to denoise a signal with its AR model, how to track time-varying AR
+coefficients, and how the Kalman smoothers of transfer-function and smoothness-prior models work.
+
+**Data:** a real EEG (`datasets/sample-data/eeg_0001.mat`, 250 Hz) with added white noise,
+a synthetic AR(2) process and a single-lead ECG. The MATLAB counterpart of the first part is
+the legacy script `testKalmanARFilter.m` of OSET v4 (branch `v4-archived`).
+@cell 5
+## Time-varying AR coefficients
+The AR(2) coefficients of the EEG tracked over time by `tvar_identify_kalman` (random-walk model of
+the coefficients) and by `tvar_identify_kalman_adaptive`; a change of the dominant rhythm appears as a
+change of the coefficients.
+@end
+## Things to try
+
+- Change the AR order `p` (e.g. 2 and 20) and compare the output SNRs.
+- Increase the noise level of the EEG to 1 (0 dB).
+- Change the process noise variance of `tvar_identify_kalman` (1e-4) to follow faster changes.
+
+=== generic/tutorial_linear_algebra.ipynb
+@cell 0
+# Subspaces, matrix decompositions and dimension estimation
+
+Multichannel biosignals are naturally analyzed with linear algebra: the channels span signal
+subspaces, the number of independent sources is the dimension of the signal subspace, and
+decompositions separate rotations from scalings. This notebook shows the tools of
+`oset.generic.linear_algebra`:
+
+- the number of sources from the eigenvalues of the covariance matrix (`dimension_estimation`,
+  information criteria AIC and MDL);
+- angles between subspaces (`column_subspace_angle`, `subspace_principal_angles`), the mapping
+  between subspaces (`subspace_mapping`) and random matrices with constrained subspace angles
+  (`random_mat_max_col_space_ang`);
+- the polar decomposition and the generalized SVD;
+- Laplacian eigenmaps of covariance matrices, and n-dimensional spherical coordinates.
+
+**What you will learn:** how to use these tools on a multichannel ECG and what their outputs mean.
+
+**Data:** the multichannel maternal/fetal ECG of the DaISy database
+(`datasets/sample-data/fetal_ecg_0001.mat`, 8 channels, 250 Hz).
+@end
+## Things to try
+
+- Estimate the number of sources of the abdominal channels only (`x[:5]`).
+- Use more temporal patterns in the subspace angles (e.g. 4 and 3).
+
+=== generic/tutorial_lp_filter_zero_phase.ipynb
+@cell 0
+# Zero-phase lowpass filtering (`lp_filter_zero_phase`)
+
+A zero-phase filter does not delay the signal: the filter is applied forward and then backward
+(`filtfilt`), which cancels its phase response and squares its magnitude response. This matters for
+ECG analysis, where wave positions and intervals must not shift. `lp_filter_zero_phase(x, fc)`
+applies a zero-phase lowpass filter with the cut-off frequency `fc` normalized by the sampling
+frequency (e.g. `1.0 / fs` for 1 Hz).
+
+A lowpass filter with a very low cut-off frequency (0.5-1 Hz) estimates the baseline wander of the
+ECG; subtracting it is a simple baseline removal (a highpass filter).
+
+**Data:** a single-lead ECG (`datasets/sample-data/ecg_0001.mat`, 1 kHz).
+@before 2
+## Baseline estimation
+The 1 Hz lowpass output follows the slow baseline of the ECG.
+@before 3
+## Baseline removal
+The ECG minus its 0.5 Hz lowpass output.
+@end
+## Things to try
+
+- Use a cut-off of 5 Hz: the lowpass output starts following the P and T waves, and their
+  subtraction distorts the ECG.
+- Compare with a causal filter (`scipy.signal.lfilter`) and observe the delay.
+
+=== modeling/tutorial_noise_generators.ipynb
+@cell 0
+# Noise generators and Markov state models
+
+To evaluate an algorithm, the noise must be realistic and its level controlled.
+`biosignal_noise_gen` adds noise at a desired SNR relative to a given signal power:
+
+- 0: white Gaussian noise;
+- 1: colored Gaussian noise with a $1/f^\beta$ spectrum;
+- 2, 3, 4: the real muscle artifact, electrode motion and baseline wander records of the MIT-BIH
+  Noise Stress Test Database (shipped with the package; also in `datasets/sample-data/nstdb_*`);
+- 5: a weighted mixture of the three real noises.
+
+The notebook also shows `colored_noise_gen`, the Markov chain helpers used by the abnormal beat
+generators, and innovations filters that synthesize noise with the spectrum of a real record.
+
+**What you will learn:** how the noise types differ at the same SNR, and how to synthesize noise
+with a prescribed spectrum.
+
+**Data:** a single-lead ECG (`datasets/sample-data/ecg_0001.mat`) and the NSTDB muscle
+artifact record.
+@before 2
+## The noise types of `biosignal_noise_gen`
+Each noise is added to the ECG at 5 dB SNR (the measured SNR is in the titles).
+@cell 3
+## Colored noise
+`colored_noise_gen` generates $1/f^\beta$ noise directly ($\beta$ = 0 white, 1 pink, 2 brown); the
+slopes of the spectra on the log-log plot are $-\beta$.
+@end
+## Things to try
+
+- Generate the noises at 0 dB and at 20 dB SNR.
+- Change the weights of the noise mixture (mode 5) to emphasize the electrode motion.
+
+=== generic/tutorial_notch_filters.ipynb
+@cell 0
+# Powerline notch filtering
+
+The power-line interference (50 or 60 Hz and harmonics) is a narrowband interference that notch
+filters remove. A notch filter must be narrow, so that the ECG components near the mains frequency
+are preserved, but a very narrow IIR notch has a long transient (ringing) and cannot follow
+variations of the interference. This notebook compares:
+
+- a standard second-order IIR notch (`scipy.signal.iirnotch`, quality factor Q);
+- `notch_filter_cls`: a constrained least-squares notch (regularization `lambda_`: the higher, the
+  sharper the notch);
+- the Kalman notch filters of OSET, which track the interference as a sinusoid with slowly varying
+  amplitude and phase.
+
+**Data:** the legacy notebook used private AliveCor recordings; an ECG of the datasets with added 50
+Hz mains is used instead.
+@before 3
+## Results
+The raw ECG and the two filtered ECGs (shifted vertically for clarity).
+@end
+## Things to try
+
+- Change the Q factor of the IIR notch (e.g. 10 and 100) and observe the transient at the start.
+- Make the interference amplitude vary slowly (e.g. multiply it by $1 + 0.5 \sin(2\pi\, 0.1\, t)$)
+  and compare the filters.
+
+=== ecg/tutorial_peak_det_amp_threshold.ipynb
+@cell 0
+# R-peak detection with `peak_det_amp_threshold`
+
+`peak_det_amp_threshold(x, ff, th)` searches for the largest sample in windows of about one expected
+beat period ($1/f$, with `ff` the expected heart rate normalized by the sampling frequency) and keeps
+the peaks whose amplitude exceeds a fraction `th` of a reference amplitude. The threshold rejects
+small peaks (e.g. T waves or noise) that a pure local maximum search would accept.
+
+**Data:** a single-lead ECG (`datasets/sample-data/ecg_0001.mat`, 1 kHz), baseline
+removed (0.5 Hz).
+@before 2
+## Detection without amplitude threshold
+@cell 4
+## Neglecting the small peaks
+With a threshold of 0.9, only the peaks above 90% of the reference amplitude are kept.
+@end
+## Things to try
+
+- Try thresholds between 0.3 and 0.9 and count the detected peaks.
+
+=== ecg/tutorial_peak_det_local_search.ipynb
+@cell 0
+# R-peak detection with `peak_det_local_search`
+
+`peak_det_local_search(x, ff)` finds the R-peaks as the local maxima of the signal within windows of
+about one expected beat period, where `ff` is the expected heart rate normalized by the sampling
+frequency (e.g. `1 / fs` for 60 bpm). It is simple and fast, and works well on clean ECGs whose
+R-peaks are the largest samples of each beat; an optional flag selects positive or negative peaks.
+
+**Data:** a single-lead ECG (`datasets/sample-data/ecg_0001.mat`, 1 kHz), baseline
+removed (0.5 Hz).
+@end
+## Things to try
+
+- Set the expected heart rate `f` to 2 Hz: the windows become too short, and extra peaks (T waves)
+  are detected.
+- Detect the negative peaks (third argument 0).
+
+=== ecg/tutorial_peak_det_modified_pan_tompkins.ipynb
+@cell 0
+# R-peak detection with `peak_det_modified_pan_tompkins`
+
+The Pan-Tompkins algorithm (1985) is a classical QRS detector: a bandpass filter (about 5-15 Hz)
+enhances the QRS complexes, the derivative and squaring emphasize their steep slopes, a moving
+window integration produces a QRS envelope, and adaptive thresholds detect the beats.
+`peak_det_modified_pan_tompkins(x, fs)` implements a modified version and returns the R-peak
+impulse train, the R-peak indexes and the envelope.
+
+**Data:** a single-lead ECG (`datasets/sample-data/ecg_0001.mat`, 1 kHz), baseline
+removed (0.5 Hz).
+@end
+## Things to try
+
+- Add noise (`biosignal_noise_gen`) and compare with `peak_det_local_search`.
+- Plot the third output (the envelope) under the ECG.
+
+=== ecg/tutorial_peak_det_simple.ipynb
+@cell 0
+# R-peak detection with `peak_det_simple`
+
+`peak_det_simple(x, ff, flag)` is the simplest R-peak detector of OSET: local extrema within windows
+of about one expected beat period (`ff` is the expected heart rate normalized by the sampling
+frequency); `flag = 1` detects positive peaks and `flag = 0` negative peaks.
+
+**Data:** a single-lead ECG (`datasets/sample-data/ecg_0001.mat`, 1 kHz), baseline
+removed (0.5 Hz).
+@before 2
+## Positive peaks
+@cell 4
+## Negative peaks (`flag = 0`)
+The R-waves of this record are negative, so the negative peaks are the R-peaks.
+@end
+## Things to try
+
+- Compare the number of peaks found with `flag = 1` and `flag = 0`.
+
+=== generic/tutorial_polyphase_decimate_causal.ipynb
+@cell 0
+# Causal polyphase decimation with block-wise state (`polyphase_decimate_causal`)
+
+Decimation reduces the sampling rate by an integer factor M: an anti-aliasing lowpass filter is
+applied, then one sample out of M is kept. Computing the filter output only at the kept samples (the
+polyphase implementation) saves a factor M of computations. In real-time systems the signal arrives
+in blocks, so the filter state must be carried from one block to the next.
+`polyphase_decimate_causal(x, h, M, state)` returns the decimated block and the state for the next
+block.
+
+This notebook checks that single-block and multi-block polyphase decimation agree with direct
+filtering followed by downsampling (decimation by 12, from 48 kHz to 4 kHz, of a 570 Hz sinusoid in
+noise).
+@before 3
+## The anti-aliasing filter
+The magnitude and phase responses of the FIR anti-aliasing filter.
+@before 5
+## Single-block and multi-block decimation
+The signal is decimated in one block and in three blocks (with the state carried over); both match
+direct filtering and downsampling up to round-off errors.
+@before 7
+## Blocks of arbitrary length
+Blocks of 3.75 s (a length that is not a multiple of the decimation factor) give the same result.
+@end
+## Things to try
+
+- Use blocks of a few samples only.
+- Increase the sinusoid frequency above the new Nyquist frequency (2 kHz) and observe the
+  attenuation by the anti-aliasing filter.

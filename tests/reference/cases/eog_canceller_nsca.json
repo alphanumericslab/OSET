@@ -1,0 +1,217 @@
+{
+  "function": "eog_canceller_nsca",
+  "domain": "eeg",
+  "cases": [
+    {
+      "name": "remove",
+      "args": [
+        {
+          "input": "eeg_blinks_8x2500"
+        },
+        {
+          "input": "eog_blinks_1x2500"
+        },
+        250,
+        0.25,
+        1,
+        "envelope-mean-fraction",
+        2,
+        "fixed",
+        "remove",
+        {
+          "struct": {
+            "num_noise_gevds": 1
+          }
+        },
+        "no",
+        0
+      ],
+      "outputs": [
+        {
+          "name": "eeg_refined",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "Delta",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "delta",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "wden_prctile_top_gevd",
+      "args": [
+        {
+          "input": "eeg_blinks_8x2500"
+        },
+        {
+          "input": "eog_blinks_1x2500"
+        },
+        250,
+        0.25,
+        3,
+        "envelope-prctile",
+        80,
+        "fixed",
+        "wden",
+        {
+          "struct": {
+            "num_noise_gevds": 1,
+            "TPTR": "rigrsure",
+            "SORH": "s",
+            "SCAL": "mln",
+            "NUM": 5,
+            "WNAME": "db4"
+          }
+        },
+        "top-gevd",
+        0
+      ],
+      "outputs": [
+        {
+          "name": "eeg_refined",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "Delta",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "delta",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "wden_opt_top_few",
+      "args": [
+        {
+          "input": "eeg_blinks_8x2500"
+        },
+        {
+          "input": "eog_blinks_1x2500"
+        },
+        250,
+        0.2,
+        2,
+        "envelope-median-fraction",
+        3,
+        "opt",
+        "wden",
+        {
+          "struct": {
+            "num_noise_gevds": 1,
+            "TPTR": "rigrsure",
+            "SORH": "s",
+            "SCAL": "mln",
+            "NUM": 5,
+            "WNAME": "db4"
+          }
+        },
+        "top-few-gevd",
+        0
+      ],
+      "outputs": [
+        {
+          "name": "eeg_refined",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "Delta",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "delta",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "absolute_no_eog",
+      "args": [
+        {
+          "input": "eeg_blinks_8x2500"
+        },
+        {
+          "value": []
+        },
+        250,
+        0.25,
+        1,
+        "absolute",
+        8,
+        "fixed",
+        "remove",
+        {
+          "struct": {
+            "num_noise_gevds": 2
+          }
+        },
+        "no",
+        0
+      ],
+      "outputs": [
+        {
+          "name": "eeg_refined",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "Delta",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "delta",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "remove_multi_itr",
+      "args": [
+        {
+          "input": "eeg_blinks_8x2500"
+        },
+        {
+          "input": "eog_blinks_1x2500"
+        },
+        250,
+        0.25,
+        2,
+        "absolute",
+        8,
+        "fixed",
+        "remove",
+        {
+          "struct": {
+            "num_noise_gevds": 1
+          }
+        },
+        "no",
+        0
+      ],
+      "outputs": [
+        {
+          "name": "eeg_refined",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ],
+      "expect_error": true
+    }
+  ]
+}

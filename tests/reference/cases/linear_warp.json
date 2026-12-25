@@ -1,0 +1,43 @@
+{
+  "function": "linear_warp",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "vector",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        1234
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "matrix",
+      "args": [
+        {
+          "input": "mat_6x3_a"
+        },
+        {
+          "value": [
+            11,
+            5
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    }
+  ]
+}

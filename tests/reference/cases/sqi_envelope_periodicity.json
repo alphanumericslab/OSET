@@ -1,0 +1,26 @@
+{
+ "function": "sqi_envelope_periodicity",
+ "domain": "sqi",
+ "cases": [
+  {
+   "name": "fetal",
+   "args": [
+    {
+     "input": "fecg_5ch"
+    },
+    2.2,
+    1000,
+    50,
+    2
+   ],
+   "outputs": [
+    {
+     "name": "ind",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

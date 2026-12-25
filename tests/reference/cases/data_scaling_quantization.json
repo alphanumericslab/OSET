@@ -1,0 +1,158 @@
+{
+  "function": "data_scaling_quantization",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "max_scale_16",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        "max_scale",
+        {
+          "struct": {
+            "quant_bits": 16,
+            "plot_mode": "noplots",
+            "remove_mean": true
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data_quant",
+          "compare": "exact"
+        },
+        {
+          "name": "bias",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "gains",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "max_amp",
+          "compare": "exact"
+        },
+        {
+          "name": "snr",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "snr_med",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "num_quant_levs",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "tanh_sat_8",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        "tanh_sat",
+        {
+          "struct": {
+            "quant_bits": 8,
+            "plot_mode": "noplots",
+            "remove_mean": true,
+            "k_sigma_sat": 3
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data_quant",
+          "compare": "exact"
+        },
+        {
+          "name": "bias",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "gains",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "max_amp",
+          "compare": "exact"
+        },
+        {
+          "name": "snr",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "snr_med",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "num_quant_levs",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "clip_12_no_mean",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        "clip",
+        {
+          "struct": {
+            "quant_bits": 12,
+            "plot_mode": "noplots",
+            "remove_mean": false,
+            "clip_level": 0.5
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data_quant",
+          "compare": "exact"
+        },
+        {
+          "name": "bias",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "gains",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "max_amp",
+          "compare": "exact"
+        },
+        {
+          "name": "snr",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "snr_med",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "num_quant_levs",
+          "compare": "exact"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "function": "phase_est_zppp",
+  "domain": "eeg",
+  "cases": [
+    {
+      "name": "bands_1_8hz",
+      "random": 21,
+      "args": [
+        {
+          "input": "eeg_bonn_z",
+          "row": 1,
+          "slice": [
+            1,
+            600
+          ]
+        },
+        173.61,
+        [],
+        8,
+        40,
+        3
+      ],
+      "outputs": [
+        {
+          "name": "phase",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        {
+          "name": "inst_freq",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        {
+          "name": "amp",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      ]
+    },
+    {
+      "name": "pert_size_0_1",
+      "random": 21,
+      "args": [
+        {
+          "input": "eeg_bonn_z",
+          "row": 1,
+          "slice": [
+            1,
+            600
+          ]
+        },
+        173.61,
+        [],
+        8,
+        40,
+        3,
+        0.1
+      ],
+      "outputs": [
+        {
+          "name": "phase",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        {
+          "name": "inst_freq",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        {
+          "name": "amp",
+          "compare": "close",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      ]
+    }
+  ],
+  "note": "elliptic IIR lowpass with poles within 0.002 of the unit circle, filtered in transfer-function form: the ~1e-7 relative differences of the MATLAB and SciPy designs grow to ~1e-3 in the outputs (docs/language_gaps.csv)"
+}

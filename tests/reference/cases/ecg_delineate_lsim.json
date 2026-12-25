@@ -1,0 +1,166 @@
+{
+ "function": "ecg_delineate_lsim",
+ "domain": "ecg",
+ "cases": [
+  {
+   "name": "qtdb_internal_rpeaks",
+   "random": 1,
+   "args": [
+    {
+     "input": "ecg_0005_60s"
+    },
+    250
+   ],
+   "outputs": [
+    {
+     "name": "positions",
+     "rtol": 1e-09,
+     "atol": 1e-12,
+     "fields": {
+      "Pon": "index",
+      "P": "index",
+      "Poff": "index",
+      "QRSon": "index",
+      "R": "index",
+      "QRSoff": "index",
+      "Ton": "index",
+      "T": "index",
+      "Toff": "index",
+      "P_score": "close",
+      "beat_quality_score": "close",
+      "beat_snr": "close",
+      "index_clustering": "exact",
+      "rpeak_bp_lower_cutoff_hz": "exact"
+     }
+    },
+    {
+     "name": "EXITFLAG",
+     "compare": "skip"
+    }
+   ]
+  },
+  {
+   "name": "qtdb_post_prune",
+   "random": 2,
+   "args": [
+    {
+     "input": "ecg_0005_60s"
+    },
+    250,
+    null,
+    1,
+    1
+   ],
+   "outputs": [
+    {
+     "name": "positions",
+     "rtol": 1e-09,
+     "atol": 1e-12,
+     "fields": {
+      "Pon": "index",
+      "P": "index",
+      "Poff": "index",
+      "QRSon": "index",
+      "R": "index",
+      "QRSoff": "index",
+      "Ton": "index",
+      "T": "index",
+      "Toff": "index",
+      "P_score": "close",
+      "beat_quality_score": "close",
+      "beat_snr": "close",
+      "index_clustering": "exact",
+      "rpeak_bp_lower_cutoff_hz": "exact"
+     }
+    },
+    {
+     "name": "EXITFLAG",
+     "compare": "skip"
+    }
+   ]
+  },
+  {
+   "name": "qtdb_min_normalized",
+   "random": 3,
+   "args": [
+    {
+     "input": "ecg_0005_60s"
+    },
+    250,
+    null,
+    1,
+    0,
+    0.012,
+    0.025,
+    0.015,
+    4,
+    "min",
+    "normalized"
+   ],
+   "outputs": [
+    {
+     "name": "positions",
+     "rtol": 1e-09,
+     "atol": 1e-12,
+     "fields": {
+      "Pon": "index",
+      "P": "index",
+      "Poff": "index",
+      "QRSon": "index",
+      "R": "index",
+      "QRSoff": "index",
+      "Ton": "index",
+      "T": "index",
+      "Toff": "index",
+      "P_score": "close",
+      "beat_quality_score": "close",
+      "beat_snr": "close",
+      "index_clustering": "exact",
+      "rpeak_bp_lower_cutoff_hz": "exact"
+     }
+    },
+    {
+     "name": "EXITFLAG",
+     "compare": "skip"
+    }
+   ]
+  },
+  {
+   "name": "ptb_1khz",
+   "random": 4,
+   "args": [
+    {
+     "input": "ecg_0007_lead2_20s"
+    },
+    1000
+   ],
+   "outputs": [
+    {
+     "name": "positions",
+     "rtol": 1e-09,
+     "atol": 1e-12,
+     "fields": {
+      "Pon": "index",
+      "P": "index",
+      "Poff": "index",
+      "QRSon": "index",
+      "R": "index",
+      "QRSoff": "index",
+      "Ton": "index",
+      "T": "index",
+      "Toff": "index",
+      "P_score": "close",
+      "beat_quality_score": "close",
+      "beat_snr": "close",
+      "index_clustering": "exact",
+      "rpeak_bp_lower_cutoff_hz": "exact"
+     }
+    },
+    {
+     "name": "EXITFLAG",
+     "compare": "skip"
+    }
+   ]
+  }
+ ]
+}

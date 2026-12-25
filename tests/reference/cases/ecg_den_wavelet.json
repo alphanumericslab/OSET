@@ -1,0 +1,77 @@
+{
+  "function": "ecg_den_wavelet",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "defaults",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            3000
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y_med",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_mean",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "custom",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "slice": [
+            1,
+            1000
+          ]
+        },
+        {
+          "struct": {
+            "TPTR": [
+              "heursure",
+              "sqtwolog"
+            ],
+            "SORH": [
+              "h",
+              "s"
+            ],
+            "SCAL": [
+              "mln"
+            ],
+            "WLEVELS": [
+              3,
+              4
+            ],
+            "WNAME": [
+              "db4",
+              "sym4"
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y_med",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "y_mean",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "function": "random_mat_max_col_space_ang",
+  "domain": "generic",
+  "cases": [
+    {"name": "max_angle", "random": 4, "args": [30, 6, 3, 0],
+     "outputs": [{"name": "A", "compare": "close"}, {"name": "B", "compare": "close"}, {"name": "ang", "compare": "close", "rtol": 1e-9}]},
+    {"name": "min_angle", "random": 8, "args": [20, 5, 2, 1],
+     "outputs": [{"name": "A", "compare": "close"}, {"name": "B", "compare": "close"}, {"name": "ang", "compare": "close", "rtol": 1e-9}]}
+  ]
+}

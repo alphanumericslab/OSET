@@ -1,0 +1,56 @@
+{
+  "ludb": {
+    "folder": "ludb/1.0.1",
+    "version": "1.0.1",
+    "licence": "ODC-By 1.0",
+    "page": "https://physionet.org/content/ludb/1.0.1/"
+  },
+  "qtdb": {
+    "folder": "qt-database-1.0.0",
+    "version": "1.0.0",
+    "licence": "ODC-By 1.0",
+    "page": "https://physionet.org/content/qtdb/1.0.0/"
+  },
+  "butpdb": {
+    "folder": "but-pdb-1.0.0",
+    "version": "1.0.0",
+    "licence": "CC BY 4.0",
+    "page": "https://physionet.org/content/but-pdb/1.0.0/"
+  },
+  "pwave": {
+    "folder": "pwave-1.0.0",
+    "version": "1.0.0",
+    "licence": "ODC-By 1.0",
+    "page": "https://physionet.org/content/pwave/1.0.0/"
+  },
+  "mitdb": {
+    "folder": "mit-bih-arrhythmia-database-1.0.0",
+    "version": "1.0.0",
+    "licence": "ODC-By 1.0",
+    "page": "https://physionet.org/content/mitdb/1.0.0/"
+  },
+  "nstdb": {
+    "folder": "mit-bih-noise-stress-test-database-1.0.0",
+    "version": "1.0.0",
+    "licence": "ODC-By 1.0",
+    "page": "https://physionet.org/content/nstdb/1.0.0/"
+  },
+  "ptbxl": {
+    "folder": "ptb-xl",
+    "version": "1.0.3",
+    "licence": "CC BY 4.0",
+    "page": "https://physionet.org/content/ptb-xl/1.0.3/"
+  },
+  "edb": {
+    "folder": "european-st-t-database-1.0.0",
+    "version": "1.0.0",
+    "licence": "ODC-By 1.0",
+    "page": "https://physionet.org/content/edb/1.0.0/"
+  },
+  "ptbxl_plus": {
+    "folder": "ptb-xl-plus",
+    "version": "1.0.1",
+    "licence": "CC BY 4.0",
+    "page": "https://physionet.org/content/ptb-xl-plus/1.0.1/"
+  }
+}

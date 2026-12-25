@@ -1,0 +1,96 @@
+{
+  "function": "_compat_movmean",
+  "domain": "_compat",
+  "matlab": "movmean",
+  "python": "oset._compat.movmean",
+  "cases": [
+    {
+      "name": "k_7_7",
+      "args": [
+        {
+          "input": "randn_1x1000"
+        },
+        {
+          "value": [
+            7,
+            7
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "k_odd",
+      "args": [
+        {
+          "input": "randn_1x1000"
+        },
+        5
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "k_even",
+      "args": [
+        {
+          "input": "randn_1x1000"
+        },
+        4
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "omitnan",
+      "args": [
+        {
+          "input": "spiky_nan_1x300"
+        },
+        9,
+        "omitnan"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "dim1_matrix",
+      "args": [
+        {
+          "input": "spiky_3x400"
+        },
+        3,
+        1,
+        "omitnan"
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    }
+  ]
+}

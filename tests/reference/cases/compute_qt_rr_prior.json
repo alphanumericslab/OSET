@@ -1,0 +1,166 @@
+{
+  "function": "compute_qt_rr_prior",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "qt_ecg"
+        },
+        {
+          "input": "qt_rpeaks",
+          "as_index": true
+        },
+        {
+          "input": "qt_qrson",
+          "as_index": true
+        },
+        {
+          "input": "qt_qrsoff",
+          "as_index": true
+        },
+        {
+          "input": "qt_quality"
+        },
+        {
+          "input": "qt_avg_rr"
+        },
+        {
+          "input": "qt_rr"
+        },
+        {
+          "input": "qt_clusters",
+          "as_index": true
+        },
+        {
+          "index": [
+            1,
+            2
+          ]
+        },
+        500,
+        10
+      ],
+      "outputs": [
+        {
+          "name": "qt_rr_prior",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "clean_beat_idx": "index",
+            "cluster_id": "index"
+          }
+        }
+      ]
+    },
+    {
+      "name": "strict_quality",
+      "args": [
+        {
+          "input": "qt_ecg"
+        },
+        {
+          "input": "qt_rpeaks",
+          "as_index": true
+        },
+        {
+          "input": "qt_qrson",
+          "as_index": true
+        },
+        {
+          "input": "qt_qrsoff",
+          "as_index": true
+        },
+        {
+          "input": "qt_quality"
+        },
+        {
+          "input": "qt_avg_rr"
+        },
+        {
+          "input": "qt_rr"
+        },
+        {
+          "input": "qt_clusters",
+          "as_index": true
+        },
+        {
+          "index": [
+            1,
+            2
+          ]
+        },
+        500,
+        10,
+        0.9,
+        70
+      ],
+      "outputs": [
+        {
+          "name": "qt_rr_prior",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "clean_beat_idx": "index",
+            "cluster_id": "index"
+          }
+        }
+      ]
+    },
+    {
+      "name": "relaxed",
+      "args": [
+        {
+          "input": "qt_ecg"
+        },
+        {
+          "input": "qt_rpeaks",
+          "as_index": true
+        },
+        {
+          "input": "qt_qrson",
+          "as_index": true
+        },
+        {
+          "input": "qt_qrsoff",
+          "as_index": true
+        },
+        {
+          "input": "qt_quality"
+        },
+        {
+          "input": "qt_avg_rr"
+        },
+        {
+          "input": "qt_rr"
+        },
+        {
+          "input": "qt_clusters",
+          "as_index": true
+        },
+        {
+          "index": [
+            1,
+            2
+          ]
+        },
+        500,
+        10,
+        0.55,
+        20
+      ],
+      "outputs": [
+        {
+          "name": "qt_rr_prior",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "clean_beat_idx": "index",
+            "cluster_id": "index"
+          }
+        }
+      ]
+    }
+  ]
+}

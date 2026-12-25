@@ -1,0 +1,68 @@
+{
+  "function": "ecg_den_seg_wise_smoother",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "defaults_like",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            2000
+          ]
+        },
+        2,
+        200,
+        10,
+        3,
+        3,
+        false,
+        false
+      ],
+      "outputs": [
+        {
+          "name": "x_filtered",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "x_filtered1",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "adaptive_window",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "slice": [
+            1,
+            800
+          ]
+        },
+        3,
+        120,
+        5,
+        4,
+        2,
+        true,
+        true
+      ],
+      "outputs": [
+        {
+          "name": "x_filtered",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "x_filtered1",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    }
+  ]
+}

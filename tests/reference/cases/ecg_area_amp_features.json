@@ -1,0 +1,54 @@
+{
+  "function": "ecg_area_amp_features",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "valid",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "fiducials_ecg_1k",
+          "as_index": true
+        },
+        1000
+      ],
+      "outputs": [
+        {
+          "name": "feature_vec",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "feature_info",
+          "compare": "skip"
+        }
+      ]
+    },
+    {
+      "name": "out_of_bounds",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "fiducials_ecg_1k_oob",
+          "as_index": true
+        },
+        1000
+      ],
+      "outputs": [
+        {
+          "name": "feature_vec",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "feature_info",
+          "compare": "skip"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "function": "event_snr",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "robust",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_rpeaks",
+          "as_index": true
+        },
+        301
+      ],
+      "outputs": [
+        {
+          "name": "snr_median",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "snr_mean",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "mean_beat",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "median_beat",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "stacked_beats",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "noise_mean",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "noise_median",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "running",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_rpeaks",
+          "as_index": true
+        },
+        301,
+        5
+      ],
+      "outputs": [
+        {
+          "name": "snr_median",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "snr_mean",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "mean_beat",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "median_beat",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "stacked_beats",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "noise_mean",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "noise_median",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1172 @@
+% The generic signal processing chapter of the OSET user's manual: matlab/tools/generic and
+% python/src/oset/generic (oset.generic). Signatures checked by check_manual.py.
+\chapter{Generic signal processing}
+\label{chap:generic}
+
+The domain \code{generic} holds the signal processing tools that are not tied to one
+modality: filters, the processing of synchronous events, statistics and estimate fusion,
+time-frequency tools, signal models, quantization, machine learning, linear algebra,
+resampling and noise generation. The ECG, EEG and other modality toolboxes
+(\cref{chap:ecg,chap:eeg,chap:other-modalities}) are built on them.
+
+The MATLAB functions are in \file{matlab/tools/generic/<subpackage>/} and the Python
+functions in the subpackages of \code{oset.generic} (\file{python/src/oset/generic/}), with
+the same names (\cref{tab:generic-subpackages}). Every Python function is also available at
+the level of the domain, for example \code{oset.generic.notch\_filter\_kalman} as well as
+\code{oset.generic.filters.notch\_filter\_kalman}.
+
+\begin{table}[htbp]
+\centering
+\caption{The subpackages of \code{generic}}
+\label{tab:generic-subpackages}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Subpackage & \tabhead Contents \\
+\midrule
+\code{filters} & every filter, whatever its method: lowpass, bandpass and notch filters,
+  baseline wander removal, adaptive filters, Kalman filters and smoothers, smoothness
+  priors, outlier and saturation filters (\cref{sec:generic-filters}) \\
+\code{events} & stacking, averaging, cancellation and SNR of synchronous events
+  (\cref{sec:generic-events}) \\
+\code{statistics} & robust statistics and the BLUE fusion of several estimates
+  (\cref{sec:generic-statistics}) \\
+\code{time\_frequency} & instantaneous parameters, correlation and spectral power
+  (\cref{sec:generic-time-frequency}) \\
+\code{modeling} & polynomial fits, time-variant AR models and innovations filters
+  (\cref{sec:generic-modeling}) \\
+\code{quantization} & scaling and quantization of data, rounding
+  (\cref{sec:generic-quantization}) \\
+\code{machine\_learning} & clustering, Markov models and the latent structure influence
+  models (\cref{sec:generic-machine-learning}) \\
+\code{linear\_algebra}, \code{resampling}, \code{noise} & subspaces and decompositions,
+  time warping and decimation, noise generators (\cref{sec:generic-other}) \\
+\code{random} & Python only: \code{rng}, the seed of the MATLAB-compatible random
+  generator of the Python functions (\cref{sec:generic-random}) \\
+\code{compat} & MATLAB only: numpy and scipy functions reproduced in MATLAB for the
+  parity of the ports (\cref{sec:generic-compat}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==========================================================================================
+\section{Filters}
+\label{sec:generic-filters}
+
+The subpackage \code{filters} gathers every filter of \oset{}. A name gives the task first
+and the method last: \code{notch\_filter\_cls}, \code{notch\_filter\_kalman},
+\code{adaptive\_filter\_lms}, \code{baseline\_sliding\_window}. The filters process
+channels $\times$ samples matrices or vectors (\cref{sec:orientation}); their outputs are in
+the units of their inputs.
+
+Two conventions of the cut-off frequencies coexist and are stated in each help: the older
+filters take a cut-off normalized by the sampling frequency (cut-off in Hz divided by
+$f_s$, for example \code{lp\_filter\_zero\_phase(x, 0.7/fs)} for a cut-off of 0.7\,Hz),
+while the newer ones take the sampling frequency in Hz and the cut-off in Hz
+(\code{butterworth\_filter\_zero\_phase(x, fs, cutoff\_hz)},
+\code{notch\_filter\_iir(x, fs, f0\_hz)}). Window lengths are given in samples or in
+seconds, as the name of the argument says (\code{L}, \code{wlen} in samples;
+\code{r\_adapt\_wlen\_s} in seconds).
+
+\begin{xltabular}{\linewidth}{@{}lL@{}}
+\caption{The filters (\code{generic.filters})}
+\label{tab:generic-filters}\\
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{2}{@{}l}{\textit{Lowpass and bandpass filters}} \\
+\code{lp\_filter\_zero\_phase} & Second-order zero-phase lowpass filter (a first-order
+  recursive filter run forward and backward) \cite{mitra2010digital} \\
+\code{lp\_filter\_zero\_phase\_2nd} & Fourth-order zero-phase Butterworth lowpass filter (a
+  second-order section applied forward and backward) \cite{mitra2010digital,proakis2006digital} \\
+\code{butterworth\_filter\_zero\_phase} & Zero-phase Butterworth low-pass, high-pass,
+  band-pass or band-stop filter (second-order sections, forward and backward) \cite{oppenheim2010discrete} \\
+\code{lp\_filter\_kalman} & Lowpass filtering with a first-order Kalman filter and
+  smoother \cite{rauch1965maximum} \\
+\code{bp\_filter\_dft} & Bandpass filter by zeroing the DFT bins outside a frequency
+  band \\
+\code{bp\_filter\_dft\_varlen} & Bandpass filter by DFT filtering with a variable number
+  of DFT points \\
+\code{bp\_filter\_dft\_windowed} & Zero-phase bandpass filtering by a windowed DFT mask \\
+\code{bp\_filter\_complex\_equiripple} & Bandpass filtering by an equiripple FIR
+  (Parks-McClellan) lowpass prototype and complex frequency shifts \\
+\code{bp\_filter\_complex\_ma} & Zero-phase bandpass filter from cascaded moving averages
+  applied to frequency-shifted signals \\
+\code{bp\_filter\_complex\_ma\_alt} & Alternative implementation of
+  \code{bp\_filter\_complex\_ma}, with a larger group delay \\
+\code{bp\_filter\_complex\_ma\_fixed\_tap} & Complex bandpass filter by an N-tap moving
+  average and complex frequency shifts \\
+\multicolumn{2}{@{}l}{\textit{Notch filters (power-line interference)}} \\
+\code{notch\_filter\_iir} & Second-order IIR notch filter (\code{scipy.signal.iirnotch}),
+  zero phase by forward-backward filtering \cite{orfanidis1996introduction} \\
+\code{notch\_filter\_cls} & Constrained least squares (regularized) notch filter for
+  powerline interference \cite{sameni2012linear,sameni2017online} \\
+\code{notch\_filter\_kalman} & Power-line (single-frequency) noise removal with a linear
+  Kalman filter and smoother (rotation state model) \cite{sameni2007kalman} \\
+\code{notch\_filter\_kalman\_adaptive} & Kalman notch filter and smoother whose
+  model-error variance adapts to the innovations \cite{sameni2007kalman,rauch1965maximum} \\
+\code{notch\_filter\_kalman\_ar} & Kalman notch filter and smoother with a second-order
+  autoregressive (resonator) model of the sinusoid \cite{sameni2007kalman} \\
+\code{notch\_filter\_sca} & Multichannel power-line removal by spectral component analysis
+  (SCA) with notch filters \cite{sameni2010deflation} \\
+\multicolumn{2}{@{}l}{\textit{Baseline wander}} \\
+\code{baseline\_sliding\_window} & Baseline wander extraction with a single sliding median
+  or moving-average window \\
+\code{baseline\_sliding\_window\_twice} & Baseline wander extraction with two stages of
+  median or moving-average filtering \cite{dechazal2004automatic} \\
+\code{baseline\_filter} & Baseline wander estimation with one of several OSET methods
+  (\code{'LP'}, \code{'MNMN'}, \code{'MDMN'}, \code{'MDMDMDMN'}, \code{'TIKHONOV'},
+  \code{'BYPASS'}, \ldots) \\
+\code{baseline\_knot\_lines} & Baseline removal by straight lines joining the signal
+  levels at knots \cite{welchallyn2016means,welchallyn2016pedmeans} \\
+\code{sig\_trend} & Signal trend from the midpoints of successive local maxima and
+  minima \\
+\multicolumn{2}{@{}l}{\textit{Kalman filters and smoothness priors}} \\
+\code{smoothness\_prior\_filter\_kalman} & Kalman filter, Kalman smoother and H-infinity
+  filter of a signal with a smoothness prior (a random walk of a given order) \cite{sameni2017online,simon2006optimal} \\
+\code{smoothness\_prior\_filter\_tikhonov} & Smoothing by Tikhonov regularization with a
+  smoothness prior (offline, zero-phase) \cite{sameni2017online} \\
+\code{tf\_filter\_kalman} & Kalman filter and smoother of a signal modeled as the output of
+  a transfer function driven by white noise \cite{kailath1980linear,rauch1965maximum} \\
+\code{arma\_filter\_kalman} & Kalman filter and smoother of a signal with an ARMA model
+  observed in white noise \cite{kailath1980linear,rauch1965maximum} \\
+\multicolumn{2}{@{}l}{\textit{Adaptive filters}} \\
+\code{adaptive\_filter\_lms} & LMS adaptive noise canceller or line enhancer with a delayed
+  self-reference \cite{widrow1975adaptive} \\
+\code{adaptive\_filter\_lms\_multi\_lag} & LMS adaptive noise canceller or line enhancer
+  with several reference delays; at each sample the delay of smallest residual updates all
+  filters \cite{widrow1975adaptive} \\
+\code{adaptive\_filter\_rls} & Exponentially weighted recursive least squares (RLS)
+  adaptive FIR filter \cite{haykin1996adaptive} \\
+\code{common\_mode\_noise\_canceller} & Estimates and removes the common-mode noise of
+  multichannel data \\
+\multicolumn{2}{@{}l}{\textit{Equalizers, outliers and saturation}} \\
+\code{equalizer\_filter\_design} & Designs an FIR equalizer that gives a signal of power
+  spectrum $S_x$ the target power spectrum $S_y$ \cite{papoulis2002probability} \\
+\code{freq\_domain\_equalizer} & Frequency-domain equalization: smooths the Fourier
+  magnitude (globally or at outlier frequency bins) while preserving the phase \\
+\code{outlier\_filter} & Replaces outlier samples by the mean or median of a sliding
+  window around them \\
+\code{outlier\_filter\_median} & Conditional median filter: replaces the samples far from
+  the sliding-window median (or NaN), then lowpass filters the result \\
+\code{saturation\_tanh} & Soft saturation of outlier samples by a tanh shape function \\
+\code{trimmed\_filter} & Sliding-window mean, median, trimmed mean, weighted median
+  (L-filter), maximum and minimum filtering \cite{arce2004nonlinear} \\
+\end{xltabular}
+
+% ------------------------------------------------------------------------------------------
+\subsection{Lowpass, bandpass and baseline filters}
+\label{sec:generic-lowpass}
+
+\apientry{butterworth\_filter\_zero\_phase}{Zero-phase Butterworth filter}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+y = butterworth_filter_zero_phase(x, fs, cutoff_hz, opts)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+butterworth_filter_zero_phase(x, fs, cutoff_hz, btype='lowpass', order=2, pad_s=3.0, padtype='odd', axis=None)
+\end{lstlisting}
+Designs a digital Butterworth filter (bilinear transform with prewarping, second-order
+sections, as \code{scipy.signal.butter}) and runs it forward and backward
+(\code{scipy.signal.sosfiltfilt}; in MATLAB the bitwise-identical port
+\code{scipy\_sosfiltfilt} of \code{compat}). The phase cancels, so wave timing is kept; the
+magnitude of the forward-backward filter is the square of the single pass, $-6$\,dB at each
+cut-off. Each end of the signal is padded by \code{pad\_s} seconds before filtering. In
+MATLAB the options are name-value arguments
+(\code{butterworth\_filter\_zero\_phase(x, fs, 0.5, btype='highpass')}).
+\begin{params}
+\item[x] Signal: a vector of either orientation or a channels $\times$ samples matrix; any
+  amplitude unit.
+\item[fs] Sampling frequency (Hz), any positive value.
+\item[cutoff\_hz] Cut-off frequency of the single-pass design (Hz): a scalar for
+  \code{'lowpass'} and \code{'highpass'}, an increasing pair for \code{'bandpass'} and
+  \code{'bandstop'}; between 0 and $f_s/2$.
+\item[btype] \code{'lowpass'} (default), \code{'highpass'}, \code{'bandpass'} or
+  \code{'bandstop'}.
+\item[order] Order of the single-pass prototype (default 2).
+\item[pad\_s] Length of the padding at each end (s; default 3.0).
+\end{params}
+\returns{The filtered signal, of the size and units of \code{x}.}
+\references{\cite{oppenheim2010discrete}}
+
+\apientry{lp\_filter\_zero\_phase}{Second-order zero-phase lowpass filter}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+y = lp_filter_zero_phase(x, fc, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+lp_filter_zero_phase(x, fc, free_alias=False)
+\end{lstlisting}
+Filters each channel forward and backward with the first-order recursive lowpass filter
+$H(z) = (1-\alpha)/(1-\alpha z^{-1})$, of unit gain at DC; the pole $\alpha$ gives
+$-3$\,dB of the forward-backward filter at \code{fc}. It is used across \oset{} for
+smoothing slow trends and for the baseline wander, as
+\code{x - lp\_filter\_zero\_phase(x, 0.7/fs)}.
+\begin{params}
+\item[x] Vector or channels $\times$ samples matrix; any amplitude unit.
+\item[fc] Cut-off frequency normalized by the sampling frequency (cut-off in Hz divided by
+  $f_s$), $0 < \mathit{fc} \le 0.5$; a larger value aliases and gives a warning, unless
+  \code{free\_alias} (MATLAB: \code{'free-alias', true}) is set.
+\end{params}
+\returns{The filtered signal, of the size and units of \code{x}.}
+\references{\cite{mitra2010digital}}
+
+\apientry{baseline\_filter}{Baseline wander estimation}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[baseline, bl1, bl2, bl3] = baseline_filter(x_raw, baseline_removal_method, params)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+baseline_filter(x_raw, baseline_removal_method, params=None)
+\end{lstlisting}
+Estimates the baseline wander of each channel with one of the methods of \oset{}: a
+zero-phase lowpass filter (\code{'LP'}: \code{fc} and \code{fs} in Hz), cascades of moving
+medians and moving averages (\code{'MNMN'}, \code{'MDMN'}: windows \code{wlen1},
+\code{wlen2}; \code{'MDMDMDMN'}: four windows; all in samples), Tikhonov regularization
+(\code{'TIKHONOV'}: \code{DiffOrder}, \code{lambda}), or none (\code{'BYPASS'}). The
+parameters are a struct in MATLAB and a dict in Python. The corrected signal is
+\code{x\_raw - baseline}.
+\returns{The baseline, of the size and units of \code{x\_raw}, and the intermediate median
+stages of the cascades (\code{bl1}, \code{bl2}, \code{bl3}; empty for the other methods).}
+
+\apientry{baseline\_sliding\_window}{Sliding median or moving-average baseline}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+b = baseline_sliding_window(x, L, approach)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+baseline_sliding_window(x, L, approach)
+\end{lstlisting}
+Replaces every sample by the median (\code{'md'}) or the mean (\code{'mn'}) of a centred
+window of $2\lfloor L/2\rfloor + 1$ samples, truncated at the record edges. For an ECG, a
+median window of about 0.6\,s follows the baseline under the QRS complexes:
+\code{baseline\_sliding\_window(ecg, round(0.6*fs), 'md')}. An unknown \code{approach} is an
+error.
+\returns{The baseline, of the size and units of \code{x}.}
+
+% ------------------------------------------------------------------------------------------
+\subsection{Kalman notch filters and Kalman smoothers}
+\label{sec:generic-kalman}
+
+The Kalman filters of \oset{} model a signal or an interference by a linear state-space
+model and return the causal Kalman filter estimate and the non-causal Rauch-Tung-Striebel
+smoother estimate \cite{rauch1965maximum}, with their covariances and gains. The Kalman notch filters
+(\code{notch\_filter\_kalman}, \code{notch\_filter\_kalman\_adaptive},
+\code{notch\_filter\_kalman\_ar}) model the power-line interference as a sinusoid of known
+frequency whose amplitude and phase drift slowly; the signal of interest plays the role of
+the observation noise. The other Kalman filters model the signal itself: a smoothness prior
+(\code{smoothness\_prior\_filter\_kalman}, also with an H-infinity filter), a transfer
+function (\code{tf\_filter\_kalman}), an ARMA model (\code{arma\_filter\_kalman}) or a
+first-order lowpass model (\code{lp\_filter\_kalman}). The Kalman identification of
+time-variant AR models is in \code{modeling} (\cref{sec:generic-modeling}).
+
+\paragraph{Conventions of the Kalman filters.} The variances are stated in the units of the
+signal squared. The initial state \code{X0} and its covariance \code{P0} are inputs of the
+filters: when they are not given, an uninformative default is used, a large covariance
+proportional to the signal power (for the notch filters $10^4 \max(\overline{x^2},
+\epsilon)\,I$, a prior standard deviation of 100 times the RMS of the signal), which does not
+depend on the process noise variance. A user-given process noise variance \code{Q} or
+observation noise variance \code{R} of zero is accepted with a warning, not an error
+(MATLAB identifiers \code{<function>:zeroQ} and \code{<function>:zeroR}; a Python
+\code{UserWarning} with the same text): $Q = 0$ trusts the model completely and $R = 0$ the
+measurements. The adaptation windows are inputs, with their units in the name (the
+\code{r\_adapt\_wlen\_s} of the notch filters is in seconds).
+
+\apientry{notch\_filter\_kalman}{Kalman notch filter and smoother}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[y1, y2, Pbar, Phat, PSmoothed, Kgain] = notch_filter_kalman(x, f0, fs, r_adapt_wlen_s, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+notch_filter_kalman(x, f0, fs, r_adapt_wlen_s, Q=None, R=None, gamma=None, X0=None, P0=None)
+\end{lstlisting}
+Removes a single-frequency interference (power line) with a linear Kalman filter and
+smoother. With $w = 2\pi f_0/f_s$, a pair of state components rotated by $w$ at every sample
+generates a sinusoid of frequency $f_0$; the observation is the sum of the two components
+and of the signal of interest. The ratio $Q/R$ sets the notch bandwidth: a small $Q/R$
+gives a narrow notch that adapts slowly. Optionally $R$ adapts to the recent squared
+innovations. Only $f_0$ is removed, not its harmonics. In MATLAB the optional inputs are
+positional (\code{Q, R, gamma, X0, P0}; \code{[]} for a default).
+\begin{params}
+\item[x] Noisy signal, a vector of either orientation; any amplitude unit.
+\item[f0] Notch frequency (Hz).
+\item[fs] Sampling frequency (Hz).
+\item[r\_adapt\_wlen\_s] Window of the adaptation of $R$ (s; required), converted to
+  $\lceil \mathit{r\_adapt\_wlen\_s}\cdot f_s\rceil$ samples.
+\item[Q] Process noise variance per state component (units of $x^2$). Default
+  $10^{-4}\max|x|^2$.
+\item[R] Variance of the signal of interest (units of $x^2$). Default $\mathrm{var}(x)$.
+\item[gamma] Adaptation rate of $R$, $0 < \gamma \le 1$ (1, the default: fixed $R$).
+\item[X0, P0] Initial state (2 elements) and its covariance (a scalar or a $2\times 2$
+  matrix); defaults \code{[x(2); x(1)]} and $10^{4}\max(\overline{x^2},\epsilon)\,I_2$, a large (uninformative)
+  covariance ($\overline{x^2}$: the mean square of \code{x}; $\epsilon$: the machine epsilon).
+\end{params}
+\returns{\code{y1}, the signal after the Kalman filter notch (causal), and \code{y2}, after
+the smoother notch (non-causal), $1\times N$ in the units of \code{x}; the a priori,
+a posteriori and smoothed state covariances ($2\times 2\times N$, units of $x^2$) and the
+Kalman gains ($2\times N$, dimensionless). In Python, the same six values as a tuple.}
+\references{\cite{sameni2007kalman}}
+
+\apientry{notch\_filter\_kalman\_adaptive}{Kalman notch with an adaptive model error}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[y1, y2, Pbar, Phat, PSmoothed, Kgain] = notch_filter_kalman_adaptive(x, f0, fs, q_adapt_wlen_s, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+notch_filter_kalman_adaptive(x, f0, fs, q_adapt_wlen_s, Qbar=None, X0=None, P0=None, R=None, defaults=None)
+\end{lstlisting}
+The same notch, with a model-error variance that adapts to the innovations over a window of
+\code{q\_adapt\_wlen\_s} seconds (s); \code{Qbar} (the nominal model-error variance) and
+\code{R} (the observation noise variance), both in units of $x^2$, set the notch bandwidth and
+the adaptation speed through their ratio. Their defaults are scale-invariant,
+$R = \mathrm{var}(x)$ and $\bar{Q} = 10^{-6}\,\mathrm{var}(x)$, so that the filter does not
+depend on the units of \code{x}; \code{defaults='legacy'} (the ninth input in MATLAB) gives the
+former defaults, $R = 1$ and $\bar{Q} = 10^{-4}\max|x|^2$, which depend on the units of
+\code{x}. A given \code{Qbar} or \code{R} is used as given. \code{X0} defaults to
+\code{[x(2); x(1)]} and \code{P0} to $10^4 \max(\overline{x^2}, \epsilon)\,I$. Its outputs are
+those of \code{notch\_filter\_kalman}.
+\references{\cite{sameni2007kalman,rauch1965maximum}}
+
+\apientry{smoothness\_prior\_filter\_kalman}{Smoothness-prior Kalman filter, smoother and
+  H-infinity filter}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[y1, y2, Pbar, Phat, PSmoothed, Kgain, alpha, y3, PPhat, KKgain, margin] = smoothness_prior_filter_kalman(x, R, order, Q, gamma, Qadapt, q_adapt_wlen, X0, P0, y3_mode, defaults)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+smoothness_prior_filter_kalman(x, R, order, Q, gamma, Qadapt, q_adapt_wlen, hinf=True, *, X0=None, P0=None, y3_mode=None, defaults=None)
+\end{lstlisting}
+Models the signal as the output of $1/(1-z^{-1})^{\mathit{order}}$ driven by white noise of
+variance $Q$ (its \code{order}-th difference is white), observed in white noise of variance
+$R$, and tracks it with a Kalman filter (\code{y1}), a Rauch-Tung-Striebel smoother
+(\code{y2}) and an H-infinity filter (\code{y3}). $R$ can adapt to the innovations
+(\code{gamma} $< 1$) and $Q$ to the local signal power (\code{Qadapt}), which suits
+nonstationary signals such as the ECG; \code{alpha} monitors the whiteness of the
+innovations (near 1 when the model fits).
+\begin{params}
+\item[x] Noisy signal, a vector; any amplitude unit.
+\item[R] Initial observation noise variance (units of $x^2$).
+\item[order] Order of the smoothness prior (\code{[]}/\code{None}: 2).
+\item[Q] Driving noise variance (units of $x^2$). When omitted (\code{[]}/\code{None}),
+  $10^{-4} R$ (relative to the given $R$), or $10^{-6}$ with \code{defaults='legacy'}.
+\item[gamma, Qadapt] Adaptation of $R$ ($0 < \gamma \le 1$; default 0.9) and of $Q$
+  (default true).
+\item[q\_adapt\_wlen] Window of the adaptations and of \code{alpha} (samples; required).
+\item[X0, P0] Initial state and covariance; by default the state of a constant signal equal
+  to the first sample and the uninformative covariance $10^4 \max(\overline{x^2},
+  \epsilon)\,I$.
+\item[defaults] The default of \code{Q}: \code{'scale-invariant'} (the default,
+  $Q = 10^{-4} R$) or \code{'legacy'} ($Q = 10^{-6}$, the former default).
+\end{params}
+\returns{The filter, smoother and H-infinity outputs ($1\times N$, units of \code{x}), the
+covariances, the gains and the whiteness monitor \code{alpha}.}
+\references{\cite{sameni2017online,simon2006optimal}}
+
+% ------------------------------------------------------------------------------------------
+\subsection{Adaptive filters and smoothness priors}
+\label{sec:generic-adaptive}
+
+\apientry{adaptive\_filter\_lms}{LMS noise canceller and line enhancer}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[e, n] = adaptive_filter_lms(x, delay, taps, mu)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+adaptive_filter_lms(x, delay, taps, mu)
+\end{lstlisting}
+Adapts an FIR filter of \code{taps} coefficients, sample by sample with the LMS rule, to
+predict the signal from its own past delayed by \code{delay} samples. The delay decorrelates
+the broadband part of \code{x} from the reference while its periodic part stays correlated,
+so the prediction \code{n} is the periodic part and the residual \code{e} the broadband
+part: \code{e} is the cleaned signal of a noise canceller, \code{n} the output of a line
+enhancer. The step size \code{mu} is in units of $1/x^2$ and must be small with respect to
+$1/(\mathit{taps}\cdot\mathrm{power}(x))$ for stability.
+\returns{The residual \code{e} and the prediction \code{n}, row vectors in the units of
+\code{x}.}
+\references{\cite{widrow1975adaptive}}
+
+\apientry{smoothness\_prior\_filter\_tikhonov}{Tikhonov smoothing}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+y = smoothness_prior_filter_tikhonov(x, diff_order_or_filter_coefs, lambda)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+smoothness_prior_filter_tikhonov(x, diff_order_or_filter_coefs, lambda_)
+\end{lstlisting}
+Offline, zero-phase smoothing by Tikhonov regularization: the output minimizes the squared
+error to \code{x} plus \code{lambda} times the energy of its difference of order $d$ (or of
+the output of a given smoothness filter), solved with a sparse banded system. For an ECG at
+500\,Hz, $d = 2$ and $\lambda = 10^9$ put the half-gain frequency near 0.45\,Hz, a baseline
+estimate. The argument is \code{lambda\_} in Python (\code{lambda} is a Python keyword).
+\returns{The smoothed signal, channels $\times$ samples, in the units of \code{x}.}
+\references{\cite{sameni2017online}}
+
+% ------------------------------------------------------------------------------------------
+\subsection{Example: power-line removal with the Kalman notch filter}
+\label{sec:generic-example-notch}
+
+The paired examples \file{matlab/examples/generic/example\_notch\_filter\_kalman.m} and
+\file{python/examples/generic/example\_notch\_filter\_kalman.py} add a 60\,Hz interference with
+an amplitude modulated at 0.1\,Hz to lead 5 of the sample record \code{ecg\_0011} (15 leads,
+1000\,Hz, mV; \cref{sec:sample-data}) and remove it with the Kalman notch filter and
+smoother, with $Q = 10^{-3}$, $R = \mathrm{var}(x)$, $\gamma = 0.999$ and a 3\,s window of
+the adaptation of $R$. In Python, the sample record is read with \code{load\_sample}, the
+helper of the examples (\file{python/examples/oset\_examples.py}), which returns the
+variables of the MAT-file as MATLAB's \code{load} does. The examples then plot the signals
+and their power spectral densities.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('ecg_0011.mat');
+data = rec.data(5, 1:15000);                  % lead 5, the first 15 s (mV)
+fs = rec.fs;                                  % 1000 Hz
+f0 = 60;                                      % Hz
+data = data - lp_filter_zero_phase(data, 1.0/fs);   % baseline: 1 Hz cut-off
+
+n = (0:length(data)-1);
+x = data + (.055 + .02*sin(2*pi*n*.1/fs)).*sin(2*pi*n*f0/fs)/std(data);
+
+% Kalman notch filter (y1) and smoother (y2); 3 s window of the adaptation of R
+[y1, y2, Pbar, Phat, PSmoothed, Kgain] = notch_filter_kalman(x, f0, fs, 3, 1e-3, 1*var(x), 0.999);
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+import numpy as np
+from oset_examples import load_sample      # helper of python/examples
+from oset.generic.filters import lp_filter_zero_phase, notch_filter_kalman
+
+rec = load_sample("ecg_0011")
+data = rec["data"][4, :15000]                 # lead 5 (index 4), the first 15 s (mV)
+fs = rec["fs"]                                # 1000.0 Hz
+f0 = 60                                       # Hz
+data = data - lp_filter_zero_phase(data, 1.0 / fs)
+
+n = np.arange(len(data))
+x = data + (0.055 + 0.02 * np.sin(2 * np.pi * n * 0.1 / fs)) * np.sin(2 * np.pi * n * f0 / fs) / np.std(data, ddof=1)
+
+y1, y2, Pbar, Phat, PSmoothed, Kgain = notch_filter_kalman(x, f0, fs, 3, 1e-3, 1 * np.var(x, ddof=1), 0.999)
+\end{lstlisting}
+
+The shipped Python example takes MATLAB's \code{std} and \code{var} (normalized by $N-1$)
+from a private compatibility module; \code{np.std(..., ddof=1)} and
+\code{np.var(..., ddof=1)} compute the same values. The example
+\file{matlab/examples/generic/example\_notch\_filter\_kalman\_stability.m} and its Python twin
+study the stability of the notch, and \file{matlab/examples/generic/example\_arma\_filter\_kalman.m}
+the ARMA Kalman filter.
+
+% ==========================================================================================
+\section{Events}
+\label{sec:generic-events}
+
+The subpackage \code{events} processes the synchronous events of a signal, such as the
+heart beats of an ECG or the stimuli of an evoked potential, given their sample indexes:
+it stacks the events, averages them robustly, subtracts a template and measures their SNR.
+The ECG beat tools (\cref{sec:ecg-beats}) and the ERP tools of the EEG toolbox
+(\cref{chap:eeg}) are built on them. The event indexes are 1-based in MATLAB and 0-based in
+Python (\cref{sec:parity}).
+
+\begin{table}[htbp]
+\centering
+\caption{The event tools (\code{generic.events})}
+\label{tab:generic-events}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\code{event\_stacker} & Synchronous event stacking from a signal and event indexes \\
+\code{robust\_weighted\_average} & Robust weighted averaging of the ensembles of an
+  event-related signal \cite{leski2002robust} \\
+\code{event\_canceller} & Synchronous event cancellation: subtracts an event template at
+  given event indexes \\
+\code{event\_snr} & Signal-to-noise ratio of synchronous events against an average event
+  template \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\apientry{event\_stacker}{Stack the events of a signal}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[stacked_events, num_non_zeros] = event_stacker(signal, event_indexes, event_bounds, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+event_stacker(signal, event_indexes, event_bounds, method=None)
+\end{lstlisting}
+Cuts a window around each event of a vector signal and stacks the windows as the rows of a
+matrix, with zeros where a window exceeds the signal.
+\begin{params}
+\item[signal] Input signal, a vector of either orientation; any amplitude unit.
+\item[event\_indexes] Sample indexes of the events.
+\item[event\_bounds] Window around each event, in samples: an odd width (an even width is
+  increased by one, with a warning), or \code{[left\_wing\_len, right\_wing\_len]}, the
+  samples before and after the event. For ECG beats from 250\,ms before to 450\,ms after
+  each R peak: \code{round([0.25, 0.45]*fs)}.
+\end{params}
+\returns{\code{stacked\_events}, an $N\times W$ matrix (one row per event, in the units of
+\code{signal}), and the number of signal samples of each row.}
+
+\apientry{robust\_weighted\_average}{Robust weighted average of an ensemble}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[mn, vr_mn, varargout] = robust_weighted_average(x, nan_flag)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+robust_weighted_average(x, nan_flag='includenan')
+\end{lstlisting}
+Averages $N$ time-aligned ensembles (the rows of \code{x}), each weighted by the inverse of
+the variance of its residual about an initial estimate, so that noisy or outlying ensembles
+count less. The initial estimate is the mean (\code{mn}) or the median (\code{md}, the third
+output). With \code{nan\_flag='omitnan'}, NaN samples are missing data.
+\returns{\code{mn} and \code{vr\_mn} (the residual variance across the ensembles, units of
+$x^2$); optionally \code{md}, \code{vr\_md}, the ensemble closest to the median, its
+residual variance and its row index.}
+\references{\cite{leski2002robust}}
+
+% ==========================================================================================
+\section{Statistics and estimate fusion}
+\label{sec:generic-statistics}
+
+The subpackage \code{statistics} holds robust statistics and the fusion of several methods'
+estimates of one quantity. The fusion, \code{fusion\_blue}, gives the best linear unbiased
+estimate (BLUE) of a quantity from the bias-corrected estimates of several methods, with
+non-negative minimum-variance weights computed from their error covariance; the bias and
+the covariance are learnt on training errors by \code{fusion\_blue\_fit} and stored as a
+calibration (a struct in MATLAB, a dict in Python, saved as JSON), read and checked by
+\code{fusion\_blue\_load}. The 12-lead ECG delineation and features use it to fuse the
+fiducial points and the intervals of several delineators (\cref{sec:ecg-fiducial-points}).
+
+\begin{table}[htbp]
+\centering
+\caption{The statistics tools (\code{generic.statistics})}
+\label{tab:generic-statistics}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\code{fusion\_blue} & Bias-corrected, non-negative minimum-variance (BLUE) fusion of
+  several methods' estimates of one quantity, with an optional outlier gate \cite{aitken1936least,lyons1988combine} \\
+\code{fusion\_blue\_fit} & Calibration of the BLUE fusion from the training errors of the
+  methods: robust bias and SD of each method and the error covariance \cite{aitken1936least,lyons1988combine,rousseeuw1993alternatives} \\
+\code{fusion\_blue\_load} & Reads and checks a calibration of the BLUE fusion (a struct or
+  dict, or a JSON file) against the schema of \code{fusion\_blue\_fit} \\
+\code{masked\_lag\_correlation} & Self-similarity of a multilead signal at given lags,
+  over the samples outside a mask \cite{bollmann2006analysis,fatemi2016overview} \\
+\code{mean\_percentile} & Column-wise mean of the samples within a percentile range
+  (trimmed mean) \\
+\code{skew} & Skewness, mean and standard deviation of each row (channel) of a data
+  matrix \cite{joanes1998comparing} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\apientry{fusion\_blue}{BLUE fusion of several estimates}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[estimate, weights, info] = fusion_blue(values, calibration, opts)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+fusion_blue(values, calibration, gate=None, gate_min_methods=3)
+\end{lstlisting}
+For each observation (a row of \code{values}), the methods with a finite value, bias and
+variance are bias-corrected; an optional gate leaves out the methods farther than
+\code{gate} from the median of the corrected estimates (when at least
+\code{gate\_min\_methods} are present); the weights are the minimum-variance weights
+$w = S^{-1}\mathbf{1} / (\mathbf{1}^T S^{-1} \mathbf{1})$ of the subset of methods whose
+weights are all non-negative and whose fused variance is the smallest (at most 12 methods).
+The computation is deterministic, method by method, so that MATLAB and Python give the same
+results. In MATLAB, \code{gate} and \code{gate\_min\_methods} are name-value arguments.
+\begin{params}
+\item[values] Observations $\times$ methods matrix of the estimates, in the units of the
+  calibration (NaN where a method gives nothing), the columns in the order of the
+  calibration's \code{method\_names}.
+\item[calibration] A calibration of \code{fusion\_blue\_fit} or \code{fusion\_blue\_load}.
+\item[gate] Outlier gate, in the units of the values (default: none).
+\end{params}
+\returns{The fused estimates (NaN when nothing is estimated), the weights
+(observations $\times$ methods, non-negative, summing to 1), and \code{info}: the present,
+gated and used methods, the fused variance (units squared) and the gate events.}
+\references{\cite{aitken1936least,lyons1988combine}}
+\raises{\code{fusion\_blue:values}, \code{fusion\_blue:methods},
+\code{fusion\_blue:gate}, \code{fusion\_blue:gate\_min\_methods},
+\code{fusion\_blue:calibration} in MATLAB; \code{ValueError}, \code{TypeError} or
+\code{FusionCalibrationError} in Python.}
+
+\apientry{fusion\_blue\_fit}{Calibration of the BLUE fusion}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+calibration = fusion_blue_fit(errors, method_names, opts)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+fusion_blue_fit(errors, method_names, trim_sd=3.0, sd_floor=None, min_records_per_entry=10, *, quantity=None, units=None, reference=None, provenance=None)
+\end{lstlisting}
+Learns the robust bias and standard deviation of each method (median and scaled MAD) and the
+error covariance between the methods, from a records $\times$ methods matrix of errors
+against a reference (units of the quantity; NaN where a method gives nothing). Records with
+an error farther than \code{trim\_sd} robust SDs from the bias are left out of the
+covariance; with too few complete records the covariance is diagonal. \code{quantity},
+\code{units}, \code{reference} and \code{provenance} are stored in the calibration as text.
+\returns{The calibration (struct or dict), of a fixed schema.}
+\references{\cite{aitken1936least,lyons1988combine,rousseeuw1993alternatives}}
+
+\subsection{Example: fusion of three estimates}
+\label{sec:generic-example-fusion}
+
+The notebook \file{python/notebooks/generic/tutorial\_fusion\_blue.ipynb} calibrates the fusion of
+three synthetic methods, two of which share part of their error, and fuses new estimates
+with and without the gate. The MATLAB listing below makes the same calls (its random draws
+differ from those of NumPy, so its numbers differ).
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rng(3);
+n = 300;                                   % training records
+common = 4.0 * randn(n, 1);                % ms: an error shared by methods a and b
+errors = [2.0 + common + 2.0*randn(n, 1), -4.0 + common + 3.0*randn(n, 1), 1.0 + 6.0*randn(n, 1)];
+cal = fusion_blue_fit(errors, {'a', 'b', 'c'}, 'quantity', 'qrs_onset', 'units', 'ms');
+
+truth = 100.0;                             % ms
+x = truth + [2.0, -4.0, 1.0; 3.5, -6.0, NaN; 2.0, -4.0, 60.0];   % ms; the last c is an outlier
+[est, w, info] = fusion_blue(x, cal);
+[est_g, w_g, info_g] = fusion_blue(x, cal, 'gate', 40.0);        % 40 ms gate
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+import numpy as np
+from oset.generic.statistics import fusion_blue, fusion_blue_fit
+
+rng = np.random.default_rng(3)
+n = 300                                    # training records
+common = 4.0 * rng.standard_normal(n)      # ms: an error shared by methods a and b
+errors = np.column_stack([2.0 + common + 2.0 * rng.standard_normal(n),
+                          -4.0 + common + 3.0 * rng.standard_normal(n),
+                          1.0 + 6.0 * rng.standard_normal(n)])
+cal = fusion_blue_fit(errors, ["a", "b", "c"], quantity="qrs_onset", units="ms")
+
+truth = 100.0                              # ms
+x = truth + np.array([[2.0, -4.0, 1.0], [3.5, -6.0, np.nan], [2.0, -4.0, 60.0]])
+est, w, info = fusion_blue(x, cal)
+est_g, w_g, info_g = fusion_blue(x, cal, gate=40.0)
+\end{lstlisting}
+
+% ==========================================================================================
+\section{Time-frequency analysis}
+\label{sec:generic-time-frequency}
+
+The subpackage \code{time\_frequency} measures how the content of a signal changes in time
+and how its power is distributed in frequency.
+
+\begin{table}[htbp]
+\centering
+\caption{The time-frequency tools (\code{generic.time\_frequency})}
+\label{tab:generic-time-frequency}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\code{instantaneous\_signal\_params} & Sliding-window amplitude, spectral moments,
+  skewness and kurtosis of a signal (causal or non-causal) \\
+\code{instantaneous\_correlation} & Symmetric instantaneous (local) autocorrelation of a
+  signal at given lags \\
+\code{ifm\_correlator} & Instantaneous frequency deviation by a square-law
+  lagged-correlation (IFM) discriminator \\
+\code{relative\_spectral\_power} & Fraction of the power of each channel concentrated in
+  narrow bands around given frequencies \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\apientry{relative\_spectral\_power}{Power fraction in narrow bands}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+ratios = relative_spectral_power(x, fs, freqs, Q_factor)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+relative_spectral_power(x, fs, freqs, Q_factor)
+\end{lstlisting}
+For each channel and each frequency, the power removed by a zero-phase IIR notch at that
+frequency over the total power of the channel: for example the share of the mains
+interference and of its harmonics.
+\begin{params}
+\item[x] Channels $\times$ samples matrix (a row vector for one channel).
+\item[fs] Sampling frequency (Hz).
+\item[freqs] Frequencies of the bands (Hz, between 0 and $f_s/2$).
+\item[Q\_factor] Quality factor of the notches (bandwidth = frequency / Q), a scalar or one
+  per frequency.
+\end{params}
+\returns{The ratios, channels $\times$ frequencies, dimensionless, normally between 0 and 1;
+the bands may overlap, so their sum may exceed 1.}
+
+\apientry{instantaneous\_signal\_params}{Sliding-window signal parameters}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[A, f0, bw, fskew, skew, kurt, f_hilbert, A_hilbert] = instantaneous_signal_params(signal, fs, wlen, window, th, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+instantaneous_signal_params(signal, fs, wlen, window, th, flag=None)
+\end{lstlisting}
+Computes, over a sliding window, the amplitude, the spectral moments (mean frequency and
+bandwidth, in Hz, and the spectral skewness), the skewness and kurtosis of a signal, and
+the instantaneous frequency and amplitude of its analytic signal; \code{flag} selects the
+causal or non-causal window. The help of the function gives the units and the window
+options.
+
+\subsection{Example: share of the mains harmonics}
+\label{sec:generic-example-rsp}
+
+From \file{matlab/examples/generic/example\_relative\_spectral\_power.m} and
+\file{python/examples/generic/example\_relative\_spectral\_power.py}: a 50\,Hz and a 150\,Hz
+interference are added to the 15 leads of \code{ecg\_0011} (1000\,Hz, mV), and their share of
+the power of each lead is measured at 50, 100 and 150\,Hz.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('ecg_0011.mat');
+data = rec.data(:, 1:15000);                % 15 leads, 15 s (mV)
+fs = rec.fs;                                % Hz
+f0 = 50;                                    % Hz
+data = data - lp_filter_zero_phase(data, 1/fs);
+n = 0 : length(data)-1;
+harmonic1 = 0.09 * sin(2*pi*n*f0/fs + pi/9)./(std(data, [], 2)*ones(1, size(data, 2)));
+harmonic2 = 0.09 * sin(2*pi*n*3*f0/fs + pi/6)./(std(data, [], 2)*ones(1, size(data, 2)));
+x = data + harmonic1 + harmonic2;
+freqs = [f0, 2*f0, 3*f0];                   % Hz
+Q_factor = 35;
+harmonics_ratios_percentage = 100 * relative_spectral_power(x, fs, freqs, Q_factor)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+import numpy as np
+from oset_examples import load_sample
+from oset.generic.filters import lp_filter_zero_phase
+from oset.generic.time_frequency import relative_spectral_power
+
+rec = load_sample("ecg_0011")
+data = rec["data"][:, :15000]
+fs = rec["fs"]
+f0 = 50
+data = data - lp_filter_zero_phase(data, 1 / fs)
+n = np.arange(data.shape[1])
+s = np.std(data, axis=1, ddof=1).reshape(-1, 1)
+harmonic1 = 0.09 * np.sin(2 * np.pi * n * f0 / fs + np.pi / 9) / s
+harmonic2 = 0.09 * np.sin(2 * np.pi * n * 3 * f0 / fs + np.pi / 6) / s
+x = data + harmonic1 + harmonic2
+harmonics_ratios_percentage = 100 * relative_spectral_power(x, fs, [f0, 2 * f0, 3 * f0], 35)
+\end{lstlisting}
+
+% ==========================================================================================
+\section{Signal modeling}
+\label{sec:generic-modeling}
+
+The subpackage \code{modeling} fits models to signals: polynomials over a segment,
+time-variant autoregressive (AR) models identified by a Kalman filter and smoother (with the
+conventions of \cref{sec:generic-kalman}: the initial state and covariance are inputs, a
+zero variance given by the user warns), and innovations filters designed from ensembles of
+multichannel random processes. The ECG models (sum of Gaussians, dynamical models) are in
+\code{ecg.modeling} (\cref{chap:ecg}).
+
+\begin{table}[htbp]
+\centering
+\caption{The modeling tools (\code{generic.modeling})}
+\label{tab:generic-modeling}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\code{polynomial\_fit} & Polynomial fit over a signal segment by least squares or
+  pseudo-inversion \\
+\code{tvar\_identify\_kalman} & Time-variant AR model coefficients estimated by a Kalman
+  filter and smoother \cite{rauch1965maximum,haykin2002adaptive} \\
+\code{tvar\_identify\_kalman\_adaptive} & Kalman filter and smoother identification of a
+  time-varying AR model, with adaptive noise variances \cite{rauch1965maximum,haykin2002adaptive} \\
+\code{spatio\_temp\_innovs\_flt\_designer} & Designs an innovations filter from ensembles of
+  multichannel random processes \cite{papoulis2002probability} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\apientry{tvar\_identify\_kalman}{Time-variant AR model by Kalman filtering}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[ARCoefsKF , ARCoefsKS] = tvar_identify_kalman(data, order, x0, q, R, p0, alpha)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+tvar_identify_kalman(data, order, x0, q, R, p0, alpha)
+\end{lstlisting}
+Tracks the coefficients of an AR model of order \code{order} of the mean-removed signal as
+the state of a random walk (variance \code{q} per sample; the coefficients have no units),
+observed through the signal with the innovation variance \code{R} (units of the data
+squared). The initial coefficients \code{x0} and their covariance \code{p0} are required
+inputs; \code{alpha} ($0 < \alpha \le 1$) is a forgetting factor of the filter. A typical use
+is to model a nonstationary noise template and to synthesize new noise from it.
+\returns{The AR coefficients of the Kalman filter and of the Kalman smoother,
+order $\times N$.}
+\references{\cite{rauch1965maximum,haykin2002adaptive}}
+
+\apientry{polynomial\_fit}{Polynomial fit of a segment}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[y, p] = polynomial_fit(x, fs, N, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+polynomial_fit(x, fs, N, method=None)
+\end{lstlisting}
+Fits the polynomial $p_1 + p_2 t + \cdots + p_{N+1} t^N$, with $t$ in seconds from the first
+sample (from the sampling frequency \code{fs}, in Hz), to a signal segment, by least squares
+(\code{'LS'}, the default) or pseudo-inversion (\code{'PINV'}).
+\returns{The fitted segment \code{y} (units of \code{x}) and the coefficients \code{p} in
+increasing order of power ($p_{k+1}$ in units of \code{x} per $\mathrm{s}^k$).}
+
+% ==========================================================================================
+\section{Quantization}
+\label{sec:generic-quantization}
+
+The subpackage \code{quantization} scales and quantizes data, for example before writing
+16-bit samples to a WFDB or EDF file (\cref{chap:io}), and holds rounding functions with
+defined behaviour at halves.
+
+\begin{table}[htbp]
+\centering
+\caption{The quantization tools (\code{generic.quantization})}
+\label{tab:generic-quantization}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\code{data\_scaling\_quantization} & Scales, saturates and quantizes multichannel data to
+  signed integers, with the quantization SNR of each channel \\
+\code{approximate\_quantizer} & Normalizes data to the range $[-1, 1]$ by a bias and a
+  gain \\
+\code{double\_to\_binary} & Sign, exponent and mantissa of IEEE 754 double or single
+  precision numbers \cite{ieee7542019} \\
+\code{mround} & Rounds to the nearest integer, halves away from zero: exactly C99
+  \code{round()} and MATLAB \code{round()} (NumPy rounds halves to even) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\apientry{data\_scaling\_quantization}{Scale, saturate and quantize data}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[data_quant, bias, gains, max_amp, snr, snr_med, num_quant_levs] = data_scaling_quantization(data, method, params)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+data_scaling_quantization(data, method, params)
+\end{lstlisting}
+Centres each channel (optionally), saturates it (\code{'tanh\_sat'}: $\gamma\tanh(x/\gamma)$
+with $\gamma$ = \code{k\_sigma\_sat} standard deviations; \code{'clip'}: clipping at
+\code{clip\_level}, in the units of the data; \code{'max\_scale'}: no saturation) and scales
+it to the signed integer range of \code{quant\_bits} bits; the largest value is
+$2^{\mathit{quant\_bits}-1}-1$, since WFDB reserves $-2^{\mathit{quant\_bits}-1}$ for missing
+samples, and no finite sample is mapped to that code. The data are approximated from the
+integers channel by channel, \code{bias} and \code{gains} (one value per channel) broadcast
+against the rows explicitly: \code{bias(:) + double(data\_quant) ./ gains(:)} in MATLAB,
+\code{bias[:, None] + data\_quant.astype(float) / gains[:, None]} in Python.
+\begin{params}
+\item[data] Channels $\times$ samples matrix; a vector in any orientation is one channel
+  (returned as a $1 \times$ samples row); any amplitude unit.
+\item[method] \code{'max\_scale'}, \code{'tanh\_sat'} or \code{'clip'}.
+\item[params] Struct (MATLAB) or dict (Python): \code{quant\_bits} (an integer from 2 to 54:
+  above 54 bits the integer codes are not exact in double precision, and 1 bit leaves only the
+  code 0),
+  \code{k\_sigma\_sat} (\code{'tanh\_sat'}), \code{clip\_level} (\code{'clip'}),
+  \code{plot\_mode} (\code{'samples'}, \code{'errors'} or \code{'noplots'}),
+  \code{remove\_mean}.
+\end{params}
+\returns{The integers (the smallest integer type that holds \code{quant\_bits} bits), the
+removed means (units of the data), the gains (integer units per data unit), the largest
+integer, the quantization SNR of each channel against the mean and the median error power
+(dB), and the number of distinct values of each input channel.}
+
+\subsection{Example: 16-bit quantization of a recording}
+\label{sec:generic-example-quantization}
+
+From \file{matlab/examples/generic/example\_data\_scaling\_quantization.m} and its Python twin:
+the 22 channels of the EEG and ECG sample record \code{eeg\_ecg\_0003} (256\,Hz) are
+quantized to 16 bits after a tanh saturation at 20 standard deviations.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rec = load('eeg_ecg_0003.mat');
+data = double(rec.data);
+params.plot_mode = 'noplots';
+params.quant_bits = 16;                 % 16-bit integers
+params.k_sigma_sat = 20;                % saturation at 20 standard deviations
+params.remove_mean = true;
+[data_quant, bias, gains, max_amp, snr, snr_med, num_quant_levs] = data_scaling_quantization(data, 'tanh_sat', params);
+snr                                     % quantization SNR of each channel (dB)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+from oset_examples import load_sample
+from oset.generic import data_scaling_quantization
+
+rec = load_sample("eeg_ecg_0003")
+params = {"plot_mode": "noplots", "quant_bits": 16, "k_sigma_sat": 20, "remove_mean": True}
+data_quant, bias, gains, max_amp, snr, snr_med, num_quant_levs = data_scaling_quantization(rec["data"], "tanh_sat", params)
+print(snr)                              # quantization SNR of each channel (dB)
+\end{lstlisting}
+
+% ==========================================================================================
+\section{Machine learning}
+\label{sec:generic-machine-learning}
+
+The subpackage \code{machine\_learning} holds clustering, Markov chains and the hidden Markov
+models used by the LSIM delineators of the ECG (\cref{sec:ecg-fiducial-points}): coupled hidden
+Markov models (CHMM) and latent structure influence models (LSIM) with Gaussian mixture
+emissions. The six functions \code{gmm\_pdf}, \code{gmm\_pdf\_fast}, \code{viterbi\_chmm},
+\code{em\_lsim}, \code{chmm\_cartesian\_product} and \code{im\_para\_eqhmm} come from the
+chmm-lsim-karimi-toolbox of S. Karimi \cite{karimi2023tractable} and are part of \oset{}, under the \oset{} licence,
+with the author's permission (\cref{sec:license}); each help names its source. The folder
+\file{docs/} also has a short note on the scripts that tune the parameters of \oset{} tools
+for machine learning applications (\file{docs/machine-learning.md}).
+
+\begin{table}[htbp]
+\centering
+\caption{The machine learning tools (\code{generic.machine\_learning})}
+\label{tab:generic-machine-learning}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\code{fuzzy\_c\_means} & Fuzzy c-means clustering (Bezdek's algorithm) \cite{bezdek1981pattern} \\
+\code{markov\_model\_next\_state\_gen} & Next state of a first-order Markov chain given a
+  state transition matrix \cite{clifford2010artificial} \\
+\code{amp\_seq\_to\_stm} & State transition matrix of the high/low fluctuations of an
+  amplitude sequence (for example periodic QRS amplitude fluctuations or T-wave
+  alternans) \cite{clifford2010artificial,koscova2026noise} \\
+\code{em\_lsim} & Expectation-maximization training of an LSIM with Gaussian mixture
+  emissions \cite{karimi2023tractable,rabiner1989tutorial} \\
+\code{viterbi\_chmm} & Most likely hidden state sequence of a coupled HMM (Viterbi
+  decoding) \cite{rabiner1989tutorial,karimi2023tractable} \\
+\code{gmm\_pdf} & Emission probabilities of Gaussian mixture models with full covariance
+  matrices (missing values allowed) \cite{karimi2023tractable} \\
+\code{gmm\_pdf\_fast} & Emission probabilities of Gaussian mixture models with diagonal
+  covariances (vectorized) \cite{karimi2023tractable} \\
+\code{chmm\_cartesian\_product} & Equivalent HMM of a coupled HMM (Cartesian product of the
+  channel states) \cite{rabiner1989tutorial,karimi2023tractable} \\
+\code{im\_para\_eqhmm} & Equivalent HMM of an LSIM (LSIM to CHMM to HMM) \cite{karimi2023tractable} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{note}
+The open issues of \code{gmm\_pdf}, \code{gmm\_pdf\_fast} and \code{em\_lsim} (for example the
+handling of missing values) are listed, with those of the whole toolbox, in \file{docs/TODO.md};
+they are kept unchanged in this release for reproducibility of the published LSIM results.
+\end{note}
+
+\apientry{fuzzy\_c\_means}{Fuzzy c-means clustering}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[centers, U, obj_fcn] = fuzzy_c_means(data, num_clusters, exponent, max_iter, min_improvement)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+fuzzy_c_means(data, num_clusters, exponent=None, max_iter=None, min_improvement=None)
+\end{lstlisting}
+Partitions the rows of \code{data} (one observation per row) into \code{num\_clusters}
+fuzzy clusters by Bezdek's alternating optimization \cite{bezdek1981pattern}, from random initial memberships (set
+the random state for reproducible results); defaults: exponent 2, 100 iterations, minimum
+improvement $10^{-5}$. It needs no MATLAB toolbox; the LSIM delineators use it.
+\returns{The cluster centres, the membership matrix and the value of the objective
+function at each iteration.}
+\references{\cite{bezdek1981pattern}}
+
+\apientry{em\_lsim}{Training of a latent structure influence model}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[pi_0_lsim , coupling_tetha_IM , transition_matrices_IM ,  gmm_para_lsim ,  AIC, log_likelyhood, BIC, pi_steady] = em_lsim( channels_observations , channel_num_states , num_gmm_component , max_itration , extra, init_model)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+em_lsim(channels_observations, channel_num_states, num_gmm_component, max_itration, extra, init_model=None)
+\end{lstlisting}
+Trains an LSIM on multichannel observations by expectation-maximization: the initial state
+probabilities, the coupling coefficients between the channels, the transition matrices and
+the Gaussian mixture emission parameters, with the AIC, BIC and log-likelihood of the
+model. The argument names are those of the original toolbox.
+\references{\cite{karimi2023tractable,rabiner1989tutorial}}
+
+% ==========================================================================================
+\section{Linear algebra, resampling and noise}
+\label{sec:generic-other}
+
+\begin{xltabular}{\linewidth}{@{}lL@{}}
+\caption{Linear algebra, resampling and noise (\code{generic.linear\_algebra},
+  \code{generic.resampling}, \code{generic.noise})}
+\label{tab:generic-other}\\
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{2}{@{}l}{\textit{Linear algebra}} \\
+\code{cartesian\_spherical\_transform} & Transform between Cartesian and $n$-dimensional
+  spherical coordinates \cite{blumenson1960derivation} \\
+\code{column\_subspace\_angle} & Pairwise angles between the columns of two matrices, with
+  summary statistics \\
+\code{dimension\_estimation} & Estimates the signal subspace dimension of noisy
+  multichannel data \cite{wax1985detection,nadakuditi2008sample,sameni2014iterative,marchenko1967distribution,baik2005phase} \\
+\code{generalized\_svd} & Generalized singular value decomposition with row and column
+  metrics \cite{abdi2007singular} \\
+\code{gevd\_spd} & Generalized eigenvalue decomposition of a symmetric-definite matrix pair,
+  in descending order (MATLAB only; the Python counterpart is private) \cite{parra2003blind,golub1996matrix} \\
+\code{laplacian\_eigenmap} & Laplacian eigenmap embedding of a set of positive definite
+  matrices \cite{belkin2003laplacian,pennec2006riemannian} \\
+\code{polar\_decomposition} & Polar decomposition of a square (complex) matrix \cite{higham1986computing} \\
+\code{random\_mat\_max\_col\_space\_ang} & Random matrix pair with a bounded principal angle
+  between their column subspaces \\
+\code{rotation\_matrix\_3d} & 3D rotation matrix from rotation angles around the x, y and z
+  axes \\
+\code{subspace\_mapping} & Diagonal scaling and orthogonal rotation that map one matrix
+  onto another \cite{schonemann1966generalized,umeyama1991least,golub1996matrix} \\
+\code{subspace\_principal\_angles} & Principal angles (cosines) and principal vectors
+  between two column subspaces \cite{bjorck1973numerical,golub1996matrix} \\
+\multicolumn{2}{@{}l}{\textit{Resampling}} \\
+\code{linear\_warp} & Linear time warping of vectors (linear interpolation) and matrices
+  (bilinear interpolation) to arbitrary lengths \\
+\code{polyphase\_decimate\_causal} & Causal polyphase FIR decimator with continuous block
+  boundaries \cite{vaidyanathan1993multirate,crochiere1983multirate} \\
+\code{warping\_transform} & Matrix that time-warps a vector to another length through
+  matching knot points \cite{sameni2008multichannel} \\
+\multicolumn{2}{@{}l}{\textit{Noise}} \\
+\code{biosignal\_noise\_gen} & Generates white, colored or real (MIT-BIH noise stress test)
+  biosignal noise at a given SNR \cite{sameni2007multichannel,moody1984noise} \\
+\code{colored\_noise\_gen} & Generates Gaussian noise with a $1/f^{\beta}$ power spectrum \cite{sameni2007multichannel,timmer1995generating} \\
+\end{xltabular}
+
+\apientry{colored\_noise\_gen}{Gaussian noise with a $1/f^{\beta}$ spectrum}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+n = colored_noise_gen(sd, Len, fs, beta)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+colored_noise_gen(sd, Len, fs, beta)
+\end{lstlisting}
+Generates \code{Len} samples (a column vector) of stationary Gaussian noise of zero mean,
+standard deviation \code{sd} (in the units of the output, for example mV) and power spectrum
+proportional to $1/f^{\beta}$, by shaping white noise in the frequency domain: $\beta = 0$
+white, $\beta = 1$ pink, $\beta = 2$ brown noise. The sampling frequency \code{fs} (Hz) only
+scales the frequency axis and has no effect on the output. The draws come from the random
+number generator of the language (\code{rng} in MATLAB, \code{oset.generic.random.rng} in
+Python, \cref{sec:generic-random}).
+\references{\cite{sameni2007multichannel,timmer1995generating}}
+
+\apientry{biosignal\_noise\_gen}{Biosignal noise at a given SNR}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+noise = biosignal_noise_gen(noisetype, SignalPower, snr, N, varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+biosignal_noise_gen(noisetype, signal_power, snr, N, *args)
+\end{lstlisting}
+Generates white, colored or real noise at a given SNR (dB) relative to a signal power; the
+real noise types use the baseline wander, electrode motion and muscle artifact records of
+the MIT-BIH noise stress test, shipped with the package (\file{python/src/oset/data/} and
+\file{matlab/tools/generic/noise/data/}).
+\references{\cite{sameni2007multichannel,moody1984noise}}
+
+% ==========================================================================================
+\section{Random numbers}
+\label{sec:generic-random}
+
+The Python functions of \oset{} that draw random numbers (the ECG, VCG and noise generators,
+the random initializations of the clustering and model-fitting functions, the phase
+estimators) do not use NumPy's global generator: they draw from one Mersenne Twister (MT19937)
+stream through MATLAB-compatible \code{rand}, \code{randi} and \code{randn}, in the order and
+with the column-major filling of the MATLAB functions. The subpackage \code{oset.generic.random}
+(Python only: MATLAB has the built-in \code{rng}) seeds that stream.
+
+\apientry{rng}{Seed the MATLAB-compatible random generator}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+rng(seed)
+\end{lstlisting}
+Resets \oset{}'s random stream as MATLAB's \code{rng(seed)} resets MATLAB's default generator
+(\code{'twister'}). \code{seed} is a nonnegative integer below $2^{32}$, or \code{'default'}
+(the same as 0, MATLAB's start-up state: MT19937 seeded with 5489). After the same seed,
+\code{rand} and \code{randi} give the same numbers as in MATLAB, bitwise, so a function that
+draws only uniform numbers (for example \code{markov\_model\_next\_state\_gen}) gives the same
+output in both languages. MATLAB's normal generator (ziggurat) has no NumPy equivalent: the
+normal draws are reproducible in Python from a seed, but equal MATLAB's only statistically. The
+parity tests replay the draws recorded in MATLAB instead (\cref{sec:testing-generate}). NumPy's
+own generators are independent of this stream.
+\begin{lstlisting}[language=Python,style=example]
+import numpy as np
+from oset.generic.random import rng
+from oset.generic.machine_learning import markov_model_next_state_gen
+
+STM = np.array([[0.9, 0.1], [0.2, 0.8]])   # state transition matrix (rows sum to 1)
+rng(42)                                     # MATLAB: rng(42)
+s, states = 0, []
+for _ in range(8):
+    s = markov_model_next_state_gen(STM, s)
+    states.append(int(s))
+print(states)   # [0, 1, 1, 1, 0, 0, 0, 0]; MATLAB, 1-based: 1 2 2 2 1 1 1 1
+\end{lstlisting}
+
+% ==========================================================================================
+\section{MATLAB compatibility functions}
+\label{sec:generic-compat}
+
+The folder \file{matlab/tools/generic/compat/} exists in MATLAB only. It reproduces in MATLAB
+the NumPy and SciPy functions that the Python implementations call, with their exact
+semantics, so that the MATLAB ports of functions first written in Python give the same
+results as the Python reference (\cref{sec:parity}); Python calls NumPy and SciPy directly.
+For example \code{np\_round} rounds halves to even, as \code{numpy.round}, whereas MATLAB's
+\code{round} (and \oset{}'s \code{mround}) rounds them away from zero.
+
+\begin{table}[htbp]
+\centering
+\caption{The MATLAB compatibility functions (\file{matlab/tools/generic/compat/})}
+\label{tab:generic-compat}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Function & \tabhead Reproduces \\
+\midrule
+\code{np\_convolve}, \code{np\_geomspace}, \code{np\_gradient}, \code{np\_interp},
+  \code{np\_linspace}, \code{np\_percentile}, \code{np\_round} & \code{numpy.convolve},
+  \code{geomspace}, \code{gradient} (unit spacing), \code{interp}, \code{linspace},
+  \code{percentile} (linear method), \code{round} (halves to even) \cite{numpydocs,hyndman1996sample} \\
+\code{scipy\_butter\_sos}, \code{scipy\_sosfiltfilt}, \code{scipy\_sosfilt\_zi} &
+  \code{scipy.signal.butter(..., output='sos')}, \code{sosfiltfilt}, \code{sosfilt\_zi} \cite{scipydocs,butterworth1930theory,gustafsson1996determining} \\
+\code{scipy\_filtfilt}, \code{scipy\_lfilter}, \code{scipy\_lfilter\_zi} &
+  \code{scipy.signal.filtfilt}, \code{lfilter}, \code{lfilter\_zi} \cite{scipydocs,gustafsson1996determining} \\
+\code{scipy\_iirnotch}, \code{scipy\_find\_peaks}, \code{scipy\_welch} &
+  \code{scipy.signal.iirnotch}, \code{find\_peaks} (height, distance), \code{welch} \cite{scipydocs,orfanidis1996introduction,welch1967use} \\
+\code{scipy\_median\_filter} & \code{scipy.ndimage.median\_filter} (mode
+  \code{'nearest'}) \cite{scipydocs} \\
+\bottomrule
+\end{tabularx}
+\end{table}

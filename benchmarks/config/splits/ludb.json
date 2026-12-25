@@ -1,0 +1,20 @@
+{
+ "database": "ludb",
+ "derivation": "RECORDS names sorted as strings, permuted with numpy.random.default_rng(96).permutation; first half tune, rest validation (ecg-diagnosis physionet_check.py, R95; config/sources/annotated_split.json)",
+ "lists": {
+  "tune": ["15", "136", "34", "124", "83", "74", "10", "75", "127", "48", "116", "41", "113", "89", "26", "117", "184", "180", "70", "40", "197", "12", "22", "71", "97", "130", "62", "138", "37", "4", "16", "43", "135", "189", "35", "168", "56", "137", "152", "88", "123", "140", "81", "20", "194", "133", "55", "158", "132", "149", "198", "102", "165", "128", "86", "92", "181", "47", "114", "77", "110", "24", "142", "106", "150", "188", "82", "85", "13", "129", "1", "66", "109", "176", "64", "125", "192", "28", "163", "33", "100", "57", "108", "178", "2", "179", "112", "148", "171", "59", "172", "14", "144", "18", "58", "6", "145", "11", "101", "160"],
+  "validation": ["91", "111", "139", "146", "80", "185", "79", "5", "63", "155", "200", "39", "170", "134", "3", "30", "42", "174", "68", "78", "84", "177", "143", "44", "186", "157", "154", "69", "99", "169", "52", "31", "32", "187", "51", "94", "61", "21", "183", "191", "161", "175", "199", "120", "182", "151", "60", "27", "115", "167", "193", "54", "7", "107", "38", "29", "147", "162", "67", "103", "173", "164", "159", "45", "8", "72", "190", "90", "196", "76", "126", "36", "122", "195", "9", "131", "93", "105", "104", "121", "23", "95", "96", "50", "98", "17", "73", "153", "25", "166", "65", "118", "46", "119", "87", "53", "19", "49", "141", "156"],
+  "test": []
+ },
+ "test_locked": true,
+ "data_use": {
+  "tune": "tuning (records used to fit or select the methods)",
+  "validation": "validation (records seen during development)",
+  "test": "no fresh records (every record was seen during development)"
+ },
+ "history": {
+  "tune": "tuning half of ecg-diagnosis",
+  "validation": "used in ecg-diagnosis to choose and tune methods: the R98 default was chosen on all records; rounds R99-R107 were judged on this list (review item A1)",
+  "test": "no fresh records: every record was used during development"
+ }
+}

@@ -1,0 +1,8 @@
+{
+  "function": "sig_trend",
+  "domain": "generic",
+  "cases": [
+    {"name": "erp_row", "args": [{"input": "erp_4x3000", "row": 1}],
+     "outputs": [{"name": "Tr_sig", "compare": "exact"}, {"name": "loc", "compare": "index"}]}
+  ]
+}

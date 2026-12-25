@@ -1,0 +1,74 @@
+{
+  "function": "bp_filter_dft",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "vector",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        0.001,
+        0.04
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "matrix",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        0.1,
+        0.3
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "zero_upper",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        0,
+        0
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "fl_too_high",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        0.6,
+        0.6
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close"
+        }
+      ],
+      "expect_error": true
+    }
+  ]
+}

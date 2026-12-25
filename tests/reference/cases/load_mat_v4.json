@@ -1,0 +1,52 @@
+{
+  "function": "load_mat_v4",
+  "domain": "io",
+  "cases": [
+    {
+      "name": "real",
+      "args": [
+        {
+          "path": "matv4_real.mat"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data",
+          "compare": "close",
+          "rtol": 0
+        },
+        {
+          "name": "name",
+          "compare": "skip"
+        },
+        {
+          "name": "T",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "complex",
+      "args": [
+        {
+          "path": "matv4_complex.mat"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data",
+          "compare": "close",
+          "rtol": 0
+        },
+        {
+          "name": "name",
+          "compare": "skip"
+        },
+        {
+          "name": "T",
+          "compare": "exact"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+ "function": "sqi_rank_power_variability",
+ "domain": "sqi",
+ "cases": [
+  {
+   "name": "fetal",
+   "args": [
+    {
+     "input": "fecg_5ch"
+    },
+    120
+   ],
+   "outputs": [
+    {
+     "name": "values",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "ranking",
+     "compare": "index"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+  "function": "outlier_filter_median",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "nan_outliers",
+      "args": [
+        {
+          "input": "spiky_nan_1x300"
+        },
+        7,
+        2.5,
+        0.1
+      ],
+      "outputs": [
+        {
+          "name": "data_out",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "data_out_smoothed",
+          "compare": "close",
+          "rtol": 1e-11
+        }
+      ]
+    },
+    {
+      "name": "even_wlen",
+      "args": [
+        {
+          "input": "randn_1x1000"
+        },
+        6,
+        1.5,
+        0.2
+      ],
+      "outputs": [
+        {
+          "name": "data_out",
+          "compare": "close",
+          "rtol": 1e-11
+        },
+        {
+          "name": "data_out_smoothed",
+          "compare": "close",
+          "rtol": 1e-11
+        }
+      ]
+    }
+  ]
+}

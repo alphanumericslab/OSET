@@ -1,0 +1,71 @@
+{
+  "function": "peak_det_amp_threshold",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "max_level",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        0.0012,
+        0.4
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "median_level",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        0.0012,
+        0.5,
+        null,
+        "MEDIAN"
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "mean_level_mc",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "row": 1
+        },
+        0.0052,
+        0.3,
+        1,
+        "MEAN"
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    }
+  ]
+}

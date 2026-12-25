@@ -1,0 +1,40 @@
+{
+  "function": "bp_filter_complex_ma_fixed_tap",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "matrix",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        0.15,
+        9
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "vector",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        0.01,
+        50
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

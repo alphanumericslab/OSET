@@ -1,0 +1,53 @@
+{
+  "function": "pica_matrices",
+  "domain": "bss",
+  "cases": [
+    {
+      "name": "maternal",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "peaks_maternal_250"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "B",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "maternal_legacy",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "peaks_maternal_250"
+        },
+        true
+      ],
+      "outputs": [
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-10
+        },
+        {
+          "name": "B",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

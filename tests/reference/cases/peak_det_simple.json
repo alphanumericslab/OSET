@@ -1,0 +1,111 @@
+{
+  "function": "peak_det_simple",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "flag0",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        0.0012,
+        0
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "flag1",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        0.0012,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "flag2",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        0.0012,
+        2
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "omit_close",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        0.0012,
+        0,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "short_signal",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            600
+          ]
+        },
+        0.0012,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "peaks",
+          "compare": "exact"
+        },
+        {
+          "name": "peak_indexes",
+          "compare": "index"
+        }
+      ]
+    }
+  ]
+}

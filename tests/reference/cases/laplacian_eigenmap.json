@@ -1,0 +1,42 @@
+{
+  "function": "laplacian_eigenmap",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "spd5",
+      "args": [
+        {
+          "input": "spd_tensor_3x3x5"
+        },
+        0.5
+      ],
+      "outputs": [
+        {
+          "name": "V",
+          "compare": "sign_cols",
+          "rtol": 1e-08
+        },
+        {
+          "name": "d",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "delta",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "similarity",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "epsilon",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    }
+  ]
+}

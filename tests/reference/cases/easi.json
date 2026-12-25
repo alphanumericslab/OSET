@@ -1,0 +1,10 @@
+{
+  "function": "easi",
+  "domain": "bss",
+  "cases": [
+    {"name": "cubic", "random": 5, "args": [{"input": "mains_2x600"}, 2, 0.002, 1],
+     "outputs": [{"name": "y", "compare": "close", "rtol": 1e-9}, {"name": "B", "compare": "close", "rtol": 1e-9}, {"name": "conv", "compare": "close", "rtol": 1e-9}]},
+    {"name": "tanh_like_3ch", "random": 9, "args": [{"input": "randn_3x500"}, 3, 0.001, 3],
+     "outputs": [{"name": "y", "compare": "close", "rtol": 1e-9}, {"name": "B", "compare": "close", "rtol": 1e-9}, {"name": "conv", "compare": "close", "rtol": 1e-9}]}
+  ]
+}

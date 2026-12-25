@@ -1,0 +1,49 @@
+{
+ "function": "peak_det_matched_filter_segment",
+ "domain": "ecg",
+ "cases": [
+  {
+   "name": "ecg_template",
+   "args": [
+    {
+     "input": "ecg_1k_hp"
+    },
+    {
+     "index": [
+      1740
+     ]
+    },
+    {
+     "index": [
+      1820
+     ]
+    },
+    "median",
+    30,
+    5,
+    50,
+    1.2,
+    1000,
+    0
+   ],
+   "outputs": [
+    {
+     "name": "rr_corrected",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "rr_intervals",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    },
+    {
+     "name": "peak_indexes",
+     "compare": "index"
+    }
+   ]
+  }
+ ]
+}

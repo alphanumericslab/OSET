@@ -1,0 +1,61 @@
+{
+  "function": "bp_filter_dft_varlen",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "pad",
+      "args": [
+        {
+          "input": "randn_3x500"
+        },
+        0.05,
+        0.25,
+        1024
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "truncate",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        0.001,
+        0.04,
+        4096
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ],
+      "expect_error": true
+    },
+    {
+      "name": "pad_ecg",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        0.001,
+        0.04,
+        16384
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    }
+  ]
+}

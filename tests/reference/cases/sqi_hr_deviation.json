@@ -1,0 +1,25 @@
+{
+ "function": "sqi_hr_deviation",
+ "domain": "sqi",
+ "cases": [
+  {
+   "name": "fetal",
+   "args": [
+    {
+     "input": "fecg_5ch"
+    },
+    2.2,
+    1000,
+    0.3
+   ],
+   "outputs": [
+    {
+     "name": "ind",
+     "compare": "close",
+     "rtol": 1e-09,
+     "atol": 1e-12
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,283 @@
+% Migration from OSET version 4 and earlier: the renamed functions (generated from
+% deprecations.csv) and the changes of behaviour.
+\chapter{Migration from version 4}
+\label{chap:migration}
+
+Code written for \oset{} version 4 or earlier keeps running with version 5 in most cases: the
+renamed MATLAB functions keep their old names as deprecated wrappers (\cref{sec:deprecations}).
+Version 5 is the first official Python release of \oset{}: Python has no deprecated names. This chapter lists the renames and summarizes the
+changes of behaviour that a user of the earlier versions must know. The changes of version
+\osetversion{} are summarized in \file{CHANGELOG.md}, and the full list of the deprecated names is
+\file{deprecations.csv}, both at the root of the repository; the revision history in the help of
+each function gives its own changes. The code of version 4 is kept, frozen, on the branch
+\code{v4-archived} of the repository
+(\url{https://github.com/alphanumericslab/OSET/tree/v4-archived}).
+
+% ==========================================================================================
+\section{What changed}
+\label{sec:migration-changes}
+
+\begin{itemize}
+\item \textbf{Names.} The functions have \code{snake\_case} names that say the task first and the
+  method last (\code{BPFilter} is \code{bp\_filter\_dft}, \code{KFNotch} is
+  \code{notch\_filter\_kalman}, \code{PeakDetection} is \code{peak\_det\_local\_search}). Each old MATLAB
+  name is a wrapper in \file{matlab/tools/deprecated/} that warns and calls the new function
+  (\cref{tab:migration-renames}); \code{help} of the old name gives the replacement.
+\item \textbf{Orientation.} Multichannel data are channels $\times$ samples everywhere
+  (\cref{sec:orientation}); the wrappers of the functions that took samples $\times$ channels
+  transpose their input (for example \code{qtParamsGausFit}).
+\item \textbf{Argument order.} A few functions take their arguments in a new order, the same
+  in both languages (for example \code{ecg\_delineate\_lsim}, which takes \code{fs} before the R
+  peaks, and \code{peak\_det\_modified\_pan\_tompkins}); their wrappers reorder the arguments.
+\item \textbf{Units and defaults.} No unit, sampling frequency or scale is assumed any more
+  (\cref{sec:units}): defaults of the sampling frequency were removed, and inputs whose unit was
+  guessed from the data now have one stated unit. For example, the heart rate fragmentation is
+  computed by \code{hrf} from beat times in seconds; the earlier implementation, which took NN
+  intervals in ms, is kept as \code{heart\_rate\_fragmentation0} so that earlier results can be
+  reproduced.
+\item \textbf{Corrected methods.} Some functions were corrected when they were ported (the help
+  of each function lists its changes in its revision history). Where the correction changes the
+  results, the earlier behaviour is available on request: \code{nsca}, \code{pica},
+  \code{pica\_matrices} and \code{pica\_matrices\_double\_peaks} take an input \code{legacy} that
+  runs the implementation before 2026, and the old names (\code{NSCA}, \code{PiCA},
+  \code{PiCAMatrixes1}, \code{PiCAMatrixes}) call them with \code{legacy = true}.
+\item \textbf{WFDB records} are read with WFDB-x (\cref{chap:io}); the former readers
+  \code{read\_samp} and \code{wfdb\_desc} are wrappers that warn and read with WFDB-x.
+\item \textbf{Removed or replaced.} A few functions have no replacement (for example
+  \code{RemoveChannels}, \code{Cost\_gamma}); their wrappers explain why. Unfinished functions
+  were moved to \file{under-development/} (\cref{sec:under-development}).
+\item \textbf{Python.} Version 5 is the first official Python release of \oset{}: the earlier
+  \code{oset} 0.1 package was an unannounced preview, and its names and import paths are not
+  kept. The Python package ships only the new names, with no deprecated aliases, no former import
+  paths (\code{oset.generic.lp\_filter}, \code{oset.generic.notch\_filter} and
+  \code{oset.generic.polyphase\_resampling} are \code{oset.generic.filters} and
+  \code{oset.generic.resampling}) and no former keyword names. The deprecated names of
+  \cref{tab:migration-renames} are MATLAB wrappers only.
+\end{itemize}
+
+% ==========================================================================================
+\section{The renamed functions}
+\label{sec:renames}
+
+\Cref{tab:migration-renames} lists every deprecated MATLAB name (a wrapper in
+\file{matlab/tools/deprecated/}; Python has none), generated from \file{deprecations.csv}, with
+its replacement and the notes on the conversion.
+
+\begingroup
+\small
+\begin{xltabular}{\linewidth}{@{}P{4.4cm}P{4.6cm}L@{}}
+\caption{The deprecated names and their replacements (\file{deprecations.csv})}
+\label{tab:migration-renames}\\
+\toprule
+\tabhead Deprecated name & \tabhead Use instead & \tabhead Notes \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead Deprecated name & \tabhead Use instead & \tabhead Notes \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\code{adaptive\_filter} & \code{adaptive\_filter\_lms} & renamed (purpose-based names) \\
+\code{adaptive\_filter\_multi\_lag} & \code{adaptive\_filter\_lms\_multi\_lag} & renamed (purpose-based names) \\
+\code{AdaptiveFilter} & \code{adaptive\_filter\_lms} &  \\
+\code{Adaptive\allowbreak{}Filter\allowbreak{}Multiple\allowbreak{}Delay} & \code{adaptive\_filter\_lms\_multi\_lag} &  \\
+\code{arma\_kalman\_filter} & \code{arma\_filter\_kalman} & renamed (purpose-based names) \\
+\code{band\_lim\_sig\_sat\_recov} & -- & renamed (purpose-based names) to saturation\_recovery, then moved to under-development; deprecated without replacement (saturation\_recovery moved to under-development); kept in matlab/tools/deprecated \\
+\code{BaseLine1} & \code{baseline\_sliding\_window} &  \\
+\code{BaseLine2} & \code{baseline\_sliding\_window\_twice} &  \\
+\code{BaselineEstimator} & \code{baseline\_filter} &  \\
+\code{bdf2mat\_main} & \code{emg\_trials\_from\_bdf} & renamed (purpose-based names) \\
+\code{BPFilter} & \code{bp\_filter\_dft} &  \\
+\code{BPFilter2} & \code{bp\_filter\_dft\_varlen} &  \\
+\code{BPFilter3} & \code{bp\_filter\_dft\_windowed} &  \\
+\code{BPFilter4} & \code{bp\_filter\_complex\_ma\_alt} &  \\
+\code{BPFilter5} & \code{bp\_filter\_complex\_ma} &  \\
+\code{BPFilter6} & \code{bp\_filter\_complex\_equiripple} &  \\
+\code{BPFilterComplex} & \code{bp\_filter\_complex\_ma\_fixed\_tap} &  \\
+\code{calculate\_ecg\_angle} & \code{ecg\_angles} & renamed (purpose-based names) \\
+\code{CalculateTimeLags} & \code{calculate\_time\_lags} &  \\
+\code{Cartesian\allowbreak{}Spherical\allowbreak{}Transform} & \code{cartesian\_spherical\_transform} &  \\
+\code{ChannelIndex0} & \code{sqi\_level\_crossing} &  \\
+\code{ChannelIndex1} & \code{sqi\_fetal\_band\_energy} &  \\
+\code{ChannelIndex10} & \code{sqi\_matched\_filter\_rr\_regularity} &  \\
+\code{ChannelIndex11} & \code{sqi\_periodic\_noise\_detector} &  \\
+\code{ChannelIndex12} & \code{sqi\_multi\_matched\_filter} &  \\
+\code{ChannelIndex13} & \code{sqi\_pseudo\_periodicity} &  \\
+\code{ChannelIndex14} & \code{sqi\_beat\_shape\_variability} &  \\
+\code{ChannelIndex15} & \code{sqi\_envelope\_periodicity} &  \\
+\code{ChannelIndex2} & \code{sqi\_power\_fluctuation} &  \\
+\code{ChannelIndex3} & \code{sqi\_power\_deviation} &  \\
+\code{ChannelIndex4} & \code{sqi\_negentropy} &  \\
+\code{ChannelIndex5} & \code{sqi\_zero\_crossing} &  \\
+\code{ChannelIndex6} & \code{sqi\_hr\_deviation} & merged into ChannelIndex8 (sqi\_hr\_deviation); the legacy index was never computed (returned zeros) \\
+\code{ChannelIndex7} & \code{sqi\_power\_level\_crossing} &  \\
+\code{ChannelIndex8} & \code{sqi\_hr\_deviation} &  \\
+\code{ChannelIndex9} & \code{sqi\_beat\_shape\_variability} &  \\
+\code{ColoredNoise} & \code{colored\_noise\_gen} &  \\
+\code{ColumnSubspaceAngle} & \code{column\_subspace\_angle} &  \\
+\code{conditional\_median\_filter} & \code{outlier\_filter\_median} & renamed (purpose-based names) \\
+\code{Cost\_gamma} & -- & deprecated without replacement (cost computed inside optimal\_smoothness\_factor); kept in matlab/tools/deprecated \\
+\code{Cost\_lambda} & -- & deprecated without replacement (cost computed inside optimal\_smoothness\_factor); kept in matlab/tools/deprecated \\
+\code{Data\allowbreak{}Scaling\allowbreak{}Quantization} & \code{data\_scaling\_quantization} & WFDB read/write tests helper (matlab/tests/wfdb-read-write), included in the toolbox in 2026 \\
+\code{DipoleGenerator} & \code{vcg\_gen\_state\_space} &  \\
+\code{DipoleGenerator2} & \code{vcg\_gen\_direct\_sum} &  \\
+\code{DipoleGenerator3} & \code{vcg\_gen\_var\_hr} & with additional input parameter method = 'LOOP'. \\
+\code{DipoleGenerator4} & \code{vcg\_gen\_var\_hr} & with additional input parameter method = 'MATRIX'. \\
+\code{Dipole\allowbreak{}Generator\allowbreak{}Abnormal} & \code{vcg\_gen\_abnormal} &  \\
+\code{Dipole\allowbreak{}Generator\allowbreak{}Stochastic} & \code{vcg\_gen\_stochastic} &  \\
+\code{drift\_reject} & \code{baseline\_sliding\_window\_twice} & sig = x - baseline\_sliding\_window\_twice(x, L1, L2, approach) \\
+\code{EASI} & \code{easi} &  \\
+\code{ECGBeatFitter} & \code{ecg\_beat\_fitter\_gmm\_gui} &  \\
+\code{ECGBeatFitterAuto} & \code{ecg\_beat\_fitter\_gmm\_auto} &  \\
+\code{ECGBeatFitterAuto0} & \code{ecg\_beat\_fitter\_gmm\_auto\_segments} &  \\
+\code{ECGBeatVariance} & \code{avg\_beat\_calculator} &  \\
+\code{ECGBeatVariance2} & \code{avg\_beat\_calculator} &  \\
+\code{ECGChannelRanking} & \code{sqi\_rank\_channels} & the wrapper calls sqi\_rank\_channels with the legacy indexes and weights without ChannelIndex6 (divisor 5.5); outputs: score and ranking \\
+\code{ECGModel} & \code{ecg\_gen\_from\_phase} &  \\
+\code{ECGModelError} & \code{ecg\_gen\_from\_phase} &  \\
+\code{ECGModelTimeBased} & \code{gaussian\_mixture\_model} &  \\
+\code{ECGOptimizeModel} & \code{ecg\_beat\_fitter\_gmm\_optimize} &  \\
+\code{ECGPhase\allowbreak{}Domain\allowbreak{}MAPFilter} & \code{ecg\_den\_phase\_domain\_gp} &  \\
+\code{ECGPhaseToMatrix} & \code{ecg\_phase\_to\_matrix} &  \\
+\code{ECGSmoothingPriors} & \code{ecg\_den\_seg\_wise\_smoother} &  \\
+\code{ECGSmoothness\allowbreak{}Priors\allowbreak{}Denoiser\allowbreak{}BW} & \code{ecg\_den\_seg\_wise\_smoother\_adaptive} &  \\
+\code{ECGSmoothness\allowbreak{}Priors\allowbreak{}Denoiser\allowbreak{}BWFilt\allowbreak{}Filt} & \code{ecg\_den\_seg\_wise\_smoother\_filtfilt} &  \\
+\code{ECGSmoothness\allowbreak{}Priors\allowbreak{}Denoiser\allowbreak{}KF} & \code{ecg\_den\_smoothness\_priors\_kf} &  \\
+\code{ECGSmoothness\allowbreak{}Priors\allowbreak{}Denoiser\allowbreak{}LTI} & \code{ecg\_den\_lti\_smoother} & NOTE: ecg\_den\_lti\_smoother accepts inputs in a different order. \\
+\code{ECGTime\allowbreak{}Domain\allowbreak{}MAPFilter} & \code{ecg\_den\_time\_domain\_gp} &  \\
+\code{ecgWavesSoI\_cRR} & \code{ecg\_waves\_soi\_crr} &  \\
+\code{ecgWavesSoI\_k} & \code{ecg\_waves\_soi\_k} &  \\
+\code{ecgWavesSoI\_RR} & \code{ecg\_waves\_soi\_rr} &  \\
+\code{ecgWavesSoI\_RRT} & \code{ecg\_waves\_soi\_rrt} &  \\
+\code{EKSmoother} & \code{ecg\_den\_ekf\_smoother} &  \\
+\code{em\_interval\_calc} & \code{hr\_smoother\_conditional\_z\_score} & renamed (purpose-based names) \\
+\code{EOGRemoval} & \code{eog\_canceller\_nsca} &  \\
+\code{EstimateDimension} & \code{dimension\_estimation} &  \\
+\code{EventCanceller} & \code{event\_canceller} &  \\
+\code{events\_snr} & \code{event\_snr} & renamed (purpose-based names) \\
+\code{EventStacker} & \code{event\_stacker} &  \\
+\code{fiducial\_det\_lsim} & \code{ecg\_delineate\_lsim} & argument order (data, ecg\_rpeaks\_index, fs, ...) becomes (data, fs, ecg\_rpeaks\_index, ...) \\
+\code{fiducial\_det\_lsim\_v1} & \code{ecg\_delineate\_lsim} & argument order (data, ecg\_rpeaks\_index, fs, ...) becomes (data, fs, ecg\_rpeaks\_index, ...); previous implementation: OSET v4 (branch v4-archived) \\
+\code{fiducial\_det\_lsim\_v2} & \code{ecg\_delineate\_lsim} & argument order (data, ecg\_rpeaks\_index, fs, ...) becomes (data, fs, ecg\_rpeaks\_index, ...); previous implementation: OSET v4 (branch v4-archived) \\
+\code{FIND\_in\_phase\_samples} & \code{find\_in\_phase\_samples} &  \\
+\code{GausFit} & \code{gaus\_fit} &  \\
+\code{GausGrad} & \code{gaus\_grad} &  \\
+\code{GausVal} & \code{gaus\_val} &  \\
+\code{heart\_rate\_fragmentation0} & \code{hrf} & earlier OSET implementation (formerly heart\_rate\_fragmentation; S. Karimi, S. S. Mousavi, R. Sameni), kept so that earlier results can be reproduced; does not follow the published algorithm \\
+\code{HRCalculation1} & \code{hr\_calculation} & Check the options in hr\_calculation \\
+\code{HRCalculation2} & \code{hr\_calculation} & Check the options in hr\_calculation \\
+\code{HRCalculation3} & \code{hr\_calculation} & Check the options in hr\_calculation \\
+\code{HRCalculation4} & \code{hr\_calculation} & Check the options in hr\_calculation \\
+\code{HRCalculation\allowbreak{}From\allowbreak{}Peaks} & \code{hr\_from\_peaks} &  \\
+\code{HRSmoother} & \code{hr\_smoother} &  \\
+\code{HRSmoother2} & \code{hr\_smoother\_conditional} &  \\
+\code{HTMLGenerator} & \code{html\_generator} & class; methods AddTableHTML/AddTableRowHTML are add\_table/add\_table\_row \\
+\code{IFMCorrelator} & \code{ifm\_correlator} &  \\
+\code{InstCorr} & \code{instantaneous\_correlation} &  \\
+\code{InstParams} & \code{instantaneous\_signal\_params} &  \\
+\code{intermediate\_peak\_det} & \code{peak\_det\_intermed} & renamed (purpose-based names) \\
+\code{Intermediate\allowbreak{}Peak\allowbreak{}Detection} & \code{peak\_det\_intermed} &  \\
+\code{jadeR} & \code{jade\_r} & third-party JADE by J.-F. Cardoso (third\_party/jade); included in OSET in 2026 \\
+\code{KalmanARFilter} & \code{arma\_filter\_kalman} &  \\
+\code{KalmanSmoother} & \code{tf\_filter\_kalman} &  \\
+\code{Kalman\allowbreak{}Smoothing\allowbreak{}Priors\allowbreak{}Filter} & \code{smoothness\_prior\_filter\_kalman} &  \\
+\code{KFNotch} & \code{notch\_filter\_kalman} & the AR-model copy of the EEG toolbox folder is notch\_filter\_kalman\_ar \\
+\code{KFNotch2} & \code{notch\_filter\_kalman\_adaptive} &  \\
+\code{KLPFilter} & \code{lp\_filter\_kalman} &  \\
+\code{LaplacianEigenmap} & \code{laplacian\_eigenmap} &  \\
+\code{LinearWarp} & \code{linear\_warp} &  \\
+\code{LocalPeakDetection} & \code{peak\_det\_top\_local\_maxima} &  \\
+\code{LPFilter} & \code{lp\_filter\_zero\_phase} &  \\
+\code{Mat\allowbreak{}To\allowbreak{}Binary\allowbreak{}File\allowbreak{}Converter} & \code{write\_binary\_signal} &  \\
+\code{mean\_median\_ecg\_amp} & \code{ecg\_fiducials\_avg\_amp} & renamed (purpose-based names) \\
+\code{MeanECGExtraction} & \code{avg\_beat\_calculator\_phase\_domain} &  \\
+\code{MFPeakDetector} & \code{peak\_det\_matched\_filter\_segment} &  \\
+\code{MFPeakDetector2} & \code{peak\_det\_matched\_filter\_pwr\_env} & causal mode; the plot flag (9th input) is handled by the wrapper \\
+\code{Multichannel\allowbreak{}Notch\allowbreak{}Filter} & \code{notch\_filter\_sca} &  \\
+\code{MultiLeadECGPlotter} & \code{ecg\_strip\_viewer\_multichannel} &  \\
+\code{Multi\allowbreak{}Lead\allowbreak{}ECGPlotter\allowbreak{}Standard\allowbreak{}Size} & \code{ecg\_strip\_viewer\_standard\_grid} &  \\
+\code{NoiseGenerator} & \code{biosignal\_noise\_gen} &  \\
+\code{NoiseGeneratorSimple} & \code{biosignal\_noise\_gen} &  \\
+\code{NSCA} & \code{nsca} & calls nsca with legacy = true \\
+\code{Optimal\allowbreak{}Smoothness\allowbreak{}Factor} & \code{optimal\_smoothness\_factor} &  \\
+\code{PeakDetection} & \code{peak\_det\_local\_search} &  \\
+\code{PeakDetection2} & \code{peak\_det\_modified\_pan\_tompkins} & Argument order changed (ksigma before flag); the wrapper inserts ksigma = [] (default 12) \\
+\code{PeakDetection20} & \code{peak\_det\_amp\_threshold} &  \\
+\code{PeakDetection3} & \code{peak\_det\_matched\_filter} &  \\
+\code{PeakDetection4} & \code{peak\_det\_matched\_filter\_robust} &  \\
+\code{PeakDetection5} & \code{peak\_det\_simple} &  \\
+\code{PeakDetection6} & \code{peak\_det\_amp\_threshold} &  \\
+\code{Peak\allowbreak{}Detection\allowbreak{}Adaptive\allowbreak{}HR} & \code{peak\_det\_adaptive\_hr} &  \\
+\code{Peak\allowbreak{}Detection\allowbreak{}Probabilistic} & \code{peak\_det\_likelihood} &  \\
+\code{Periodic\allowbreak{}Defl\allowbreak{}Decomposition\allowbreak{}KF} & \code{deflation\_pica\_den\_kf} &  \\
+\code{Periodic\allowbreak{}Defl\allowbreak{}Decomposition\allowbreak{}WDEN} & \code{deflation\_pica\_den\_wden} &  \\
+\code{Phase\_Ex\_TFP} & \code{phase\_est\_tfp} &  \\
+\code{Phase\_Ex\_Trad} & \code{phase\_est\_trad} &  \\
+\code{Phase\_Ex\_ZPPP} & \code{phase\_est\_zppp} &  \\
+\code{Phase\_Features} & \code{phase\_features} &  \\
+\code{Phase\_Features\_Multi\allowbreak{}Ch} & \code{phase\_features\_multi\_ch} &  \\
+\code{Phase\_Features\_Single\allowbreak{}Ch} & \code{phase\_features\_single\_ch} &  \\
+\code{PhaseCalculation} & \code{phase\_calculator} &  \\
+\code{PhaseCalculation2} & -- & deprecated without replacement (incomplete; see phase\_calculator); kept in matlab/tools/deprecated \\
+\code{Phase\allowbreak{}Domain\allowbreak{}ECGFeatures} & \code{ecg\_features\_phase\_domain} &  \\
+\code{PhaseShifting} & \code{phase\_shifter} &  \\
+\code{PiCA} & \code{pica} & calls pica with legacy = true \\
+\code{PiCAMatrixes} & \code{pica\_matrices\_double\_peaks} & calls pica\_matrices\_double\_peaks with legacy = true \\
+\code{PiCAMatrixes1} & \code{pica\_matrices} & calls pica\_matrices with legacy = true \\
+\code{PlotECG} & \code{plot\_multichannel\_data} &  \\
+\code{PLV\_PhaseSeq} & \code{plv\_phase\_seq} & EMG toolbox (E. Seraj, K. Mahalingam), included in OSET in 2026 \\
+\code{PLV\_RawSig} & \code{plv\_raw\_sig} &  \\
+\code{PolarDecomposition} & \code{polar\_decomposition} &  \\
+\code{PolyFit} & \code{polynomial\_fit} &  \\
+\code{PWCoherence} & \code{pw\_coherence} & EMG toolbox (E. Seraj, K. Mahalingam), included in OSET in 2026 \\
+\code{PWPLV} & \code{pw\_plv} & EMG toolbox (E. Seraj, K. Mahalingam), included in OSET in 2026 \\
+\code{QT\_analysis\_Gaussian\allowbreak{}Fit} & \code{qt\_analysis\_gaussian\_fit} & ECG is now channels x samples (the wrapper transposes); second output is now the Bayesian QT interval \\
+\code{qtIntGausFit\_v1} & \code{qt\_int\_gaus\_fit} & the wrapper calls qt\_int\_gaus\_fit with soi\_method 'fixed' (qt\_int\_gaus\_fit(ecg, fs, 'fixed', ...)), the other inputs unchanged \\
+\code{qtIntGausFit\_v2} & \code{qt\_int\_gaus\_fit} & the wrapper calls qt\_int\_gaus\_fit with soi\_method 'rr' (qt\_int\_gaus\_fit(ecg, fs, 'rr', ...)), the other inputs unchanged \\
+\code{qtIntGausFit\_v3} & \code{qt\_int\_gaus\_fit} & the wrapper calls qt\_int\_gaus\_fit with soi\_method 'knots' (qt\_int\_gaus\_fit(ecg, fs, 'knots', ...)), the other inputs unchanged \\
+\code{qtParamsGausFit} & \code{qt\_params\_gaus\_fit} & ECG is now channels x samples (the wrapper transposes) \\
+\code{qtParamsGausFit\_cl} & \code{qt\_params\_gaus\_fit\_cl} & ECG is now channels x samples (the wrapper transposes) \\
+\code{RandomMatrices} & \code{random\_mat\_max\_col\_space\_ang} &  \\
+\code{read\_samp} & -- & replaced by WFDB-x (wfdbx.read\_record; https://wfdb-x.org): the wrapper warns and reads with WFDB-x (needs the MATLAB package wfdbx; an optional package installed separately) \\
+\code{ReadBinaryFile} & \code{read\_binary\_signal} &  \\
+\code{Relative\allowbreak{}Spectral\allowbreak{}Power} & \code{relative\_spectral\_power} &  \\
+\code{RemoveChannels} & -- & deprecated without replacement; kept in matlab/tools/deprecated \\
+\code{rls} & \code{adaptive\_filter\_rls} & renamed (purpose-based names) \\
+\code{Rotate3D} & \code{rotation\_matrix\_3d} &  \\
+\code{RWAverage} & \code{robust\_weighted\_average} &  \\
+\code{SCA} & \code{sca\_dft} &  \\
+\code{SCA2} & \code{sca\_ma} &  \\
+\code{SCA\_NSCA} & \code{sca\_nsca} &  \\
+\code{SCAmodified} & \code{sca\_bp} &  \\
+\code{Single\allowbreak{}Channel\allowbreak{}ECGGenerator} & \code{ecg\_gen\_gmm} &  \\
+\code{Single\allowbreak{}Channel\allowbreak{}ECGGenerator\allowbreak{}Stochastic} & \code{ecg\_gen\_stochastic} &  \\
+\code{SMFPeakDetector} & \code{peak\_det\_matched\_filter\_pwr\_env} &  \\
+\code{Spatio\allowbreak{}Temporal\allowbreak{}Innovations\allowbreak{}Filter\allowbreak{}Designer} & \code{spatio\_temp\_innovs\_flt\_designer} &  \\
+\code{SQI1} & \code{sqi\_rank\_pseudo\_periodicity} &  \\
+\code{SQI2} & \code{sqi\_rank\_rpeak\_amplitude} &  \\
+\code{SQI3} & \code{sqi\_rank\_non\_gaussianity} &  \\
+\code{SQI4} & \code{sqi\_rank\_spectral\_energy} &  \\
+\code{SQI5} & \code{sqi\_rank\_power\_variability} &  \\
+\code{SQI6} & \code{sqi\_rank\_periodicity} &  \\
+\code{SubspaceAngles} & \code{subspace\_principal\_angles} &  \\
+\code{SynchPhaseTimes} & \code{synchronous\_phase\_samples} &  \\
+\code{SynchPhaseTimes2} & \code{synchronous\_phase\_samples} &  \\
+\code{Synth\_EEG} & \code{eeg\_gen\_ar} &  \\
+\code{tanh\_saturation} & \code{saturation\_tanh} & renamed (purpose-based names) \\
+\code{TanhSaturation} & \code{saturation\_tanh} &  \\
+\code{TCPLV} & \code{tc\_plv} & EMG toolbox (E. Seraj, K. Mahalingam), included in OSET in 2026 \\
+\code{test\allowbreak{}Abnormal\allowbreak{}ECGGenerator2} & -- & deprecated demo; replaced by the example example\_ecg\_gen\_twa2; kept in matlab/tools/deprecated \\
+\code{tikhonov\_regularization} & \code{smoothness\_prior\_filter\_tikhonov} & renamed (purpose-based names) \\
+\code{Tikhonov\allowbreak{}Regularization} & \code{smoothness\_prior\_filter\_tikhonov} &  \\
+\code{time\_variant\_ar\_kalman} & \code{tvar\_identify\_kalman} & renamed (purpose-based names) \\
+\code{Time\allowbreak{}Domain\allowbreak{}ECGFeatures} & \code{ecg\_features\_time\_domain} &  \\
+\code{TimeVariantAR} & \code{tvar\_identify\_kalman} &  \\
+\code{trigger\_avg\_TF\_erp} & \code{trigger\_avg\_tf\_erp} & EMG toolbox (E. Seraj, K. Mahalingam), included in OSET in 2026 \\
+\code{TrimmedFilter} & \code{trimmed\_filter} &  \\
+\code{tvar\_kalman\_sys\_identify} & \code{tvar\_identify\_kalman\_adaptive} & renamed (purpose-based names) \\
+\code{Two\allowbreak{}Stage\allowbreak{}SMFPeak\allowbreak{}Detector\allowbreak{}Rule\allowbreak{}Based\allowbreak{}Correcction} & \code{peak\_det\_two\_stage\_matched\_filter} &  \\
+\code{VotingSQIs} & \code{sqi\_rank\_voting} &  \\
+\code{wfdb\_desc} & -- & replaced by WFDB-x (wfdbx.read\_header; https://wfdb-x.org): the wrapper warns and reads with WFDB-x (needs the MATLAB package wfdbx; an optional package installed separately) \\
+\end{xltabular}
+\endgroup
