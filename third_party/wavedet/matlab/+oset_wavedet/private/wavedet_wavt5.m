@@ -17,7 +17,7 @@ function w = wavedet_wavt5(x, q)
 % Outputs:
 %   w - numel(x) x 5 (columns = scales 1..5)
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

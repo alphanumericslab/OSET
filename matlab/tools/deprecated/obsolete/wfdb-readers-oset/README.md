@@ -7,7 +7,7 @@ https://github.com/alphanumericslab/wfdb-x; R. Sameni, "Conformance-Tested Imple
 Package in Seven Programming Languages", arXiv 2611.01358), which implements the WFDB library in MATLAB/Octave,
 Python and five other languages. Both known defects of these readers are fixed by the switch: the gain field was
 parsed by taking the first two numbers anywhere in it (`100/m2` gave baseline 2, `1e3` was split; item 127), and
-the signal-line fields were read by position, so a header without the number of samples failed (item 129).
+the signal-line fields were read by position, so a header without the number of samples failed.
 
 | Archived | Replacement (MATLAB) | Replacement (Python) |
 |---|---|---|

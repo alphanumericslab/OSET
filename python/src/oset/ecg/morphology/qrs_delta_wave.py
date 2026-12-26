@@ -27,6 +27,8 @@ Revision History:
     2026: A beat that contains NaN raises ValueError("beat contains NaN"); a fixed key set: a missing number is NaN
         (was None), a missing point or label None
     2026: Comments and help text
+    2026 (v5.1.0): Help: the three values of present (met, unmet, test not applicable) and the cases
+        of the third are stated.
 
 Authors:
     Reza Sameni, 2026
@@ -79,7 +81,10 @@ def qrs_delta_wave(x, fs, qrs_onset, qrs_offset, params=None):
     Returns
     -------
     dict
-        present : True / False, or None when the test cannot be applied (first wave too small, too short);
+        present : True (the criteria are met), False (the test ran and its criteria were unmet) or None (the test
+        could not be applied: the QRS bounds are missing, no wave of the QRS reaches `min_peak_uV`, no start
+        crossing was found because the wave is already above `start_level_uV` at the QRS onset, or the second
+        test time, Start + t2, falls outside the QRS or the beat);
         start : sample index of 'Start' (0-based, or None); peak, peak_uV : the first wave's peak (signed µV);
         level1_uV, level2_uV : rectified levels at Start + t1 and Start + t2; amp_uV : signed level at Start + t2;
         polarity : +1, -1 or 0 (initial forces); sign : the first wave's sign. The key set is fixed: a point,

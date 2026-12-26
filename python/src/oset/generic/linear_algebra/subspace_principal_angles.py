@@ -5,6 +5,8 @@ Revision History:
     2022: First release.
     2023: Renamed from deprecated version SubspaceAngles().
     2026: Python port.
+    2026 (v5.1.0): A 1-D array is one column vector (a one-dimensional subspace of R^m); it was
+        read as a 1 x m matrix, giving the cosine 1 for any two vectors.
 
 Authors:
     Reza Sameni, 2020-2026
@@ -33,10 +35,11 @@ def subspace_principal_angles(A, B):
     Parameters
     ----------
     A : array_like
-        m x n1 matrix whose columns span the first subspace (full column rank).
+        m x n1 matrix whose columns span the first subspace (full column rank); a 1-D array
+        is one column vector (m x 1).
     B : array_like
         m x n2 matrix whose columns span the second subspace (full column
-        rank, n2 <= n1).
+        rank, n2 <= n1); a 1-D array is one column vector (m x 1).
 
     Returns
     -------
@@ -73,8 +76,11 @@ def subspace_principal_angles(A, B):
     G. H. Golub and C. F. Van Loan, Matrix Computations, 3rd ed. Baltimore,
     MD: Johns Hopkins University Press, 1996, Section 12.4.3, p. 603.
     """
-    A = np.atleast_2d(np.asarray(A, dtype=float))
-    B = np.atleast_2d(np.asarray(B, dtype=float))
+    # A 1-D array is one column (a one-dimensional subspace), not a one-row matrix
+    A = np.asarray(A, dtype=float)
+    A = A[:, None] if A.ndim == 1 else np.atleast_2d(A)
+    B = np.asarray(B, dtype=float)
+    B = B[:, None] if B.ndim == 1 else np.atleast_2d(B)
     if A.shape[0] != B.shape[0]:
         raise ValueError("Column space size mismatch; A and B should have the same number of rows")
     if A.shape[1] < B.shape[1]:

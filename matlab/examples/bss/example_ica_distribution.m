@@ -134,7 +134,7 @@ legend('Location', 'northwest');
 title('The binary source splits the mixtures into two slabs');
 
 %%
-% The two colours (the two levels of $s_2$) occupy two parallel strips: the distribution of the
+% The two colors (the two levels of $s_2$) occupy two parallel strips: the distribution of the
 % mixtures is not a filled parallelepiped, because one source only takes two values.
 
 %% Two Gaussian sources: where ICA fails

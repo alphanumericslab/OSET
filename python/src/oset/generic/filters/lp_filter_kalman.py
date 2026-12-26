@@ -15,6 +15,8 @@ Revision History:
         'lowpass-variance', Q = var(bw), unchanged). Help: fc is the design cut-off of the
         prototype; the effective response of the smoother (passband gain and cut-off) is stated
         in the Notes.
+    2026 (v5.1.0): A column vector (N, 1) is one channel, processed along its length and
+        returned as a column (it raised a padding-length error).
 
 Authors:
     Reza Sameni, 2006-2026
@@ -54,7 +56,9 @@ def lp_filter_kalman(y, fc, r_adapt_wlen, innov_wlen, gamma=None, X0=None, P0=No
     Parameters
     ----------
     y : array_like
-        Input data, 1-D (one channel) or 2-D (channels x samples), in any units.
+        Input data, a vector or a matrix (channels x samples), in any units. A vector in any
+        orientation (1-D, 1 x N or N x 1) is one channel, and the outputs have the shape of the
+        input.
     fc : float
         -3 dB cut-off frequency of the zero-phase first-order prototype, normalized by the
         sampling frequency (cut-off in Hz divided by the sampling frequency in Hz). It is the
@@ -144,7 +148,8 @@ def lp_filter_kalman(y, fc, r_adapt_wlen, innov_wlen, gamma=None, X0=None, P0=No
     if innov_wlen is None or np.size(innov_wlen) == 0:
         raise ValueError("innov_wlen (the innovation monitoring window length, in samples) is required")
     y = np.asarray(y, dtype=float)
-    y2 = np.atleast_2d(y).copy()
+    # A vector in any orientation is one channel: an (N, 1) column is processed along its length
+    y2 = (y.T if y.ndim == 2 and y.shape[1] == 1 else np.atleast_2d(y)).copy()
     n_ch, T = y2.shape
     VarWinlen = int(r_adapt_wlen)
     VarWinlen1 = int(innov_wlen)

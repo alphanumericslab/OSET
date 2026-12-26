@@ -1,0 +1,301 @@
+{
+  "function": "state_space_filter_ekf",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "ar2_smoother_with_gaps",
+      "args": [
+        {
+          "input": "ar2_missing"
+        },
+        {
+          "value": [
+            [
+              1.6,
+              -0.8
+            ],
+            [
+              1.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1.0,
+              0.0
+            ]
+          ]
+        },
+        null,
+        null,
+        {
+          "value": [
+            0.0,
+            0.0
+          ]
+        },
+        100.0,
+        {
+          "value": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        1.0
+      ],
+      "outputs": [
+        {
+          "name": "Xhat",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "Xsmooth",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "Phat",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "Psmooth",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "innovations",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "two_channels_adaptive_r",
+      "args": [
+        {
+          "input": "mains_2x600"
+        },
+        {
+          "value": [
+            [
+              0.95,
+              -0.3
+            ],
+            [
+              0.3,
+              0.95
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        null,
+        null,
+        {
+          "value": [
+            0.0,
+            0.0
+          ]
+        },
+        10.0,
+        0.001,
+        0.1,
+        null,
+        0.99,
+        0.95,
+        30
+      ],
+      "outputs": [
+        {
+          "name": "Xhat",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "Xsmooth",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "Phat",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "Psmooth",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "innovations",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "missing_channels_bounds",
+      "args": [
+        {
+          "input": "edr_channels_4x600"
+        },
+        1.0,
+        {
+          "value": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "column": true
+        },
+        null,
+        null,
+        0.0,
+        10.0,
+        0.01,
+        {
+          "value": [
+            [
+              0.5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1.0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1.5,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2.0
+            ]
+          ]
+        },
+        null,
+        1.0,
+        1.0,
+        null,
+        {
+          "value": [
+            [
+              -0.5,
+              0.5
+            ]
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Xhat",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "Xsmooth",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "Phat",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "Psmooth",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "innovations",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "missing_r_adapt_wlen",
+      "args": [
+        {
+          "input": "mains_2x600"
+        },
+        {
+          "value": [
+            [
+              0.95,
+              -0.3
+            ],
+            [
+              0.3,
+              0.95
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        null,
+        null,
+        {
+          "value": [
+            0.0,
+            0.0
+          ]
+        },
+        10.0,
+        0.001,
+        0.1,
+        null,
+        1.0,
+        0.9
+      ],
+      "outputs": [
+        {
+          "name": "Xhat",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "r_adapt_wlen .a positive integer number of samples. is required when gamma < 1"
+    }
+  ]
+}

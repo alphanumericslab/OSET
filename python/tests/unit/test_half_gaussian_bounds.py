@@ -95,7 +95,7 @@ def test_envelope_polynomial_bridges_the_lobes_of_a_biphasic_wave():
 
 
 def test_tangent_meets_the_fitted_baseline_two_widths_out():
-    """R98: the tangent at the steepest descent of a Gaussian meets its baseline two widths from the centre
+    """R98: the tangent at the steepest descent of a Gaussian meets its baseline two widths from the center
     (aha4:5's tangent method, on the level fitted on that side)."""
     from oset.ecg.delineation.half_gaussian_bounds import tangent_baseline_bound
     win_to = 550                    # sample, end of the search window

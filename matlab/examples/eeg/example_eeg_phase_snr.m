@@ -29,7 +29,7 @@
 % rhythm, of envelope A) plus a random part (the background activity that falls in the same band and
 % the arbitrary details of the filter, of variance sigma^2). The ratio of the two, the SNR of the
 % analytic signal, sets the statistics of the phase: at a high SNR the phase is close to that of the
-% rhythm, and as the SNR drops its distribution widens towards a uniform one, which is why the phase
+% rhythm, and as the SNR drops its distribution widens toward a uniform one, which is why the phase
 % of the low-amplitude epochs of the EEG is unreliable [1, 2]. The deterministic part and sigma^2
 % are not observed; [2] estimates them by Monte Carlo, with an ensemble of analytic signals obtained
 % from slightly randomized versions of the same narrowband filter:
@@ -188,7 +188,7 @@ for a = [ax1 ax2], shade(a, low, t); end
 linkaxes([ax1 ax2], 'x'); xlim(ax1, [t(1) t(end)]);
 
 %% Figure 2: the ensemble of instantaneous frequencies
-% The instantaneous frequencies of the 10 randomized analytic signals (grey) and their mean (black,
+% The instantaneous frequencies of the 10 randomized analytic signals (gray) and their mean (black,
 % top), and the standard deviation of the ensemble at each sample (bottom, logarithmic scale). The
 % randomizations are small, so the ensemble is tight (hundredths of a Hz), but its spread is several
 % times larger in the low-amplitude epochs than elsewhere (medians printed): there, filters that are
@@ -201,7 +201,7 @@ ax1 = nexttile; hold on
 plot(t, freq, 'Color', [0.75 0.75 0.75], 'LineWidth', 1.5);
 plot(t, freq_mean, 'k', 'LineWidth', 1);
 ylim([f0 - 1.5, f0 + 1.5]); ylabel('Frequency (Hz)');
-title(sprintf('Instantaneous frequency of the %d randomized filters (grey) and their mean (black)', Itr)); grid on
+title(sprintf('Instantaneous frequency of the %d randomized filters (gray) and their mean (black)', Itr)); grid on
 ax2 = nexttile;
 semilogy(t, freq_std, 'k');
 ylabel('SD (Hz)'); xlabel('Time (s)'); title('Standard deviation of the ensemble frequencies'); grid on
@@ -237,7 +237,7 @@ plot(env_db(1:10:end), snr_all(1:10:end), '.', 'MarkerSize', 5, 'Color', [0.84 0
 xlabel('Envelope (dB re 1 a.u.)'); ylabel('SNR, all randomizations (dB)'); title('SNR versus envelope'); grid on
 
 %% Figure 4: Kalman smoothing of the instantaneous frequency
-% The mean instantaneous frequency of the ensemble (grey) and its Kalman-smoothed versions with the
+% The mean instantaneous frequency of the ensemble (gray) and its Kalman-smoothed versions with the
 % process noise variances $10^{-5}$ (red) and $10^{-3}$ Hz$^2$ (blue). Where the ensemble variance (the
 % observation noise of the smoother) is small, both follow the mean frequency; in the low-amplitude
 % epochs, where it is large, the smoother relies on its random-walk model and bridges the frequency
@@ -254,7 +254,7 @@ grid on
 shade(gca, low, t);
 
 %% Figure 5: tracking the rhythm with a resonator Kalman model
-% The 10 Hz band (grey) and the rhythm tracked by the resonator model of `notch_filter_kalman_ar`, by
+% The 10 Hz band (gray) and the rhythm tracked by the resonator model of `notch_filter_kalman_ar`, by
 % the Kalman filter (causal, red) and by the smoother (black), over 3 s (top), and the tracking errors,
 % the band minus the tracked rhythm, over the 30 s (bottom). Both follow the band closely. The error of
 % the causal filter, a few percent of the band, is proportional to the rhythm (it follows the envelope

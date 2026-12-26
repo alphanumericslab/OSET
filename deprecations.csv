@@ -107,7 +107,7 @@ MultiLeadECGPlotter,ecg_strip_viewer_multichannel,,
 MultiLeadECGPlotterStandardSize,ecg_strip_viewer_standard_grid,,
 NoiseGenerator,biosignal_noise_gen,,
 NoiseGeneratorSimple,biosignal_noise_gen,,
-NSCA,nsca,"calls nsca with legacy = true (2026, matlab_issues item 132)",
+NSCA,nsca,"calls nsca with legacy = true (2026: the implementation before 2026, eig without regularization of the second covariance matrix)",
 OptimalSmoothnessFactor,optimal_smoothness_factor,,
 PeakDetection,peak_det_local_search,,
 PeakDetection2,peak_det_modified_pan_tompkins,Argument order changed (ksigma before flag); the wrapper inserts ksigma = [] (default 12),
@@ -130,9 +130,9 @@ PhaseCalculation,phase_calculator,,
 PhaseCalculation2,,,deprecated without replacement (incomplete; see phase_calculator); kept in matlab/tools/deprecated
 PhaseDomainECGFeatures,ecg_features_phase_domain,,
 PhaseShifting,phase_shifter,,
-PiCA,pica,"calls pica with legacy = true (2026, matlab_issues item 132)",
-PiCAMatrixes,pica_matrices_double_peaks,"calls pica_matrices_double_peaks with legacy = true (2026, matlab_issues item 212)",
-PiCAMatrixes1,pica_matrices,"calls pica_matrices with legacy = true (2026, matlab_issues item 212)",
+PiCA,pica,"calls pica with legacy = true (2026: the implementation before 2026; in mode 2 eig without regularization, and matrices summed, not averaged, over the reference samples)",
+PiCAMatrixes,pica_matrices_double_peaks,"calls pica_matrices_double_peaks with legacy = true (2026: the matrices are the sums over the reference samples, as before 2026; the new function returns their averages)",
+PiCAMatrixes1,pica_matrices,"calls pica_matrices with legacy = true (2026: the matrices are the sums over the reference samples, as before 2026; the new function returns their averages)",
 PlotECG,plot_multichannel_data,,
 PLV_PhaseSeq,plv_phase_seq,"EMG toolbox (E. Seraj, K. Mahalingam), included in OSET in 2026",
 PLV_RawSig,plv_raw_sig,,
@@ -197,6 +197,9 @@ intermediate_peak_det,peak_det_intermed,renamed 2026 (purpose-based names),
 em_interval_calc,hr_smoother_conditional_z_score,renamed 2026 (purpose-based names),
 calculate_ecg_angle,ecg_angles,renamed 2026 (purpose-based names),
 mean_median_ecg_amp,ecg_fiducials_avg_amp,renamed 2026 (purpose-based names),
-read_samp,,replaced by WFDB-x (wfdbx.read_record; https://wfdb-x.org): the wrapper warns and reads with WFDB-x (needs the MATLAB package wfdbx, an optional package installed separately); open issues 127/129,deprecated without an OSET replacement (2026-12-21): WFDB reading delegated to WFDB-x; former implementation archived in matlab/tools/deprecated/obsolete/wfdb-readers-oset
-wfdb_desc,,replaced by WFDB-x (wfdbx.read_header; https://wfdb-x.org): the wrapper warns and reads with WFDB-x (needs the MATLAB package wfdbx, an optional package installed separately); open issues 127/129,deprecated without an OSET replacement (2026-12-21): WFDB reading delegated to WFDB-x; former implementation archived in matlab/tools/deprecated/obsolete/wfdb-readers-oset
+easi_source_separation,easi,renamed 2026 (short name; same arguments and outputs),wrapper added in v5.1.0 (the name was dropped without a wrapper in 5.0.0)
+sca_notch_filter,notch_filter_sca,renamed 2026 (moved to generic/filters; same arguments and outputs),wrapper added in v5.1.0 (the name was dropped without a wrapper in 5.0.0)
+sca_nsca_component_analysis,sca_nsca,renamed 2026 (short name; same arguments and outputs),wrapper added in v5.1.0 (the name was dropped without a wrapper in 5.0.0)
+read_samp,,"replaced by WFDB-x (wfdbx.read_record; https://wfdb-x.org): the wrapper warns and reads with WFDB-x (needs the MATLAB package wfdbx, an optional package installed separately), which also reads the gain fields (e.g. 100/m2) and the headers without a number of samples that the former OSET reader misread",deprecated without an OSET replacement (2026-12-21): WFDB reading delegated to WFDB-x; former implementation archived in matlab/tools/deprecated/obsolete/wfdb-readers-oset
+wfdb_desc,,"replaced by WFDB-x (wfdbx.read_header; https://wfdb-x.org): the wrapper warns and reads with WFDB-x (needs the MATLAB package wfdbx, an optional package installed separately), which also reads the gain fields (e.g. 100/m2) and the headers without a number of samples that the former OSET reader misread",deprecated without an OSET replacement (2026-12-21): WFDB reading delegated to WFDB-x; former implementation archived in matlab/tools/deprecated/obsolete/wfdb-readers-oset
 heart_rate_fragmentation0,hrf,"earlier OSET implementation (formerly heart_rate_fragmentation; S. Karimi, S. S. Mousavi, R. Sameni), kept so that earlier results can be reproduced; does not follow the published algorithm",deprecated original implementation kept as it was (computes its own indexes; does not call hrf); kept in matlab/tools/deprecated

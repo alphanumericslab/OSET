@@ -18,7 +18,7 @@
 %% Local correlation of a non-stationary signal from its instantaneous correlation: synthetic ground truth and eye blinks in the EEG.
 % The instantaneous correlation $r(n, \tau) = x(n - \tau/2)\, x(n + \tau/2)$
 % (`instantaneous_correlation`, the kernel of the Wigner-Ville distribution) is the product of two
-% samples $\tau$ apart, centred on the time $n$. Averaged over the whole record it gives the usual
+% samples $\tau$ apart, centered on the time $n$. Averaged over the whole record it gives the usual
 % (global) autocorrelation function; averaged over a short sliding window of $W$ seconds it gives a
 % local autocorrelation that follows how the correlation structure of a non-stationary signal changes
 % over time. Normalized by the local power of the two samples,

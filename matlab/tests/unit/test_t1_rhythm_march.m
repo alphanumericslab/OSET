@@ -5,7 +5,7 @@ function tests = test_t1_rhythm_march
 %   171: av_conduction_pattern gives NaN in p_of_beat for a beat without a
 %   conducting P wave (the Python version gave -1), as p_qrs_pairing.
 %   172: the evidence of atrial_activity_12lead keeps the spectrum's
-%   organisation index and relative power (NaN when missing); the 0 that
+%   organization index and relative power (NaN when missing); the 0 that
 %   replaces a missing value stays inside the flutter test.
 %   173: march_rr_stat ('median' default, or 'mean') is the RR statistic of
 %   the tests of a marched atrial rhythm faster than the ventricles (the
@@ -32,9 +32,11 @@ tc.TestData.OFF_BEAT_CORR = 0.7;                  % below select_corr_min, above
 end
 
 function test_select_p_march_rr_stat_flips_the_selection(tc)
-% 173: the median RR (default) rejects the march (700 >= 0.9 x 600); the mean RR (the former rule) accepts it
+% 173: the median RR rejects the march (700 >= 0.9 x 600); the mean RR accepts it. Since 5.1.0 the selection has
+% its own statistic, march_select_rr_stat, default 'mean'; march_rr_stat ('median') is the evidence test's
 use_private_folder(tc);
 tc.verifyEqual(default_params(tc).march_rr_stat, 'median');
+tc.verifyEqual(default_params(tc).march_select_rr_stat, 'mean');
 own = tc.TestData.R_PEAKS - 200;
 tc.verifyEqual(select(tc, 'median'), own);
 tc.verifyEqual(select(tc, 'mean'), sort([own, tc.TestData.OFF_BEAT_P]));
@@ -62,12 +64,14 @@ function test_march_rr_stat_invalid_value_raises(tc)
 d = empty_delineation();
 tc.verifyError(@() atrial_activity_12lead(d, tc.TestData.FS_HZ, march_rr_stat='mode'), ...
     'atrial_activity_12lead:march_rr_stat');
+tc.verifyError(@() atrial_activity_12lead(d, tc.TestData.FS_HZ, march_select_rr_stat='Mean'), ...
+    'atrial_activity_12lead:march_rr_stat');
 tc.verifyError(@() rhythm_analysis_12lead(d, tc.TestData.FS_HZ, march_rr_stat='Median'), ...
     'rhythm_analysis_12lead:march_rr_stat');
 end
 
 function test_classify_evidence_keeps_missing_spectrum_values(tc)
-% 172: a missing organisation index or relative power is NaN in the evidence (was 0)
+% 172: a missing organization index or relative power is NaN in the evidence (was 0)
 use_private_folder(tc);
 [~, ev] = classify_evidence(tc, NaN, NaN);
 tc.verifyTrue(isnan(ev.oi) && isnan(ev.rel_power));
@@ -75,7 +79,7 @@ tc.verifyFalse(ev.spec_flutter);
 % a value is kept as it is; a zero stays zero
 [~, ev] = classify_evidence(tc, 0.0, 0.3);
 tc.verifyEqual([ev.oi, ev.rel_power], [0.0, 0.3]);
-% the flutter test is unchanged: an organised residual with enough power in the band is flutter
+% the flutter test is unchanged: an organized residual with enough power in the band is flutter
 [activity, ev] = classify_evidence(tc, 0.9, 0.3);
 tc.verifyTrue(ev.spec_flutter);
 tc.verifyEqual(activity, 'flutter');
@@ -124,12 +128,12 @@ v = struct('fs', tc.TestData.FS_HZ, 'beats', beats, 'beat_p_corr', nan(1, numel(
 end
 
 function on = select(tc, stat)
-% The onsets that atrial12_select_p keeps with march_rr_stat stat: the beats' own P waves and one candidate in the
+% The onsets that atrial12_select_p keeps with march_select_rr_stat stat: the beats' own P waves and one candidate in the
 % pause that only the march can keep
 p = default_params(tc);
 p.select_corr_min = 0.9;
 p.select_fill = false;
-p.march_rr_stat = stat;
+p.march_select_rr_stat = stat;
 own = tc.TestData.R_PEAKS - 200;
 merged = sortrows([own.', repmat(tc.TestData.P_CORR, numel(own), 1), ones(numel(own), 1); ...
     tc.TestData.OFF_BEAT_P, tc.TestData.OFF_BEAT_CORR, 0]);
@@ -140,7 +144,7 @@ on = out(:, 1).';
 end
 
 function [activity, ev] = classify_evidence(tc, oi, rel_power)
-% The activity and evidence of atrial12_classify on three beats without atrial events, the spectrum's organisation
+% The activity and evidence of atrial12_classify on three beats without atrial events, the spectrum's organization
 % index and relative power given (NaN: missing), the dominant frequency in the flutter band
 p = default_params(tc);
 p.march = false;

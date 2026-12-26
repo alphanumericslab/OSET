@@ -10,7 +10,8 @@ function [in_sig_decimated, final_cond] = polyphase_decimate_causal(in_sig, dec_
 %   multiplications per input sample instead of L. The last L-1 input samples
 %   are returned as the state of the filter, so that a long recording
 %   streamed block by block (e.g. real-time ECG acquisition) is decimated
-%   exactly as if it were processed in one piece.
+%   exactly as if it were processed in one piece, under the two conditions
+%   stated below.
 %
 % Syntax:
 %   [in_sig_decimated, final_cond] = polyphase_decimate_causal(in_sig, dec_filter_h, dec_rate)
@@ -37,10 +38,11 @@ function [in_sig_decimated, final_cond] = polyphase_decimate_causal(in_sig, dec_
 %   output aligns with the first sample of in_sig, kept at every M-th
 %   sample. Each polyphase branch e_m is applied by a 'valid' convolution to
 %   the input samples x(start_m + 1 + M j), j = 0, 1, ..., and the M branch
-%   outputs add up to y. For seamless block-wise processing, use block
-%   lengths that are multiples of dec_rate: then every block starts on the
-%   decimation grid and the concatenated outputs equal those of the whole
-%   signal.
+%   outputs add up to y. To match one-pass decimation when a signal is
+%   processed in blocks, use block lengths divisible by dec_rate (every
+%   block then starts on the decimation grid) and pass the final_cond of
+%   each block as the init_cond of the next block: the concatenated outputs
+%   then equal those of the whole signal.
 %
 % Notes:
 %   - With a zero initial state, the output equals
@@ -68,6 +70,8 @@ function [in_sig_decimated, final_cond] = polyphase_decimate_causal(in_sig, dec_
 % Revision History:
 %   2025: First release (Python)
 %   2026: MATLAB version
+%   2026 (v5.1.0): Help: the two conditions of block-wise processing that
+%       matches one-pass decimation are stated together.
 %
 % Authors:
 %   Reza Sameni, 2025-2026

@@ -43,6 +43,7 @@ tabs:
     url: /benchmarks/
     sub:
       - { title: Overview,              url: /benchmarks/ }
+      - { title: Delineation report,    url: /benchmarks/ecg-delineation-detailed-report/delineation_detailed_report.html, match: /benchmarks/ecg-delineation-detailed-report/ }
       - { title: Results,               url: /benchmarks/OVERVIEW.html }
       - { title: How to read,           url: /benchmarks/HOW-TO-READ.html }
       - { title: Protocol,              url: /benchmarks/PROTOCOL.html }
@@ -74,6 +75,9 @@ exclude:
   - tests/reference/rng_recorder/
   - benchmarks/.cache/
   - benchmarks/config/
+  # the stand-alone HTML copy of the delineation report: the site makes the page of the same address from its
+  # Markdown file (with the tabs, and links that work on the site)
+  - benchmarks/ecg-delineation-detailed-report/delineation_detailed_report.html
   - "*.mat"
   - "*.dat"
   - "*.hea"

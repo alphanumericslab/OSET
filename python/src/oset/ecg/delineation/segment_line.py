@@ -11,6 +11,7 @@ the mean of its samples).
 Revision History:
     2026: First release (ecg-diagnosis project, as a helper of half_gaussian_bounds); own module in OSET, with
         comments and help text
+    2026 (v5.1.0): the curve is a vector of any orientation (a 1 x n or n x 1 array gave None or raised)
 
 Authors:
     Reza Sameni, 2026
@@ -27,8 +28,8 @@ def segment_line(x, a, b):
 
     Parameters
     ----------
-    x : array_like, shape (n,)
-        One curve (any unit).
+    x : array_like
+        One curve (any unit), a vector of any orientation ((n,), (1, n) or (n, 1)).
     a, b : int
         0-based sample indexes of the segment (inclusive; clipped into the curve).
 
@@ -38,7 +39,7 @@ def segment_line(x, a, b):
         (slope per sample, value at sample 0), in the unit of `x`; (0.0, mean) when the segment has fewer than 3
         samples; None when it is empty (b < a after clipping).
     """
-    x = np.asarray(x, dtype=float)
+    x = np.asarray(x, dtype=float).ravel()  # a vector of any orientation is one curve
     # Clip the segment into the curve; nothing left gives no line.
     a, b = max(0, int(a)), min(len(x) - 1, int(b))
     if b < a:

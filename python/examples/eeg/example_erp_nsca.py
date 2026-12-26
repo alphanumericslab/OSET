@@ -97,7 +97,7 @@ print(f"{len(rejected)} stimuli rejected (from {t[rejected].min():.1f} to {t[rej
 # ## The target windows
 # The response window of each target stimulus (0 to 800 ms after it, shaded) on four seconds of the
 # first channel; the non-target stimuli are marked in blue. The windows overlap the responses to
-# the neighbouring stimuli: only the average over the trials isolates the target response.
+# the neighboring stimuli: only the average over the trials isolates the target response.
 # %%
 t0, t1 = 20.0, 24.0           # excerpt (s)
 I = (t >= t0) & (t < t1)
@@ -218,7 +218,7 @@ ax[0].set_ylabel("$10^{-6}$ record units")
 # ## ERP reconstructed from the first components
 # Keeping the first `m` = 2 components and back-projecting them to the channels,
 # $x_m(t) = A_{:,1:m}\, y_{1:m}(t)$, keeps the target-specific activity and removes the rest. The target
-# ERPs of the raw channels (grey) and of the reconstruction (red) on four channels: the
+# ERPs of the raw channels (gray) and of the reconstruction (red) on four channels: the
 # reconstruction keeps the evoked waves and drops the background that remains in the raw average.
 # Channel 9, which the first two components hardly reach (see their spatial patterns), gets a flat
 # reconstruction: its raw average is mostly background.

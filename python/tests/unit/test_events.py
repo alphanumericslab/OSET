@@ -33,7 +33,7 @@ def test_robust_weighted_average():
     assert one[-1] == 0 and np.all(one[1] == 0)
     # 2026: 1-D outputs for a single ensemble too (they were 1 x T)
     assert [np.shape(v) for v in one[:6]] == [(50,)] * 6 and np.array_equal(one[0], beat)
-    # item 109: beats with zero residual variance (identical, exactly representable) gave NaN weights
+    # beats with zero residual variance (identical, exactly representable) gave NaN weights
     b = np.array([1.0, 2.0, 3.0, 4.0])
     out = robust_weighted_average(np.tile(b, (3, 1)))
     np.testing.assert_array_equal(out[0], b)
@@ -56,7 +56,7 @@ def test_robust_weighted_average_omitnan():
     for a, b in zip(out1[:6], out2[:6]):
         np.testing.assert_allclose(b, a, rtol=0, atol=1e-12)
     assert out2[6] == out1[6]
-    # Partial NaN rows: the weights are renormalised over the available ensembles
+    # Partial NaN rows: the weights are renormalized over the available ensembles
     xn = x.copy()
     xn[1, :5] = np.nan
     xn[3, 19] = np.nan
@@ -80,7 +80,7 @@ def test_robust_weighted_average_omitnan():
 
 
 def test_robust_weighted_average_no_ensemble():
-    # matlab_issues item 187: N = 0 gave IndexError; empty outputs as in MATLAB, so event_snr
+    # N = 0 gave IndexError; empty outputs as in MATLAB, so event_snr
     # works with no peaks
     out = robust_weighted_average(np.zeros((0, 7)))
     assert [np.shape(v) for v in out[:6]] == [(0, 7)] * 6

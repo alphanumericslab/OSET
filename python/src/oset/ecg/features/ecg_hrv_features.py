@@ -126,6 +126,10 @@ def ecg_hrv_features(data, R_peaks_indexes, fs, MinRPeaks=None, MinRRFactor=None
     ``ecg_hrv_features:computationFailed``; the features other than the record length and the
     number of R-peaks are then NaN.
 
+    This function gives a feature vector of a record, with a rejection of the outliers by
+    percentiles. For the complete set of HRV measures (time and frequency domains, entropies, DFA,
+    turbulence) of a series of beats, with beat labels and sliding windows, see hrv.
+
     References
     ----------
     Task Force of the European Society of Cardiology and the North American Society of Pacing

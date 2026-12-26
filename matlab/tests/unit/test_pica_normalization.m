@@ -1,5 +1,5 @@
 function tests = test_pica_normalization
-% test_pica_normalization - Normalization of the PiCA matrices (matlab_issues item 212):
+% test_pica_normalization - Normalization of the PiCA matrices:
 %   pica_matrices, pica_matrices_double_peaks and pica average their covariances over the
 %   reference samples of each rhythm (A and B over NN1, AA over NN2; sample estimates of the
 %   expectations of the PiCA definition), and legacy = true returns the former sums. Same tests in

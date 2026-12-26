@@ -5,6 +5,8 @@ Revision History:
     2022: First release
     2023: Renamed from the deprecated version DipoleGeneratorStochastic
     2026: Python port
+    2026 (v5.1.0): The first sample is the Gaussian sum at the initial phase also for N = 1 (it was
+        assigned inside the integration loop, which does not run for N = 1, and was returned as 0)
 
 Authors:
     Reza Sameni, 2006-2026
@@ -23,7 +25,7 @@ def vcg_gen_stochastic(N, fs, f, f_deviations, alpha, delta_alpha, b, delta_b, t
                        delta_theta, teta0):
     """Synthetic cardiac dipole/VCG with beat-wise stochastic deviations.
 
-    The cardiac dipole (the vectorcardiogram, VCG) is modelled as in Sameni et
+    The cardiac dipole (the vectorcardiogram, VCG) is modeled as in Sameni et
     al. (2007), the three-dimensional extension of the dynamical ECG model of
     McSharry et al. (2003): each coordinate c = x, y, z is a sum of Gaussian
     kernels in the cardiac phase. As in vcg_gen_state_space, the phase
@@ -67,10 +69,10 @@ def vcg_gen_stochastic(N, fs, f, f_deviations, alpha, delta_alpha, b, delta_b, t
         Beat-wise width deviation, as a fraction (factor uniform in
         1 +/- delta_b/2, clipped at 0).
     theta : dict
-        Keys 'x', 'y', 'z': centres of the kernels (same lengths as alpha,
+        Keys 'x', 'y', 'z': centers of the kernels (same lengths as alpha,
         radians).
     delta_theta : float
-        Beat-wise centre deviation, as a fraction (factor uniform in
+        Beat-wise center deviation, as a fraction (factor uniform in
         1 +/- delta_theta/2).
     teta0 : float
         Initial phase in radians.
@@ -88,7 +90,7 @@ def vcg_gen_stochastic(N, fs, f, f_deviations, alpha, delta_alpha, b, delta_b, t
       the first phase wrap.
     - The factors are drawn independently for every kernel of every
       coordinate, so the three coordinates vary independently from beat to
-      beat; the centre deviations are relative to theta_k^c, so kernels at
+      beat; the center deviations are relative to theta_k^c, so kernels at
       theta = 0 are never shifted.
     - The integration has no baseline restoring term: integration errors and
       any kernel mass left at +-pi when the parameters change are not pulled
@@ -119,14 +121,14 @@ def vcg_gen_stochastic(N, fs, f, f_deviations, alpha, delta_alpha, b, delta_b, t
     # The first beat uses the nominal kernel parameters
     phi[0] = teta0
     da, dth, db = dict(alpha), dict(theta), dict(b)
+    # Initial values: the Gaussian sums at the initial phase
+    for k in "xyz":
+        out[k][0] = kernel_sum(da[k], db[k], wrap(teta0 - dth[k]))
     # Forward-Euler integration of the phase and of the derivatives of the Gaussian sums
     for i in range(N - 1):
         for k in "xyz":
-            # Wrapped phase distances to the kernel centres of this coordinate
+            # Wrapped phase distances to the kernel centers of this coordinate
             d = wrap(phi[i] - dth[k])
-            # Initial value: the Gaussian sum at the initial phase
-            if i == 0:
-                out[k][0] = kernel_sum(da[k], db[k], d)
             # dc/dt = -sum_k w alpha_k / b_k^2 d_k exp(-d_k^2 / (2 b_k^2))
             out[k][i + 1] = out[k][i] - dt * kernel_derivative_sum(w, da[k], db[k], d)
         phi[i + 1] = phi[i] + w * dt

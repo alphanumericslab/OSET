@@ -4,8 +4,8 @@ function [n_peaks, times, amps] = ecg_wave_peaks(ecg, fs, start, stop, opts)
 %   The lead is read as a straight line between samples, so its local extremes in the
 %   window [start, stop] lie on the knots (the two ends and every whole sample between
 %   them). A peak is a local extreme on the side sign (+1 above the level, -1 below), i.e.
-%   a positive local maximum of (signal - level) x sign. Two neighbouring peaks are
-%   separate when the signal between them comes back towards the level by more than
+%   a positive local maximum of (signal - level) x sign. Two neighboring peaks are
+%   separate when the signal between them comes back toward the level by more than
 %   min_dip (amplitude unit) from the lower of the two;
 %   otherwise they are one peak (the higher one; the smallest dip is merged first). A flat
 %   top is one peak, at its first knot. The wave's bounds are given, never searched for.
@@ -101,7 +101,7 @@ end
 
 function [times, vals] = peaks(x, t0, t1, lvl, sgn, min_dip)
 % peaks - Sample indexes, and values of (signal - level) x sign, of the separate peaks of the window [t0, t1] on the
-% side sign, in time order: the local maxima on the knots, then the merging of neighbours whose dip is at most
+% side sign, in time order: the local maxima on the knots, then the merging of neighbors whose dip is at most
 % min_dip.
 % Work on (signal - level) x sign, so the peaks on either side are maxima.
 pts = piecewise_breakpoints(t0, t1);
@@ -126,9 +126,9 @@ while i <= n
     end
     i = j + 1;
 end
-% Merge neighbours, the smallest dip first, while that dip (from the lower of the two peaks down to the valley
+% Merge neighbors, the smallest dip first, while that dip (from the lower of the two peaks down to the valley
 % between them) is at most min_dip; the merged peak is the higher one (the earlier one on a tie). Merging the
-% smallest dip first makes the result independent of the order in which neighbours are visited.
+% smallest dip first makes the result independent of the order in which neighbors are visited.
 while numel(cand) > 1
     dips = zeros(1, numel(cand) - 1);
     for m = 1 : numel(cand) - 1

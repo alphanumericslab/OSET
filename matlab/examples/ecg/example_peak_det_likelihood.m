@@ -52,7 +52,7 @@
 %
 % The thresholds are relative (percentiles and standard deviations), so the ECG may be in any
 % amplitude unit. `peak_det_likelihood_long_recs` runs the detector on 10 s segments padded with
-% 1 s of the neighbouring samples, so that the thresholds follow the changes of a long record.
+% 1 s of the neighboring samples, so that the thresholds follow the changes of a long record.
 % The algorithm is documented in the help of the function (it has no dedicated publication); its
 % evaluation on the MIT-BIH arrhythmia database, LUDB and the noise stress test database is in
 % `benchmarks/ecg-r-peak-detection/`.
@@ -280,7 +280,7 @@ xlabel('time (s)');
 
 %% A 15-min Holter record, against the expert annotations
 % Record ecg_0005 is 15 min long, so `peak_det_likelihood_long_recs` processes it in 10 s segments,
-% each padded with 1 s of the neighbouring samples (no edge effects at the segment boundaries).
+% each padded with 1 s of the neighboring samples (no edge effects at the segment boundaries).
 % An expert marked the R peaks of 30 consecutive beats (601.4 to 622.5 s). A detection matches an
 % annotated beat when it is within 150 ms of it (ANSI/AAMI EC57); the detections between the first
 % and the last annotated beat (plus the tolerance) that match no beat are false detections.
@@ -337,7 +337,7 @@ grid on
 % baseline excursion of lead 2 (electrode motion) gives an extra beat, which the two-lead detection
 % keeps, since the artifact dominates the energy of both leads. These are the limits to keep in mind
 % on Holter records: inspect the RR series and the signal around its outliers.
-events = [29.5, 182.3, 473.3]; % s, centres of the three spikes of Figure 6
+events = [29.5, 182.3, 473.3]; % s, centers of the three spikes of Figure 6
 figure('Position', [50 50 1500 500]);
 tiledlayout(1, numel(events), 'TileSpacing', 'compact');
 offs = [0.0, -1.0];

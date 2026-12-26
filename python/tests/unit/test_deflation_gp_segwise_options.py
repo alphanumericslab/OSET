@@ -1,4 +1,4 @@
-"""Maintainer's decisions of 2026-12-22 (items 142, 147 and 149).
+"""Maintainer's decisions of 2026-12-22.
 
 - 142: deflation_pica_den_kf: the smoother windows innov_wlen_s and r_adapt_wlen_s are optional
   (default 0.5 s) and the observation covariance adaptation rate gamma (default 1) and the

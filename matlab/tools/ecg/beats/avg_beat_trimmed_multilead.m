@@ -64,6 +64,8 @@ function [avg, n_beats] = avg_beat_trimmed_multilead(x, peaks, pre, post, opts)
 %   2026: First release (Python, ecg-diagnosis project), derived from
 %       avg_beat_calculator via avg_beat_multilead; NaN-aware per lead and
 %       per sample, n_beats the minimum coverage over the leads; MATLAB port
+%   2026 (v5.1.0): Infinite samples are left out like NaN samples (the count
+%       left them out but a -Inf sorted first and entered the average).
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -101,6 +103,7 @@ for i = 1 : nb
         stack(i, :, a - lo + 1 : b - lo) = reshape(x(:, a + 1 : b), [1, nch, b - a]); % offsets inside the window
     end
 end
+stack(~isfinite(stack)) = NaN; % infinite samples are missing, like NaN
 count = reshape(sum(isfinite(stack), 1), nch, w); % leads x samples: finite beat values
 srt = sort(stack, 1); % NaNs sort to the end
 avg = nan(nch, w);

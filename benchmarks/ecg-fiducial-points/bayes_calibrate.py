@@ -7,7 +7,7 @@ against a reference, "12sl" or "cardiologists", and write it as a JSON file.
 
 The training errors are written next to the calibration (--errors-out, default
 oset/data/ecg_delineate_fusion_bayes_<reference>_training_errors.json): one error per record, method and point (ms),
-in the record order of the fit, with the alignment of 12SL and the provenance (OSET commit, dataset, split). With
+in the record order of the fit, with the alignment of 12SL; the file records the dataset, the split and the OSET commit (its `provenance` field). With
 --from-errors FILE no record is read: the calibration is refitted from a stored errors file, and reproduces the
 calibration written with it exactly.
 
@@ -41,7 +41,7 @@ when the variable is not set. Under it:
      with Uni-G's global points (PTB-XL+ unig_features.csv; its P points void where Uni-G found no P wave, as
      benchmarks.ecg_fiducial_points.scoring.unig_table) in place of 12SL's, and the alignment of the ptbxl_unig
      benchmark in place of 12SL's R-peak time (Uni-G gives none per lead): Uni-G's points lie on its median beat
-     (median_beats/unig), put on our axis by the lag that maximises the correlation of the "ours" average beat with
+     (median_beats/unig), put on our axis by the lag that maximizes the correlation of the "ours" average beat with
      it, summed over the common leads (benchmarks.ecg_fiducial_points.export.median_alignment). The methods and third
      methods are those of the shipped 12SL calibration (``fit_calibration``'s `source_reference`).
    * "cardiologists": the LUDB tuning half (the records sorted by name, shuffled with numpy default_rng(96), the
@@ -63,7 +63,7 @@ Revision History:
     2026: The tuning and held-out ids are read from config/sources/ (the duplicates in delineation/ removed)
     2026: The fit goes through the generic fusion_blue_fit (step 4a); the written calibration is unchanged
     2026: The training errors are written next to the calibration (with the OSET commit, dataset and split) and can
-          be refitted (--from-errors); --evaluate scores the locked PTB-XL test list by default (step 4b)
+          be refitted (--from-errors); --evaluate scores the legacy PTB-XL test list by default (step 4b; that list is spent since 2026-12-20)
     2026: Records read with WFDB-x (wfdb-x) instead of OSET's archived read_samp and wfdb_desc; same values
     2026: Physical units left to WFDB-x (read_record(physical=True)); the hand-written ADC conversion removed
     2026: read_wfdb names an unnamed signal ECG1, ECG2, ... (as benchmarks/common/data.py), not WFDB's default
@@ -116,7 +116,7 @@ DEFAULT_CAL = {ref: CAL_DIR / f"ecg_delineate_fusion_bayes_{ref}.json" for ref i
 DEFAULT_ERRORS = {ref: CAL_DIR / f"ecg_delineate_fusion_bayes_{ref}_training_errors.json"
                   for ref in ("12sl", "cardiologists")}
 ERRORS_LAYOUT = 1               # version of the layout of the training-errors file
-#: the training data of each reference, as written into the provenance of the calibration and of its errors
+#: the training data of each reference, as recorded (dataset and split) in the `provenance` field of the calibration and of its errors
 DATASET = {"12sl": "PTB-XL 1.0.3 (500 Hz records) with GE 12SL's global points of PTB-XL+ 1.0.1",
            "unig": "PTB-XL 1.0.3 (500 Hz records) with Uni-G's global points and median beats of PTB-XL+ 1.0.1",
            "cardiologists": "LUDB 1.0.1 (the cardiologists' marks taken across the 12 leads)"}
@@ -360,7 +360,7 @@ def ludb_reference_beats(rec, r_peaks, fs):
             if y[i] in waves and y[i - 1] == "(" and y[i + 1] == ")":
                 waves[y[i]].append((s[i - 1], s[i], s[i + 1]))
     # Per detected beat: the QRS marks near its R peak in any lead, then the P waves before and the T waves after it,
-    # grouped around the latest P peak and the earliest T peak so that a neighbouring beat's wave is not taken.
+    # grouped around the latest P peak and the earliest T peak so that a neighboring beat's wave is not taken.
     beats = []
     for rp in r_peaks:
         q = [w for w in waves["N"] if abs(w[1] - rp) <= LUDB_QRS_MATCH_S * fs]
@@ -475,7 +475,7 @@ def _alignment(align_ms):
 
 
 def _provenance(ref):
-    """The provenance written into a calibration and its training errors."""
+    """The dataset, split and OSET commit recorded in a calibration and its training errors (the `provenance` field)."""
     return {"oset_commit": _oset_commit(), "dataset": DATASET[ref], "split": SPLIT[ref],
             "numpy": np.__version__, "scipy": scipy.__version__, "python": platform.python_version()}
 
@@ -562,7 +562,7 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=None, help="only the first N records (a quick check)")
     ap.add_argument("--evaluate", action="store_true", help="evaluate the calibration on records not used for it")
     ap.add_argument("--split", choices=("test", "validation"), default="test",
-                    help="with --evaluate and 12sl: the PTB-XL list scored (default: the locked test list)")
+                    help="with --evaluate and 12sl: the PTB-XL list scored (default: the legacy test list, spent)")
     a = ap.parse_args(argv)
     ref = a.reference
     t0 = time.perf_counter()

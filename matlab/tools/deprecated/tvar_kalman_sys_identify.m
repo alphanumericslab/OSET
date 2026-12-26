@@ -9,7 +9,7 @@ function varargout = tvar_kalman_sys_identify(y, L, varargin)
 %   2026: Passes the legacy default window (round(0.1*length(y)) samples)
 %       that tvar_identify_kalman_adaptive requires (innov_wlen).
 %   2026: Passes the legacy Q = var(y) (now required by tvar_identify_kalman_adaptive), X0 = 0 and
-%       P0 = 1e8 * Q (the default P0 no longer depends on Q) (matlab_issues item 110).
+%       P0 = 1e8 * Q (the default P0 no longer depends on Q).
 %   2026: The zero-Q warning of tvar_identify_kalman_adaptive is suppressed when the
 %       legacy default Q = var(y) is used (zero for a constant signal): only a Q
 %       given by the caller warns. Outputs unchanged.

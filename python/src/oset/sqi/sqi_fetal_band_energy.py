@@ -44,7 +44,7 @@ def sqi_fetal_band_energy(x, fs):
     1000 Hz, so that the band is the same in Hz at any fs: ``oset._compat.resample(x, p, q)``
     with ``p, q = rat(1000 / fs)``, the filter of MATLAB's resample (Kaiser windowed
     least-squares anti-aliasing filter, n = 10, beta = 5), so that MATLAB and Python give the
-    same index. At fs = 1000 Hz no resampling is done. The former behaviour (the filter applied
+    same index. At fs = 1000 Hz no resampling is done. The former behavior (the filter applied
     at the rate of x, so that its band in Hz scaled by fs/1000) is that of fs = 1000 for any x.
 
     Parameters

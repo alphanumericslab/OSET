@@ -6,7 +6,7 @@ function t_cross = tangent_baseline_bound(x, fs, peak, a, b, opts)
 %   The AHA/ACCF/HRS recommendations, part IV, p. 5: 'the downslope of the T
 %   wave ... extended by drawing a tangent to the steepest proportion of the
 %   downslope until it crosses the TP segment'. For a Gaussian wave and its
-%   fitted level the intersection lies two widths from its centre, whatever
+%   fitted level the intersection lies two widths from its center, whatever
 %   its amplitude. With curve (a smooth model of the wave on the same sample
 %   axis, model_curve) the steepest point and tangent are those of the
 %   model: the derivative of the recorded beat is noisy, and its steepest

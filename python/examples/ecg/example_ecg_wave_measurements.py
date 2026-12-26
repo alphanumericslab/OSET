@@ -121,7 +121,7 @@ print(f"ST slope on paper {ecg_wave_slope(x, fs, p['qrsoff'], p['ton'], kind='an
 # separately (a dip of at least 30 uV separates two peaks).
 #
 # What to look for in the figure (the median beat of V1, ms from the R-peak): every measurement is read
-# against the PR level (dashed), set by the PR segment (grey); the QRS waves are filled against it; the
+# against the PR level (dashed), set by the PR segment (gray); the QRS waves are filled against it; the
 # J point, the ST point at J + 80 ms and the T peak are marked.
 # %%
 min_amp_uv = 20.0  # uV, smallest wave
@@ -177,7 +177,8 @@ print(f"In V1 the r wave ({w['amp'][0]:.0f} uV) is small and the S wave ({w['amp
 # last wave only when its peak stands at least the given amplitude (here 50 uV) beyond the J level (the
 # mean of the 20 ms after the QRS offset).
 #
-# What to look for in the figure (V5, the end of the QRS complex): the s piece hardly departs from the J
+# What to look for in the figure (V5; left, the whole median beat with the zoom shaded; middle and right,
+# the end of the QRS complex): the s piece hardly departs from the J
 # level (dotted), so with terminal_return it joins the R wave and the pattern is R.
 # %%
 x6 = leads["V5"]
@@ -191,7 +192,14 @@ print(f"V5 pattern without rule 5: {w6['pattern']} (amplitudes {np.round(w6['amp
 j0 = round(p["qrsoff"])
 j_level = float(np.mean(x6[j0:j0 + round(0.02 * fs) + 1]))  # uV, the mean of the 20 ms after the QRS offset
 zw = np.arange(round(p["r"]) - 10, round(p["qrsoff"]) + 40)
-fig, axs = plt.subplots(1, 2, figsize=(13, 4), sharey=True)
+fig, (ax_beat, *axs) = plt.subplots(1, 3, figsize=(16, 4.3), gridspec_kw={"width_ratios": [1.1, 1, 1]})
+ax_beat.plot(ms(win), x6[win], "k", lw=1.2)
+ax_beat.axhline(pr6, color="0.4", ls="--", lw=1)
+ax_beat.axvspan(ms(zw[0]), ms(zw[-1]), color="tab:blue", alpha=0.12, lw=0)
+ax_beat.set_title("V5, the median beat (shaded: the zoom)")
+ax_beat.set_xlabel("time from the R-peak (ms)")
+ax_beat.set_ylabel("V5 (uV)")
+ax_beat.grid(True, alpha=0.3)
 for ax, ww, ttl in ((axs[0], w6, "crossings only"), (axs[1], w6t, f"terminal_return = {terminal_uv:g} uV")):
     ax.plot(ms(zw), x6[zw], "k", lw=1.2, label="V5 (median beat)")
     ax.axhline(pr6, color="0.4", ls="--", lw=1, label="PR level")
@@ -205,10 +213,9 @@ for ax, ww, ttl in ((axs[0], w6, "crossings only"), (axs[1], w6t, f"terminal_ret
     ax.set_xlabel("time from the R-peak (ms)")
     ax.grid(True, alpha=0.3)
     ax.legend(fontsize=8, loc="upper right")
-axs[0].set_ylabel("V5 (uV)")
 fig.tight_layout()
 plt.show()
-print("The amplitude axis is clipped to show the end of the R wave and the J point.")
+print("The amplitude axis of the zooms is clipped to show the end of the R wave and the J point.")
 
 # %% [markdown]
 # ## Points, timings and the QT correction

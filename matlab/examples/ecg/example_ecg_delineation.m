@@ -129,7 +129,7 @@ end
 
 %% Three beats: LSIM against the experts
 % Three annotated beats (the 10th to the 12th), with the LSIM fiducials (solid lines) and the expert
-% annotations (dashed lines), coloured by wave: P (blue), QRS (red) and T (magenta); the peaks are
+% annotations (dashed lines), colored by wave: P (blue), QRS (red) and T (magenta); the peaks are
 % marked by dots (LSIM) and circles (experts).
 %
 % What to look for: in this lead the T wave is negative; the QRS onsets, the P peaks and the T peaks

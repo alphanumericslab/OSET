@@ -1,5 +1,5 @@
 function tests = test_peak_detectors
-% Shared behaviour of the R-peak detectors on a synthetic ECG (1-based indexes)
+% Shared behavior of the R-peak detectors on a synthetic ECG (1-based indexes)
 tests = functiontests(localfunctions);
 end
 
@@ -94,9 +94,9 @@ tc.verifySize(out, size(x)); tc.verifyGreaterThanOrEqual(sum(p), length(r) - 2);
 end
 
 function test_matched_filter_robust_odd_template_alignment(tc)
-% matlab_issues item 169: symmetric Gaussian beats centred at samples 110,
-% 410, 710; with an odd template (L = 21, centre sample 11) the robust
-% detector finds the true centres (they were one sample late, floor(L/2)), as
+% symmetric Gaussian beats centered at samples 110,
+% 410, 710; with an odd template (L = 21, center sample 11) the robust
+% detector finds the true centers (they were one sample late, floor(L/2)), as
 % peak_det_matched_filter; for even L both detectors agree as before
 fs = 250; n = 1 : 1000; c = [110 410 710]; sd = 3;
 x = sum(exp(-(n - c').^2 / (2 * sd^2)), 1);
@@ -114,13 +114,13 @@ tc.verifyEqual(pc, p);
 end
 
 function b = mf_beat()
-% synthetic beat of odd length 41 (centred on sample 21, where the matched filter peaks)
+% synthetic beat of odd length 41 (centered on sample 21, where the matched filter peaks)
 t = (0 : 40) - 20;
 b = exp(-t.^2 / (2 * 3^2)) - 0.3 * exp(-(t - 6).^2 / (2 * 4^2));
 end
 
 function test_matched_filter_mn_weights_favour_low_noise_beats(tc)
-% item 62: 12 beats alternating (amplitude 1, noise 0.02) and (amplitude 0.8, noise 0.3); mn
+% 12 beats alternating (amplitude 1, noise 0.02) and (amplitude 0.8, noise 0.3); mn
 % averages the detected beats with inverse residual variances, so it follows the clean beats.
 % The old code (zero rows of the non-peak samples, weights about 1/(beat power)) fails the bound.
 b = mf_beat();
@@ -202,7 +202,7 @@ tc.verifyEqual(idx(:)', r(1 : 3)); tc.verifyLength(rr_corrected, 2);
 end
 
 function test_matched_filter_segment_lag_compensated(tc)
-% item 63: the causal envelope smoothing is lag-compensated as in peak_det_matched_filter_pwr_env:
+% the causal envelope smoothing is lag-compensated as in peak_det_matched_filter_pwr_env:
 % on a Gaussian-mixture ECG with known R-peak times (non-integer and integer fs, odd and even
 % windows) the peaks are within a few samples of the R peaks (they were about wlen/2 late) and
 % aligned as those of peak_det_two_stage_matched_filter
@@ -233,7 +233,7 @@ true_pos = r_times * fs;
 end
 
 function test_adaptive_hr_shapes_short_record_and_rate(tc)
-% item 138: row or column input gives 1 x N peaks and row indexes; fewer than two first-pass
+% row or column input gives 1 x N peaks and row indexes; fewer than two first-pass
 % peaks use the given rate; the half windows do not depend on how fs enters (1000 vs 1000.3 Hz)
 fs = 250; s = sin(2*pi*1.2*(0 : 4*fs - 1)/fs).^15;
 [p1, i1] = peak_det_adaptive_hr(s, 1.2, fs); [p2, i2] = peak_det_adaptive_hr(s', 1.2, fs);

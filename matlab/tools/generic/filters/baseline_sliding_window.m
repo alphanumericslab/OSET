@@ -16,9 +16,9 @@ function b = baseline_sliding_window(x, L, approach)
 %   b = baseline_sliding_window(x, L, approach)
 %
 % Inputs:
-%   x: Noisy data, vector or matrix (channels x samples; any amplitude unit). A column vector
-%       is taken as that many one-sample channels (b = x); pass a row vector
-%       for a single channel.
+%   x: Noisy data, vector or matrix (channels x samples; any amplitude unit).
+%       A vector in any orientation is one channel, and the output has
+%       the orientation of the input.
 %   L: Window length (samples); an even L is rounded up to the odd length
 %       2*floor(L/2) + 1.
 %   approach: Baseline estimator:
@@ -27,7 +27,7 @@ function b = baseline_sliding_window(x, L, approach)
 %       Any other value is an error.
 %
 % Outputs:
-%   b: Baseline wander, same size and units as x (channels x samples).
+%   b: Baseline wander, same size and units as x.
 %
 % Example:
 %   % ECG baseline wander with a 0.6 s median window (fs: sampling frequency)
@@ -38,6 +38,9 @@ function b = baseline_sliding_window(x, L, approach)
 %   2006: First release.
 %   2023: Renamed from deprecated version BaseLine1().
 %   2026: An unknown approach is an error (it returned zeros).
+%   2026 (v5.1.0): A column vector is one channel, processed along its
+%       length and returned as a column (it was read as one-sample channels and
+%       returned unchanged).
 %
 % Authors:
 %   Reza Sameni, 2006-2026
@@ -45,6 +48,11 @@ function b = baseline_sliding_window(x, L, approach)
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
 
+
+% A vector in any orientation is one channel: a column is processed along its length and returned
+% as a column
+col_in = iscolumn(x) && ~isscalar(x);
+if col_in, x = x.'; end
 
 N = size(x, 2);
 b = zeros(size(x));
@@ -65,3 +73,4 @@ elseif strcmp(approach, 'md')
 else
     error('Undefined approach');
 end
+if col_in, b = b.'; end

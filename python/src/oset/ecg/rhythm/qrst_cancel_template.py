@@ -19,12 +19,17 @@ residual is not reliable, is returned as a mask.
 
 Sample indices are 0-based; durations are in ms and are converted to samples at `fs`
 (Hz). Missing points are None or NaN. A cluster without a member window inside the
-record is left uncancelled.
+record is left uncanceled, as is a beat whose window is shorter than 4 samples; an
+uncanceled beat is masked too (its QRS interval), since its whole QRS-T is still in
+the residual.
 
 Revision History:
     2026: First release (ecg-diagnosis project); comments and help text
     2026: A single lead given as an n x 1 column was read as n channels of one sample (nothing
-        cancelled); it is now one lead, as in MATLAB.
+        canceled); it is now one lead, as in MATLAB.
+    2026 (v5.1.0): A beat that is not canceled (its cluster has no member window inside the
+        record, or its own window is shorter than 4 samples) is masked over its QRS interval
+        (it was left out of the mask although its QRS-T is still in the residual)
 
 Authors:
     Reza Sameni, 2026
@@ -45,7 +50,7 @@ https://github.com/alphanumericslab/OSET
 
 import numpy as np
 
-#: count: a window (or a T part) shorter than this many samples is not cancelled
+#: count: a window (or a T part) shorter than this many samples is not canceled
 MIN_WINDOW_SAMPLES = 4
 
 
@@ -64,7 +69,7 @@ def _taper(n, m):
 
 
 def _ncc(a, b):
-    """Normalised multilead correlation of two channels x samples segments, each channel's mean removed; -1 when either
+    """Normalized multilead correlation of two channels x samples segments, each channel's mean removed; -1 when either
     segment is flat."""
     a = a - a.mean(axis=1, keepdims=True)
     b = b - b.mean(axis=1, keepdims=True)
@@ -93,7 +98,7 @@ def _sub(res, x, tpl, s, lo, hi, scale_range, tw, base=None):
     den = np.sum(tc * tc, axis=1)
     sc = np.where(den > 0, np.sum(segc * tc, axis=1) / np.where(den > 0, den, 1.0), 1.0)
     sc = np.clip(sc, scale_range[0], scale_range[1])
-    # Subtract from x, or from `base` when a part is subtracted from an already partly cancelled residual.
+    # Subtract from x, or from `base` when a part is subtracted from an already partly canceled residual.
     src = x if base is None else base
     res[:, lo:hi] = src[:, lo:hi] - _taper(m, tw)[None, :] * sc[:, None] * tc
 
@@ -144,9 +149,11 @@ def qrst_cancel_template(x, fs, positions, labels=None, qrs_onsets=None, qrs_off
     residual : ndarray
         Channels x samples, the ECG with the QRS-T complexes subtracted.
     mask : ndarray of bool
-        Samples where the residual is not reliable (the QRS intervals).
+        Samples where the residual is not reliable (the QRS intervals of all beats,
+        canceled or not).
     windows : list of tuple
-        Per beat, the (start, end) sample of the subtracted window (end exclusive).
+        Per beat, the (start, end) sample of the subtracted window (end exclusive;
+        (p, p), an empty range, for a beat not canceled).
     """
     x = np.atleast_2d(np.asarray(x, dtype=float))
     # A single lead in either orientation (n x 1 column as well): one row, as MATLAB's isvector.
@@ -186,7 +193,20 @@ def qrst_cancel_template(x, fs, positions, labels=None, qrs_onsets=None, qrs_off
         a = int(np.round(d_on)) - g
         b = max(int(np.round(d_t)) + ms(t_margin_ms), int(np.round(d_off)) + g + 1)  # b exclusive: d_off + g kept
         segs = [x[:, p + a:p + b] for p in pos[mem] if p + a >= 0 and p + b <= n]
+
+        def _qrs_interval(j):
+            """[mon, moff) of beat j: its own QRS onset - guard_ms to its QRS offset + mask_post_ms (cluster medians
+            when missing)."""
+            p = int(pos[j])
+            mon = p + (int(np.round(on[j] - p)) if np.isfinite(on[j]) else int(np.round(d_on))) - g
+            moff = p + (int(np.round(off[j] - p)) if np.isfinite(off[j]) else int(np.round(d_off))) + ms(mask_post_ms)
+            return mon, moff
+
         if not segs:
+            # No template: the cluster is left uncanceled; its beats are masked (the QRS is still in the residual).
+            for j in mem:
+                mon, moff = _qrs_interval(j)
+                mask[max(mon, 0):max(min(moff, n), 0)] = True
             continue
         # The median beat of the members whose window lies within the record.
         tpl = np.median(np.stack(segs), axis=0)
@@ -201,13 +221,13 @@ def qrst_cancel_template(x, fs, positions, labels=None, qrs_onsets=None, qrs_off
                 if np.isfinite(nxp[j]):
                     e = min(e, int(nxp[j]) - 1)
             lo, hi = max(s, 0), min(e, n)
+            # Mask from the beat's own QRS onset - guard_ms to its QRS offset + mask_post_ms (cluster medians when
+            # missing), whether or not the beat is canceled.
+            mon, moff = _qrs_interval(j)
             if hi - lo < MIN_WINDOW_SAMPLES:
+                mask[max(mon, 0):max(min(moff, n), 0)] = True  # too short a window: not canceled, masked
                 continue
             windows[j] = (lo, hi)
-            # Mask from the beat's own QRS onset - guard_ms to its QRS offset + mask_post_ms (cluster medians when
-            # missing).
-            mon = p + (int(np.round(on[j] - p)) if np.isfinite(on[j]) else int(np.round(d_on))) - g
-            moff = p + (int(np.round(off[j] - p)) if np.isfinite(off[j]) else int(np.round(d_off))) + ms(mask_post_ms)
             J = p + jj
             # One part when the T lag is off or the junction lies within a taper of the window ends.
             if Lt <= 0 or J + tw >= hi or J - tw <= lo:
@@ -232,5 +252,5 @@ def qrst_cancel_template(x, fs, positions, labels=None, qrs_onsets=None, qrs_off
                     _sub(res, x, tT, t0, t0, t1, scale_range, tw, base=res)
                 # The mask covers the junction of the two parts.
                 moff = max(moff, J + abs(bl) + tw)
-            mask[max(mon, 0):min(moff, n)] = True
+            mask[max(mon, 0):max(min(moff, n), 0)] = True
     return res, mask, windows

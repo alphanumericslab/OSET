@@ -211,7 +211,8 @@
           "rtol": 1e-08
         }
       ],
-      "expect_error": true
+      "expect_error": true,
+      "error_match": "num_itr must be 1"
     }
   ]
 }

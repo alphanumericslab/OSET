@@ -2,9 +2,9 @@ function out = fill_masked(r, mask)
 % fill_masked - Linear interpolation of every channel across the masked samples.
 %
 %   Private helper of atrial_peak_detect (_fill_masked of the Python
-%   version). The QRS intervals of the QRS-T cancelled residual are masked
+%   version). The QRS intervals of the QRS-T canceled residual are masked
 %   because the cancellation leaves large, unreliable remnants there; they
-%   are bridged by straight lines between the neighbouring unmasked samples
+%   are bridged by straight lines between the neighboring unmasked samples
 %   before the band-pass filter, so that the remnants do not ring through
 %   the zero-phase filter into the atrial activity around them.
 %

@@ -2,7 +2,7 @@ function [peaks, peak_indexes] = peak_det_adaptive_hr(x, ff, fs, varargin)
 % peak_det_adaptive_hr - R-peak detection by a sliding-window extremum search with a heart-rate adaptive width.
 %
 %   Detects R-peaks as the samples that are the largest (or smallest) value
-%   within a window centred on them, in two rounds:
+%   within a window centered on them, in two rounds:
 %
 %   1. A fixed half window of th beat periods, rng = floor(th*fs/ff)
 %      samples, computed from the approximate beat rate ff. Every sample
@@ -16,7 +16,7 @@ function [peaks, peak_indexes] = peak_det_adaptive_hr(x, ff, fs, varargin)
 %
 %   Finally, peaks whose absolute amplitude is below rejection_threshold
 %   times the absolute median peak amplitude are rejected as T-waves or noise
-%   spikes. Near the record edges, where a centred window does not fit, the
+%   spikes. Near the record edges, where a centered window does not fit, the
 %   extremum is searched over the first 2*rng or the last 2*rng + 1 samples
 %   (clipped to the record). With the defaults (th = 0.5, th2 = 0.8) two
 %   detected peaks are at least about 0.8 RR intervals apart.
@@ -102,7 +102,7 @@ end
 rng = floor(th * fs / ff + 1e-9); % half window: th beats, in samples (tolerance: an exact integer is not decided by rounding)
 
 % First round: a sample is a peak if it is the extremum of a window of +-rng
-% samples centred on it; near the edges, the first or last 2*rng samples are
+% samples centered on it; near the edges, the first or last 2*rng samples are
 % searched instead (clipped to the record)
 if flag
     for j = 1 : N

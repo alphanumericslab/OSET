@@ -16,7 +16,8 @@ function cal = fusion_blue_load(calibration)
 %     ("covariance" exactly when there are at least 2 methods and n_covariance >=
 %     max(n_needed, m + 1));
 %   - trim_sd finite and > 0, sd_floor finite and >= 0 or null, and a provenance
-%     of exactly dataset, split and oset_commit.
+%     field with exactly the three entries dataset, split and oset_commit (text
+%     or null each).
 %
 %   A file must be plain JSON (UTF-8; the non-standard NaN and Infinity literals,
 %   which jsondecode would accept, are refused: null stands for a value that could
@@ -45,6 +46,7 @@ function cal = fusion_blue_load(calibration)
 %
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project)
+%   2026 (v5.1.0): Help: the provenance field is described by its three entries.
 %
 % Authors:
 %   Reza Sameni, 2026

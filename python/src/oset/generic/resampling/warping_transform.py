@@ -9,6 +9,9 @@ Revision History:
         (column indexes and t relative to the first column): the absolute indexes made the
         Vandermonde system ill-conditioned, with row sums off 1 by up to 1e-5 (order 8); now
         2e-12. Results change at round-off only.
+    2026 (v5.1.0): One input sample mapped onto one output sample (lengths 1 and 1, or the single
+        knot pair (0, 0)) returns the 1 x 1 identity (it returned the 1 x 1 zero matrix, which
+        maps any signal to zero).
 
 Authors:
     Reza Sameni, 2023-2026
@@ -52,7 +55,7 @@ def warping_transform(in_vector_boundaries, out_vector_boundaries, order):
     last samples map onto each other. Between two knots the output samples are read at
     equally spaced fractional input times t, and each row of M holds the fractional-delay
     interpolation weights of the input samples around t: the weights of the polynomial of
-    degree ``order`` through ``order + 1`` neighbouring samples, evaluated at t (Lagrange
+    degree ``order`` through ``order + 1`` neighboring samples, evaluated at t (Lagrange
     interpolation). A typical use is ECG phase warping: beats of different lengths, with
     knots at fiducial points (onset, R peak, end), are mapped onto a common fixed-length
     "phase domain" where they can be averaged or compared sample by sample (Sameni et al.,
@@ -70,7 +73,7 @@ def warping_transform(in_vector_boundaries, out_vector_boundaries, order):
         preceded by the knot pair (0, 0).
     order : int or {'1', '2', '3'}
         Interpolation order (integer >= 1; 1 is linear interpolation). Near the borders, where
-        the ``order + 1`` neighbouring samples would fall outside the input, linear
+        the ``order + 1`` neighboring samples would fall outside the input, linear
         interpolation is used. The string forms are kept for testing and compatibility: '1'
         equals 1, but '2' and '3' use the polynomial at the borders too (taps outside the
         input are dropped), so near the borders they differ from the integer orders and
@@ -85,7 +88,9 @@ def warping_transform(in_vector_boundaries, out_vector_boundaries, order):
     Raises
     ------
     ValueError
-        For mismatched knot counts, non-increasing knots or an unsupported string order.
+        For mismatched knot counts, non-increasing knots or an unsupported string order. A
+        length of 1 on one side only is such a case (the knots (0, 0) and the last samples
+        cannot both be matched); lengths 1 and 1 give the 1 x 1 identity.
 
     Notes
     -----
@@ -134,6 +139,9 @@ def warping_transform(in_vector_boundaries, out_vector_boundaries, order):
         raise ValueError("output knot sequence should be monotonically increasing")
     ncols = int(kin[-1])
     M = np.zeros((int(kout[-1]), ncols))
+    # One sample onto one sample (no segment between knots): the identity
+    if len(kin) == 1:
+        M[0, 0] = 1.0
     # Segment by segment between successive knots, the output rows read the input at equally
     # spaced fractional times t from kin[k] to kin[k + 1]
     for k in range(len(kin) - 1):
@@ -164,7 +172,7 @@ def warping_transform(in_vector_boundaries, out_vector_boundaries, order):
                         _set(M, row, c, v, ncols)
             else:
                 # Integer order: polynomial of degree order through the order+1 samples
-                # centred on t; linear interpolation where they would leave the input
+                # centered on t; linear interpolation where they would leave the input
                 col_first = int(np.ceil(t - (order + 1) / 2.0 + _EPS))
                 col_last = col_first + order
                 if col_first >= 1 and col_last <= ncols:

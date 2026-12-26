@@ -489,7 +489,7 @@ class SignalMixin(object):
 
     def adc(self, expanded=False, inplace=False):
         """
-        Performs analogue to digital conversion of the physical signal stored
+        Performs analog to digital conversion of the physical signal stored
         in p_signal if expanded is False, or e_p_signal if expanded is True.
 
         The p_signal/e_p_signal, fmt, gain, and baseline fields must all be
@@ -597,7 +597,7 @@ class SignalMixin(object):
 
     def dac(self, expanded=False, return_res=64, inplace=False):
         """
-        Performs the digital to analogue conversion of the signal stored
+        Performs the digital to analog conversion of the signal stored
         in `d_signal` if expanded is False, or `e_d_signal` if expanded
         is True.
 

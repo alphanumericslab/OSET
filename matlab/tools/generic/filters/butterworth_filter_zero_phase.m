@@ -10,9 +10,15 @@ function y = butterworth_filter_zero_phase(x, fs, cutoff_hz, opts)
 %   the magnitude response is the square of the single pass: -6 dB at each
 %   cutoff (where the single pass is -3 dB), twice the roll-off of the single
 %   pass beyond it. A caller that wants -3 dB of the forward-backward filter
-%   at a frequency fc designs, for a high-pass, at
-%   fc (sqrt(2) - 1)^(1/(2 order)), and for a low-pass at
-%   fc / (sqrt(2) - 1)^(1/(2 order)).
+%   at a frequency fc (Hz) designs at the cutoff, with
+%   k = (sqrt(2) - 1)^(1/(2 order)),
+%       low-pass:  cutoff_hz = (fs/pi) atan(tan(pi fc/fs) / k),
+%       high-pass: cutoff_hz = (fs/pi) atan(tan(pi fc/fs) k).
+%   The relation is exact on the prewarped frequency tan(pi f/fs) of the
+%   bilinear transform (gain 1/sqrt(2) at fc). For fc much smaller than
+%   fs/2 it reduces to fc / k (low-pass) and fc k (high-pass), whose gain
+%   at fc is off by about 0.5 to 2 % at fc = 0.08 fs and by more closer to
+%   fs/2.
 %
 %   Before filtering, each end of the signal is extended by pad_s seconds
 %   (padlen = min(N - 1, floor(pad_s fs + 1e-9)) samples, N the number of
@@ -71,6 +77,10 @@ function y = butterworth_filter_zero_phase(x, fs, cutoff_hz, opts)
 %   2026: First release (ecg-diagnosis project: the filter of ecg_prefilter_diagnostic);
 %       MATLAB port of the Python version
 %   2026: order must be an integer: a logical, NaN, Inf or char is refused like a fraction
+%   2026 (v5.1.0): Help: the design cutoff that puts the -3 dB point of the
+%       forward-backward filter at fc is given exactly (on the prewarped
+%       frequency); the former formula is its approximation for fc much smaller
+%       than fs/2 (no code change).
 %
 % Authors:
 %   Reza Sameni, 2026

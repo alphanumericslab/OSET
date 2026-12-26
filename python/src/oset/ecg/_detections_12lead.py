@@ -21,7 +21,7 @@ points, average beats with their points and the delineator's own global points. 
 The artifact helpers (artifact_input, artifact_windows) implement the Philips AFACT muscle-artifact criterion on the
 recorded ECG, with mains interference notched first since Philips grades AC noise separately (LINE). The atrial
 helpers (local_p_search, corr_at, atrial_state) work on the QRS-cancelled residual of atrial_activity_12lead, and the
-RR helpers (rr_clusters, rr_patterned) recognise regularly irregular rhythms such as ventricular bigeminy.
+RR helpers (rr_clusters, rr_patterned) recognize regularly irregular rhythms such as ventricular bigeminy.
 
 References:
     Philips, DXL ECG Algorithm Physician's Guide, PN 453564106411, Revision J (PH110C), 12/2025 (the AFACT artifact
@@ -31,6 +31,9 @@ Revision History:
     2026: First release in the ecg-diagnosis project (the record context of ecg_diagnosis/delineate/context.py).
     2026: Moved to OSET; corr_at takes its lag range from the caller (p_corr_lag_ms); mains_notched split out of
           artifact_input (also used by the flat-segment test of sqi_ecg_12lead).
+    2026 (v5.1.0): morph also gives None when the wave window of the lead is missing or too short (it raised, so
+          one lead with a P or T wave of fewer than 4 samples stopped the whole record); raw_rows accepts a
+          samples x leads array, as the MATLAB helper and ecg_delineate_12lead do.
 
 Authors:
     Reza Sameni, 2026
@@ -52,7 +55,7 @@ MS_PER_S = 1000.0           # ms per s
 #: the paced kinds of a beat (oset.ecg.pacing.pace_spike_classify)
 PACED_KINDS = ("atrial", "ventricular", "av", "biventricular")
 #: count: fewest samples of a segment (a wave, an envelope window) for its extremes, area or onset: an interior
-#: extreme needs a neighbour on each side. A guard against degenerate input, in samples (6 ms at 500 Hz), not a
+#: extreme needs a neighbor on each side. A guard against degenerate input, in samples (6 ms at 500 Hz), not a
 #: physiological limit
 MIN_SEGMENT_SAMPLES = 3
 NOTCH_PAD_FACTOR = 3        # count: scipy filtfilt's default pad length over the longer coefficient vector
@@ -69,7 +72,9 @@ def nan_to_none(v):
 def raw_rows(ecg, leads, lead_names=None):
     """The rows of the recorded ECG (uV) for the leads of a delineation, in their order.
 
-    ``ecg`` is the array given to ecg_delineate_12lead (leads x samples, uV). With ``lead_names`` (the names given
+    ``ecg`` is the array given to ecg_delineate_12lead (leads x samples, uV; a 1-D vector is one lead, and samples
+    x leads is accepted when its column count, and not its row count, is the number of lead names, or of delineated
+    leads without ``lead_names``, as ecg_delineate_12lead accepts it). With ``lead_names`` (the names given
     with it) the rows are selected by name, so a lead the delineation left out (all NaN or flat) is skipped; without
     them ``ecg`` must have one row per delineated lead, in the delineation's order. Every run of NaN samples, of any
     length, is linearly interpolated over the finite samples, as ecg_delineate_12lead does (a NaN would spread
@@ -78,11 +83,15 @@ def raw_rows(ecg, leads, lead_names=None):
     x = np.atleast_2d(np.asarray(ecg, dtype=float))
     # Map the given rows to the delineated leads: by name when names are given, else by position.
     if lead_names is None:
+        if x.shape[0] != len(leads) and x.shape[1] == len(leads):
+            x = x.T                                  # samples x leads
         if x.shape[0] != len(leads):
             raise ValueError(f"ecg has {x.shape[0]} rows for {len(leads)} delineated leads: give lead_names")
         rows = list(x)
     else:
         names = [lead_name(n) for n in lead_names]
+        if x.shape[0] != len(names) and x.shape[1] == len(names):
+            x = x.T                                  # samples x leads
         if len(names) != x.shape[0]:
             raise ValueError(f"{x.shape[0]} signals for {len(names)} lead names")
         missing = [lead for lead in leads if lead not in names]
@@ -176,11 +185,17 @@ def per_lead_float(leads, values):
 
 
 def morph(fn, *args, **kw):
-    """``fn(*args, **kw)`` (a morphology function of oset.ecg.morphology on one lead), or None when that lead's beat
-    contains NaN (the function then raises ValueError("beat contains NaN"); the lead is not measured). Any other
-    ValueError is raised."""
+    """``fn(*args, **kw)`` (a morphology function of oset.ecg.morphology on one lead), or None when that lead cannot
+    be measured: its beat contains NaN (the function then raises ValueError("beat contains NaN")), or its wave window
+    is missing or too short (WaveWindowError: e.g. a P or T wave of fewer samples than p_min_samples /
+    t_min_samples). Any other ValueError is raised."""
+    # imported here: oset.ecg.morphology imports this module
+    from oset.ecg.morphology._morphology_common import WaveWindowError
+
     try:
         return fn(*args, **kw)
+    except WaveWindowError:
+        return None
     except ValueError as e:
         if "beat contains NaN" not in str(e):
             raise
@@ -239,7 +254,7 @@ def artifact_windows(raw, fs, pacing, stroke_uv, strokes_per_s, stroke_counts_as
 
 
 def qrs_leads(v, window):
-    """The QRS window of every lead whose QRS can be analysed on the average beat.
+    """The QRS window of every lead whose QRS can be analyzed on the average beat.
 
     [(lead, beat, onset, offset)] for every lead with an average beat and numeric QRS points (offset after onset).
     ``window`` "union" widens the lead's own window to the record's (global) QRS points: a lead's own points can
@@ -279,7 +294,7 @@ def local_p_search(a, lo, hi, fs, k=None):
     noise = a["info"]["noise"]
     mask = a["mask"]
     n = env.size
-    # Keep one sample on each side inside the envelope so every candidate has two neighbours for the peak test.
+    # Keep one sample on each side inside the envelope so every candidate has two neighbors for the peak test.
     lo, hi = max(mround(lo), 1), min(mround(hi), n - 1)
     if hi - lo < MIN_SEGMENT_SAMPLES or not np.isfinite(noise):
         return None
@@ -306,7 +321,7 @@ def local_p_search(a, lo, hi, fs, k=None):
 def corr_at(a, onset, fs, lag_ms):
     """Multilead correlation of the residual at a P onset with the P template of the average beat: the template's
     P onset to P offset in every atrial lead, both mean-removed per lead, the Pearson correlation over all leads at
-    once, maximised over lags within lag_ms (ms) to absorb the onset error of the event. NaN without a template or
+    once, maximized over lags within lag_ms (ms) to absorb the onset error of the event. NaN without a template or
     when the template window does not fit in the record at any lag."""
     if a.get("tpl") is None:
         return np.nan

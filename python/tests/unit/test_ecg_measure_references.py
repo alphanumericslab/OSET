@@ -3,7 +3,7 @@
 Every case of ecg_measure_reference_cases.py is run and its output compared with
 tests/reference/python_data_measure/<function>/<case>.mat. Each file holds the OSET call and its output, bitwise
 equal to f(stored args) in the reference environment, and checked against the original ecg_diagnosis.measure
-helpers (python_data_measure/PROVENANCE.md). Floating-point values match within RTOL of the largest |expected| of
+helpers (python_data_measure/ORIGIN.md). Floating-point values match within RTOL of the largest |expected| of
 each array. Before Python 3.12 the built-in sum() of floats is not compensated (Neumaier summation since 3.12), so a
 few means differ in the last bits between interpreters. Every stored call is also repeated from the file alone
 (its args and kwargs), which proves that the stored inputs are complete, as the MATLAB harness needs; and the index

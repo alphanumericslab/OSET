@@ -7,7 +7,7 @@ function rows = detections_12lead_raw_rows(ecg, leads, lead_names)
 %   The detectors that measure the recorded signal (pace spikes, signal
 %   quality) need it lead by lead, aligned with the delineation. ecg is the
 %   array given to ecg_delineate_12lead (leads x samples, uV). With
-%   lead_names (the names given with it, standardised by
+%   lead_names (the names given with it, standardized by
 %   detections_12lead_lead_name) the rows are selected by name, so a lead the
 %   delineation left out (all NaN or flat) is skipped; without them ecg must
 %   have one row per delineated lead, in the delineation's order. Every run
@@ -40,6 +40,8 @@ function rows = detections_12lead_raw_rows(ecg, leads, lead_names)
 %
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project)
+%   2026 (v5.1.0): Unchanged here; the Python version now accepts a samples x
+%       leads array by the same rule
 %
 % Authors:
 %   Reza Sameni, 2026

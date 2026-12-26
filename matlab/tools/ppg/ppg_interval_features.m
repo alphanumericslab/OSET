@@ -2,13 +2,13 @@ function [feature_vec, feature_info, positions] = ppg_interval_features(data, ec
 % ppg_interval_features - Photoplethysmogram (PPG) pulse timing features: mean, RMSSD and SD of the beat-wise PPG intervals.
 %
 %   Detects the PPG fiducial points of every beat with fiducial_det_ppg
-%   (the ECG R-peaks define the beats) and summarises four beat-wise
+%   (the ECG R-peaks define the beats) and summarizes four beat-wise
 %   intervals of the pulse wave:
 %   - onset to systolic peak (rise time): sys_peak(k) - onset(k);
 %   - systole: dicrotic notch minus onset, d_notch(k) - onset(k);
 %   - diastole: next onset minus dicrotic notch, onset(k+1) - d_notch(k);
 %   - pulse interval: onset(k+1) - onset(k).
-%   Each interval series is summarised by its mean, its root mean square of
+%   Each interval series is summarized by its mean, its root mean square of
 %   successive differences (RMSSD, beat-to-beat variability) and its
 %   standard deviation (SD, overall variability).
 %
@@ -23,7 +23,7 @@ function [feature_vec, feature_info, positions] = ppg_interval_features(data, ec
 %       beat, in the time base of data.
 %   fs: Sampling frequency in Hz (any positive real value).
 %   flag_post_processing (optional): passed to fiducial_det_ppg: 0 (default)
-%       or 1 (regularises the distance of each fiducial point to the
+%       or 1 (regularizes the distance of each fiducial point to the
 %       systolic peak across beats). [] takes the default.
 %
 % Outputs:
@@ -36,6 +36,9 @@ function [feature_vec, feature_info, positions] = ppg_interval_features(data, ec
 %   positions: Fiducial points of the PPG (struct returned by
 %       fiducial_det_ppg; sample indexes, 1-based, NaN where not detected).
 %
+% Requirements:
+%   Signal Processing Toolbox (via fiducial_det_ppg)
+%
 % Method:
 %   1. positions = fiducial_det_ppg(data, ecg_rpeaks_index, fs,
 %      flag_post_processing).
@@ -46,7 +49,7 @@ function [feature_vec, feature_info, positions] = ppg_interval_features(data, ec
 %   3. Over the available (non-NaN) intervals: mean; RMSSD =
 %      sqrt(mean(d.^2)), where d are the differences of successive
 %      intervals that are both available (no difference across a missing
-%      beat); SD = standard deviation (N - 1 normalisation).
+%      beat); SD = standard deviation (N - 1 normalization).
 %
 % Notes:
 %   - A feature is NaN when it has no data: no available interval (mean),
@@ -88,6 +91,8 @@ function [feature_vec, feature_info, positions] = ppg_interval_features(data, ec
 %       are NaN and omitted); the pulse intervals are no longer smoothed by
 %       em_interval_calc; the post-processing flag is an input; Python
 %       port.
+%   2026 (v5.1.0): Requirements section added (it needs the Signal Processing Toolbox
+%       through fiducial_det_ppg; the help said nothing).
 %
 % Authors:
 %   Sajjad Karimi, 2025

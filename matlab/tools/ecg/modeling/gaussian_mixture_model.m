@@ -3,7 +3,7 @@ function x = gaussian_mixture_model(params, t)
 %
 %   Evaluates the Gaussian mixture
 %       x(t) = sum_k alpha_k * exp(-(t - theta_k)^2 / (2 * b_k^2))
-%   with amplitudes alpha_k, widths (STD) b_k and centres theta_k. Unlike
+%   with amplitudes alpha_k, widths (STD) b_k and centers theta_k. Unlike
 %   ecg_gen_from_phase and ecg_gen_gmm, the distance t - theta_k is not
 %   wrapped, so t may be a time axis as well as a phase axis. In OSET it
 %   builds the template beats of the beat-by-beat ECG generators
@@ -20,7 +20,7 @@ function x = gaussian_mixture_model(params, t)
 %       [alpha, b, theta] with
 %           alpha = params(1:L): kernel amplitudes (any unit)
 %           b = params(L+1:2*L): kernel widths (STD, units of t)
-%           theta = params(2*L+1:3*L): kernel centres (units of t)
+%           theta = params(2*L+1:3*L): kernel centers (units of t)
 %       or a structure with fields alpha, b and theta (vectors of length L)
 %       with the same definitions.
 %   t: Time or phase samples at which the mixture is evaluated (array of
@@ -62,7 +62,7 @@ else
     theta = params(2 * L + 1 : 3 * L);
 end
 
-% Sum of the kernels, with the plain (unwrapped) distance to each centre
+% Sum of the kernels, with the plain (unwrapped) distance to each center
 x = zeros(size(t));
 for j = 1 : length(alpha)
     dtheta = t - theta(j);

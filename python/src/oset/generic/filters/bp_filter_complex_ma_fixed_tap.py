@@ -6,6 +6,8 @@ Revision History:
     2008: First release
     2023: Renamed from deprecated version BPFilterComplex()
     2026: Python implementation
+    2026 (v5.1.0): A column vector (N, 1) is one channel, processed along its length and
+        returned as a column (it was read as N one-sample channels).
 
 Authors:
     Reza Sameni, 2008-2026
@@ -35,7 +37,9 @@ def bp_filter_complex_ma_fixed_tap(x, w0, N):
     Parameters
     ----------
     x : array_like
-        Input data, a vector (one channel) or a matrix (channels x samples). Any amplitude unit.
+        Input data, a vector or a matrix (channels x samples). A vector in any orientation (1-D,
+        1 x N or N x 1) is one channel, and the output has the shape of the input. Any amplitude
+        unit.
     w0 : float
         Center frequency, normalized by the sampling frequency (w0*fs Hz).
     N : int
@@ -54,7 +58,8 @@ def bp_filter_complex_ma_fixed_tap(x, w0, N):
     >>> env = 2 * np.abs(bp_filter_complex_ma_fixed_tap(ecg, 50 / 1000, 200))  # doctest: +SKIP
     """
     x = np.asarray(x, dtype=float)
-    x2 = np.atleast_2d(x)
+    # A vector in any orientation is one channel: an (N, 1) column is processed along its length
+    x2 = x.T if x.ndim == 2 and x.shape[1] == 1 else np.atleast_2d(x)
     # Shift the band around +w0 to baseband, average over N samples, shift back to w0.
     e = np.exp(-1j * 2 * np.pi * w0 * np.arange(x2.shape[1]))
     u = lfilter(np.ones(N), N, x2 * e, axis=1)

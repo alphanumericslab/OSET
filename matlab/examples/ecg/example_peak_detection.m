@@ -35,7 +35,7 @@
 % as the QRS complexes.
 %
 % What to look for: on clean beats the detectors agree within a few milliseconds; they differ on
-% artefacts, low-amplitude beats, short RR intervals and large T waves, each for a reason that
+% artifacts, low-amplitude beats, short RR intervals and large T waves, each for a reason that
 % follows from how it works.
 
 clear
@@ -142,7 +142,7 @@ grid on
 % parameters, each with its reason: an expected rate of 1.3 Hz for the local search (the heart rate
 % of the record, about 79 bpm); the default settings of the modified Pan-Tompkins detector; for the
 % matched filter, the QRS complex of the first annotated beat (+/- 50 ms, about the QRS width) as
-% template (the largest sample of a long record is often an artefact, not a beat), the threshold
+% template (the largest sample of a long record is often an artifact, not a beat), the threshold
 % 0.2 of the legacy example and a maximum heart rate of 2 Hz (120 bpm, peaks at least 500 ms
 % apart). The detections are scored against the 30 annotated beats (601.4 to 622.5 s) within
 % 150 ms (ANSI/AAMI EC57), and the beats where the detectors disagree are listed: the groups of
@@ -197,20 +197,20 @@ title(axs(1), 'ecg\_0005, lead 2: RR intervals of the three detectors');
 xlabel(axs(3), 'time (s)');
 
 % **Figure 5. Why they disagree: three zoom-ins.** Lead 2 with the peaks of each detector (one row
-% per detector, under the ECG). Left (27.5 to 30.5 s): a positive artefact spike at 28.96 s has the
+% per detector, under the ECG). Left (27.5 to 30.5 s): a positive artifact spike at 28.96 s has the
 % steep slopes of a QRS complex, so the energy envelope of the Pan-Tompkins detector exceeds its
 % threshold there (an extra peak); the local search and the matched filter, which look for the
 % negative QRS shape, ignore it. Middle (392 to 396 s): in a noisy stretch three beats are smaller
 % than usual; their energy stays under the fixed threshold of the Pan-Tompkins detector (set by the
 % largest beats of the record), so it misses them, while the other two keep one peak per beat.
 % Right (472.5 to 475.5 s): the beats at 473.54 and 474.32 s come 772 ms after their predecessors,
-% the normal RR interval; between them, at 473.84 s, a broad deflection (an artefact) is larger than
-% the beat at 473.54 s. The local search keeps the larger extremum of its window, the artefact; so
-% does the matched filter, which then also drops the beat at 474.32 s, 480 ms after the artefact and
+% the normal RR interval; between them, at 473.84 s, a broad deflection (an artifact) is larger than
+% the beat at 473.54 s. The local search keeps the larger extremum of its window, the artifact; so
+% does the matched filter, which then also drops the beat at 474.32 s, 480 ms after the artifact and
 % closer than its shortest beat period (500 ms, from its maximum rate of 2 Hz). The Pan-Tompkins
-% detector finds both beats, and the artefact as well.
+% detector finds both beats, and the artifact as well.
 windows = [27.5 30.5; 392.0 396.0; 472.5 475.5];
-titles = {'artefact spike', 'low-amplitude beats in noise', 'an artefact between two beats'};
+titles = {'artifact spike', 'low-amplitude beats in noise', 'an artifact between two beats'};
 figure('Position', [50 50 1400 500]);
 tiledlayout(1, 3, 'TileSpacing', 'compact');
 axs = gobjects(1, 3);
@@ -272,7 +272,7 @@ grid on
 %
 % * Add noise to `x` (e.g. `biosignal_noise_gen`) and compare the detectors again.
 % * Lower the threshold `th` of the Pan-Tompkins detector on ecg_0005 (e.g. to 0.1) and look at the
-%   beats at 393 to 395 s, and at the artefacts.
+%   beats at 393 to 395 s, and at the artifacts.
 % * Raise the maximum rate of the matched filter to 2.5 Hz and look at the beat at 474.32 s.
 
 function [n_groups, ev_start, ev_found] = disagreements(dets, tol)
@@ -302,7 +302,7 @@ end
 
 function plot_detector_rows(t, x, dets, colors, markers)
 % Plot x against t with the detections of each detector of dets as a row of markers below it. Row k
-% (one per detector, top to bottom) has the marker markers{k} in colour colors{k} at the times
+% (one per detector, top to bottom) has the marker markers{k} in color colors{k} at the times
 % t(dets{k}); the rows are spaced by 15 % of the range of x, so that the detections of all the
 % detectors can be compared beat by beat.
 lo = min(x); hi = max(x);

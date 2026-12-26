@@ -24,7 +24,8 @@ function data_filtered = preprocess_for_ecg_angle_features(data, fs, low_pass_fr
 %   data: Raw ECG, leads x samples (any amplitude unit).
 %   fs: Sampling frequency (Hz).
 %   low_pass_fre, high_pass_fre: Lower and upper band edges of the bandpass
-%       (Hz), i.e. its highpass and lowpass cut-off frequencies.
+%       (Hz), i.e. its highpass and lowpass cut-off frequencies; both below
+%       fs/2 (error preprocess_for_ecg_angle_features:nyquist otherwise).
 %   median_window_coff, mean_window_coff: Half-lengths (s) of the centered
 %       moving median and moving mean windows of the baseline estimate (each
 %       window spans 2*round(coff*fs) + 1 samples).
@@ -41,6 +42,9 @@ function data_filtered = preprocess_for_ecg_angle_features(data, fs, low_pass_fr
 %
 % Revision History:
 %   2026: First release (ECG feature extraction)
+%   2026 (v5.1.0): A band edge at or above the Nyquist frequency fs/2 is an
+%       error that names it (between fs/2 and fs the filter ran with an
+%       aliased cut-off and a warning only)
 %
 % Authors:
 %   Seyedeh Somayyeh Mousavi and Reza Sameni, 2026
@@ -48,6 +52,17 @@ function data_filtered = preprocess_for_ecg_angle_features(data, fs, low_pass_fr
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
+
+    % The band edges must lie below the Nyquist frequency
+    names = {'low_pass_fre', 'high_pass_fre'};
+    values = [low_pass_fre, high_pass_fre];
+    for k = 1 : numel(values)
+        if ~(values(k) < fs/2)
+            error('preprocess_for_ecg_angle_features:nyquist', ...
+                '%s = %g Hz must be below the Nyquist frequency fs/2 = %g Hz: give a lower %s for a record sampled at %g Hz', ...
+                names{k}, values(k), fs/2, names{k}, fs);
+        end
+    end
 
     data_filtered = zeros(size(data));
     n_channels = size(data, 1);

@@ -2,7 +2,7 @@
 ecg_morphology_st_t_12lead - ST segment, T and U wave shape detections and secondary ST-T changes on the average
 beats of a delineated 12-lead ECG.
 
-Repolarisation is analysed on the average beat of each lead (over ``delineation["leads"]``). All ST and T levels are
+Repolarization is analyzed on the average beat of each lead (over ``delineation["leads"]``). All ST and T levels are
 taken against the lead's QRS-onset level, the isoelectric reference of the beat, and the points used are the
 delineator's own (before the Bayesian fusion). The analysis runs in three stages:
 
@@ -33,6 +33,10 @@ Revision History:
           empirical defaults and the reasons of the T polarity and ST_convex rules documented
     2026: ST_morphology 'coved' needs a J elevation of at least 200 uV (st_segment_shape coved_min_elev_uV,
           Brugada type 1; settable through st_params); before: 50 uV, the type 2 floor
+    2026 (v5.1.0): ST_morphology 'coved' is the shape only: J elevation of at least 50 uV (st_segment_shape
+          coved_min_elev_uV now defaults to brugada_min_elev_uV); 5.0.0: 200 uV, st_params={"coved_min_elev_uV": 200}
+    2026 (v5.1.0): A lead whose T window is shorter than t_min_samples gets None for its T names and the other
+          leads are measured (the error of t_wave_morphology stopped the whole record)
 
 Authors:
     Reza Sameni, 2026
@@ -94,14 +98,18 @@ def ecg_morphology_st_t_12lead(delineation, fs, *, qrs_window="union", st_params
     ----------
     delineation : dict
         The result of oset.ecg.delineation.ecg_delineate_12lead; its ECG must be in microvolts (uV): the
-        absolute thresholds (``*_uv``, ``*_uV``) are in uV.
+        absolute thresholds (``*_uv``, ``*_uV``) are in uV. A delineation built by hand must hold the
+        beats (``r_peaks`` and the beats' points in ``named_points``): the average beats and their points are read
+        only when it has beats.
     fs : float
         Sampling frequency (Hz).
     qrs_window : {"union", "lead"}, default "union"
         The QRS window of a lead (as ecg_morphology_qrs_12lead): the reference level is at its onset, the J point at
         its offset.
     st_params, t_params : dict, optional
-        Overrides of oset.ecg.morphology.st_segment_shape.DEFAULTS and t_wave_morphology.DEFAULTS.
+        Overrides of the DEFAULTS of st_segment_shape and t_wave_morphology
+        (``from oset.ecg.morphology.st_segment_shape import DEFAULTS``; ``oset.ecg.morphology.st_segment_shape``
+        itself is the function).
     tall_t_uv : float or None, default 1000.0
         tall_T: T peak against the QRS-onset level at or above this (µV; the upper normal T amplitude of V2 is
         1.0-1.4 mV in men and 0.7-1.0 mV in women, Rautaharju et al. 2009: 1.0 mV, where the two ranges meet,
@@ -135,9 +143,14 @@ def ecg_morphology_st_t_12lead(delineation, fs, *, qrs_window="union", st_params
         ``ST_convex`` : list of bool or None
             Convex ('domed') ST elevation: concave downward with the J point above the reference level.
         ``ST_morphology`` : list of str or None
-            Brugada ST type, "coved", "saddleback" or "other" (V1-V3 and their high positions only); "coved" needs a
-            J elevation of at least st_params["coved_min_elev_uV"] (default 200 µV, type 1), "saddleback" at least
-            st_params["brugada_min_elev_uV"] (default 50 µV, type 2).
+            Brugada ST type, "coved", "saddleback" or "other" (V1-V3 and their high positions only): the shape, not
+            the Brugada type. "coved" and "saddleback" need a J elevation of at least
+            st_params["brugada_min_elev_uV"] (default 50 µV); "coved" takes st_params["coved_min_elev_uV"] instead
+            when it is given (µV; 200 gives the 5.0.0 label, a coved ST with J >= 2 mm). The type 1 criterion
+            ('coved ST-segment elevation >= 2 mm', Antzelevitch et al. 2016, p. 3) is the caller's amplitude test
+            on the lead's ST-J level (e.g. STJ_uV of ecg_features_12lead >= 200) beside the shape.
+            st_params["saddleback_needs_positive_t"] = False accepts a saddle-back with a negative or flat T
+            (default True).
         ``flat_t`` : list of bool or None
             abs(peak T) < 0.1 mV.
         ``symmetric_t``, ``T_symmetrical`` : list of bool or None
@@ -165,7 +178,9 @@ def ecg_morphology_st_t_12lead(delineation, fs, *, qrs_window="union", st_params
     A lead without QRS points, or whose average beat contains NaN, gets None. The ST names need a T onset or T peak
     (the ST end), or a T wave delivered as absent. A T wave delivered as absent is flat, not biphasic, not notched,
     not upright, not tall; its symmetry is None. Without a T peak or T offset the T shapes are None and only the
-    height (tall_T, T_prominent) is measured, at the lead's T peak, else at the global T peak. TU_fusion and
+    height (tall_T, T_prominent) is measured, at the lead's T peak, else at the global T peak. A lead whose T
+    window (T onset, else the J point, to the T offset) is shorter than the ``t_min_samples`` of t_wave_morphology
+    (4 samples by default) gets None for its T names; the other leads are measured. TU_fusion and
     U_prominent are True when a lead with a U peak shows them, False when U waves were delineated and none was
     found, None when no lead's U wave was delineated. secondary_STT_changes is None without a qualifying lead.
 
@@ -247,7 +262,7 @@ def ecg_morphology_st_t_12lead(delineation, fs, *, qrs_window="union", st_params
         u_looked = u_looked or "u_peak" in pts
         r = morph(t_wave_morphology, x, v.fs, start, tp, toff, tpar, level=lvl, u_peak=u if is_number(u) else None)
         if r is None:
-            continue                     # the lead's beat contains NaN: not delineated
+            continue                     # the lead's beat contains NaN, or its T window is too short: not measured
         d.update({"flat_t": r["flat"], "T_biphasic": r["biphasic"], "t_notch": r["notched"],
                   "T_notched": r["notched"], "T_upward_inflected": r["upright"]})
         if r["symmetric"] is not None:

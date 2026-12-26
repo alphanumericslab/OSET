@@ -6,6 +6,8 @@ Revision History:
     2010: First release.
     2023: Speedup and renamed from deprecated version BPFilter5().
     2026: Python port.
+    2026 (v5.1.0): A column vector (N, 1) is one channel, processed along its length and
+        returned as a column (it was read as N one-sample channels and gave wrong values).
 
 Authors:
     Reza Sameni, 2010-2026
@@ -32,7 +34,7 @@ def bp_filter_complex_ma(x, fc, bw, order):
     bandpass filter centered at fc with unit gain at fc and nulls at about fc +/- bw/2.
 
     The MA filter is applied ``order`` times, reversing the signal between stages, so the stages
-    alternate forward and backward in time: the phase of each forward stage is cancelled by the
+    alternate forward and backward in time: the phase of each forward stage is canceled by the
     next backward stage (zero-phase for even orders), and every stage sharpens the band edges and
     lowers the sidelobes (the magnitude response is that of one MA stage raised to the power
     ``order``). MA stages are cheap and always stable (FIR), which makes the filter convenient
@@ -41,7 +43,9 @@ def bp_filter_complex_ma(x, fc, bw, order):
     Parameters
     ----------
     x : array_like
-        Input data, 1-D (one channel) or 2-D (channels x samples). Any amplitude unit.
+        Input data, a vector or a matrix (channels x samples). A vector in any orientation (1-D,
+        1 x N or N x 1) is one channel, and the output has the shape of the input. Any amplitude
+        unit.
     fc : float
         Center frequency of the bandpass filter, normalized by the sampling frequency (between 0
         and 0.5).
@@ -74,7 +78,8 @@ def bp_filter_complex_ma(x, fc, bw, order):
     >>> y = bp_filter_complex_ma(eeg, 10 / fs, 4 / fs, 4)  # doctest: +SKIP
     """
     x = np.asarray(x, dtype=float)
-    x2 = np.atleast_2d(x)
+    # A vector in any orientation is one channel: an (N, 1) column is processed along its length
+    x2 = x.T if x.ndim == 2 and x.shape[1] == 1 else np.atleast_2d(x)
     N = x2.shape[1]
     # Lowpass MA prototype: first spectral zero at 1/L, about bw/2
     L = mround(2 / bw)

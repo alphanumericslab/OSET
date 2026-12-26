@@ -75,6 +75,9 @@ function [interpeaks, ref_to_out_lag] = peak_det_intermed(x, peaks, wlen, n_peak
 %       report the peaks they have (they errored); flag = [] and method = []
 %       take the defaults (flag = [] was false in the sign tests but
 %       automatic in peak_det_local_search)
+%   2026 (v5.1.0): The half window of the local peak search is floor(wlen/2)
+%       for every wlen, as documented (it was one sample short for about 3 %
+%       of the lengths, e.g. 186; see peak_det_simple).
 %
 % Authors:
 %   Reza Sameni, 2021-2026

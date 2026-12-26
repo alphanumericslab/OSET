@@ -63,7 +63,7 @@ function [feature_vec, feature_info, mean_beat] = ecg_snr_features(data, R_peaks
     beat_length = NaN; % known once the RR intervals are available (for the catch block)
     try 
             % Beat length from the median RR interval, made odd so the
-            % window has a centre sample
+            % window has a center sample
             beat_length = round(increasing_beat_length * median(diff(R_peaks_indexes)));
                 
             if mod(beat_length, 2) == 0

@@ -27,7 +27,7 @@ def task_separator(filename):
     """Split a multi-task data file into one MAT-file per task.
 
     Splits a whole-session recording file, e.g. EEG/EMG data of several motor tasks recorded in
-    one session, into one MAT-file per task so that each task can be loaded and analysed
+    one session, into one MAT-file per task so that each task can be loaded and analyzed
     separately (ERP, time-frequency or connectivity analysis) without holding the whole session
     in memory. The input MAT-file must contain a variable data: a cell array of task structs,
     each with a dataname field ('<task>.<ext>'). Each task is saved in the current folder as

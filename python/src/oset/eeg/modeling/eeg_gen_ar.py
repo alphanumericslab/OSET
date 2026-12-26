@@ -81,7 +81,7 @@ def eeg_gen_ar(sig, fs, duration=None, win=None, AR_ord=None, power=None):
     - 'track-power': g_w = sqrt(e_w), the Burg innovation of each window, so the power of the
       synthetic EEG tracks the power of sig window by window (a power-nonstationary surrogate).
     - 'unit-variance': g_w = 1 and every window starts from a zero filter state: the legacy
-      Synth_EEG behaviour (see Notes), kept for the deprecated wrapper Synth_EEG.
+      Synth_EEG behavior (see Notes), kept for the deprecated wrapper Synth_EEG.
 
     Parameters
     ----------

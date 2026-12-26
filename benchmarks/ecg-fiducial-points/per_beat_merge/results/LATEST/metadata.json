@@ -1,0 +1,39 @@
+{
+ "run_id": "20261224T162447Z_93b9d5c",
+ "method": "per_beat_median",
+ "settings": {
+  "cluster_exclude_incomplete": false
+ },
+ "merges": {
+  "median": "Median (the method)",
+  "mean": "Mean",
+  "trimmed_mean": "20 % trimmed mean"
+ },
+ "trim": 0.2,
+ "protocol_version": 3,
+ "bootstrap": {
+  "resamples": 4000,
+  "seed": 0,
+  "unit": "record",
+  "interval": "percentile",
+  "paired": "against the reference_method row on the same resampled records"
+ },
+ "records": {
+  "qtdb": 53,
+  "ludb": 200,
+  "ptbxl": 1420
+ },
+ "verified_records": {
+  "qtdb": 53,
+  "ludb": 200,
+  "ptbxl": 1420
+ },
+ "estimates_checked": {
+  "qtdb": 77,
+  "ludb_across": 77,
+  "ludb_lead": 77,
+  "ptbxl_12sl": 28,
+  "ptbxl_unig": 28
+ },
+ "sensitivity": true
+}

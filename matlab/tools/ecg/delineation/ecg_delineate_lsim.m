@@ -77,6 +77,17 @@ function [positions, EXITFLAG] = ecg_delineate_lsim(data, fs, ecg_rpeaks_index, 
 %       EXITFLAG:  struct with .status ('succeeded'/'failed') and .message
 %                  (the MException when a stage failed; the points detected
 %                  before the failure are still returned)
+%                  With fewer than 4 R-peaks the function returns before
+%                  the beat clustering: status is 'succeeded' and every
+%                  point except R is NaN. A record that reaches the
+%                  clustering needs more beats: the number of R-peaks minus
+%                  2 must exceed max(2, max_clusters), so 4 R-peaks fail
+%                  with the default max_clusters of a record of up to 30 s,
+%                  and a later stage can still fail (5 and 6 R-peaks do). A
+%                  constant record without given R-peaks fails in the
+%                  R-peak detection. A failed run returns status 'failed'
+%                  with NaN points. Check status, message and the points
+%                  you need before using the result.
 %
 %   Internal structure:
 %       build_beat_context   - baseline/cluster preparation common to all waves
@@ -111,31 +122,31 @@ function [positions, EXITFLAG] = ecg_delineate_lsim(data, fs, ecg_rpeaks_index, 
 %         (P_amp - P_thr), so small inverted P waves always score 1;
 %         candidate: exp(3*(sign_amp*P_amp - P_thr)/P_thr) or a polarity-free
 %         (RMS/power-envelope) measure. Kept for reproducibility
-%         (matlab_issues item 73).
+%         (docs/TODO.md, T02).
 %       - Noisy-P flag: the P-extremum jitter is measured over all beats,
-%         not the cluster's (matlab_issues item 78 (a)); the per-cluster
+%         not the cluster's (docs/TODO.md, T06); the per-cluster
 %         variant was benchmarked with no accuracy difference. Kept.
 %       - Edge beats: the first and last R-peaks get quality 0 and are
-%         dropped (all points NaN); the next beats copy their neighbours'
+%         dropped (all points NaN); the next beats copy their neighbors'
 %         R-relative offsets with quality 0, so 4 beats per record are not
 %         delineated (large on 10-s records); positions.R returns the input
 %         R-peaks while the other points use the re-located ones. Candidate:
-%         exempt the edge beats from the low-quality removal (matlab_issues
-%         item 74). Kept.
+%         exempt the edge beats from the low-quality removal (docs/TODO.md,
+%         T03). Kept.
 %       - QRS-onset guard: if any(this_qrson_index<1) indexes the features
 %         with the invalid samples (error) and assigns the same cell twice
 %         instead of skipping the beat; unreachable through the public
-%         interface (matlab_issues item 75). Kept.
+%         interface (docs/TODO.md, T07). Kept.
 %       - Failed LSIM decoding: a NaN from lsim_fit_detect becomes the last
 %         sample of the search block (min(length(this_index), NaN)), with no
-%         flag (matlab_issues item 77). Kept.
+%         flag (docs/TODO.md, T01). Kept.
 %       - With flag_post_processing = 1, the context keeps the QRS onsets from
 %         before regularize_interval while the offsets are read after it
-%         (matlab_issues item 79). Kept.
+%         (docs/TODO.md, T04). Kept.
 %       - Random state: the fuzzy c-means initialization draws from the
 %         global random stream, so the delineation depends on what ran
 %         earlier in the session; call rng(seed) before LSIM for reproducible
-%         results. Candidate: a local seeded stream (matlab_issues item 139).
+%         results. Candidate: a local seeded stream (docs/TODO.md, T05).
 %         Kept.
 %
 %   Reference:
@@ -151,12 +162,16 @@ function [positions, EXITFLAG] = ecg_delineate_lsim(data, fs, ecg_rpeaks_index, 
 %           removed debugging remnants and unused variables (no change in
 %           the results); help: a forced twave_shape can fail the record
 %       2026: Per-beat T-wave minimum: the second minimum is kept only
-%           when it has a positive prominence, as for the maximum
-%           (matlab_issues item 76); results can change for beats of
-%           'Umin' clusters
+%           when it has a positive prominence, as for the maximum;
+%           results can change for beats of 'Umin' clusters
 %       2026: The P-wave blocks of a noisy cluster are averaged across its
 %           beats only; a one-beat cluster is no longer smoothed along its
-%           samples (matlab_issues item 78 (b))
+%           samples
+%       2026 (v5.1.0): A strip with too few beats for the beat clustering
+%           (4 R-peaks, or more with a larger max_clusters) and a constant
+%           record without R-peaks return EXITFLAG.status = 'failed' with
+%           NaN positions instead of raising an error; results unchanged
+%           otherwise. The TODO items refer to docs/TODO.md.
 %
 %   Authors:
 %       Sajjad Karimi, Reza Sameni, 2024
@@ -226,6 +241,18 @@ if ~ismember(time_prior_mode,{'disabled','normalized'})
 end
 
 if isempty(ecg_rpeaks_index)
+
+    % A constant (or empty) record has no R peak to detect and no variance
+    % for the detector's std ratios: the documented failure return, with no
+    % beat.
+    if isempty(data) || max(data(:)) == min(data(:))
+        warning('LSIM failed in computing all fiducial points')
+        EXITFLAG.status = 'failed';
+        EXITFLAG.message = MException('ecg_delineate_lsim:constantRecord', ...
+            'ecg_delineate_lsim: the record is constant; no R peak can be detected.');
+        positions = lsim_nan_positions(0, nan(1,0), rpeak_bp_lower_cutoff_hz);
+        return
+    end
 
     data_channel = data(:)';
     seg_len_time = min(10,length(data_channel)/fs); % 10 seconds or signal length for data with shorter than 10s
@@ -360,11 +387,22 @@ ecg_rpeaks_index_org = ecg_rpeaks_index;
 ind_org = 1:length(ecg_rpeaks_index_org);
 
 
-[beat_quality_score, ecg_rpeaks_index, P_rpeaks_index, max_min_r] = preprocess_rpeaks(data, ecg_rpeaks_index, fs, max(2,max_clusters));
+% The beat clustering of the preprocessing needs more inner beats than
+% clusters; a strip that is too short for it is a failed delineation (NaN
+% positions, the given R peaks), not an error.
+try
+    [beat_quality_score, ecg_rpeaks_index, P_rpeaks_index, max_min_r] = preprocess_rpeaks(data, ecg_rpeaks_index, fs, max(2,max_clusters));
+catch err
+    warning('LSIM failed in computing all fiducial points')
+    EXITFLAG.status = 'failed';
+    EXITFLAG.message = err;
+    positions = lsim_nan_positions(length(ecg_rpeaks_index_org), ecg_rpeaks_index_org(:)', rpeak_bp_lower_cutoff_hz);
+    return
+end
 % ecg_rpeaks_index_org = ecg_rpeaks_index;
 beat_quality_twave = beat_quality_score;
 
-% TODO (matlab_issues item 74): see the help
+% TODO (docs/TODO.md, T03): see the help
 if flag_post_processing>0
     index_remove1 = find(beat_quality_score<0.5);
 else
@@ -882,7 +920,7 @@ L = length(rpeak_intervals_mat);
         max_sample_qrson = min(max(max(sample_70ms,max_sample_qrson_thr),round(avg_intervals_ecg(p)/5)),max_sample_qrson);
 
         this_qrson_index = starting_peak_p-max_sample_qrson:starting_peak_p;
-        % TODO (matlab_issues item 75): see the help
+        % TODO (docs/TODO.md, T07): see the help
         if any(this_qrson_index<1)
             pqrs_bloks_on{1,p-1} = ecg_denoised_ndiff(this_qrson_index);
             pqrs_bloks_on{1,p-1} = ecg_denoised_std(this_qrson_index) ;
@@ -1342,7 +1380,7 @@ L = length(rpeak_intervals_mat);
     end
 
 ctx.data_bias       = data_bias;
-% TODO (matlab_issues item 79): see the help
+% TODO (docs/TODO.md, T04): see the help
 ctx.ecg_qrson_index = ecg_qrson_index;
 
 end
@@ -2269,13 +2307,13 @@ time_prior_mode      = ctx.time_prior_mode;
             std_index = min_indexes;
         end
 
-        % TODO (matlab_issues item 78 (a)): see the help
+        % TODO (docs/TODO.md, T06): see the help
         mn_std_index(c) = mean(movstd(std_index,[60,60]),'omitmissing');
 
         if mean(mn_std_index(c),'omitmissing')>sample_10ms
             noisy_pwave(c) = 1;
             % average across the cluster's beats (dim 1): a one-beat
-            % cluster is unchanged (matlab_issues item 78 (b))
+            % cluster is unchanged
             P_wave_blocks(ind_c,:) = movmean(P_wave_blocks(ind_c,:),[30,30],1);
             P_wave_blocks_std(ind_c,:) = movmean(P_wave_blocks_std(ind_c,:),[30,30],1);
         else
@@ -2600,7 +2638,7 @@ time_prior_mode      = ctx.time_prior_mode;
         P_amp = data(P_indexes(:,2))-min(data(P_indexes(:,1)),data(P_indexes(:,3)));
     end
 
-    % TODO (matlab_issues item 73): see the help
+    % TODO (docs/TODO.md, T02): see the help
     P_amp_score = min(1,exp(3*sign_amp*(P_amp'-P_thr)/P_thr));
     P_dur_score = ( min(1,exp(-3*abs(P_indexes(:,3)-P_indexes(:,2)-QRS_dur/2)/max(sample_100ms/2,QRS_dur/2))) + min(1,exp(-3*abs(P_indexes(:,2)-P_indexes(:,1)-QRS_dur/2)/max(sample_100ms/2,QRS_dur/2))) )/2;
     PT_dur_score = (min(1,exp((min(sample_100ms, rr_intervals_ecg/6) -(QRSon_index'-P_indexes(:,1)))./min(sample_100ms, rr_intervals_ecg/6))) + min(1,exp(3*(QRSon_index'-P_indexes(:,3)-sample_10ms)./sample_10ms)) )/2;
@@ -2609,7 +2647,7 @@ time_prior_mode      = ctx.time_prior_mode;
     % P_score = movmean(P_score,[30,30]);
     P_score_fcm = P_score(:);
     P_score_fcm(isnan(P_score_fcm)) = 0.4;
-    % TODO (matlab_issues item 139): see the help
+    % TODO (docs/TODO.md, T05): see the help
     [fcm_centers, fcm_part_mat] = fuzzy_c_means(P_score_fcm(:), 2, 1.1, 25);
     [~,cluster_fcm] = max(fcm_part_mat);
     [~,cls_max] = max(fcm_centers);
@@ -2697,7 +2735,7 @@ cls_onoff_det_mat = [nan;temp;nan];
 this_fiducials = nan(1,length(ecg_rpeaks_index));
 for p = 2:length(ecg_rpeaks_index)-1
     this_index = bloks_index{p-1};
-    % TODO (matlab_issues item 77): see the help
+    % TODO (docs/TODO.md, T01): see the help
     this_fiducials(p) = this_index(min(length(this_index),cls_onoff_det_mat(p)));
     if p==2
         if this_fiducials(p)- ecg_rpeaks_index(p) + ecg_rpeaks_index(1)>0
@@ -2758,7 +2796,7 @@ function [index_clustering, num_cls] = cluster_beats_fcm(fcm_features, max_clust
         [N,D] = size(fcm_features);
         fcm_exponent = 1 + (1418/N+22.05)/D^2 + (12.33/N+0.243)*D^(-0.0406*log(N)-0.1134) ; % A simple and fast method to determine the parameters for fuzzy c-means cluster analysis
         fcm_exponent = min(2,max(fcm_exponent,1));
-        % TODO (matlab_issues item 139): see the help
+        % TODO (docs/TODO.md, T05): see the help
         optimal_clusters = find_optimal_clusters(fcm_features, max_clusters, fcm_exponent);
         [fcm_centers, fcm_part_mat] = fuzzy_c_means(fcm_features, optimal_clusters, fcm_exponent, 25);
         num_cluster = optimal_clusters;
@@ -3060,3 +3098,21 @@ snr(is_removed) = -100;
 end
 
 
+function positions = lsim_nan_positions(L, R, rpeak_bp_lower_cutoff_hz)
+% Output positions of a record that cannot be delineated: every fiducial
+% point NaN except the given R peaks (1 x L).
+positions.Pon = nan(1,L);
+positions.P = nan(1,L);
+positions.Poff = nan(1,L);
+positions.QRSon = nan(1,L);
+positions.R = R;
+positions.QRSoff = nan(1,L);
+positions.Ton = nan(1,L);
+positions.T = nan(1,L);
+positions.Toff = nan(1,L);
+positions.P_score = zeros(1,L);
+positions.beat_quality_score = zeros(1,L);
+positions.beat_snr = bqs2snr(positions.beat_quality_score);
+positions.index_clustering = nan(1,L);
+positions.rpeak_bp_lower_cutoff_hz = rpeak_bp_lower_cutoff_hz;
+end

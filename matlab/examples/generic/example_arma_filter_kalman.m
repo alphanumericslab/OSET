@@ -133,7 +133,7 @@ grid on;
 %
 % What to look for: with 12 poles at 1 kHz the model spectrum is a smooth lowpass that follows the overall
 % slope of the ECG spectrum; the details of the ECG spectrum (its harmonics of the heart rate) are not
-% modelled.
+% modeled.
 [h, w] = freqz(b, a, 1024, fs);
 [pp, f] = pwelch(x, hamming(1024), 512, 1024, fs);
 figure('Units', 'inches', 'Position', [1 1 14 4.6]);

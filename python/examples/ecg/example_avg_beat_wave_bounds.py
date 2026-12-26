@@ -109,8 +109,9 @@ fig.tight_layout()
 # reading point; J is the QRS end) in three ways: the sample at J + 80 ms against the mean of the 10 ms before the QRS
 # onset; a straight line fitted to the ST segment (J to the T onset) against the PR line (a line fitted to the PR
 # segment, P end to QRS onset, read at the QRS onset); a quadratic fitted to the ST segment against the mean. What to
-# look for in the figure: the reference levels (left) and the ST models (right) whose difference at J + 80 ms is the
-# ST level.
+# look for in the figure: (top) the whole median beat of lead II, with the two zoomed spans shaded; (bottom) the
+# reference levels (left, PR segment) and the ST models (right, ST segment) whose difference at J + 80 ms is the ST
+# level.
 # %%
 y = avg[leads.index("II")]
 a, b = g["t_onset"], g["t_offset"]
@@ -118,7 +119,7 @@ pk = a + int(np.argmax(np.abs(y[a:b + 1] - y[a])))
 half = (b - a) // 2  # samples: half the T duration
 lo, hi = max(g["qrs_offset"], a - half), min(len(y) - 1, b + half)
 pol = 1 if y[pk] >= y[a] else -1  # polarity of the T wave
-hg = half_gaussian_bounds(y, fs, pk, lo, hi, pol)
+hg = half_gaussian_bounds(y, fs, pk, lo, hi, pol=pol)
 print(f"T wave, lead II: onset {ms(a):.0f} ms, peak {ms(pk):.0f} ms, end {ms(b):.0f} ms (average beat); "
       f"half-Gaussian onset {ms(hg['onset']):.1f} ms, end {ms(hg['offset']):.1f} ms")
 at_ms = 80.0  # ms after the J point (QRS end)
@@ -140,13 +141,19 @@ st_fit = {m: np.polyfit(i_st - j_pt, y[i_st], k) for m, k in (("line", 1), ("qua
 ref_pr = np.polyval(pr_fit, on - p_off)
 print(f"references: mean of the {ref_ms:.0f} ms before the QRS onset {ref_mean:.1f} uV, PR line at the QRS onset "
       f"{ref_pr:.1f} uV")
-fig, axs = plt.subplots(1, 2, figsize=(14, 4.5), sharey=True)
+pr_view, st_view = (ms(p_off) - 30, ms(on) + 20), (ms(j_pt) - 20, ms(t_on) + 30)  # ms: the zoomed spans
+fig, axd = plt.subplot_mosaic([["beat", "beat"], ["pr", "st"]], figsize=(14, 8), height_ratios=[1, 1.4])
+axd["beat"].plot(tb, y, "k", lw=1.2)
+axd["beat"].axvspan(*pr_view, color="m", alpha=0.12, lw=0, label="PR segment (zoom, bottom left)")
+axd["beat"].axvspan(*st_view, color="C1", alpha=0.15, lw=0, label="ST segment (zoom, bottom right)")
+axd["beat"].set_title("The median beat of lead II (shaded: the two zooms)")
+axs = [axd["pr"], axd["st"]]
 axs[0].plot(tb, y, "k", lw=1.2, label="lead II, median beat")
 axs[0].plot(tb[i_pr], np.polyval(pr_fit, i_pr - p_off), "m", lw=2.5, label="PR line (P end to QRS onset)")
 axs[0].plot(ms(on), ref_pr, "ms", ms=8, label="PR line at the QRS onset")
 axs[0].hlines(ref_mean, ms(on) - ref_ms, ms(on), color="c", lw=4, label=f"mean of the {ref_ms:.0f} ms before the QRS")
 axs[0].axvline(ms(on), color="b", lw=1, label="QRS onset")
-axs[0].set_xlim(ms(p_off) - 30, ms(on) + 20)
+axs[0].set_xlim(pr_view)
 axs[0].set_title("References: the PR line and the mean before the QRS onset")
 axs[1].plot(tb, y, "k", lw=1.2, label="lead II, median beat")
 axs[1].plot(tb[i_st], np.polyval(st_fit["line"], i_st - j_pt), "C1", lw=2, label="ST line (J to T onset)")
@@ -156,15 +163,17 @@ axs[1].axhline(ref_mean, color="c", ls=":", lw=1.5, label="mean reference")
 axs[1].axhline(ref_pr, color="m", ls=":", lw=1.5, label="PR-line reference")
 axs[1].axvline(ms(j_pt), color="b", lw=1, ls="--", label="J point (QRS end)")
 axs[1].axvline(ms(at), color="k", lw=1, ls="--", label="J + 80 ms")
-axs[1].set_xlim(ms(j_pt) - 20, ms(t_on) + 30)
+axs[1].set_xlim(st_view)
 axs[1].set_title("ST models: " + ", ".join(f"{m} {st[m]:.1f} uV" for m, _ in st_models))
-for ax in axs:
+for ax in axd.values():
     ax.set_xlabel("ms from the R peak")
+    ax.set_ylabel("uV")
     ax.grid(True, alpha=0.3)
     ax.legend(fontsize=8, loc="lower right")
-axs[0].set_ylabel("uV")
+axd["beat"].legend(fontsize=9, loc="upper right")
 y_win = np.r_[y[p_off:on + 1], y[j_pt:t_on + 1]]  # the PR and ST segments
-axs[0].set_ylim(y_win.min() - 30, y_win.max() + 30)
+for ax in axs:
+    ax.set_ylim(y_win.min() - 30, y_win.max() + 30)
 fig.suptitle("ST level of lead II at J + 80 ms: an ST reading minus a reference level")
 fig.tight_layout()
 
@@ -180,7 +189,8 @@ fig.tight_layout()
 # right level of the half-Gaussian fit, from the half-Gaussian model of the right side (`model_curve`), and with
 # the straight TP baseline fitted to the 60 ms after the T end (`segment_line`). `envelope_poly_peak` gives the
 # peak of the T envelope (the RMS curve of the leads) by a fourth-order polynomial fit. What to look for in the
-# figure (a zoom on the end of the T wave of lead II): the tangents (thin lines, drawn as `tangent_baseline_bound`
+# figure (left, the whole median beat of lead II with the zoom shaded; right, the end of its T wave): the
+# tangents (thin lines, drawn as `tangent_baseline_bound`
 # computes them, at the steepest point of the samples or of the model) meet the baseline where the steep descent
 # ends, before the half-Gaussian end and the end of the average-beat delineator, which follow the slow tail.
 # %%
@@ -203,7 +213,15 @@ def tangent(src):
     return i, pol * d[i]
 
 
-plt.figure(figsize=(14, 5))
+t_view = (ms(pk) - 20, ms(hi) + 20)  # ms: the zoomed span
+fig, axs = plt.subplots(1, 2, figsize=(15, 5), gridspec_kw={"width_ratios": [1, 1.5]})
+axs[0].plot(tb, y, "k", lw=1.2)
+axs[0].axvspan(*t_view, color="tab:blue", alpha=0.12, lw=0)
+axs[0].set_title("The median beat of lead II (shaded: the zoom)")
+axs[0].set_xlabel("ms from the R peak")
+axs[0].set_ylabel("uV")
+axs[0].grid(True, alpha=0.3)
+plt.sca(axs[1])
 plt.plot(tb, y, "k", lw=1.2, label="lead II, median beat")
 plt.plot(tb, model, "g", lw=1, label="half-Gaussian model (right side)")
 plt.axhline(hg["level_right"], color="g", ls=":", lw=1, label="baseline level of the fit")
@@ -218,14 +236,15 @@ for (k, v), col in zip(ends.items(), ("C0", "C1", "m")):
     plt.axvline(ms(v), color=col, lw=1, ls="--", label=f"T end, tangent ({k})")
 plt.axvline(ms(hg["offset"]), color="g", lw=1, ls="-.", label="T end, half-Gaussian")
 plt.axvline(ms(b), color="r", lw=1, ls="-.", label="T end, average-beat delineator")
-plt.xlim(ms(pk) - 20, ms(hi) + 20)
+plt.xlim(t_view)
 win_y = y[pk - round(0.02 * fs):hi + 1]
 plt.ylim(win_y.min() - 0.1 * np.ptp(win_y), win_y.max() + 0.1 * np.ptp(win_y))
 plt.xlabel("ms from the R peak")
 plt.ylabel("uV")
 plt.legend(fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1.0))
-plt.title("T end of lead II: the tangents reach the baseline before the half-Gaussian and average-beat ends")
+plt.title("Zoom on the T end")
 plt.grid(True, alpha=0.3)
+fig.suptitle("T end of lead II: the tangents reach the baseline before the half-Gaussian and average-beat ends")
 plt.tight_layout()
 
 # %% [markdown]
@@ -323,10 +342,11 @@ plt.tight_layout()
 # %% [markdown]
 # Why is wavedet's QRS (about 110 ms) longer than that of the average beat (92 ms)? wavedet delineates each lead of
 # each beat, then its multilead rule keeps, beat by beat, about the earliest QRS onset and the latest QRS end of the
-# leads. What to look for in the figure: left, the 12 leads of the median beat around the QRS with both sets of QRS
-# bounds; right, the median QRS of each lead by wavedet (onset to end, over the beats) against the multilead and
+# leads. What to look for in the figure: left, the 12 leads of the whole median beat, with the zoom shaded; middle,
+# the zoom around the QRS with both sets of QRS bounds; right, the median QRS of each lead by wavedet (onset to
+# end, over the beats) against the multilead and
 # average-beat bounds. The multilead onset (-60 ms) is at or before the earliest leads (III and aVF, -58 ms), the
-# multilead end (52 ms) is later than most leads (36 to 48 ms), towards aVF (62 ms); the average-beat delineator reads the eight independent leads of one low-noise median beat, so its bounds
+# multilead end (52 ms) is later than most leads (36 to 48 ms), toward aVF (62 ms); the average-beat delineator reads the eight independent leads of one low-noise median beat, so its bounds
 # fall inside the spread of the per-lead wavedet bounds. Both are valid conventions; durations measured by different
 # delineators should not be mixed.
 # %%
@@ -338,26 +358,32 @@ print("wavedet per-lead median QRS (ms from the R peak):",
       ", ".join(f"{name} {a_:.0f} to {b_:.0f}" for name, a_, b_ in zip(leads, lead_on, lead_off)))
 print(f"wavedet multilead median QRS: {ml_on:.0f} to {ml_off:.0f} ms; average beat: {ms(g['qrs_onset']):.0f} to "
       f"{ms(g['qrs_offset']):.0f} ms")
-fig, axs = plt.subplots(1, 2, figsize=(14, 5), gridspec_kw={"width_ratios": [1.3, 1]})
+qrs_view = (-120, 120)  # ms: the zoomed span
+fig, (ax_beat, *axs) = plt.subplots(1, 3, figsize=(16, 5), gridspec_kw={"width_ratios": [1.2, 1.2, 1]})
 for i in range(len(leads)):
-    axs[0].plot(tb, avg[i], lw=0.9, color="0.2" if i in sv else "0.6")
+    for ax in (ax_beat, axs[0]):
+        ax.plot(tb, avg[i], lw=0.9, color="0.2" if i in sv else "0.6")
+ax_beat.axvspan(*qrs_view, color="tab:blue", alpha=0.12, lw=0)
+ax_beat.set_title("The 12 leads of the median beat (shaded: the zoom)")
+ax_beat.set_xlabel("ms from the R peak")
+ax_beat.set_ylabel("uV")
+ax_beat.grid(True, alpha=0.3)
 for ax in axs:
     ax.axvline(ml_on, color="b", lw=1.5, label="wavedet multilead (median)")
     ax.axvline(ml_off, color="b", lw=1.5)
     ax.axvline(ms(g["qrs_onset"]), color="c", lw=1.5, ls="--", label="average-beat delineator")
     ax.axvline(ms(g["qrs_offset"]), color="c", lw=1.5, ls="--")
-    ax.set_xlim(-120, 120)
+    ax.set_xlim(qrs_view)
     ax.set_xlabel("ms from the R peak")
     ax.grid(True, alpha=0.3)
-axs[0].set_ylabel("uV")
-axs[0].set_title("The 12 leads of the median beat (dark: the 8 independent leads)")
+axs[0].set_title("Zoom on the QRS (dark: the 8 independent leads)")
 axs[0].legend(loc="lower left", fontsize=9)
 yk = np.arange(len(leads))
 axs[1].hlines(yk, lead_on, lead_off, color="k", lw=4)
 axs[1].set_yticks(yk)
 axs[1].set_yticklabels(leads)
 axs[1].invert_yaxis()
-axs[1].set_title("wavedet QRS of each lead (median over the beats)")
+axs[1].set_title("wavedet QRS of each lead (median over the beats)", fontsize=10)
 fig.suptitle(f"wavedet QRS {np.nanmedian(qrs_wd):.0f} ms (multilead) against "
              f"{ms(g['qrs_offset']) - ms(g['qrs_onset']):.0f} ms (average beat): earliest onset and latest end of "
              "the leads")

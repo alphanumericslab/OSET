@@ -22,7 +22,7 @@
 % A seismocardiogram records the chest vibrations of the heart beats with an accelerometer; each beat is a
 % burst of low-frequency vibrations rather than a sharp wave, so the R-peak detectors of the ECG do not
 % apply. `peak_det_acoustic` (also used for phonocardiograms and 1-D Doppler signals) detects the beats in
-% five stages: a soft tanh saturation of the artefacts, a band-pass filter (here the wavelet filter, about
+% five stages: a soft tanh saturation of the artifacts, a band-pass filter (here the wavelet filter, about
 % 2 to 8 Hz at this sampling rate, the band of the SCG beat bursts), a power envelope (the geometric mean of
 % three moving RMS envelopes), the peaks of the envelope, and the beat-to-beat heart rate, smoothed by a
 % conditional median filter.
@@ -36,7 +36,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 green = line_colors(3, :);
@@ -54,7 +54,7 @@ t = (0 : length(x)-1) / fs; % s
 % The parameters are those recommended for SCG signals (the function's defaults, set here explicitly):
 % the wavelet band-pass filter, a minimum of 0.6 s between beats (at most 100 bpm, a subject at rest),
 % and a smoothed heart rate in which beats deviating by 20 bpm or more from the median of the +/-25
-% neighbouring beats are replaced by that median. The function's own messages and figures are switched
+% neighboring beats are replaced by that median. The function's own messages and figures are switched
 % off. All the local maxima of the envelope (the humps) are also listed, to compare with the beats kept.
 params = struct('verbose', false, 'plot_results', false, 'plot_inst_freq', false, ...
     'filter_type', 'WAVELET', ... % SCG/Doppler band, about 2 to 8 Hz
@@ -135,7 +135,7 @@ legend(h, 'band-passed SCG', 'power envelope', 'envelope humps', 'detected beats
 % the beat before, the first hump of the beat after), so the two humps of the beat between them are each
 % within 0.6 s of a detection (peaks_min_dist) and both are rejected. With humps 0.2 to 0.3 s apart and
 % beats about 0.85 s apart, the humps of one beat can all fall within 0.6 s of the detections of its
-% neighbours, so this setting can lose a beat; a smaller minimum distance risks two detections per beat
+% neighbors, so this setting can lose a beat; a smaller minimum distance risks two detections per beat
 % instead. A missed beat does not double one
 % interval here because the detections also move between the two humps of their beats. Without a
 % reference ECG this reading cannot be proven, but it is the one most consistent with the envelope. The

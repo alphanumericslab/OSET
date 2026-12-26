@@ -1,4 +1,4 @@
-% clone thid first: https://github.com/alphanumericslab/OSET/tree/staging
+% Requires OSET on the MATLAB path: https://github.com/alphanumericslab/OSET
 
 clear
 close all

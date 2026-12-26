@@ -1,4 +1,4 @@
-r"""Basic ERP analysis of a P300 recording: epochs, artefact rejection, averages, difference wave,
+r"""Basic ERP analysis of a P300 recording: epochs, artifact rejection, averages, difference wave,
 P300 peak measures, convergence with the number of trials, and the band power (ERD/ERS) around
 the stimulus.
 
@@ -115,7 +115,7 @@ def epochs(code):
 E_t, E_n = epochs(33285), epochs(33286)
 
 # %% [markdown]
-# ## Artefact rejection
+# ## Artifact rejection
 # An epoch is rejected when its largest peak-to-peak amplitude over the channels exceeds
 # `reject_factor` times the median of this measure over all the epochs: a relative threshold, which
 # needs no assumption on the amplitude units. The factor 3 rejects the epochs with blinks or

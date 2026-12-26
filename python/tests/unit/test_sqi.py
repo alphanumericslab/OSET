@@ -79,12 +79,12 @@ def test_matched_filter_unknown_template_type(channels):
 
 
 def test_matched_filter_peaks_at_true_centre():
-    # matlab_issues item 207: Gaussian QRS complexes centred at samples 499, 1499, ..., 4499
+    # Gaussian QRS complexes centered at samples 499, 1499, ..., 4499
     # (0-based, fs = 1000 Hz) with the widths of the type-0 and type-1 templates: the outputs of the
-    # odd templates (r1, r3), the envelope and the R-peaks are at the true centres; they were one
+    # odd templates (r1, r3), the envelope and the R-peaks are at the true centers; they were one
     # sample late (floor(L/2) alignment of the odd templates). The even first-difference template
     # is aligned on its sample L/2 + 1 (1-based; peak_det_matched_filter convention for even L),
-    # half a sample after its centre, so its antisymmetric output is centred at c + 1/2
+    # half a sample after its center, so its antisymmetric output is centered at c + 1/2
     mmf = sys.modules["oset.sqi.sqi_multi_matched_filter"]
     fs = 1000.0
     n = np.arange(5000)
@@ -157,7 +157,7 @@ def test_pseudo_periodicity_gevd_rank_deficient_12_lead():
 
 @pytest.mark.parametrize("method", ["AVG_BEAT_MAX", "AVG_BEAT_VAR_PEAK_ALIGNED"])
 def test_beat_shape_avg_methods_use_the_full_beat_width(channels, method, monkeypatch):
-    # item 205: beat_width is the full width in every method; avg_beat_calculator gets the half-window
+    # beat_width is the full width in every method; avg_beat_calculator gets the half-window
     # (beat_width - 1)/2 (it got beat_width, so each averaged beat spanned two RR intervals); MATLAB: the
     # ChannelIndex9/14 wrappers of test_deprecated.m pass 2*hw + 1 and match the legacy half-window hw
     import importlib

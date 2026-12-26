@@ -19,7 +19,7 @@ tc.verifyError(@() arma_filter_kalman(noisy, 1, [1 -0.5], 1, 1, 1, 10, 'bogus'),
 end
 
 function test_arma_kalman_filter_r_adaptation(tc)
-% matlab_issues item 95: with gamma ~= 1, a scalar r is adapted recursively (r(n+1) = gamma*r(n) + ...) and
+% with gamma ~= 1, a scalar r is adapted recursively (r(n+1) = gamma*r(n) + ...) and
 % tracks a step of the observation noise variance (0.25 -> 4); legacy = true keeps the previous
 % adaptation, which blends the given r and stays near it; gamma = 1 is unaffected by legacy
 s = filter(1, [1 -1.5 0.7], randn(RandStream('mt19937ar', 'Seed', 3), 1, 6000));
@@ -47,7 +47,7 @@ tc.verifyError(@() arma_filter_kalman(y, 1, [1 -1.5 0.7], 1, 0.25, 0.99, 100, []
 end
 
 function test_arma_kalman_filter_long_innovation_window(tc)
-% matlab_issues item 188: an innov_wlen longer than y is capped at length(y) (it stopped with an
+% an innov_wlen longer than y is capped at length(y) (it stopped with an
 % index error), as in Python: same outputs as innov_wlen = length(y)
 y = tc.TestData.ar2(1 : 20);
 o = cell(1, 11); c = cell(1, 11);
@@ -69,7 +69,7 @@ tc.verifyEqual(mean(a_ks(:, end-499 : end), 2)', [-1.5 0.7], 'AbsTol', 0.1);
 end
 
 function test_tvar_identify_kalman_offset_invariance(tc)
-% matlab_issues item 106: the AR model is fitted to the zero-mean signal, so a
+% the AR model is fitted to the zero-mean signal, so a
 % constant offset of the data leaves the coefficients unchanged (they used to
 % move from [-0.485 0.190] to [-0.347 0.288] with an offset of 5)
 y = filter(1, [1 -1.5 0.7], randn(RandStream('mt19937ar', 'Seed', 2), 1, 2000));
@@ -89,7 +89,7 @@ tc.verifyEqual(kf(:, end)', [-1.5 0.7], 'AbsTol', 0.05);
 end
 
 function test_tvar_identify_kalman_adaptive_q_zero_learns_constant_ar(tc)
-% matlab_issues item 110: the default P0 no longer scales with Q, so Q = 0 gives
+% the default P0 no longer scales with Q, so Q = 0 gives
 % recursive least squares (it used to keep every coefficient at 0, with a
 % singular smoother). A user-given Q = 0 warns (2026-12-21), on purpose here.
 ar2 = tc.TestData.ar2;

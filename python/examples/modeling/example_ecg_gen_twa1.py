@@ -37,7 +37,7 @@ segment, whereas Koscova et al. (2026) add an offset to the T-wave kernels.
 What to look for: the T-wave amplitudes of the A and B beats differ by twice the fluctuation
 factor (+/- 10% of the T-wave); respiration adds a slow beat-to-beat modulation of the same order;
 with TWA the STM sits at the corner of perfect alternation (p_LH, p_HL = 1) at 20 dB and moves
-towards the centre as the SNR decreases, while without TWA it stays near the Brownian and
+toward the center as the SNR decreases, while without TWA it stays near the Brownian and
 white-noise points; at 5 dB, with fewer than 50 beats, the two cases are no longer well separated
 (Koscova et al., 2026, recommend at least 30 beats and show that detection improves with more).
 
@@ -106,7 +106,7 @@ ecg, phi = ecg_gen_twa(N, fs, p, phase_bins, warping_order, seed)
 # The R-peaks are where the phase crosses 0 (the output starts at a random sample, so the first
 # R-peak in the record may belong to either state); the T-wave peak of every beat is the largest
 # absolute value between 150 ms after the R-peak and the end of the beat. The beats with a T-wave
-# peak larger than the median (in absolute value) are labelled A, the others B.
+# peak larger than the median (in absolute value) are labeled A, the others B.
 # %%
 time = np.arange(N) / fs
 r1 = np.flatnonzero((phi[1:] >= 0) & (phi[:-1] < 0)) + 1  # R-peaks: the phase crosses 0
@@ -147,7 +147,7 @@ fig.tight_layout()
 plt.show()
 
 # %% [markdown]
-# **Figure 2.** The T-wave peak of every beat, coloured by state (top), and three consecutive T-waves
+# **Figure 2.** The T-wave peak of every beat, colored by state (top), and three consecutive T-waves
 # with their peak values (bottom; the y-axis is set to the T-wave range, so the QRS complexes are
 # clipped).
 # %%
@@ -180,7 +180,7 @@ plt.show()
 # ## Part 2: TWA on an ECG lead in mV
 # ### The lead model
 # Lead II of the Dower transform of the VCG kernels shared by the modeling examples (`_dipole`;
-# amplitudes in mV, widths and centres in rad): a lead of the dipole model is a sum of the kernels of
+# amplitudes in mV, widths and centers in rad): a lead of the dipole model is a sum of the kernels of
 # the three axes weighted by the lead vector, so its Gaussian parameters are those of the three axes
 # put together. 40 s at 500 Hz, 70 bpm, 10% heart rate and 5% kernel variations (beat-to-beat T-wave
 # fluctuations that are not alternans). The T-wave segment starts 60 ms after the R-peak (after the
@@ -233,29 +233,37 @@ print(f"part 2: {len(ok2)} beats, T-wave peak {1000 * d_t / fs2:.0f} ms after th
       f"A {ta_true[st == 1].mean():.0f} uV, B {ta_true[st == 0].mean():.0f} uV, without TWA {ta_off.mean():.0f} uV")
 
 # %% [markdown]
-# **Figure 3.** The ST-T segments of the A and B beats aligned at the R-peak (top, µV; the y-axis
-# is set to the T-wave range, so the QRS complexes are clipped) and the difference of their means
-# (bottom): the TWA waveform, zero before the T-wave onset.
+# **Figure 3.** The mean A and B beats, from the P to the T wave (top, µV; shaded: the amplitude range
+# of the middle panel); all the A and B beats aligned at the R-peak (middle; the y-axis is set to the
+# T-wave range, so the QRS complexes are clipped); and the difference of the two means (bottom): the
+# TWA waveform, on the T wave (the small deflection at the QRS complex comes from the beat-to-beat
+# variations of the kernels, not from the TWA).
 # %%
-segs = np.array([1000 * x_twa[r - pre:r + post] for r in r2[full]])
-lab = is_a[full]
+pre3 = round(0.3 * fs2)  # samples: the figure starts before the P wave
+full3 = np.flatnonzero((r2 - pre3 >= 0) & (r2 + post <= N2))
+seg_t3 = np.arange(-pre3, post) / fs2
+segs = np.array([1000 * x_twa[r - pre3:r + post] for r in r2[full3]])
+lab = is_a[full3]
 mean_a, mean_b = segs[lab].mean(axis=0), segs[~lab].mean(axis=0)
-lim2 = 1.5 * np.max(np.abs(mean_a[t_mask]))
-fig, axs = plt.subplots(2, 1, sharex=True, figsize=(14, 8))
+lim2 = 1.5 * np.max(np.abs(mean_a[seg_t3 >= 0.15]))
+fig, axs = plt.subplots(3, 1, sharex=True, figsize=(14, 11))
 for s, c in zip(segs, lab):
-    axs[0].plot(seg_t, s, color="C3" if c else "C0", linewidth=0.5, alpha=0.4)
-axs[0].plot(seg_t, mean_a, "C3", linewidth=2.5, label=f"A beats (mean of {np.sum(lab)})")
-axs[0].plot(seg_t, mean_b, "C0", linewidth=2.5, label=f"B beats (mean of {np.sum(~lab)})")
-axs[0].set_ylim(-0.3 * lim2, lim2)
-axs[0].set_ylabel("Lead II (µV)")
-axs[0].set_title("A and B beats aligned at the R-peak (QRS clipped)")
-axs[0].legend(loc="upper left", bbox_to_anchor=(1.01, 1))
-axs[0].grid(True)
-axs[1].plot(seg_t, mean_a - mean_b, "k")
-axs[1].set_ylabel("A - B (µV)")
-axs[1].set_xlabel("Time from the R-peak (s)")
-axs[1].set_title("TWA waveform: difference of the A and B means")
-axs[1].grid(True)
+    axs[1].plot(seg_t3, s, color="C3" if c else "C0", linewidth=0.5, alpha=0.4)
+for ax in axs[:2]:
+    ax.plot(seg_t3, mean_a, "C3", linewidth=2.5, label=f"A beats (mean of {np.sum(lab)})")
+    ax.plot(seg_t3, mean_b, "C0", linewidth=2.5, label=f"B beats (mean of {np.sum(~lab)})")
+    ax.set_ylabel("Lead II (µV)")
+    ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1))
+axs[0].axhspan(-0.3 * lim2, lim2, color="tab:blue", alpha=0.1, linewidth=0)
+axs[0].set_title("Mean A and B beats (shaded: the amplitude range of the next panel)")
+axs[1].set_ylim(-0.3 * lim2, lim2)
+axs[1].set_title("A and B beats aligned at the R-peak, T-wave range (QRS clipped)")
+axs[2].plot(seg_t3, mean_a - mean_b, "k")
+axs[2].set_ylabel("A - B (µV)")
+axs[2].set_xlabel("Time from the R-peak (s)")
+axs[2].set_title("TWA waveform: difference of the A and B means")
+for ax in axs:
+    ax.grid(True)
 fig.tight_layout()
 plt.show()
 
@@ -272,7 +280,7 @@ ta_off_r = t_amplitudes(x_off_r, ok2)
 
 # %% [markdown]
 # **Figure 4.** The T-wave amplitude per beat (µV) without TWA and with TWA, without (top) and with
-# respiration (bottom), coloured by state. With respiration the T-wave amplitude also follows r(t),
+# respiration (bottom), colored by state. With respiration the T-wave amplitude also follows r(t),
 # with a beat-to-beat change of the same order as the alternans, so the difference of consecutive
 # beats is no longer a measure of TWA.
 # %%
@@ -339,7 +347,7 @@ for s in snrs:
     print(f"SNR {s} dB: {len(det)} R-peaks detected for {len(ok2)} beats")
 
 # %% [markdown]
-# **Figure 6.** The measured T-wave amplitudes (dots, coloured by the state of the nearest true
+# **Figure 6.** The measured T-wave amplitudes (dots, colored by the state of the nearest true
 # beat) and the ground truth (line), at the three SNRs.
 # %%
 fig, axs = plt.subplots(3, 1, sharex=True, sharey=True, figsize=(14, 10))

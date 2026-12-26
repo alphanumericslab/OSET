@@ -43,15 +43,15 @@ def _read(p):
     return {}
 
 
-def scores(run, bench):
+def scores(run, bench, stored="TEST"):
     """{(method, point): row} of the scored list of `bench` in `run` (empty if it is not there): a run folder of the
     archive, with the rows of its additions (``<bench>+<addition>``, e.g. the Uni-G fusion) that the benchmark lacks,
-    or the benchmarks folder, whose ``<app>/<bench>/results/TEST/`` holds the test report regenerated from the
-    sealed run once the test list was unlocked."""
+    or the benchmarks folder, whose ``<app>/<bench>/results/<stored>/`` holds the report regenerated from the
+    archive: ``TEST`` the sealed run's (once the test list was unlocked), ``LATEST`` the validation run's."""
     run = Path(run)
     mains = [run / "results" / app / bench / "scores.csv" for app in APPS]
-    # the test reports kept in the repository: benchmarks/<app>/<bench>/results/TEST/
-    mains += [run / app / bench / "results" / "TEST" / "scores.csv" for app in APPS]
+    # the reports kept in the repository: benchmarks/<app>/<bench>/results/TEST/ (the test), LATEST/ (validation)
+    mains += [run / app / bench / "results" / stored / "scores.csv" for app in APPS]
     out = next((_read(p) for p in mains if p.is_file()), {})
     for app in APPS:
         for q in sorted((run / "results" / app).glob(f"{bench}+*/scores.csv")):
@@ -198,7 +198,7 @@ def section(val_run, test_run, fig_path, rel):
     run holds no PTB-XL scores."""
     sets = []
     for bench, name, ref_row in REFS:
-        val, tst = scores(val_run, bench), scores(test_run, bench)
+        val, tst = scores(val_run, bench, "LATEST"), scores(test_run, bench)
         if val and tst:
             sets.append((name, ref_row, val, tst))
     if not sets:
@@ -207,8 +207,8 @@ def section(val_run, test_run, fig_path, rel):
     out = [("The pre-registered rows of the PTB-XL test, scored once on the unseen test set (fold 10), beside the "
             "same rows on the validation set (fold 9). The two sets are patient-disjoint and neither was used to fit "
             "or tune any method; the rows, measures and this presentation were fixed before the test was scored "
-            "([PROTOCOL.md](../PROTOCOL.md#the-locked-test-pre-registered)). A row whose test value lies close to its "
-            "validation value generalises; a reader comparing methods should read the test columns."), "",
+            "([the protocol](../PROTOCOL.md#the-locked-test-pre-registered)). A row whose test value lies close to its "
+            "validation value generalizes; a reader comparing methods should read the test columns."), "",
            f"**{title}.**", "", f"![{title}]({rel})", "",
            ("*How to read it.* One panel per reference and measure; each row is one method, with two markers: "
             "half-filled for validation, the method's own marker (filled for OSET, hollow for the external methods) for "

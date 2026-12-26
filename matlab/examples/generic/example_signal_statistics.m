@@ -34,7 +34,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 
@@ -71,7 +71,7 @@ legend('samples', 'mean', 'median', '5-95% trimmed mean', 'Location', 'northwest
 title(sprintf('Distribution of the ECG samples: the long left tail (QRS complexes) gives a skewness of %.2f', skw));
 
 %% Sliding-window parameters
-% instantaneous_signal_params slides a 101-sample (101 ms) Hamming window over the signal (centred
+% instantaneous_signal_params slides a 101-sample (101 ms) Hamming window over the signal (centered
 % windows: flag 1, non-causal) and returns, per sample, the RMS amplitude, the mean frequency and
 % bandwidth of the window's spectrum, and the time-domain skewness and kurtosis. The threshold 0
 % computes the spectral features for every window. The R peaks are detected by peak_det_likelihood
@@ -142,7 +142,7 @@ fprintf('IEEE 754 fields of the first sample: sign %d, exponent %d, mantissa %.6
 %% Soft saturation
 % saturation_tanh maps each sample through alpha*tanh(x/alpha), with alpha twice the standard
 % deviation of the signal: the small samples pass unchanged and the QRS troughs are compressed
-% smoothly towards -alpha (dashed lines: +-alpha), never beyond it.
+% smoothly toward -alpha (dashed lines: +-alpha), never beyond it.
 k_sigma = 2;                         % number of standard deviations of the saturation level
 y_sat = saturation_tanh(x, k_sigma);
 fprintf('saturation_tanh: largest |y| %.4f a.u. (alpha = %.4f a.u.)\n', max(abs(y_sat)), k_sigma*std(x));
@@ -153,7 +153,7 @@ plot(t, x, 'k', t, y_sat, 'LineWidth', 1); hold on
 yline([-alpha, alpha], '--', 'Color', [0.5 0.5 0.5]);
 xlim([0 2.5]); grid; legend('ECG', 'saturation\_tanh (2 SD)', '\pm alpha', 'Location', 'southeast');
 xlabel('time (s)'); ylabel('ECG (a.u.)');
-title('Soft saturation: the QRS troughs are compressed towards -alpha, the P and T waves pass unchanged');
+title('Soft saturation: the QRS troughs are compressed toward -alpha, the P and T waves pass unchanged');
 
 %% Linear time warping
 % linear_warp stretches or compresses a segment to a given number of samples by linear interpolation,

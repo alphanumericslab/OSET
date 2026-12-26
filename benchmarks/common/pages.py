@@ -9,7 +9,7 @@ per-record, per-beat and value tables, its record context (records.csv) and its 
 or section whose data the run does not hold is left out, with the one-line note "Not available in this run (...)".
 
 The build fails (exit 1) on any check: two texts that collide, a text that crosses a line or marker or leaves the
-canvas, two series of a panel with the same colour, marker and fill, more than eight coloured series in a panel, a
+canvas, two series of a panel with the same color, marker and fill, more than eight colored series in a panel, a
 Markdown table row with a wrong cell count, or an image that no page shows.
 
     python -m benchmarks.common.pages --run RUN_DIR [--out DIR] [--pdf]
@@ -41,7 +41,8 @@ from benchmarks.common import figures_fiducial as FF
 from benchmarks.common import figures_other as FO
 from benchmarks.common import pagedata as D
 from benchmarks.common import pagestyle as S
-from benchmarks.common import splits, test_split
+from benchmarks.common import report, splits, stats, test_split
+from benchmarks.common.external import neurokit_peaks
 
 PUBLIC = D.PUBLIC
 BENCH = D.BENCH
@@ -143,8 +144,9 @@ WRITTEN = []
 
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = text.rstrip() + "\n"
+    text = stats.unsigned_zero(text.rstrip() + "\n")
     if path.suffix == ".md":
+        text = report.define_unig(report.define_robust(text))
         bad = table_errors(text)
         if bad:
             TABLE_PROBLEMS.append(f"{path.name}: table rows with a wrong cell count (line, separators, expected): "
@@ -213,17 +215,20 @@ def ci(r, a, lo, hi, d=1, sign=False, scale=1.0):
 
 
 def diff_words(d, lo, hi, unit="ms", dec=1):
-    """A paired difference as it is reported: 'lower by X [a, b]' (or higher) where the 95 % CI excludes 0, else
-    'no difference detected (X [a, b])'. No minimal difference; the reader judges relevance."""
+    """A paired difference (method − comparison method) as it is reported. Where the 95 % CI excludes 0 the size
+    of the reduction or increase is given with the interval of that size, both endpoints positive and in
+    increasing order: 'lower by 7.5 ms (95 % CI 6.1 to 8.9 ms)' for a difference of −7.5 [−8.9, −6.1], or
+    'higher by ...'. Otherwise the signed difference with its signed interval: 'no difference detected (Δ = +0.7 ms,
+    95 % CI -3.2 to +6.5 ms)'. One convention with ``stats.verdict``. No minimum effect size; the reader judges
+    relevance."""
     if not D.finite(D.num(d), D.num(lo), D.num(hi)):
         return "no paired value"
     d, lo, hi = D.num(d), D.num(lo), D.num(hi)
-    iv = f"[{lo:+.{dec}f}, {hi:+.{dec}f}]"
     if hi < 0:
-        return f"lower by {abs(d):.{dec}f} {unit} {iv}"
+        return f"lower by {abs(d):.{dec}f} {unit} (95 % CI {abs(hi):.{dec}f} to {abs(lo):.{dec}f} {unit})"
     if lo > 0:
-        return f"higher by {d:.{dec}f} {unit} {iv}"
-    return f"no difference detected ({d:+.{dec}f} {unit} {iv})"
+        return f"higher by {d:.{dec}f} {unit} (95 % CI {lo:.{dec}f} to {hi:.{dec}f} {unit})"
+    return f"no difference detected (Δ = {d:+.{dec}f} {unit}, 95 % CI {lo:+.{dec}f} to {hi:+.{dec}f} {unit})"
 
 
 def named(name, words):
@@ -301,8 +306,10 @@ WD_EXTRA = wavedet_extra()
 WD_SHIPS = f"the reimplementation ships in the optional extra {WD_EXTRA} (its terms: third_party/wavedet)"
 TUNED = ("> [!IMPORTANT]\n"
          "> **Tuned on these records.** OSET's methods were tuned and selected on LUDB, QTDB, EDB, MIT-BIH DS1 and "
-         "PTB-XL records of the legacy lists; the external methods were not tuned on any of them. This favours OSET "
-         "on every number that is not a test number.\n")
+         "PTB-XL records of the legacy lists; the external methods were not tuned on any of them. Performance "
+         "estimates for OSET on those records may therefore be optimistic. In cross-fitting, each held-out fold is "
+         "excluded from the calibration that scores it; this cannot undo earlier use of the records in method "
+         "development. The locked test (PTB-XL fold 10) is a separate analysis, scored once.\n")
 
 
 def nrec(db):
@@ -560,7 +567,7 @@ def disjoint_statement():
 # --------------------------------------------------------------------------------------------- decision rows
 def decision_rows(src_dir):
     """{group: [fn -> (situation, reference, method, evidence, data use, caveat, note or '')]}; every number read
-    from the run; a row without a paired test is labelled descriptive; a row the run cannot fill is left out."""
+    from the run; a row without a paired test is labeled descriptive; a row the run cannot fill is left out."""
     rep = lambda b: real_report(src_dir, b)
     cf = lambda p: CF[("bayes_cardiologists_crossfit", p)]
     cb = lambda p: CF[(FF.REF, p)]
@@ -575,14 +582,15 @@ def decision_rows(src_dir):
         two, tied2 = tied_fastest("qtdb", "QT", ["average", "lsim", "wavedet", "bayes", "ecgkit_wavedet"])
         close2 = min((k for k in tied2 if k != FF.REF), key=lambda k: QT_[(k, "QT")]["err_rms"], default=None)
         avq = QT_.get(("average", "QT"))
-        return ("Two-lead records (G)", "one human annotator (q1c)", f"{M[two].short} (tie, by the tie-break)",
-                (f"QT {msd(QT_[(two, 'QT')])}; tied (paired ΔRMS includes 0): {', '.join(M[k].short for k in tied2)}"
-                 + (f"; closest tied, {M[close2].short}: {pdiff(QT_[(close2, 'QT')])}" if close2 else "")),
+        return ("Two-lead records (G)", "one human annotator (q1c)", f"{M[two].short} (fastest eligible method)",
+                (f"QT {msd(QT_[(two, 'QT')])}; paired ΔRMS interval includes 0 for: {', '.join(M[k].short for k in tied2)}"
+                 + (f"; closest of them, {M[close2].short}: {pdiff(QT_[(close2, 'QT')])}" if close2 else "")),
                 (f"[QTDB]({rep('ecg-fiducial-points/qtdb')}), {SEEN}, {int(QT_[(two, 'QT')]['err_records'])} records "
-                 "with a QT"), "tie",
-                ("Tie-break: the fastest tied method without an optional dependency."
-                 + (f" OSET average beat is not in the tie ({dr(avq)})." if avq and "average" not in tied2 else "")
-                 + f" OSET fusion (human annotations): {FF.QTDB_NO_CAL}."))
+                 "with a QT"), "direction unresolved",
+                ("Among the methods whose paired interval includes 0 and that need no optional dependency, "
+                 f"{M[two].short} was the fastest in this run."
+                 + (f" OSET average beat is not among them ({dr(avq)})." if avq and "average" not in tied2 else "")
+                 + f" {FF.qtdb_fusion_note()}"))
 
     def ds1_row():
         p_ = DS1["pipeline"]
@@ -607,12 +615,12 @@ def decision_rows(src_dir):
         tie = all(k == "likelihood" or not D.finite(dlo(r)) or dlo(r) <= 0 <= r.get("d_se_high", math.nan)
                   for k, r in LUQ.items() if not k.startswith(("modified", "neurokit")))
         return ("Beat detection, resting 12-lead", "human QRS annotations",
-                "tie between the OSET detectors" if tie else "see the R-peak page",
+                "no OSET detector singled out" if tie else "see the R-peak page",
                 ((f"{', '.join(S.QRS[k].short for k in lt_)}: Se 100 %, PPV 100 %; " if lt_ else "")
-                 + ("paired Se: no difference detected for any OSET detector (CI includes 0)" if tie else
+                 + ("paired Se: the CI includes 0 for every OSET detector, so the direction is unresolved" if tie else
                     "paired Se: see Table 1 of the R-peak page")),
                 f"[LUDB]({rep('ecg-r-peak-detection/ludb')}), {SEEN}, {int(LUQ['likelihood']['records'])} records",
-                "tie" if tie else "–", "")
+                "direction unresolved" if tie else "–", "")
 
     def noise_row():
         r0 = nst_rpeaks("0")
@@ -629,14 +637,14 @@ def decision_rows(src_dir):
     def st_row():
         stk, _stm, sttied = st_tied_fastest()
         st, sta = STR["pbm_st_edb"], STR[stk]
-        return ("ST deviation", "EDB human ST annotations", f"{S.ST[stk].short} (tie, by the tie-break)",
+        return ("ST deviation", "EDB human ST annotations", f"{S.ST[stk].short} (fastest eligible method)",
                 (f"SD {ci(st, 'err_sd', 'ci_sd_low', 'ci_sd_high')} µV (OSET per-beat median); {S.ST[stk].short}: "
                  f"{named('RMS', diff_words(sta['d_rms'], sta['d_rms_low'], sta['d_rms_high'], 'µV'))} against OSET "
                  f"per-beat median; {pdiff(sta, 'µV')}"),
                 f"[EDB]({rep('ecg-st-level/edb')}), {SEEN}, {int(D.num(st['err_records']))} records",
                 "the reading moves the SD more",
-                (f"Tied: {', '.join(S.ST[k].short for k in sttied)}; tie-break: the fastest without an optional "
-                 f"dependency. The reference is read in {PROTO['st_level']['reference_step_uv']:g} µV steps."))
+                (f"The paired ΔRMS interval includes 0 for: {', '.join(S.ST[k].short for k in sttied)}. Among those "
+                 f"without an optional dependency, {S.ST[stk].short} was the fastest in this run. The reference is read in {PROTO['st_level']['reference_step_uv']:g} µV steps."))
 
     def meas_row():
         qtm, qte = MEAS[("QT_Int_Global", "oset_default")], MEAS[("QT_Int_Global", "ecgdeli")]
@@ -659,7 +667,8 @@ def decision_rows(src_dir):
                  "is not distributed with OSET."))
 
     def unig_12sl_row():
-        (uq, ag), ur = FF.vs_any("unig", "bayes", "QT"), UG[(FF.REF, "QT")]
+        uq, ag = FF.vs_any("unig", "bayes", "QT")
+        ur = UG[(ag, "QT")]  # the arrow starts at the row the paired difference is taken against
         return ("Intervals, 12 leads (G)", "Uni-G (G)", "OSET fusion (12SL), the default",
                 f"QT {shift(uq, ur)}; {sd_verdict(uq)}",
                 f"[PTB-XL {FOLD['unig']}]({rep('ecg-fiducial-points/ptbxl_unig')}), {UNSEEN}, {int(uq['err_records'])} records",
@@ -673,7 +682,7 @@ def decision_rows(src_dir):
                      "LUDB only",
                      (f"QRS onset: {sd_verdict(cf('qrs_onset'))}; QRS end: {sd_verdict(cf('qrs_offset'))}. "
                       "Compared with OSET per-beat median on the same records; the fusion against each other method "
-                      "is in [LEADERBOARD.md](LEADERBOARD.md#the-fusion-against-each-method).")),
+                      "is in [the full method comparison](LEADERBOARD.md#the-fusion-against-each-method).")),
             lambda: ("P boundaries, 12 leads", "human annotations (X)", fc_rec("p_onset"),
                      f"P onset {shift(cf('p_onset'), cb('p_onset'))}; {sd_verdict(cf('p_onset'))}",
                      f"[LUDB]({rep('ecg-fiducial-points/ludb_crossfit')}), {XFIT}, {NREC['crossfit']} records",
@@ -754,31 +763,44 @@ def decision(src_dir, select):
 
 def decision_rule():
     fs = FSHZ.get("ludb")
-    return ("Each row gives the measured result and its evidence, nothing more: the paired difference against the "
-            "reference row with its 95 % CI (Holm-adjusted for the ΔRMS within a table). Where the CI excludes 0 the "
-            "text says *lower by X [a, b]*; otherwise *no difference detected (X [a, b])*. There is no minimal "
-            "relevant difference and no threshold: the reader judges relevance. Where the CIs include 0 the row names "
-            "the tied methods and the factor that picks one (the tie-break); a row without a paired test is "
-            f"*{DESC}*. The robust bias moves in whole samples"
+    return ("Each paired comparison uses the observations available for both methods. Δ is the method's score "
+            "minus the score of the comparison method (the reference row of the table), with its 95 % CI. Where "
+            "the CI excludes 0 the text gives the size of the change and the interval of that size, *lower by 7.5 ms "
+            "(95 % CI 6.1 to 8.9 ms)* for Δ = -7.5 ms; otherwise it gives the signed difference, *no difference "
+            "detected (Δ = +0.7 ms, 95 % CI -3.2 to +6.5 ms)*: an interval that includes 0 leaves the direction "
+            "unresolved and does not show that the methods are equivalent. The rule sets no minimum effect size "
+            "for practical importance: the reader judges relevance. Where the intervals include 0 the row lists "
+            "those methods and states how one was selected (the fastest in this run without an optional "
+            f"dependency); a row without a paired comparison is *{DESC}*. The robust bias moves in whole samples"
             + (f" ({1000 / fs:g} ms at {fs:g} Hz on LUDB)" if fs else "") + ", which is why its CI can touch the "
             "estimate.")
 
 
-BOLD_RULE = ("**Bold** marks a paired 95 % CI against the reference row that excludes 0 on the lower side; for the "
-             "ΔRMS, the only Δ with a Holm p, the Holm-adjusted p within the database's table is also below 0.05. "
-             "Nothing else is implied.")
+#: the sentence every page that marks differences carries (HOW-TO-READ.md states it once more in full)
+MULTIPLICITY = ("The intervals are not adjusted for the number of comparisons: each is a 95 % interval for its own "
+                "difference, so among many comparisons a few marked differences are expected by chance (about one "
+                "in twenty of the comparisons with no true difference).")
+BOLD_RULE = ("**Bold** indicates that the entire 95 % CI of the paired difference against the reference row favors "
+             "the method: a lower error, or a higher sensitivity or positive predictive value. One rule for every "
+             f"statistic (ΔRMS, ΔSD, Δ|robust bias|, Δrobust SD, ΔSe). {MULTIPLICITY}")
 GRADES = ("**Evidence grades.** **A**: a paired 95 % CI on the same records supports the row. **B**: validation "
-          "numbers only (no paired CI supports the choice, e.g. a tie decided by the tie-break). **C**: not scored "
+          "numbers only (no paired CI supports the choice, e.g. the fastest of several methods whose intervals include 0). **C**: not scored "
           "in this run.")
 SCORING_RULE = ("Every comparison is reported as the paired difference (method − reference row) with its 95 % "
-                "percentile bootstrap CI over records, and, where several pairs are shown, with Holm's correction "
-                "within the table and the family size stated. A CI that excludes 0 is reported as \"lower (or "
-                "higher) by X [a, b]\", otherwise as \"no difference detected (X [a, b])\". No minimal relevant "
-                "difference is defined and no floor gates a result; the words better, relevant, clinically "
-                "meaningful and negligible are not used. Bold marks a CI that excludes 0 after Holm's adjustment and "
-                "nothing more. The CSE 2σ tolerances are descriptive context (the share within tolerance, the ECDF "
-                "markers), never a threshold for a claim. The sample quantisation (Ts/√6 for a point, Ts/√3 for an "
-                "interval) is quoted only where it explains the width of a CI.")
+                "percentile bootstrap CI over records (over patients where a patient has several records), in "
+                "the unit of the measure; the two methods are compared on the same resampled records. A CI that "
+                "excludes 0 is reported as \"lower (or higher) by X (95 % CI a to b)\", the size of the change "
+                "with the interval of that size, both endpoints positive; otherwise as \"no difference detected "
+                "(Δ = X, 95 % CI a to b)\", signed. No p value is printed and none is adjusted. The rule sets no "
+                "minimum effect size, and the sampling floor is descriptive only; the words better, relevant, "
+                "clinically meaningful and negligible are not used. Bold marks a CI that lies entirely on the "
+                "favorable side of 0; an interval that includes 0 leaves the direction unresolved. "
+                f"{MULTIPLICITY} Where several pairs are shown the number of comparisons is stated. The CSE 2σ tolerances are descriptive context (the share within tolerance, the ECDF "
+                "markers), never a threshold for a claim. The sample quantization (Ts/√6 for a point, Ts/√3 for an "
+                "interval) is quoted only where it explains the width of a CI. On a measure quantized to the "
+                "sampling grid (a median of errors that are whole samples, e.g. a robust bias in steps of 2 ms at "
+                "500 Hz) an interval can end exactly at 0 or be a single value such as [+2.0, +2.0]; it is read by "
+                "the same rule (marked only when it excludes 0), and a zero is printed without a minus sign.")
 
 # Who made each reference, as its source states it (quoted; the PhysioNet page of each database)
 ANNOTATORS = [
@@ -815,48 +837,60 @@ def annotators_table():
 
 def how_to_read_results():
     return f"""\
-- **The reference.** The human annotations (LUDB, QTDB, EDB, MIT-BIH; who made them: [below](#who-made-the-references))
-  come first; GE 12SL and Uni-G (PTB-XL+) are algorithms, so their benchmarks measure concordance. They place the
+- **The reference** is the measurement an error is calculated against. LUDB, QTDB, EDB and MIT-BIH provide human
+  annotations for the tasks listed here (who made them: [below](#who-made-the-references)). For interval
+  measurements on PTB-XL, the PTB-XL+ tables report agreement with two programs, GE 12SL and Uni-G, separately:
+  they are algorithms, so those benchmarks measure concordance. The PTB-XL diagnostic statements are not a
+  reference of these pages. The **comparison method** (the reference row of a table) is the algorithm against
+  which a difference in error is computed: in the PTB-XL QT rows GE 12SL or Uni-G is the reference and an OSET
+  method is the comparison method. The references place the
   boundaries by different conventions (L, X, G: see the
   [fiducial page](ecg-fiducial-points/README.md#1-the-references-disagree)); a method calibrated to one shows an
   offset against another.
 - **Data use.** *Validation (seen)*: records used while the methods were developed. *Cross-fitted*: each record is
   scored by a calibration fitted on the other folds. *Validation, not used for calibration*: PTB-XL fold 9. *Test*:
   PTB-XL fold 10, {test_state()}.
-- **Mean ± SD of the error** (method − reference) is the primary pair. Every SD names its level: **over beats**
-  (LUDB, QTDB: one error per reference beat), **over records** (PTB-XL: one global value per record) or **over
-  episode peaks** (EDB). The leaderboards add the within-record and between-record SDs; beside them the robust bias
-  and robust SD (over record medians), the RMS (RMS² = mean² + SD²) and the MAE.
-- **Limits of agreement.** The Bland–Altman lines of a figure are the bias and mean ± 1.96 SD of the points drawn;
+- **Mean ± SD of the error** (method − reference) is the pair these pages show first; the reports' headline
+  tables give the robust bias and robust SD. Every SD names its observation: **over beats** (LUDB, QTDB: the SD
+  of the beat-level errors, one error per reference beat), **over records** (PTB-XL: one global value per record)
+  or **over episode peaks** (EDB). "Over beats" names the observations, not the resampling unit: confidence
+  intervals resample records, keeping the beats of a record together. The leaderboards add the within-record and
+  between-record SDs; beside them the **robust bias** (the median over records of each record's median error),
+  the **robust SD** (1.4826 × the median absolute deviation of those record medians), the RMS (RMS² = mean² +
+  SD²) and the MAE.
+- **Limits of agreement.** The Bland–Altman lines of a figure are the bias and the bias ± 1.96 SD of the scored
+  records (peaks on EDB), the points outside the axes included, so they equal the mean and SD of the tables;
   the captions add the repeated-measures limits over beats (Bland and Altman 2007, several observations per
   subject) with their 95 % CIs.
 - **Differences.** {decision_rule()} {BOLD_RULE}
-- **Why every number carries a CI.** An ECG parameter, from a human or an algorithm, is an estimate valid only
+- **Uncertainty in the estimates.** An ECG parameter, from a human or an algorithm, is an estimate valid only
   within the model and estimation scheme that produced it, and is reported with its confidence interval
   ({FF.FATTAHI_CITE}); these pages follow that rule.
-- **Resampling.** {PROTO['bootstrap']['resamples']} bootstrap resamples, seed {PROTO['bootstrap']['seed']}, unit
-  {PROTO['bootstrap']['unit']}; the paired tests use the same resampled records.
+- **Resampling.** {PROTO['bootstrap']['resamples']} bootstrap resamples, seed {PROTO['bootstrap']['seed']}. The
+  resampling unit is the {PROTO['bootstrap']['unit']}; the patient-clustered tables (labeled as such) resample
+  patients, and the noise stress tests resample (record, segment) units. A paired comparison uses the same
+  resampled units for both methods.
 """
 
 
 HOW_TO_READ_FIGURES = """\
-- **One fixed colour per method**, the same on every page, from one 8-colour palette (blue, orange, aqua, yellow,
-  magenta, green, violet, red; checked for colour-vision deficiency; benchmarks/common/style.py): OSET per-beat
+- **One fixed color per method**, the same on every page, from one 8-color palette (blue, orange, aqua, yellow,
+  magenta, green, violet, red; checked for color-vision deficiency; benchmarks/common/style.py): OSET per-beat
   median blue, ecg-kit wavedet orange, OSET fusion (12SL) green, OSET fusion (human annotations) violet, OSET
-  wavedet red, NeuroKit2 DWT aqua, OSET average beat yellow, ECGDeli magenta; further methods are grey and differ by
-  marker. The references (12SL, Uni-G, the human annotations and the inter-observer band) are neutral greys and
-  black. No panel has more than eight coloured series, and no two series of a panel share colour and marker (a
+  wavedet red, NeuroKit2 DWT aqua, OSET average beat yellow, ECGDeli magenta; further methods are gray and differ by
+  marker. The references (12SL, Uni-G, the human annotations and the inter-observer band) are neutral grays and
+  black. No panel has more than eight colored series, and no two series of a panel share color and marker (a
   build check).
 - **Marker fill is the family and the record set.** Filled: an OSET method; hollow with a thicker edge: an external
-  method (ecg-kit, ECGDeli, NeuroKit2); hollow on a dashed bar: a calibrated variant (its base method's colour);
+  method (ecg-kit, ECGDeli, NeuroKit2); hollow on a dashed bar: a bias-corrected variant (its base method's color);
   half-filled: the same method on another record set (the cross-fitted LUDB records); faded: the paired 95 % CI
-  includes 0. Four colours are pale on white, so a method is always **named in text** (the y axis of an
-  error-interval chart, a direct label or the legend), never by colour alone.
+  includes 0. Four colors are pale on white, so a method is always **named in text** (the y axis of an
+  error-interval chart, a direct label or the legend), never by color alone.
 - **The error-interval (forest) chart** is the lead figure of each page: one panel per measure, each on its own
   scale; per method a dot at the mean error, a thick bar for ± 1 SD and thin caps for the 95 % CI of the mean. The
-  grey band is the reference disagreement (two human annotators on QTDB; Uni-G against 12SL on PTB-XL). A row far off
+  gray band is the reference disagreement (two human annotators on QTDB; Uni-G against 12SL on PTB-XL). A row far off
   the scale is clipped at the edge with its mean ± SD written there. The fusion has the largest filled marker; a
-  *calibrated* single method (the method minus a per-point offset fitted on the other folds, the fair contrast for
+  *bias-corrected* single method (the method minus its per-point bias, estimated on the other folds, the fair contrast for
   the fusion) is hollow with a dashed bar.
 - **One quantity per axis.** No axis carries two measures, and no claim compares or averages different measures.
 - **Titles and captions.** Each figure's assertion title is printed above it and its caption below; the images
@@ -864,7 +898,7 @@ HOW_TO_READ_FIGURES = """\
   overlap; none leaves the canvas or crosses a line or marker) when it is built.
 - **Not available in this run.** A figure, table or section whose data the run does not hold is left out with that
   note; nothing is drawn from invented values.
-- Bias–SD planes, the full method sets and the paired ΔRMS charts are in each page's LEADERBOARD.md.
+- Bias–SD planes, the full method sets and the paired ΔRMS charts are in the full method comparison of each page.
 """
 
 
@@ -962,7 +996,7 @@ def cards(d):
         ("lsim", ("LSIM-Deli: a latent structure influence model (coupled hidden Markov models) per lead; a beat's "
          "global point is the median over the leads"),
          f"{fn}; points: {code(d, 'ecg_delineate_lsim', 'ecg/delineation')}",
-         io + "; random initialisation (seed OSET's random stream for repeatable points)", "none (fitted per record)",
+         io + "; random initialization (seed OSET's random stream for repeatable points)", "none (fitted per record)",
          lambda: f"QTDB QRS onset {msd(QT_[('lsim', 'qrs_onset')])}",
          lambda: f"LUDB QT {dr(L[('lsim', 'QT')])}", ', fiducial_source="lsim"', ", fiducial_source='lsim'"),
     ]
@@ -1025,8 +1059,8 @@ def note(src_dir):
     rd = D.run_dir()
     m = D.manifest()
     return (f"> [!NOTE]\n> Run `{rd.name}` (OSET commit {m.get('commit', '?')[:10]}, {m.get('start_utc', '?')}; test "
-            f"set: {m.get('test_set', '?')}). The rules, colours, data-use labels and caveats are on one page: "
-            f"[HOW-TO-READ.md]({os.path.relpath(app_dir() / 'HOW-TO-READ.md', src_dir)}).\n")
+            f"set: {m.get('test_set', '?')}). The rules, colors, data-use labels and caveats are explained in "
+            f"[How to read these pages]({os.path.relpath(app_dir() / 'HOW-TO-READ.md', src_dir)}).\n")
 
 
 def method_clauses(keys, nk_=None):
@@ -1044,7 +1078,7 @@ def method_clauses(keys, nk_=None):
         "wavedet": "OSET wavedet: OSET's reimplementation of wavedet, its per-beat marks merged as medians",
         "average": "OSET average beat: the delineation of the median beat",
         "lsim": "OSET LSIM: a latent structure influence model per lead (LSIM-Deli)",
-        "calibrated": ("calibrated: the single method minus a per-point offset fitted on the other folds (the run's "
+        "calibrated": ("bias-corrected: the single method minus its per-point bias, estimated on the other folds (the run's "
                        "analyses)"),
         "ecgkit_wavedet": "ecg-kit wavedet: the original MATLAB code",
         "ecgdeli": "ECGDeli: the PTB-XL+ annotations (read, not run)",
@@ -1055,9 +1089,16 @@ def method_clauses(keys, nk_=None):
     return "; ".join(c[k] for k in keys if k in c)
 
 
-FOREST_MARKS = ("One colour per method. Dot: mean error (filled: OSET; hollow: external; half-filled: OSET per-beat "
+FOREST_MARKS = ("One color per method. Dot: mean error (filled: OSET; hollow: external; half-filled: OSET per-beat "
                 "median on the cross-fitted records); thick bar: ± 1 SD; caps: 95 % CI of the mean; hollow marker on a "
-                "dashed bar: a calibrated single method; dashed vertical line: zero error")
+                "dashed bar: a bias-corrected single method; dashed vertical line: zero error")
+
+
+def ludb_across_rule():
+    """The convention of the LUDB across-lead reference, as the scoring states it (scoring.LUDB_ACROSS_RULE: which
+    leads enter, earliest onset and latest end, a lead without the mark)."""
+    from benchmarks.ecg_fiducial_points import scoring
+    return scoring.LUDB_ACROSS_RULE
 
 
 def forest_legend(ref, nk_):
@@ -1068,14 +1109,14 @@ def forest_legend(ref, nk_):
                 "cross-fitted records; SD over beats. Reference: the LUDB human annotations taken across the 12 "
                 "leads (earliest onset, latest end)")
         keys = ["bayes_cardiologists_crossfit", "per_beat_median", "wavedet", "calibrated", "ecgkit_wavedet", nk_]
-        band = ("grey band: two human annotators (QTDB q1c − q2c), 0 ± the SD of their difference (none for the P wave)"
+        band = ("gray band: two human annotators (QTDB q1c − q2c), 0 ± the SD of their difference (none for the P wave)"
                 if "QT" in FF.IOBS else "no inter-observer band in this run")
     else:
         data = (f"Error, method − GE 12SL (ms), per interval. PTB-XL {FOLD['ptbxl']}: {NREC['ptbxl']} {LIST_WORDS['ptbxl']}, "
                 f"{FSHZ['ptbxl']:g} Hz, not used for calibration; one global value per record; SD over records. "
                 "Reference: GE 12SL's global measurements (PTB-XL+)")
         keys = ["bayes", "per_beat_median", "wavedet", "calibrated", "ecgkit_wavedet", "ecgdeli", nk_]
-        band = ("grey band: Uni-G − 12SL on the same records, mean ± SD" if FF.UNIG_VS_12SL else
+        band = ("gray band: Uni-G − 12SL on the same records, mean ± SD" if FF.UNIG_VS_12SL else
                 "no Uni-G band in this run")
     return f"{data}. Methods: {method_clauses(keys, nk_)}. {FOREST_MARKS}; {band}"
 
@@ -1212,19 +1253,16 @@ def failure_table(p):
 
 def best_vs_second_table():
     """The run's best-against-second analysis: per scenario and measure the lowest-RMS method against the next,
-    paired on the same beats, Holm within the stated family."""
+    paired on the same beats (the interval is not adjusted for the number of comparisons)."""
     rows = [r for r in D.analyses_table("best_vs_second") if r["fiducial"] in D.FP_NAME]
     if not rows:
         raise D.NotAvailable("the best-against-second analysis")
-    head = ["Scenario", "Measure", "Lowest RMS", "Next", "ΔRMS, lowest − next (ms) [95 % CI]", "Holm p (family)",
-            "Records"]
+    head = ["Scenario", "Measure", "Lowest RMS", "Next", "ΔRMS, lowest − next (ms) [95 % CI]", "Records"]
     out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for r in rows:
         nm = lambda k: FF.FUSION_UNIG.short if k == "bayes_unig" else (M[k].short if k in M else k)
-        hp = r.get("d_rms_p_holm", math.nan)
         out.append(f"| {scenario_label(r['scenario_id'])} | {D.FP_NAME[r['fiducial']]} | {nm(r['best'])} | "
                    f"{nm(r['second'])} | {diff_words(r['d_rms'], r['d_rms_low'], r['d_rms_high'])} | "
-                   f"{f1(hp, 3) if D.finite(hp) else '–'} ({int(r['holm_family']) if D.finite(r['holm_family']) else '–'}) | "
                    f"{int(r['common_records']) if D.finite(r['common_records']) else '–'} |")
     return "\n".join(out)
 
@@ -1237,33 +1275,32 @@ def scenario_label(sid):
 
 
 def fusion_vs_methods_table():
-    """The run's paired comparison of each fusion with each other method (same beats, Holm within the scenario)."""
+    """The run's paired comparison of each fusion with each other method (same beats; unadjusted intervals)."""
     rows = [r for r in D.analyses_table("fusion_vs_methods") if r["fiducial"] in ("qrs_onset", "qrs_offset",
                                                                                   "t_offset", "QT", "QRSdur")]
     if not rows:
         raise D.NotAvailable("the fusion against each method")
     nm = lambda k: FF.FUSION_UNIG.short if k == "bayes_unig" else (M[k].short if k in M else k)
     head = ["Scenario", "Fusion", "Method", "Measure", "ΔRMS, fusion − method (ms) [95 % CI]",
-            "ΔSD (ms) [95 % CI]", "Holm p of ΔRMS", "Records"]
+            "ΔSD (ms) [95 % CI]", "Records"]
     out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for r in rows:
-        hp = r.get("d_rms_p_holm", math.nan)
         out.append(f"| {scenario_label(r['scenario_id'])} | {nm(r['fusion'])} | {nm(r['method'])} | "
                    f"{D.FP_NAME[r['fiducial']]} | {diff_words(r['d_rms'], r['d_rms_low'], r['d_rms_high'])} | "
-                   f"{diff_words(r['d_sd'], r['d_sd_low'], r['d_sd_high'])} | {f1(hp, 3) if D.finite(hp) else '–'} | "
+                   f"{diff_words(r['d_sd'], r['d_sd_low'], r['d_sd_high'])} | "
                    f"{int(r['common_records']) if D.finite(r['common_records']) else '–'} |")
     return "\n".join(out)
 
 
 def calibrated_table():
-    """The run's calibrated single methods: raw and calibrated RMS, and the paired change."""
+    """The run's bias-corrected single methods: raw and bias-corrected RMS, and the paired change."""
     rows = [r for r in D.analyses_table("calibrated") if r["fiducial"] in ("qrs_onset", "qrs_offset", "t_offset",
                                                                            "QT", "QRSdur")]
     if not rows:
-        raise D.NotAvailable("the calibrated single methods")
+        raise D.NotAvailable("the bias-corrected single methods")
     nm = lambda k: FF.FUSION_UNIG.short if k == "bayes_unig" else (M[k].short if k in M else k)
-    head = ["Scenario", "Method", "Measure", "Mean ± SD, raw (ms)", "Mean ± SD, calibrated (ms)",
-            "RMS raw → calibrated (ms)", "ΔRMS, calibrated − raw (ms) [95 % CI]", "Records"]
+    head = ["Scenario", "Method", "Measure", "Mean ± SD, raw (ms)", "Mean ± SD, bias-corrected (ms)",
+            "RMS raw → bias-corrected (ms)", "ΔRMS, bias-corrected − raw (ms) [95 % CI]", "Records"]
     out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for r in rows:
         raw = (f"{r['raw_mean']:+.1f} ± {r['raw_sd']:.1f}" if D.finite(r.get("raw_mean", math.nan),
@@ -1350,7 +1387,7 @@ def patient_table(db, cond, ref):
             "95 % CI, patients"]
     out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for k in keys:
-        nm = FF.FUSION_UNIG.short if k == "bayes_unig" else FF.name_of(k)
+        nm = FF.FUSION_UNIG.short if k == "bayes_unig" else FF.name_of(k, db)
         for p in FF.UNIG_POINTS:
             r, q = rows.get((k, p)), pat.get((k, p))
             if r is None or not D.finite(r.get("err_mean", math.nan)):
@@ -1370,7 +1407,7 @@ def patient_table(db, cond, ref):
     pref = sorted({str(r.get("reference_row")) for r in pat.values() if r.get("reference_row")})
     if pat and pref != sorted({FF.ref_key(db, p) for p in FF.UNIG_POINTS if any((k, p) in rows for k in keys)}):
         out.append(f"\n*The reference rows differ: {ref_names(db)} for the records, {', '.join(pref)} for the "
-                   "patients (a run analysed before the reference rows of config/protocol.json changed).*")
+                   "patients (a run analyzed before the reference rows of config/protocol.json changed).*")
     if not pat:
         out.append("\n" + D.NOT_IN_RUN.format(what=f"the patient-clustered bootstrap, analyses/{D.PATIENT_TABLE}"))
     return "\n".join(out)
@@ -1452,7 +1489,7 @@ def locked_test_section(d):
     rmap = PROTO.get("reference_method_by_scenario", {})
     r12, rug = (FF.short(rmap.get(b, PROTO["reference_method"])) for b in ("ptbxl_12sl", "ptbxl_unig"))
     ivs_order = ", ".join(D.FP_NAME[p] for p in FF.UNIG_POINTS)
-    plan = (f"Pre-registered ([PROTOCOL.md](../PROTOCOL.md#the-locked-test-pre-registered)): references GE 12SL "
+    plan = (f"Pre-registered ([the protocol](../PROTOCOL.md#the-locked-test-pre-registered)): references GE 12SL "
             f"({FF.CONV['ptbxl']}) and Uni-G, each scored apart, never pooled; reference rows {r12} against 12SL and "
             f"{rug} against Uni-G (config/protocol.json, reference_method_by_scenario); rows: the reference row, OSET "
             "per-beat median, OSET wavedet, OSET LSIM, OSET average beat, ecg-kit wavedet, ECGDeli (read from "
@@ -1464,6 +1501,7 @@ def locked_test_section(d):
     rule = (f"> **The rule (before fold 10 is scored, a precondition of the unlock).** *The NeuroKit2 variant of the "
             f"PTB-XL test is chosen on the fold-9 scores of the validation run. Only variants whose found rate lies "
             f"within {FOUND_MARGIN_PP:g} percentage points of the reference row's on every 12SL interval ({nk_ivs}) "
+            f"(the row of the recorded choice: {M[FF.REF].short}) "
             "are ranked; among those the variant with the smallest mean SD ratio to the reference row over those "
             "intervals is taken. If none qualifies, the variant with the highest minimum found rate is taken and "
             "the report says so. The chosen variant is recorded with the sha256 of the scores file it came from, "
@@ -1474,7 +1512,7 @@ def locked_test_section(d):
             # the rule reads the validation run's scores, never the test run's
             return (f"This run scored {FOLD['ptbxl']}: the variant, **{M[need(NK)].short}**, was chosen on the "
                     "fold-9 scores of the validation run before, and is recorded in "
-                    "[PROTOCOL.md](../PROTOCOL.md#the-locked-test-pre-registered) (Chosen variant); every figure and "
+                    "[the protocol](../PROTOCOL.md#the-locked-test-pre-registered) (Chosen variant); every figure and "
                     "table of this run that shows the NeuroKit2 variant shows that one.")
         k, how, rows, _ivs = nk2_choice()
         nk_rows = "; ".join(f"{M[x].short}: {'qualifies' if ok else 'fails'} (minimum found rate {mn:.2f} %"
@@ -1498,11 +1536,27 @@ def locked_test_section(d):
         fp = d / "figures" / "test_vs_validation_ptbxl.png"
         parts += ["### Validation and the unseen test set, side by side",
                   ("the unseen test set beside validation", lambda: test_split.section(
-                      D.run_dir(), TEST["dir"], fp, os.path.relpath(fp, d)) or na("the test run's PTB-XL scores"))]
+                      D.RESCORED["dir"] or D.run_dir(), TEST["dir"], fp, os.path.relpath(fp, d))
+                   or na("the test run's PTB-XL scores"))]
     return assemble(parts)
 
 
 # ------------------------------------------------------------------------------------------- fiducial points
+def merge_sensitivity(d):
+    """The per-beat median against the mean and the trimmed mean of the same per-beat points, from the stored scores of
+    ecg_fiducial_points.per_beat_merge (run by hand; its scores belong to one run, named in its metadata)."""
+    from benchmarks.ecg_fiducial_points.per_beat_merge import benchmark as B
+    if not (report.results_dir(B.APP, B.BENCH) / report.LATEST / "scores.csv").is_file():
+        raise D.NotAvailable("per_beat_merge")
+    rows, about = B.read_results()
+    if about["run_id"] != D.run_dir().name:
+        raise D.NotAvailable(f"per_beat_merge of {D.run_dir().name}")
+    return ("The per-beat median delineates every beat of the dominant cluster and merges the beats' points by their "
+            f"median. This sensitivity analysis changes the merge only. {B.SETTING_TEXT} "
+            f"[Every point, statistic and the beats per record]({real_report(d, B.APP + '/' + B.BENCH)}).\n\n"
+            + B.summary_md(rows))
+
+
 def fiducial_page():
     d = app_dir(D.APP_FP)
     fg = d / "figures"
@@ -1522,7 +1576,7 @@ def fiducial_page():
                        ("ptbxl", "QT", "ptbxl_qt"), ("ptbxl", "QRSdur", "ptbxl_qrsdur")):
         ttl = f"{D.FP_NAME[p]}, method against reference and Bland–Altman, one point per record"
         agr[(db, p)] = draw(f"agreement {db} {p}", lambda db=db, p=p, low=low, ttl=ttl: FF.fig_agreement(
-            fg / f"agreement_{low}.png", db, p, title=ttl), 3)
+            fg / f"agreement_{low}.png", db, p, title=ttl), 4)
     c_rob = draw("noise", lambda: FF.fig_robust(lb / "robustness_nstdb.png"))
     c_lad, lad_files = draw("paired ΔRMS ladder", lambda: FF.fig_ladder(lb / "ladder_each_step.png"), 2)
     draw("arrows on the bias-SD plane", lambda: FF.fig_q3(lb / "q3_arrows_plane.png"))
@@ -1533,9 +1587,9 @@ def fiducial_page():
     appendix = safe(lambda: FF.appendix_agreement(fg, lambda f: os.path.relpath(f, d)), "the agreement appendix")
     ug = FF.UNIG_VS_12SL
     clip_txt = lambda c: ("; clipped at the edge, their mean ± SD written there: " + ", ".join(c)) if c else ""
-    cal_line = ("The *calibrated* rows are the fair contrast for the fusion: the same single method minus a "
-                "per-point offset fitted on the other folds (the run's analyses), so that a gain of the fusion over "
-                "them is a gain of the fusion, not of the calibration.")
+    cal_line = ("The *bias-corrected* rows are the fair contrast for the fusion: the same single method minus its "
+                "per-point bias, estimated on the other folds (the run's analyses), so that a gain of the fusion "
+                "over them is a gain of the fusion, not of the bias correction.")
     beats_rec = lambda db: NBEAT[db] / NREC[db]
 
     def answer():
@@ -1564,7 +1618,7 @@ def fiducial_page():
                 f"figure per record, on 12-lead global measurements, from {ug['QT'][0]} records. The human "
                 f"annotations and 12SL differ again by their conventions: 12SL places the QRS onset {on0:.0f} to "
                 f"{on1:.0f} ms later than the LUDB human annotations (by the two inputs of the calibrations; per point "
-                "in [LEADERBOARD.md](LEADERBOARD.md#where-the-references-lie-relative-to-each-other)).")
+                "in [the full method comparison](LEADERBOARD.md#where-the-references-lie-relative-to-each-other)).")
 
     def table1():
         return ("**Table 1. Uni-G and 12SL, two commercial programs, disagree on every interval of the same "
@@ -1581,7 +1635,11 @@ def fiducial_page():
                 f"{xoff:+.0f} ms from the R peak), is what LUDB scores against; a method's global point G (drawn at "
                 "the median of the lead marks) lies inside X. Every figure names its convention: LUDB across leads "
                 f"**{FF.CONV['ludb']}**, LUDB lead by lead **{FF.CONV['ludb_lead']}**, QTDB **{FF.CONV['qtdb']}**, "
-                f"PTB-XL **{FF.CONV['ptbxl']}**.")
+                f"PTB-XL **{FF.CONV['ptbxl']}**.\n\n**The across-lead reference X, precisely.** "
+                f"{ludb_across_rule()}. The [LUDB report]({rep('ecg-fiducial-points/ludb_across')}) (The reference) "
+                "gives the size of the effect on the reference T end of an outlier rule over the leads, computed "
+                "from the human annotations alone: a study that applies such a rule reports a T-end and QT bias "
+                "that is less negative by about that amount, with no difference in the methods.")
 
     def fig2():
         cap = FF.forest_claim("cardiologists", nk_)[1]
@@ -1589,16 +1647,16 @@ def fiducial_page():
                     "measure", 2) + "\n\n"
                 + f"{cap}. {forest_legend('cardiologists', nk_)}. Convention: {FF.CONV['ludb']}"
                 f"{clip_txt(clip_card)}. {cal_line} Bias–SD planes and every method: "
-                "[LEADERBOARD.md](LEADERBOARD.md#bias-sd-planes).")
+                "[the full method comparison](LEADERBOARD.md#bias-sd-planes).")
 
     def fig3():
         two_txt = ""
         try:
             two, _ = tied_fastest("qtdb", "QT", ["average", "lsim", "wavedet", "bayes", "ecgkit_wavedet"])
-            two_txt = (" On QTDB (two leads, one human annotator) the methods tie (paired CIs include 0) and the "
-                       f"tie-break gives {M[two].short}.")
+            two_txt = (" On QTDB (two leads, one human annotator) the paired CIs include 0, so the direction is "
+                       f"unresolved; {M[two].short} was the fastest of those methods without an optional dependency.")
         except CATCH as e:
-            _fallback("the QTDB tie-break", e)
+            _fallback("the QTDB selection", e)
         return (fig(d, fg / "slope_human.png", "Absolute mean error and SD at each OSET step, against human "
                     "annotations", 3) + "\n\n"
                 + "|Mean error| (top) and SD over beats (bottom) of the error, method − LUDB human annotations (ms), "
@@ -1606,8 +1664,8 @@ def fiducial_page():
                 f"{method_clauses(['wavedet', 'per_beat_median', 'bayes_cardiologists_crossfit', 'calibrated'])}. OSET "
                 f"wavedet → OSET per-beat median on the {NREC['ludb']} validation records, OSET per-beat median → OSET "
                 f"fusion (human annotations) on the {NREC['crossfit']} cross-fitted records (half-filled: the per-beat "
-                "median on those). Dashed: the |mean error| of a calibrated single method (its SD is that of the "
-                f"calibrated errors).{two_txt}")
+                "median on those). Dashed: the |mean error| of a bias-corrected single method (its SD is that of the "
+                f"bias-corrected errors).{two_txt}")
 
     def fig4():
         return (fig(d, fg / "ecdf_abs_error.png", "ECDF of the absolute error per method", 4) + "\n\n"
@@ -1628,7 +1686,7 @@ def fiducial_page():
                 "every point.\n\n" + FF.table_se_found())
 
     def agreement_md(db, p, num, layout=None):
-        ext, comp, n = agr[(db, p)]
+        ext, comp, n, _sizes = agr[(db, p)]
         keys = [k for k, _ in FF.headline_columns(db, p)[0]]
         low = f"{db}_{'qt' if p == 'QT' else 'qrsdur'}"
         path = fg / f"agreement_{low}.png"
@@ -1646,7 +1704,8 @@ def fiducial_page():
                     f"scatter (method against {ref}, identity line, the same range on both axes; top) and the "
                     f"Bland–Altman plot (method − {ref}, ms, against the mean of the two; bottom), on shared axes, "
                     + "one translucent dot per record (the record's median values of the run's per-record table). "
-                    f"{cols} Lines: the bias and 95 % limits of agreement of the records drawn, each labelled with its value. {S.agree_note(path)}. "
+                    f"{cols} Lines: {FF.AGREE_LINES.removeprefix('the lines give ')}, each labeled with its "
+                    f"value. {S.agree_note(path)}. "
                     f"{rm_note(db, keys, p)}")
         alt = f"Scatter and Bland-Altman plots of the {D.FP_NAME[p]}, {D.FP_DB[db]['label']}"
         return fig(d, path, alt, num) + "\n\n" + body
@@ -1668,7 +1727,7 @@ def fiducial_page():
                 + "\n\n|Mean error| (top) and SD over records (bottom) of the error, method − GE 12SL (ms), per "
                 f"interval; PTB-XL {FOLD['ptbxl']}, {NREC['ptbxl']} {LIST_WORDS['ptbxl']}, {FSHZ['ptbxl']:g} Hz, not "
                 "used for calibration. OSET wavedet → OSET per-beat median → OSET fusion (12SL) on the same records. Methods: "
-                f"{method_clauses(['wavedet', 'per_beat_median', 'bayes', 'calibrated'])}; dashed: a calibrated single "
+                f"{method_clauses(['wavedet', 'per_beat_median', 'bayes', 'calibrated'])}; dashed: a bias-corrected single "
                 "method.")
 
     def unig_md():
@@ -1721,20 +1780,20 @@ parameter estimation; each row pairs a finding of the paper (paraphrased) with w
 | What the paper finds | What our results show |
 |---|---|
 | Every ECG annotation, human or algorithmic, is (implicitly or explicitly) a model-based estimate whose accuracy bound depends on the data model and the estimation scheme, not on the algorithm. | The references are estimates too: this is why the results are split by reference and why the references disagree ([Section 1](#1-the-references-disagree)). |
-| The error bound of a wave's centre and width scales with the wave's effective width: narrow waves (QRS) are estimated more accurately than wide ones (T). The QT error is dominated by the T end, and the paper recommends studying the Q onset and the T end separately. | {tq_txt} |
-| Synchronous use of K beats improves the bound by a factor K; in a recording of fixed length the number of beats, and so the bound, depends on the heart rate. | This motivates the multi-beat steps (OSET per-beat median, OSET average beat; [Figure 3](#2-against-human-annotations)) and the pre-registered heart-rate strata ([LEADERBOARD.md](LEADERBOARD.md#strata-and-failure-causes)). |
+| The error bound of a wave's center and width scales with the wave's effective width: narrow waves (QRS) are estimated more accurately than wide ones (T). The QT error is dominated by the T end, and the paper recommends studying the Q onset and the T end separately. | {tq_txt} |
+| Synchronous use of K beats improves the bound by a factor K; in a recording of fixed length the number of beats, and so the bound, depends on the heart rate. | This motivates the multi-beat steps (OSET per-beat median, OSET average beat; [Figure 3](#2-against-human-annotations)) and the pre-registered heart-rate strata ([results by stratum](LEADERBOARD.md#strata-and-failure-causes)). |
 | The Fisher information grows linearly with the sampling rate: oversampling above the Nyquist rate improves the bound. | This is why PTB-XL is evaluated at 500 Hz only (records500; [Section 1](#1-the-references-disagree)). |
-| Priors lower the Bayesian bound only when they are accurate; misspecified priors (for example many abnormal beats) can make a Bayesian estimator worse than maximum likelihood. | Consistent with the fusion helping most against the reference it was calibrated on ([Table 3](#4-the-fusion-follows-its-calibration)); the strata show the abnormal-beat behaviour ([LEADERBOARD.md](LEADERBOARD.md#strata-and-failure-causes)). |
+| Priors lower the Bayesian bound only when they are accurate; misspecified priors (for example many abnormal beats) can make a Bayesian estimator worse than maximum likelihood. | Consistent with the fusion helping most against the reference it was calibrated on ([Table 3](#4-the-fusion-follows-its-calibration)); the strata show the abnormal-beat behavior ([results by stratum](LEADERBOARD.md#strata-and-failure-causes)). |
 | The channels are not independent, so the information of several leads does not simply add — | the gain of fusing the leads is therefore measured here, not assumed (Figure 3, Table 3). |
-| ECG parameters should be reported with confidence intervals and are valid only within the model and estimation scheme used. | This is the reporting rule of these pages ([HOW-TO-READ.md](../HOW-TO-READ.md)). |
+| ECG parameters should be reported with confidence intervals and are valid only within the model and estimation scheme used. | This is the reporting rule of these pages ([how to read these pages](../HOW-TO-READ.md)). |
 
 On QTDB, the SDs of published delineators compiled in the paper frame ours (context, not a comparison):
-[LEADERBOARD.md](LEADERBOARD.md#qtdb)."""
+[the full method comparison](LEADERBOARD.md#qtdb)."""
 
     def breaks():
         return (f"{c_rob} (noise stress test, against each method's own clean point, so stability, not accuracy; "
-                "[LEADERBOARD.md](LEADERBOARD.md#noise)). Where the methods fail by stratum (heart rate, wide QRS, "
-                "paced, AF or flutter, LVH) and by cause: [LEADERBOARD.md](LEADERBOARD.md#strata-and-failure-causes).")
+                "[noise results](LEADERBOARD.md#noise)). Where the methods fail by stratum (heart rate, wide QRS, "
+                "paced, AF or flutter, LVH) and by cause: [results by stratum](LEADERBOARD.md#strata-and-failure-causes).")
 
     def claims():
         return claims_table([
@@ -1773,8 +1832,8 @@ On QTDB, the SDs of published delineators compiled in the paper frame ours (cont
         "## 0. The answer",
         ("the answer", answer),
         ("the decision tables", lambda: decision(d, [("cardiologists", [0, 1, 2]), ("12sl", [0]), ("unig", None)])),
-        ("The methods, their calls in Python and MATLAB and the fusion's calibrations: [METHODS.md](METHODS.md). Every "
-         "method and statistic, the bias–SD planes and the paired ΔRMS charts: [LEADERBOARD.md](LEADERBOARD.md)."),
+        ("The methods, their calls in Python and MATLAB and the fusion's calibrations: [the description of the methods](METHODS.md). Every "
+         "method and statistic, the bias–SD planes and the paired ΔRMS charts: [the full method comparison](LEADERBOARD.md)."),
         "## 1. The references disagree",
         ("the reference disagreement", refs_disagree),
         ("Table 1, Uni-G against 12SL", table1),
@@ -1783,7 +1842,7 @@ On QTDB, the SDs of published delineators compiled in the paper frame ours (cont
         ("Figure 2", fig2), ("Figure 3", fig3), ("Figure 4", fig4), ("Table 2", table2),
         ("Figure 5a", lambda: agreement_md("ludb", "QT", "5a")),
         ("Figure 5b", lambda: agreement_md("ludb", "QRSdur", "5b", layout="5a")
-         + " Every method: [APPENDIX-agreement.md](APPENDIX-agreement.md)."),
+         + " Every method: [the agreement plots](APPENDIX-agreement.md)."),
         "## 3. Against GE 12SL and Uni-G",
         ("the 12SL summary", sec3_intro), ("Figure 6", fig6), ("Figure 7", fig7),
         ("Figure 8a", lambda: agreement_md("ptbxl", "QT", "8a")),
@@ -1811,12 +1870,12 @@ On QTDB, the SDs of published delineators compiled in the paper frame ours (cont
          "methods were not.\n- GE 12SL and Uni-G are algorithms: the PTB-XL numbers measure concordance, not "
          f"accuracy.\n- The paired comparisons are against the reference row of each table: {ref_sentence()}; the "
          "fusion against each other method "
-         "and the best against the second are in [LEADERBOARD.md](LEADERBOARD.md#paired-evidence)."),
+         "and the best against the second are in [the full method comparison](LEADERBOARD.md#paired-evidence)."),
         "## 8. The locked test (pre-registered)",
         ("the locked-test plan", lambda: locked_test_section(d)),
-        ("**More:** [LEADERBOARD.md](LEADERBOARD.md) (every method and statistic, planes, paired evidence, noise, "
-         "strata, run time), [APPENDIX-agreement.md](APPENDIX-agreement.md) (scatter and Bland–Altman), "
-         f"[METHODS.md](METHODS.md), and the reports: [LUDB]({rep('ecg-fiducial-points/ludb_across')}), "
+        ("**More:** [the full method comparison](LEADERBOARD.md) (every method and statistic, planes, paired evidence, noise, "
+         "strata, run time), [the agreement plots](APPENDIX-agreement.md) (scatter and Bland–Altman), "
+         f"[the description of the methods](METHODS.md), and the reports: [LUDB]({rep('ecg-fiducial-points/ludb_across')}), "
          f"[lead by lead]({rep('ecg-fiducial-points/ludb_lead')}), [cross-fitted]({rep('ecg-fiducial-points/ludb_crossfit')}), "
          f"[QTDB]({rep('ecg-fiducial-points/qtdb')}), [PTB-XL, 12SL]({rep('ecg-fiducial-points/ptbxl_12sl')}), "
          f"[PTB-XL, Uni-G]({rep('ecg-fiducial-points/ptbxl_unig')}), [noise]({rep('ecg-fiducial-points/nstdb')}), "
@@ -1836,7 +1895,7 @@ On QTDB, the SDs of published delineators compiled in the paper frame ours (cont
                 f"{RED_HI:.0f} % below the smallest input SD. The input errors correlate at {RHO_LO:.2f} to "
                 f"{RHO_HI:.2f} over both calibrations ({RHO12_LO:.2f} to {RHO12_HI:.2f} for 12SL). {degenerate_text()} "
                 "Offsets, SDs, correlation matrices and weights: "
-                "[LEADERBOARD.md](LEADERBOARD.md#the-fusions-calibrations).")
+                "[the full method comparison](LEADERBOARD.md#the-fusions-calibrations).")
 
     def data_table():
         io = FF.IOBS.get("qrs_onset")
@@ -1860,9 +1919,10 @@ On QTDB, the SDs of published delineators compiled in the paper frame ours (cont
     write(d / "METHODS.md", assemble([
         "# ECG fiducial points: method profiles",
         note(d),
+        *data_section(D.APP_FP),
         ("The methods, the data they were scored on, and one profile per method: functions in both languages, inputs "
          "and outputs, training data, strengths and weaknesses tied to the run's numbers, run time, and a call in "
-         "Python and MATLAB. Short names as in [README.md](README.md)."),
+         "Python and MATLAB. Short names as on [the results page](README.md)."),
         """```mermaid
 flowchart LR
     X["12-lead ECG (µV)"] --> R["R peaks, beat groups, average beat"]
@@ -1892,12 +1952,13 @@ flowchart LR
     write(d / "APPENDIX-agreement.md", assemble([
         "# ECG fiducial points: agreement of every method with every reference",
         note(d),
+        *data_section(D.APP_FP),
         ("One column per method: the scatter of method against reference (identity line, the same range on both axes; "
          "top) and the Bland–Altman plot (method − reference against the mean of the two; bottom), the axes shared "
          "within each row, one point per record (the record's median values of the run's per-record table). The "
          "range covers the 0.5–99.5 percentiles of the values; points outside it are not drawn and are counted in "
          "each panel (\"n outside\") and in the caption. The lines are the bias and 95 % limits of agreement of the "
-         "records drawn. The QTDB panels carry the band of two human annotators (QTDB q1c − q2c). LUDB human "
+         "scored records (those of the points outside the axes included). The QTDB panels carry the band of two human annotators (QTDB q1c − q2c). LUDB human "
          "annotations first, then QTDB (annotator q1c), then GE 12SL; † OSET fusion (human annotations), "
          "cross-fitted."),
         "## Every method",
@@ -1932,12 +1993,12 @@ flowchart LR
                 + f"*Against the LUDB human annotations ({FF.CONV['ludb']}), SD over beats: the fusion, OSET wavedet, "
                 f"ecg-kit wavedet{nk_txt}; half-filled: the cross-fitted records; dashed vertical line: where 12SL "
                 "lies (mean offset); dashed arc: the q1c−q2c SD on QTDB; dotted: iso-RMS.*"
-                + ((" Beyond the axes or unlabelled: " + "; ".join(n_pc) + ".") if n_pc else ""))
+                + ((" Beyond the axes or unlabeled: " + "; ".join(n_pc) + ".") if n_pc else ""))
 
     def planes12_md():
         return (fig(d, lb / "plane_12sl.png", "Bias-SD planes against GE 12SL") + "\n\n"
-                + f"*Against GE 12SL on PTB-XL {FOLD['ptbxl']}, SD over records; grey cross: Uni-G − 12SL; dashed line: where "
-                "the human annotations lie.*" + ((" Beyond the axes or unlabelled: " + "; ".join(n_p12) + ".")
+                + f"*Against GE 12SL on PTB-XL {FOLD['ptbxl']}, SD over records; gray cross: Uni-G − 12SL; dashed line: where "
+                "the human annotations lie.*" + ((" Beyond the axes or unlabeled: " + "; ".join(n_p12) + ".")
                                                  if n_p12 else ""))
 
     def all_planes_md():
@@ -1950,8 +2011,11 @@ flowchart LR
         out = []
         for db in ("ludb", "qtdb", "ptbxl"):
             out.append(block(f"{D.FP_DB[db]['label']}: within- and between-record SD", lambda db=db: (
-                f"**{D.FP_DB[db]['label']}.** Each cell: SD over beats / within-record SD / between-record SD (the "
-                f"run's spread analysis), ms.\n\n{FF.table_within_between(db)}")))
+                f"**{D.FP_DB[db]['label']}.** Each cell: SD {FF.SD_LEVEL[db]} / within-record SD / between-record "
+                "SD (the run's spread analysis), ms."
+                + (" A record has one global value here, so there is no within-record SD (–) and the SD over "
+                   "records is the between-record SD." if FF.SD_LEVEL[db] == "over records" else "")
+                + f"\n\n{FF.table_within_between(db)}")))
         return "\n\n".join(out)
 
     def strata_md():
@@ -1969,16 +2033,21 @@ flowchart LR
                                                                            lambda p=p: failure_table(p)))
         return "\n\n".join(out)
 
-    def holm():
-        return (f"Holm families (paired ΔRMS tests per table): LUDB {FF.holm_family('ludb')}, cross-fitted "
-                f"{FF.holm_family('crossfit')}, QTDB {FF.holm_family('qtdb')}, PTB-XL {FF.holm_family('ptbxl')}.")
+    def comparisons():
+        n = {db: FF.comparisons(db) for db in ("ludb", "crossfit", "qtdb", "ptbxl")}
+        return (f"Paired ΔRMS comparisons per table: LUDB {n['ludb']}, cross-fitted {n['crossfit']}, QTDB "
+                f"{n['qtdb']}, PTB-XL {n['ptbxl']}. With no true difference anywhere, about "
+                f"{stats.expected_by_chance(sum(n.values())):.0f} of these {sum(n.values())} intervals would "
+                "exclude 0 by chance.")
 
     write(d / "LEADERBOARD.md", assemble([
         "# ECG fiducial points: leaderboard (full tables)",
         note(d),
-        (f"Generated by `benchmarks.common.pages` from the run (protocol version {PROTO['protocol_version']}). "
-         f"{BOLD_RULE} Rows with identical outputs are merged. Short names as in [README.md](README.md)."),
-        ("the Holm families", holm),
+        *data_section(D.APP_FP),
+        (f"Generated by `benchmarks.common.pages` from the archived run {D.run_dir().name} (the numbers and "
+         f"intervals the run stored; marks by protocol version {PROTO['protocol_version']}). "
+         f"{BOLD_RULE} Rows with identical outputs are merged. Short names as on [the results page](README.md)."),
+        ("the number of comparisons", comparisons),
         "## Bias-SD planes",
         ("the plane against human annotations", planes_md),
         ("the plane against 12SL", planes12_md),
@@ -1989,16 +2058,20 @@ flowchart LR
         ("the arrows plane", lambda: fig(d, lb / "q3_arrows_plane.png", "Arrows from OSET per-beat median to each "
                                          "fusion on the bias-SD plane") + f"\n\n*{FF.q3_caption()}.*"),
         "### The fusion against each method",
-        ("Paired on the same beats (the run's analyses, `fusion_vs_methods`), Holm within each scenario."),
+        ("Paired on the same beats (the run's analyses, `fusion_vs_methods`); the intervals are not adjusted for "
+         "the number of comparisons."),
         ("the fusion against each method", fusion_vs_methods_table),
         "### The best against the second",
         ("The lowest-RMS method of each scenario and measure against the next (the run's analyses, "
-         "`best_vs_second`), paired on the beats both scored, Holm within the stated family."),
+         "`best_vs_second`), paired on the beats both scored; the intervals are not adjusted for the number of "
+         "comparisons, and the lowest of several RMS values is lower than the next partly by selection."),
         ("the best against the second", best_vs_second_table),
-        "### Calibrated single methods",
-        ("Each single method minus a per-point offset (its robust bias) fitted on the other folds (the run's "
-         "analyses, `calibrated`): the fair contrast for the fusion."),
-        ("the calibrated single methods", calibrated_table),
+        "### Bias-corrected single methods",
+        ("Bias correction: each single method minus its per-point robust bias, estimated on the other folds (the "
+         "run's analyses, table `calibrated`): the fair contrast for the fusion."),
+        ("the bias-corrected single methods", calibrated_table),
+        "### Sensitivity analysis: the merge of the per-beat points",
+        ("the sensitivity to the merge of the per-beat points", lambda: merge_sensitivity(d)),
         "## Where the references lie relative to each other",
         ("The offsets drawn as dashed lines on the planes, per boundary point (the two calibrations come from "
          "different databases, so convention and population are mixed)."),
@@ -2011,7 +2084,8 @@ flowchart LR
         "## Strata and failure causes",
         ("the strata and failure causes", strata_md),
         "## Within- and between-record SD",
-        "The SD over beats mixes the spread within a record and the spread of the record means.",
+        ("The SD over beats (LUDB, QTDB) mixes the spread within a record and the spread of the record means; on "
+         "PTB-XL a record has one global value, so its SD is over records."),
         ("the within- and between-record SDs", within_md),
         "## Summary tables",
         (f"**LUDB and PTB-XL, every method and measure.** {BOLD_RULE} † cross-fitted, compared with the "
@@ -2062,30 +2136,36 @@ def rpeak_page():
         return c, cap
 
     c_miss, cap_miss = safe(miss_claim, "MIT-BIH DS1", 2)
-    draw("missed beats", lambda: FO.fig_qrs_misses(fg / "q1_missed_and_false.png", str(c_miss)))
+    clipped = draw("missed beats", lambda: FO.fig_qrs_misses(fg / "q1_missed_and_false.png", str(c_miss)))
 
     def snr_claim():
         ppv0 = {k: qrs_nst(k, "0") for k in q if any(r["detector"] == k for r in D.qrs_scores("nstdb"))}
         ppv0 = {k: r["ppv"] for k, r in ppv0.items() if D.finite(r.get("ppv", math.nan))}
         pk = max(ppv0, key=ppv0.get)
+        SNR_TOP["key"] = pk
         return (f"At 0 dB SNR {q[pk].short} has the highest PPV of the detectors",
                 "PPV at 0 dB: " + ", ".join(f"{q[k].short} {100 * v:.1f} %" for k, v in
                                             sorted(ppv0.items(), key=lambda x: -x[1]))
                 + f"; Se at 0 dB of OSET 12-lead pipeline {100 * P0['se']:.1f} %")
 
+    SNR_TOP = {"key": None}     # the detector Figure 2's title names: drawn in Figure 2 with the headline ones
     c_snr, c_snr_cap = safe(snr_claim, "the R-peak noise stress test", 2)
-    snr_keys = draw("Se and PPV against the SNR", lambda: FO.fig_qrs_snr(fg / "robustness_snr.png", str(c_snr)))
-    draw("Se and PPV against the SNR, every detector",
-         lambda: FO.fig_qrs_snr_all(lbq / "robustness_snr_all.png", "Se and PPV against the SNR, every detector"))
+    snr_keys = draw("Se and PPV against the SNR", lambda: FO.fig_qrs_snr(
+        fg / "robustness_snr.png", str(c_snr), also=[SNR_TOP["key"]] if SNR_TOP["key"] else ()))
+    snr_all = draw("Se and PPV against the SNR, every detector",
+                   lambda: FO.fig_qrs_snr_all(lbq / "robustness_snr_all.png",
+                                              "Se and PPV against the SNR, every detector"))
 
     write(d / "LEADERBOARD.md", assemble([
         "# R-peak detection: every detector",
         note(d),
+        *data_section(D.APP_RP),
         ("the SNR figure of every detector", lambda: fig(d, lbq / "robustness_snr_all.png", "Se and PPV against the "
                                                          "SNR for every detector, in groups of four")
          + f"\n\n*Se (top) and PPV (bottom), %, against the signal-to-noise ratio of the MIT-BIH noise stress test "
          f"({NST_SRC} source records, {NST_NOISY} noisy records, 2 leads, {fs_mit:g} Hz; reference: the clean "
-         "records' human beat labels), every OSET detector in groups of four; marker: the score at each SNR, slightly "
+         f"records' human beat labels), every detector the run scored ({len(snr_all)}: "
+         f"{', '.join(q[k].short for k in snr_all)}) in groups of four; marker: the score at each SNR, slightly "
          "offset in x so that the CI bars do not hide each other; bar: 95 % CI over (record, segment) units, "
          "descriptive. \"clean\": the records without added noise.*"),
         ("the detector table", lambda: f"**Every detector, MIT-BIH DS1 and LUDB.** {FO.qrs_sets_note()}\n\n"
@@ -2115,18 +2195,21 @@ def rpeak_page():
                 "beat labels (MIT-BIH) and the LUDB human QRS annotations grouped into beats. Detectors: OSET 12-lead "
                 "pipeline, the R peaks of the delineation chain on all leads; OSET likelihood ENV, EIG and EIG-ENV k, "
                 "the likelihood detector with its multilead modes; Pan-Tompkins (OSET), OSET's implementation of the "
-                "published method, with and without the refractory period. Marker: the score; bar: its 95 % CI; "
-                "faded: the paired CI against the reference row includes 0.")
+                "published method, with and without the refractory period; NeuroKit2's detectors (external, gray "
+                "and hollow) where the run scored them. Marker: the score; bar: its 95 % CI; faded: the paired "
+                "95 % CI against the reference row includes 0, or the detector has no paired test in this run."
+                + (FO.clipped_note(clipped) if isinstance(clipped, list) else ""))
 
     def table1():
         se_best = max(DS1, key=lambda k: DS1[k]["se"])
-        ppv_tie = [k for k, r in DS1.items() if k != "pipeline" and D.finite(r.get("d_ppv_low", math.nan))
-                   and r["d_ppv_low"] <= 0 <= r["d_ppv_high"]]
+        tested = [k for k, r in DS1.items() if k != "pipeline" and D.paired_side(r, "d_ppv") is not None]
+        ppv_tie = [k for k in tested if D.paired_side(DS1[k], "d_ppv") == 0]
         c_tab = (f"On DS1 {q[se_best].short} has the highest Se ({100 * DS1[se_best]['se']:.2f} %); in PPV no "
-                 f"difference is detected for {len(ppv_tie)} of the {len(DS1) - 1} other detectors")
+                 f"difference is detected for {len(ppv_tie)} of the {len(tested)} other detectors with a paired test")
         ds1_rb = max(abs(r["r_robust_bias"]) for r in DS1.values() if D.finite(r["r_robust_bias"]))
         return (f"**Table 1. {c_tab}.** Se and PPV (%) with the R-peak timing error (robust statistics). Bold: the "
-                "paired 95 % CI against the reference row excludes 0 above. Detectors with identical outputs are "
+                "paired 95 % CI against the reference row lies wholly above 0 (not adjusted for the number of "
+                "comparisons). Detectors whose stored scores are equal in every column (identical detections) are "
                 f"merged. {FO.qrs_sets_note()}\n{FO.qrs_table()}\n\n**R-peak timing.** On DS1 every detector's R "
                 f"peak lies within {ds1_rb:.1f} ms of the reference R (robust bias; one sample is "
                 f"{1000 / fs_mit:.1f} ms).")
@@ -2138,7 +2221,9 @@ def rpeak_page():
                 "records' human beat labels), each in its own panel, for the headline detectors "
                 f"({', '.join(q[k].short for k in snr_keys)}); markers are offset slightly in x so that the CI bars "
                 f"do not hide each other; bars: 95 % CIs that resample (record, segment) units of {NST_SRC} source "
-                "records, not subjects, so they are descriptive. Every detector: [LEADERBOARD.md](LEADERBOARD.md).")
+                "records, not subjects, so they are descriptive. A noisy record is scored on its six whole "
+                "two-minute noisy segments (minutes 5 to 27); the last noisy stretch, cut short by the end of the "
+                "record after about 66 s, is not scored. Every detector: [the detector comparison](LEADERBOARD.md).")
 
     def dbs():
         rows = ["| Database | fs (Hz) | Leads | Reference | Data use |", "|---|---|---|---|---|"]
@@ -2172,6 +2257,17 @@ def rpeak_page():
                      f"{int(qrs_nst('pipeline', 'clean')['tp'] + qrs_nst('pipeline', 'clean')['fn'])} beats per SNR",
                      SEEN)])
 
+    def nk_row():
+        """The Methods row of the external detectors the run scored (S.QRS entries of the external group)."""
+        sets = [rows for rows in (DS1, LUQ) if not isinstance(rows, Missing) and rows]
+        ext = [k for k in q if q[k].external and any(k in rows for rows in sets)]
+        if not ext:
+            return "| External (benchmark-only, not OSET) | none scored in this run | – | – |"
+        return (f"| External (benchmark-only, not OSET; never a reference) | {', '.join(q[k].short for k in ext)} | "
+                f"`neurokit2.ecg_peaks` (NeuroKit2 {neurokit_peaks.TESTED_VERSION}) | `nk.ecg_peaks(nk.ecg_clean(lead, fs, method), fs, method, "
+                "correct_artifacts=False)` on one lead in mV (MLII or II, else the record's first signal); "
+                f"[common/external/README.md]({link(d, 'benchmarks/common/external/README.md')}) |")
+
     text = assemble([
         "# R-peak detection: finding every beat",
         ("Beat detection (Se, PPV) against the beat annotations, and under noise. *How this differs:* R-peak "
@@ -2199,13 +2295,16 @@ def rpeak_page():
          "until the detectors are frozen."),
         ("the claims table", claims),
         (f"- The noise stress test has {NST_SRC} source records and one noise type.\n"
-         "- No external detector is compared yet; Pan-Tompkins is OSET's implementation of a published method."),
+         "- Pan-Tompkins is OSET's implementation of a published method. The external detectors are NeuroKit2's, "
+         "run on one lead with NeuroKit2's own cleaning and defaults (the Methods table below); no other external "
+         "detector is compared."),
         "**Methods.**",
         f"""| Group | Short name | Function | Call |
 |---|---|---|---|
 | OSET 12-lead pipeline (default) | {q['pipeline'].short} | {code(d, 'ecg_delineate_12lead', 'ecg/delineation')} | the R peaks of the delineation chain (`out["r_peaks"]`), all leads |
 | OSET likelihood detectors | {q['likelihood'].short}, EIG, EIG-ENV k | {code(d, 'peak_det_likelihood', 'ecg/peak_detection')} | `params=None` (ENV), `{{'MULTILEAD_MODE': 'EIG'}}` or `{{'MULTILEAD_MODE': 'EIG-ENV', 'NUM_EIG_COMPONENTS': k}}` |
-| Classical baseline (OSET implementation) | {q['modified_pan_tompkins'].short}, no refractory | {code(d, 'peak_det_modified_pan_tompkins', 'ecg/peak_detection')} | defaults; `refractory=False` for the pre-2026 behaviour |
+| Classical baseline (OSET implementation) | {q['modified_pan_tompkins'].short}, no refractory | {code(d, 'peak_det_modified_pan_tompkins', 'ecg/peak_detection')} | defaults; `refractory=False` for the pre-2026 behavior |
+{nk_row()}
 
 ```python
 from oset.ecg.peak_detection import peak_det_likelihood
@@ -2216,7 +2315,7 @@ _, _, r_peaks, _ = peak_det_likelihood(ecg, fs)   # ecg: channels x samples; r_p
 [~, ~, r_peaks] = peak_det_likelihood(ecg, fs);   % ecg: channels x samples; r_peaks: 1-based indexes
 ```""",
         (f"Reports: [MIT-BIH]({rep('ecg-r-peak-detection/mitdb')}), [LUDB]({rep('ecg-r-peak-detection/ludb')}), "
-         f"[noise stress test]({rep('ecg-r-peak-detection/nstdb')}); every detector: [LEADERBOARD.md](LEADERBOARD.md)."),
+         f"[noise stress test]({rep('ecg-r-peak-detection/nstdb')}); every detector: [the detector comparison](LEADERBOARD.md)."),
     ])
     write(d / "README.md", text)
 
@@ -2252,11 +2351,12 @@ def meas_page():
     write(d / "LEADERBOARD.md", assemble([
         "# 12-lead ECG measurements: every measure",
         note(d),
+        *data_section(D.APP_MS),
         ("One row per measure, one column per method: mean ± SD over records of the error against GE 12SL in the "
          "measure's own unit, with the number of records; the last column is Uni-G − 12SL on the same records where "
          "both programs report the measure. Compare methods within a row only: the rows are different quantities."),
         ("the planes", lambda: fig(d, lbf / "bias_sd_planes.png", "Bias-SD plane of each central measurement against "
-                                   "12SL") + "\n\n*One bias–SD plane per central measure, each in its own unit; grey "
+                                   "12SL") + "\n\n*One bias–SD plane per central measure, each in its own unit; gray "
          "cross: Uni-G − 12SL; dotted: iso-RMS.*"),
         ("the table of every measure", FO.meas_native_table),
     ]))
@@ -2268,7 +2368,7 @@ def meas_page():
                f"{g(qt, 'err_mean'):+.1f} ± {g(qt, 'err_sd'):.1f} ms against 12SL (SD over records)")
         if qte:
             txt += f", ECGDeli {g(qte, 'err_mean'):+.1f} ± {g(qte, 'err_sd'):.1f} ms"
-        return (txt + ". The default delineation was calibrated to 12SL on other patients, which favours it on this "
+        return (txt + ". The default delineation was calibrated to 12SL on other patients, which favors it on this "
                 "reference; against human annotations the "
                 "[fiducial-point page](../ecg-fiducial-points/README.md#2-against-human-annotations) applies.")
 
@@ -2276,7 +2376,7 @@ def meas_page():
         ug = D.unig_vs_12sl()
         return ("12SL measures on its own median beat with its own conventions (G), and a second commercial program "
                 f"does not agree with it: on the same records Uni-G − 12SL has an SD of {ug['QT']['sd']:.1f} ms on the "
-                f"QT and {ug['QRSdur']['sd']:.1f} ms on the QRS duration (the grey band in Figure 1). PTB-XL is used "
+                f"QT and {ug['QRSdur']['sd']:.1f} ms on the QRS duration (the gray band in Figure 1). PTB-XL is used "
                 "at 500 Hz only (records500).")
 
     def db_table():
@@ -2301,16 +2401,16 @@ def meas_page():
                 "default: `ecg_features_12lead` on the OSET fusion (12SL) delineation (the fusion calibrated to 12SL "
                 f"on the {N_TUNE} PTB-XL tuning records); OSET per-beat median: the same on the OSET per-beat median "
                 "delineation (untrained); ECGDeli: the PTB-XL+ values (read, not run). Dot: mean; thick bar: ± 1 SD; "
-                "caps: 95 % CI of the mean; grey band: Uni-G − 12SL on the same records, mean ± SD; dashed line: zero "
+                "caps: 95 % CI of the mean; gray band: Uni-G − 12SL on the same records, mean ± SD; dashed line: zero "
                 "error; \"not given\": the method does not report the measure. Measures are never compared with each "
-                "other, only methods within a measure. Bias–SD planes: [LEADERBOARD.md](LEADERBOARD.md).")
+                "other, only methods within a measure. Bias–SD planes: [the full method comparison](LEADERBOARD.md).")
 
     def table1():
         small = [e for e in cen if min((k for k in S.MEAS if D.finite(st(e, k, "err_sd"))),
                                        key=lambda k: st(e, k, "err_sd")) == "oset_default"]
         return (f"**Table 1. On {len(small)} of the {len(cen)} central measures OSET default has the smallest SD "
                 "against 12SL of the scored methods.** Mean ± SD over records of the error against 12SL in the "
-                "measure's own unit (n records). Every other measure: [LEADERBOARD.md](LEADERBOARD.md).\n\n"
+                "measure's own unit (n records). Every other measure: [the full method comparison](LEADERBOARD.md).\n\n"
                 + FO.meas_native_table(FO.MEAS_CENTRAL))
 
     def agreement(i, e):
@@ -2322,17 +2422,23 @@ def meas_page():
                 "Bland–Altman plot (method − 12SL; bottom) on shared axes, one translucent dot per record (the run's "
                 "values table; denser regions read darker). OSET default: ecg_features_12lead on the OSET fusion "
                 "(12SL) delineation; OSET per-beat median: the same on the OSET per-beat median delineation; ECGDeli: "
-                "the PTB-XL+ values. Lines: the bias and 95 % limits of agreement of the records drawn, each labelled with its value. "
+                "the PTB-XL+ values. Lines: the bias and 95 % limits of agreement of the records with a value (those of the "
+                "points outside the axes included), each labeled with its value. "
                 f"{S.agree_note(f)}.*")
+
+    def qt_share():
+        r = MEAS[("QT_Int_Global", "oset_default")]
+        return D.share_pct(g(r, "err_records"), g(r, "n_ref"))
 
     def claims():
         return claims_table([
             lambda: ("Every measurement against GE 12SL (Figures 1 to 3, Table 1)",
                      f"[PTB-XL {FOLD['meas']}]({rep('ecg-12lead-measurements/ptbxl_12sl')})",
                      f"{int(g(MEAS[('QT_Int_Global', 'oset_default')], 'n_ref'))}",
-                     (f"one value per record and entry; QT given on "
+                     # the share from the stored counts: the stored coverage is already rounded (13-11)
+                     ("one value per record and entry; QT given on "
                       f"{int(g(MEAS[('QT_Int_Global', 'oset_default')], 'err_records'))} "
-                      f"({100 * g(MEAS[('QT_Int_Global', 'oset_default')], 'coverage'):.1f} %)"), UNSEEN_OF["meas"]),
+                      f"({qt_share():.1f} %)"), UNSEEN_OF["meas"]),
             lambda: ("OSET against ECGDeli (Figure 1, Table 1)", f"PTB-XL {FOLD['meas']}, the common entries",
                      f"QT: {int(g(MEAS[('QT_Int_Global', 'ecgdeli')], 'common_keys'))} records both give",
                      f"{len(FO.common_entries())} entries", UNSEEN_OF["meas"])])
@@ -2387,7 +2493,7 @@ qt_ms, st80_v2_uv = f["QT_interval_ms"], f["ST80_uV[V2]"]
 qt_ms = f.QT_interval_ms;  st80_v2_uv = f.ST80_uV_V2_;
 ```""",
         (f"Report: [ptbxl_12sl]({rep('ecg-12lead-measurements/ptbxl_12sl')}); every measure: "
-         "[LEADERBOARD.md](LEADERBOARD.md)."),
+         "[the full method comparison](LEADERBOARD.md)."),
     ])
     write(d / "README.md", text)
 
@@ -2435,9 +2541,9 @@ def st_page():
     def answer():
         stk, _stm, _tied = st_tied_fastest()
         r, rk = STR["pbm_st_edb"], STR[stk]
-        return (f"The reference is the EDB human ST annotations. {S.ST[stk].short}, the tie-break's pick (the "
-                "delineators tie: no difference in RMS is detected against OSET per-beat median; the fastest without "
-                f"an optional dependency is taken), at {int(D.num(r['err_n']))} episode peaks in "
+        return (f"The reference is the EDB human ST annotations. {S.ST[stk].short} (for the delineators the "
+                "paired ΔRMS interval against OSET per-beat median includes 0, so the direction is unresolved; the "
+                f"fastest in this run without an optional dependency is reported), at {int(D.num(r['err_n']))} episode peaks in "
                 f"{int(D.num(r['err_records']))} records with the EDB reading (J + {sl['at_ms']:g} ms, J + "
                 f"{sl['at_fast_ms']:g} ms above {sl['fast_rate_bpm']:g} bpm): {f1(D.num(rk['err_mean']), 1, True)} ± "
                 f"{f1(D.num(rk['err_sd']))} µV (SD over episode peaks). The choice of reading moves the SD more than "
@@ -2448,7 +2554,7 @@ def st_page():
         return ("\"Two cardiologists worked independently to annotate each record beat-by-beat\"; \"Annotations made "
                 "by the two cardiologists were compared, disagreements were resolved by the coordinating group in "
                 "Pisa\" ([PhysioNet](https://physionet.org/content/edb/1.0.0/); Taddei et al. 1992). The ST deviation "
-                f"is annotated at each episode peak in steps of {sl['reference_step_uv']:g} µV (a quantisation of "
+                f"is annotated at each episode peak in steps of {sl['reference_step_uv']:g} µV (a quantization of "
                 f"step / √12 = {FO.ST_FLOOR:.1f} µV, small against the CI widths below). Read as a line fitted over "
                 "the ST segment, the ST level is a case in which a maximum-likelihood estimator reaches the "
                 f"Cramér–Rao bound ({FF.FATTAHI_CITE}); the bound itself is not computed here. Database: European ST-T "
@@ -2464,8 +2570,8 @@ def st_page():
                 "(12SL) gives the ST values of OSET per-beat median and is merged into it). Delineators, read with "
                 f"the EDB reading (J + {sl['at_ms']:g} ms, J + {sl['at_fast_ms']:g} ms above {sl['fast_rate_bpm']:g} "
                 f"bpm): {st_methods}; none is trained on EDB. The other rows read OSET per-beat median's average beat "
-                "with another time or baseline, or are the ST values of `ecg_features_12lead`. Colour: the "
-                "delineator (EDB-reading rows); grey: the other readings, told apart by marker and name. Dot: mean; "
+                "with another time or baseline, or are the ST values of `ecg_features_12lead`. Color: the "
+                "delineator (EDB-reading rows); gray: the other readings, told apart by marker and name. Dot: mean; "
                 "thick bar: ± 1 SD; caps: 95 % CI of the mean; dashed line: zero error.")
 
     def fig2():
@@ -2474,7 +2580,8 @@ def st_page():
                 f"({', '.join(ag_names)}; the other rows are in Figure 1 and Table 1): per delineator the scatter "
                 "against the EDB human ST annotations (identity line, the same range on both axes; top) and the "
                 "Bland–Altman plot (method − human annotations, µV; bottom), on shared axes, one point per episode "
-                "peak (the run's values table). Lines: the bias and 95 % limits of agreement of the peaks drawn. "
+                "peak (the run's values table). Lines: the bias and 95 % limits of agreement of the scored peaks (those of "
+                "the points outside the axes included). "
                 f"{S.agree_note(fg / 'agreement_st.png')}.*")
 
     text = assemble([
@@ -2547,9 +2654,9 @@ def overview_rows():
         sta = STR[stk]
         return (f"{g(sta, 'err_mean'):+.1f} ± {g(sta, 'err_sd'):.1f} µV (SD over episode peaks; EDB)",
                 (f"**B**: against OSET per-beat median, "
-                 f"{named('RMS', diff_words(sta['d_rms'], sta['d_rms_low'], sta['d_rms_high'], 'µV'))}; tied with "
-                 f"{', '.join(S.ST[k].short for k in sttied if k != stk)}; picked as the fastest without an optional "
-                 "dependency"))
+                 f"{named('RMS', diff_words(sta['d_rms'], sta['d_rms_low'], sta['d_rms_high'], 'µV'))}; the interval also includes 0 for "
+                 f"{', '.join(S.ST[k].short for k in sttied if k != stk)}; among the eligible methods without an "
+                 f"optional dependency, {S.ST[stk].short} was the fastest in this run"))
 
     out = []
     for sit, meth, fn in (
@@ -2557,12 +2664,14 @@ def overview_rows():
             ("Intervals, 12 leads, against GE 12SL", "OSET fusion (12SL), the default", gesl),
             ("Intervals, 12 leads, against Uni-G", "OSET fusion (Uni-G) (benchmark-only)", unig),
             ("Beat detection, 2-lead ambulatory", "OSET 12-lead pipeline", ds1),
-            ("ST deviation against human annotations", "the tie-break's pick (ST page)", stl)):
+            ("ST deviation against human annotations", lambda: S.ST[st_tied_fastest()[0]].short, stl)):
         try:
+            meth = meth() if callable(meth) else meth
             a, b = fn()
         except CATCH as e:
             _fallback(f"the overview row {sit}", e)
             a, b = "–", "**C**: not scored in this run"
+            meth = "–" if callable(meth) else meth
         out.append((sit, meth, a, b))
     return out
 
@@ -2586,7 +2695,7 @@ def overview():
                 f"{NREC['ptbxl']} {LIST_WORDS['ptbxl']}, {FSHZ['ptbxl']:g} Hz, not used for calibration, SD over records. "
                 "Methods: "
                 f"{method_clauses(['bayes_cardiologists_crossfit', 'bayes', 'per_beat_median', 'wavedet', 'calibrated', 'ecgkit_wavedet', 'ecgdeli', nk_], nk_)}. "
-                f"{FOREST_MARKS}. Grey band, {band}.*")
+                f"{FOREST_MARKS}. Gray band, {band}.*")
 
     write(d / "OVERVIEW.md", assemble([
         "# OSET benchmarks: which method, for which reference",
@@ -2597,7 +2706,7 @@ def overview():
         (f"{GRADES} Every number is a validation number"
          + (f" (the PTB-XL test set, scored once, is in the {TEST_LINK})" if TEST["dir"] else " (no test set has been scored)")
          + "; the full decision tables, with their data use and caveats, are on each page. "
-         "[HOW-TO-READ.md](HOW-TO-READ.md) gives the rules."),
+         "[How to read these pages](HOW-TO-READ.md) gives the rules."),
         ("the overview figure", fig1),
         *data_section(None),
         "## The pages",
@@ -2607,7 +2716,7 @@ def overview():
          "- [12-lead measurements](ecg-12lead-measurements/README.md): the per-record values a report prints, against "
          "12SL.\n"
          "- [ST level](ecg-st-level/README.md): the ST deviation against the European ST-T database.\n"
-         "- [HOW-TO-READ.md](HOW-TO-READ.md): the rules, colours, data use, who made the references, honesty notes "
+         "- [How to read these pages](HOW-TO-READ.md): the rules, colors, data use, who made the references, honesty notes "
          "and the protocol."),
     ]))
 
@@ -2624,7 +2733,8 @@ def how_to_read_page():
         "## How differences are reported",
         SCORING_RULE,
         "## Who made the references",
-        ("Every reference is called *human annotations* on these pages, whoever made it; this table quotes what each "
+        ("The references of LUDB, QTDB, EDB and MIT-BIH are called *human annotations* on these pages; GE 12SL and Uni-G "
+         "are named as programs. This table quotes what each "
          "database's source says about it, attributed."),
         annotators_table(),
         "## Data use and the test set",
@@ -2634,18 +2744,21 @@ def how_to_read_page():
         "## Honesty notes",
         honesty(),
         "## Protocol in brief",
-        (f"The full protocol is [PROTOCOL.md]({os.path.relpath(BENCH / 'PROTOCOL.md', d)}) (protocol version "
+        (f"See also [the full protocol]({os.path.relpath(BENCH / 'PROTOCOL.md', d)}) (protocol version "
          f"{PROTO['protocol_version']}). Each reference beat is matched one to one to a method beat within "
          f"{PROTO['beat_match_ms']:g} ms; errors are method − reference; every interval is a 95 % percentile interval "
          f"of the {PROTO['bootstrap']['unit']} bootstrap ({PROTO['bootstrap']['resamples']} resamples, seed "
          f"{PROTO['bootstrap']['seed']}); each method is compared with the reference row on the same resampled "
-         "records, with Holm's correction within a table. The databases are never merged."),
+         "records. The seed is fixed, so a rebuild from the same run prints the same intervals and the same marks. "
+         f"{MULTIPLICITY} The databases are never merged."),
+        "## Where the numbers come from",
+        where_from(),
         "## How the pages are made",
         ("From the public folder of the repository: `python -m benchmarks.common.pages --run RUN_DIR` regenerates every page, table and "
          "figure from one run folder of the archive (`python -m benchmarks.run_all --from-archive RUN_DIR` does it "
          "after regenerating the reports). Figures are 7.2 in wide (double column) at 300 dpi; `--pdf` writes a "
          "vector PDF beside each PNG (not committed). The build checks every figure for text collisions, texts "
-         "crossing lines or markers, colour clashes and the number of coloured series, every Markdown table for its "
+         "crossing lines or markers, color clashes and the number of colored series, every Markdown table for its "
          "cell count, and every image for a page that shows it."),
     ]))
 
@@ -2694,13 +2807,49 @@ def reset():
         x.clear()
 
 
-def build(run, out=None, quiet=False, test_run=None):
+def where_from():
+    """The paragraph of HOW-TO-READ on the source of the numbers: the archived run, and, when the pages read the
+    run scored again (pagedata.rescored), that every table is the one of its report."""
+    v = PROTO["protocol_version"]
+    text = (f"Every number on the pages comes from the archived run {D.run_dir().name}; no method is run to build "
+            "them. The marks (bold cells, faded markers, the counts of marked differences) are decided from the "
+            f"paired intervals by the rule of protocol version {v}.")
+    if D.RESCORED["dir"] is None:
+        return text + " The scores and intervals are those the run stored."
+    done = sorted(k for k, c in D.RESCORED["rows"].items() if c[1])
+    kept = sorted(k for k, c in D.RESCORED["rows"].items() if not c[1])
+    text += (" Each per-benchmark report under `results/LATEST/` scores the stored method outputs of that run, and the "
+             f"pages read the score tables of those reports ({len(done)} benchmarks, "
+             f"{sum(D.RESCORED['rows'][k][0] for k in done)} score rows): every estimate, interval, paired "
+             "difference, reference row and stratum on a page is the one its report prints.")
+    import oset
+    from benchmarks.ecg_fiducial_points.methods import run_settings
+    if run_settings(D.run_dir()).get("cluster_exclude_incomplete") is False:
+        text += (" The 12-lead delineators ran with `cluster_exclude_incomplete=False`: a beat cut by the start or end of "
+                 "the record is clustered and delineated like the others. The function leaves such beats out by default, so "
+                 f"pass this argument to reproduce the numbers with OSET v{oset.__version__}.")
+    if D.RESCORED["analyses"] is not None:
+        text += (" The post-hoc analyses of the pages (the bias-corrected single methods, the fusion against each "
+                 "method, the spread decomposition, the patient-clustered intervals) are computed from the run's "
+                 "per-beat tables by the same protocol.")
+    if kept:
+        text += (" Read from the run as stored, because no separate report exists for it: "
+                 + ", ".join(f"{a}/{b}" for a, b in kept) + ".")
+    return text
+
+
+def build(run, out=None, quiet=False, test_run=None, rescored=None, analyses=None):
     """Write every page of the run folder `run` under `out` (default benchmarks/), with the sealed run `test_run`
     (the PTB-XL test, scored once) beside it if given; returns the list of problems of the build checks (empty: the
-    build passed)."""
+    build passed). `rescored`: a benchmarks folder whose results/LATEST hold the same run scored again from its
+    archive by the current protocol (``run_all --from-archive``); the pages then read the score tables of those
+    reports entirely (pagedata.rescored) in place of the ones the run stored. `analyses`: the folder of the run's
+    post-hoc analyses computed again by the current protocol (``archive_analyses --run RUN --out DIR``), read in
+    place of the run's analyses/ folder."""
     reset()
     TEST["dir"] = Path(test_run).expanduser().resolve() if test_run else None
     D.bind(run)
+    D.rescored(rescored, analyses)
     OUT["root"] = Path(out).expanduser().resolve() if out else BENCH
     D.ensure_analyses()
     FF.bind()
@@ -2715,9 +2864,14 @@ def build(run, out=None, quiet=False, test_run=None):
         n_txt = sum(n for _, n in S.CHECKS)
         print(f"pages: {len(WRITTEN)} pages under {OUT['root']}")
         print(f"collision check: {len(S.CHECKS)} figures, {n_txt} text artists")
-        print(f"colour check: {len(S.COLOR_CHECKS)} figures, {sum(n for _, n in S.COLOR_CHECKS)} method series "
-              "(colour + marker + fill unique per panel; at most 8 coloured)")
+        print(f"color check: {len(S.COLOR_CHECKS)} figures, {sum(n for _, n in S.COLOR_CHECKS)} method series "
+              "(color + marker + fill unique per panel; at most 8 colored)")
         print(f"orphan check: {len(orphans)} images not shown by any page")
+        if D.RESCORED["dir"] is not None:
+            print(f"re-scored tables (from {D.RESCORED['dir']}):")
+            for (app, bench), c in sorted(D.RESCORED["rows"].items()):
+                print(f"  {app}/{bench}: {c[0]} rows, " + ("the re-scored table" if c[1] else "THE RUN'S STORED TABLE"))
+            print(f"analyses: {D.analyses_dir()}")
         kinds = Counter(k for _, k, _ in FALLBACKS)
         print(f"not available in this run: {len(FALLBACKS)} items ({', '.join(f'{k} {n}' for k, n in kinds.items())})")
         for what, k, msg in FALLBACKS:
@@ -2735,9 +2889,16 @@ def main(argv=None):
     ap.add_argument("--test-run", default="", help="the PTB-XL test, scored once, shown beside the validation run "
                     "(fiducial page, Section 8): the sealed run folder, or benchmarks/ for its reports in "
                     "<app>/<bench>/results/TEST/")
+    ap.add_argument("--rescored", default="", help="a benchmarks folder whose <app>/<bench>/results/LATEST hold this "
+                    "run scored again from its archive (run_all --from-archive): the pages read the score tables "
+                    "of those reports entirely (for a run archived before protocol version 3)")
+    ap.add_argument("--analyses", default="", help="the folder of the run's post-hoc analyses computed again by "
+                    "the current protocol (python -m benchmarks.ecg_fiducial_points.archive_analyses --run RUN "
+                    "--out DIR), read in place of RUN/analyses")
     args = ap.parse_args(argv)
     S.PDF["on"] = args.pdf
-    problems = build(args.run, args.out or None, test_run=args.test_run or None)
+    problems = build(args.run, args.out or None, test_run=args.test_run or None, rescored=args.rescored or None,
+                     analyses=args.analyses or None)
     if problems:
         raise SystemExit(1)
     return 0

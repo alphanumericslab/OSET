@@ -58,7 +58,7 @@ N = round(T * fs); % Number of samples
 
 %% Results
 % The phase runs from -π to π in every beat and crosses 0 at the R-wave: the R-wave kernel of this
-% parameter set is centred at 0.017 rad (2 ms after phase 0 at 75 bpm). It wraps from π to -π
+% parameter set is centered at 0.017 rad (2 ms after phase 0 at 75 bpm). It wraps from π to -π
 % between the T-wave and the next P-wave.
 time = (0 : N - 1) / fs;
 r0 = find(phi(2 : end) >= 0 & phi(1 : end - 1) < 0) + 1; % samples where the phase crosses 0

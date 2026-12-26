@@ -83,10 +83,10 @@
   ],
   "wavedet_variants_note": "The literature check benchmarks.ecg_fiducial_points.wavedet_martinez: OSET's wavedet reimplementation (inspired by the ecg-kit code and the authors' published papers; not the reference design or a reference implementation) single-lead on every QTDB lead, beat by beat, the R peaks given (the record's atr, else man, beat annotations); kwargs: passed to ecg_delineate_wavedet; baseline_removal: two median filters (oset.generic.filters.baseline_sliding_window, 200 ms then 600 ms, method 'md') subtracted first.",
   "wavedet_variants": [
-    {"key": "faithful_raw", "label": "wavedet reimplementation, ecg-kit behaviour (params.faithful), raw signal (OSET)",
+    {"key": "faithful_raw", "label": "wavedet reimplementation, ecg-kit behavior (params.faithful), raw signal (OSET)",
      "function": "oset.ecg.delineation.ecg_delineate_wavedet", "kwargs": {"params": {"faithful": true}},
      "baseline_removal": false},
-    {"key": "faithful", "label": "wavedet reimplementation, ecg-kit behaviour (params.faithful), median baseline removed (OSET)",
+    {"key": "faithful", "label": "wavedet reimplementation, ecg-kit behavior (params.faithful), median baseline removed (OSET)",
      "function": "oset.ecg.delineation.ecg_delineate_wavedet", "kwargs": {"params": {"faithful": true}},
      "baseline_removal": true},
     {"key": "port", "label": "wavedet reimplementation, OSET corrections, median baseline removed (OSET)",
@@ -363,5 +363,7 @@
   "unig_calibration_methods_note": "The fusion calibrated against Uni-G (benchmarks.ecg_fiducial_points.ptbxl_unig.refit_unig; config/protocol.json, refit_unig): the 12SL procedure on the PTB-XL v2 training pool with Uni-G's points, written under ecg-fiducial-points/ptbxl_unig/results/refit_unig/ (never shipped). Registered like the cross-reference fusions (benchmarks/ecg-fiducial-points/methods.py, register_cross: the entry's databases), only once the calibration file exists, and scored by ptbxl_12sl, ptbxl_unig, ludb_lead, ludb_across and qtdb: with the 12SL-trained and the cardiologist-trained fusions, the calibration x reference grid. bayes_calibration is relative to public/ (resolved by methods.delineate); its raw outputs are keyed by the calibration's sha256 too.",
   "unig_calibration_methods": [
     {"key": "bayes_unig", "label": "Bayesian fusion, Uni-G-trained, fitted on the PTB-XL v2 training pool (OSET)", "function": "oset.ecg.delineation.ecg_delineate_12lead", "points_by": "oset.ecg.delineation.ecg_delineate_fusion_bayes", "kwargs": {"fiducial_source": "bayes", "bayes_reference": "unig", "bayes_calibration": "benchmarks/ecg-fiducial-points/ptbxl_unig/results/refit_unig/refit_unig.json"}, "calibration": "benchmarks/ecg-fiducial-points/ptbxl_unig/results/refit_unig/refit_unig.json", "databases": ["ptbxl", "ludb", "qtdb"], "training": "fitted against Uni-G on the PTB-XL v2 training pool (ptbxl_patient_v2 'tune'; config/protocol.json, refit_unig) by the 12SL procedure, with the methods and third methods of the shipped 12SL calibration; benchmark-only, never shipped"}
-  ]
+  ],
+  "run_settings": {"20261224T162447Z_93b9d5c": {"cluster_exclude_incomplete": false},
+                   "20261225T052637Z_edffcce": {"cluster_exclude_incomplete": false}}
 }

@@ -1,7 +1,7 @@
 function e = t_end_estimate(rule, x, fs, last, end_, zt, pol, p)
 % t_end_estimate - One T-end estimator on a curve, for the fused T end
 %
-%   rule: 'zhang' (the area indicator, given as zt), 'hg' (half-Gaussian, centre +
+%   rule: 'zhang' (the area indicator, given as zt), 'hg' (half-Gaussian, center +
 %   hg_k widths; Fattahi and Sameni 2022, p. 7), 'hann' (end of the fitted half raised
 %   cosine's support), 'sigmoid' (partial sigmoid, t0 + 2 tau), 'tan_poly' (tangent of
 %   a cubic fitted from the peak to zt, meeting the half-Gaussian's fitted level).
@@ -25,7 +25,7 @@ function e = t_end_estimate(rule, x, fs, last, end_, zt, pol, p)
 % References:
 %   Fattahi D, Sameni R. Cramer-Rao lower bounds of model-based electrocardiogram
 %   parameter estimation. IEEE Trans Signal Process 2022;70:3181-3192 (p. 7: the
-%   wave end as the Gaussian centre plus a multiple of its width).
+%   wave end as the Gaussian center plus a multiple of its width).
 %
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project), kept in step with it

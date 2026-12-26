@@ -30,7 +30,7 @@ Comment:
 
 - the purpose of each stage (e.g. "Baseline: least-squares line on the isoelectric segment beside the wave");
 - the reason behind a choice that is not evident: a threshold, a tolerance, a fallback, a sign flip, an order of operations;
-- the physiology or signal property relied on (e.g. "for a Gaussian wave the tangent at the inflection point meets the baseline two widths from the centre");
+- the physiology or signal property relied on (e.g. "for a Gaussian wave the tangent at the inflection point meets the baseline two widths from the center");
 - the units and the index base where they change;
 - edge cases and why the function returns what it returns there.
 

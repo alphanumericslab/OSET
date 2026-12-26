@@ -2,15 +2,15 @@
 
 Subpackages:
 
-    filters           Filters by task: lowpass, bandpass and notch filters, Kalman and smoothness-prior filters, baseline wander removal, adaptive (LMS, RLS) and nonlinear (outlier, median, trimmed, saturation) filters
-    modeling          Signal and system modeling: time-varying AR models (Kalman), innovations filter design and polynomial fitting
+    filters           Filters by task: lowpass, bandpass and notch filters, Kalman and smoothness-prior filters, the extended Kalman filter and smoother of a state-space model, baseline wander removal, adaptive (LMS, RLS) and nonlinear (outlier, median, trimmed, saturation) filters
+    modeling          Signal and system modeling: time-varying AR models (Kalman), sliding-window linear dynamics and AR modal analysis, state-space model identification by expectation-maximization, sliding exponential fits, innovations filter design and polynomial fitting
     time_frequency    Time-frequency analysis: instantaneous frequency, correlation and signal parameters, relative spectral power
     events            Synchronous events (beats, trials): stacking, robust weighted averaging, cancellation and SNR
-    statistics        Descriptive statistics: skewness and percentile-trimmed mean; BLUE fusion of several estimates
+    statistics        Descriptive statistics: skewness and percentile-trimmed mean; lag correlations; BLUE fusion of several estimates
     machine_learning  Statistical learning: hidden Markov models (LSIM/CHMM training and decoding), Gaussian mixture densities, Markov chains and fuzzy c-means clustering
     linear_algebra    Subspaces, matrix decompositions and dimension estimation
-    resampling        Resampling and time warping
-    noise             Noise generation (white, colored and real biosignal noise)
+    resampling        Resampling, time warping and alignment of two recordings
+    noise             Noise generation (white, colored, band-limited and real biosignal noise)
     quantization      Quantization: data scaling, saturation and quantization, approximate quantizer, binary representation and rounding
     random            Random numbers: the seed of OSET's MATLAB-compatible random generator
 
@@ -75,6 +75,7 @@ from .filters import (
     sig_trend,
     smoothness_prior_filter_kalman,
     smoothness_prior_filter_tikhonov,
+    state_space_filter_ekf,
     tf_filter_kalman,
     trimmed_filter,
 )
@@ -102,12 +103,17 @@ from .machine_learning import (
     viterbi_chmm,
 )
 from .modeling import (
+    exponential_fit_sliding,
+    linear_dynamics_identify_ls,
+    modal_analysis_ar,
     polynomial_fit,
     spatio_temp_innovs_flt_designer,
+    state_space_identify_em,
     tvar_identify_kalman,
     tvar_identify_kalman_adaptive,
 )
 from .noise import (
+    bandlimited_noise_gen,
     biosignal_noise_gen,
     colored_noise_gen,
 )
@@ -121,6 +127,9 @@ from .random import rng
 from .resampling import (
     linear_warp,
     polyphase_decimate_causal,
+    resample_sliding_median,
+    signal_align_xcorr,
+    signal_offset_image_xcorr,
     warping_transform,
 )
 from .statistics import (
@@ -130,6 +139,7 @@ from .statistics import (
     masked_lag_correlation,
     mean_percentile,
     skew,
+    sliding_lag_correlation,
 )
 from .time_frequency import (
     ifm_correlator,
@@ -149,6 +159,7 @@ __all__ = [
     "baseline_knot_lines",
     "baseline_sliding_window",
     "baseline_sliding_window_twice",
+    "bandlimited_noise_gen",
     "biosignal_noise_gen",
     "bp_filter_complex_equiripple",
     "bp_filter_complex_ma",
@@ -172,6 +183,7 @@ __all__ = [
     "event_snr",
     "event_stacker",
     "events",
+    "exponential_fit_sliding",
     "filters",
     "freq_domain_equalizer",
     "fusion_blue",
@@ -187,6 +199,7 @@ __all__ = [
     "instantaneous_signal_params",
     "laplacian_eigenmap",
     "linear_algebra",
+    "linear_dynamics_identify_ls",
     "linear_warp",
     "lp_filter_kalman",
     "lp_filter_zero_phase",
@@ -195,6 +208,7 @@ __all__ = [
     "markov_model_next_state_gen",
     "masked_lag_correlation",
     "mean_percentile",
+    "modal_analysis_ar",
     "modeling",
     "mround",
     "noise",
@@ -213,16 +227,22 @@ __all__ = [
     "random",
     "random_mat_max_col_space_ang",
     "relative_spectral_power",
+    "resample_sliding_median",
     "resampling",
     "rng",
     "robust_weighted_average",
     "rotation_matrix_3d",
     "saturation_tanh",
     "sig_trend",
+    "signal_align_xcorr",
+    "signal_offset_image_xcorr",
     "skew",
+    "sliding_lag_correlation",
     "smoothness_prior_filter_kalman",
     "smoothness_prior_filter_tikhonov",
     "spatio_temp_innovs_flt_designer",
+    "state_space_filter_ekf",
+    "state_space_identify_em",
     "statistics",
     "subspace_mapping",
     "subspace_principal_angles",

@@ -9,7 +9,7 @@ end
 function s = setup_beat()
 s.fs = 500; % Hz
 k = 0 : 399; % samples (0-based positions, as in the Python test)
-s.x = 300*exp(-0.5*((k - 200)/25).^2); % uV: Gaussian T wave centred on 0-based sample 200
+s.x = 300*exp(-0.5*((k - 200)/25).^2); % uV: Gaussian T wave centered on 0-based sample 200
 s.t_start = 151; s.t_peak = 201; s.t_offset = 261; s.j = 121; % 1-based
 s.level = 50; % uV
 end

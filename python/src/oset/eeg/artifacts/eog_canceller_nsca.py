@@ -16,6 +16,8 @@ Revision History:
     2026: th_method 'absolute' with an adapted reference ('top-gevd' or 'top-few-gevd') and
         num_itr > 1 raises a ValueError: the adapted reference is dimensionless, so an absolute
         threshold in the units of eog loses its meaning after the first iteration
+    2026 (v5.1.0): A vector eog of any orientation is one reference channel (a column, shape
+        (samples, 1), was taken as one-sample channels and failed in the envelope filter)
 
 Authors:
     Reza Sameni, 2008-2026
@@ -85,7 +87,8 @@ def eog_canceller_nsca(eeg, eog, fs, power_env_wlen, num_itr, th_method, th_valu
     eeg : array_like
         Noisy EEG, channels x samples (any amplitude unit).
     eog : array_like or None
-        EOG reference(s), channels x samples (or a vector; any amplitude unit). The reference is the RMS over the
+        EOG reference(s), channels x samples; a vector (any orientation: (samples,), (1, samples) or
+        (samples, 1)) is one reference channel (any amplitude unit). The reference is the RMS over the
         EOG channels at each sample. None (or empty) uses the first EEG channel (not
         recommended).
     fs : float
@@ -183,6 +186,8 @@ def eog_canceller_nsca(eeg, eog, fs, power_env_wlen, num_itr, th_method, th_valu
                          "num_itr > 1: the adapted reference is dimensionless")
     eeg = np.atleast_2d(np.asarray(eeg, dtype=float))
     eog = eeg[:1] if eog is None or np.size(eog) == 0 else np.atleast_2d(np.asarray(eog, dtype=float))
+    if 1 in eog.shape:
+        eog = eog.reshape(1, -1)  # a vector of any orientation is one reference channel
     # the reference is the RMS of the EOG channels at each sample
     wlen = int(mround(fs * power_env_wlen))
     num_ch, num_samp = eeg.shape

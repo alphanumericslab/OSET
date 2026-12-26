@@ -8,6 +8,8 @@ Revision History:
     2026: Python port (Reza Sameni; 0-based channel numbers)
     2026: A channel with fewer than two R peaks has the index NaN and is ranked last (a single
         peak gave the variance 0, ranked first)
+    2026 (v5.1.0): A channel without energy (all zeros) or with a NaN sample gets the index NaN
+        and is ranked last (an all-zero channel had the variance 0 and was ranked best)
 
 Authors:
     Fahimeh Jamshidian Tehrani, 2020
@@ -28,7 +30,8 @@ def sqi_rank_rpeak_amplitude(x, peaks):
     artifacts and false or missed detections make it vary. Channels are ranked by increasing index
     (best first). The variance is in squared signal units, so the channels should have a common
     scale (e.g. the normalized components of an ICA such as JADE). A channel with fewer than two R
-    peaks has the index NaN (the sample variance needs two values) and is ranked last.
+    peaks has the index NaN (the sample variance needs two values) and is ranked last, and so
+    does a channel without energy (all zeros) or containing a NaN sample.
 
     Parameters
     ----------
@@ -51,7 +54,8 @@ def sqi_rank_rpeak_amplitude(x, peaks):
     ind = np.full(x.shape[0], np.nan)
     for ch, xc in enumerate(x):
         k = np.flatnonzero(np.ravel(peaks[ch]))
-        if k.size >= 2:
+        # (also NaN for a dead channel or a NaN sample: a variance of 0 would rank it best)
+        if k.size >= 2 and np.sum(xc ** 2) > 0:
             ind[ch] = np.var(xc[k], ddof=1)
     # Increasing index; ties keep the channel order and NaN goes last, as MATLAB sort
     ranking = np.argsort(ind, kind="stable")

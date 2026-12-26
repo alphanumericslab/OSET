@@ -36,9 +36,13 @@ function [index, rank] = sqi_pseudo_periodicity(x, ff, fs, varargin)
 %
 % Outputs:
 %   index: Signal quality index of each channel (channels x 1; dimensionless:
-%       a share in [0, 1] or a correlation in [-1, 1], see Methods).
+%       a share in [0, 1] or a correlation in [-1, 1], see Methods). NaN for
+%       a channel on which the index is undefined: a flat channel (zero
+%       energy after mean removal, e.g. all zeros), a channel with a NaN
+%       sample, or one on which fewer than two R-peaks are found.
 %   rank: Channel numbers sorted by index in ranking_mode order
-%       (channels x 1).
+%       (channels x 1); the channels with a NaN index are last in either
+%       order.
 %
 % Methods:
 %   'STACKED_BEATS': the beats of channel i (windows of one mean RR interval,
@@ -91,6 +95,10 @@ function [index, rank] = sqi_pseudo_periodicity(x, ff, fs, varargin)
 %       omit_close_peaks on for all but the -LEGACY methods.
 %   2026: 'GEVD' computed with gevd_spd (regularized Bavg): defined and in
 %       [-1, 1] for linearly dependent channels (12-lead ECG).
+%   2026 (v5.1.0): A flat channel (e.g. all zeros), a channel with a NaN
+%       sample or with fewer than two detected R-peaks gets a NaN index
+%       and is ranked last in either ranking mode (it was ranked first in
+%       'descend' mode, and the default 'STACKED_BEATS' method errored).
 %
 % Authors:
 %   Reza Sameni, 2019-2023
@@ -127,6 +135,10 @@ else
     plot_results = 0;
 end
 
+if ~any(strcmp(method, {'STACKED_BEATS', 'EVD', 'GEVD', 'TRACE', 'AUTOCORR', 'GEVD-LEGACY', 'TRACE-LEGACY'}))
+    error('undefined method');
+end
+
 L1 = size(x,1);
 
 index = zeros(L1, 1);
@@ -138,8 +150,18 @@ x = x - mean(x,2);
 omit_close_peaks = ~any(strcmp(method, {'GEVD-LEGACY', 'TRACE-LEGACY'}));
 
 for i = 1 : L1
+    % A flat channel (no energy about its mean) or a NaN sample: no rhythm to measure
+    if ~(sum(x(i,:).^2) > 0)
+        index(i) = NaN;
+        continue
+    end
     % R-peaks detected on channel i set the rhythm at which all methods measure the repetition
     [peaks, peak_indexes] = peak_det_local_search(x(i,:), ff/fs, [], num_peak_det_itr, [], omit_close_peaks);
+    % Fewer than two R-peaks: no pair of consecutive beats, the index is undefined
+    if numel(peak_indexes) < 2
+        index(i) = NaN;
+        continue
+    end
     if plot_results
         tt = (0:length(x(i, :))-1)/fs;
         figure
@@ -186,7 +208,7 @@ for i = 1 : L1
         case 'AUTOCORR'
             index(i) = A(i, i)/Bavg(i, i);
         case 'STACKED_BEATS'
-            % Beats of one mean RR interval (made odd for a centred window);
+            % Beats of one mean RR interval (made odd for a centered window);
             % leading eigenvalue share of their Gram matrix
             event_width = round(mean(diff(peak_indexes)));
             if mod(event_width, 2) == 0
@@ -202,5 +224,6 @@ for i = 1 : L1
 
 end
 
-[~, rank] = sort(index, ranking_mode);
+% Rank the channels; an undefined (NaN) index is ranked last in either order
+[~, rank] = sort(index, ranking_mode, 'MissingPlacement', 'last');
 end

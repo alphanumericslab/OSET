@@ -26,7 +26,7 @@
 %
 % - sca_dft: an ideal band selected in the Fourier domain;
 % - sca_bp: a zero-phase bandpass filter in the time domain;
-% - sca_ma: a multi-stage moving-average bandpass filter around a centre frequency;
+% - sca_ma: a multi-stage moving-average bandpass filter around a center frequency;
 % - notch_filter_sca: the power-line interference, as the components with the most energy removed by notch
 %   filters at the mains frequency and its harmonics;
 % - sca_nsca: the in-band energy versus the energy over selected samples (here the first 5 s), combining SCA
@@ -48,7 +48,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 
@@ -66,9 +66,9 @@ show = @(name, v) fprintf('%-44s%s\n', name, sprintf(' %.3f', v));
 
 %% The raw channels
 % What to look for: four of the 16 channels (amplitudes in the undocumented units of the record, a.u.) over the
-% 20 s. The channels mix the same few things in different proportions: a slow baseline wander (a few tenths
-% of a hertz; dominant in channel 14), the QRS complexes of every beat (channels 1 and 12) and high-frequency
-% noise (dominant in channel 8). The sources of interest are spread over all channels, which is why a spatial
+% 20 s. Compare the baseline variation (a few tenths of a hertz) in channel 14, the QRS complexes of every beat
+% in channels 1 and 12, and the high-frequency activity in channel 8: the channels contain the same components
+% in different proportions. The sources of interest are spread over all channels, which is why a spatial
 % filter (a linear combination of the channels) can concentrate them. (Channels 7 and 16, not shown, are
 % nearly flat: their RMS is about 0.004 a.u., against 0.03-0.3 a.u. for the others.)
 show_ch = [1, 8, 12, 14]; % channels shown
@@ -92,11 +92,11 @@ show('sca_dft: 0.05-1 Hz fraction, components 1-3', band_fraction(y_dft(1 : 3, :
 show('sca_bp:  0.05-1 Hz fraction, components 1-3', band_fraction(y_bp(1 : 3, :), f_lo, f_hi, fs));
 
 %% QRS band around 15 Hz
-% sca_ma uses two moving-average stages (an even order is zero-phase) with the centre frequency 15 Hz and the
+% sca_ma uses two moving-average stages (an even order is zero-phase) with the center frequency 15 Hz and the
 % bandwidth 20 Hz, i.e. about 5 to 25 Hz, where the QRS complexes have most of their energy. The figure shows
 % the first component of sca_dft (the whole 20 s: a slow baseline wander) and the first component of
 % sca_ma (the first 5 s: the QRS complexes of every beat).
-f0 = 15.0; bw = 20.0; order = 2; % centre (Hz), bandwidth (Hz), number of MA stages
+f0 = 15.0; bw = 20.0; order = 2; % center (Hz), bandwidth (Hz), number of MA stages
 [y_ma, W_ma, A_ma] = sca_ma(x, f0/fs, bw/fs, order);
 show('sca_ma: 5-25 Hz fraction, components 1-3', band_fraction(y_ma(1 : 3, :), 5.0, 25.0, fs));
 first5 = t < 5.0; % the first 5 s, so that the beats can be seen
@@ -199,7 +199,7 @@ title(tl, 'notch\_filter\_sca gathers a spatially coherent 50 Hz interference in
 %% Removing the interference component
 % The channels are rebuilt from all the components but the last one, $x_{clean} = A_{:, 1:15} s_{1:15}$.
 % What to look for: in a 0.3-s window of channel 1, the cleaned channel (red) lies on the
-% original channel without the synthetic interference (black), whereas the contaminated one (grey) oscillates
+% original channel without the synthetic interference (black), whereas the contaminated one (gray) oscillates
 % around them at 50 Hz.
 x_clean = A_p(:, 1 : end - 1)*s_p(1 : end - 1, :);
 err_db = 10*log10(mean((x_clean(:) - x(:)).^2)/mean(pl(:).^2));

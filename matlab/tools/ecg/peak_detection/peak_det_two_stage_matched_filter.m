@@ -20,14 +20,14 @@ function [peak_indexes, rr_corrected, peak_indexes_corrected, rr_corrected_rule]
 %      - misplaced peaks: a large alternating pattern of the second
 %        differences (normalized product of successive values below -T/8)
 %        marks a peak displaced between two correct ones; it is moved to the
-%        midpoint of its neighbours;
+%        midpoint of its neighbors;
 %      - extra peaks: a peak whose incoming RR is shorter than the previous
 %        RR by more than T/5 and whose outgoing RR is below 0.8*T is
 %        deleted;
 %      - missing peaks: a peak whose incoming RR is longer than the previous
 %        RR by more than T/2.5 and whose outgoing RR is above 1.2*T is
 %        replaced by two peaks at one and two thirds of the span between its
-%        neighbours, which gives three equal RR intervals.
+%        neighbors, which gives three equal RR intervals.
 %
 % Syntax:
 %   [peak_indexes, rr_corrected, peak_indexes_corrected, rr_corrected_rule] = peak_det_two_stage_matched_filter(x, wide_template, narrow_template, type, wide_wlen, narrow_wlen, PP_diff_wlen, PP_diff_th, average_peak_det_rate, fs, flgDbg)
@@ -65,6 +65,8 @@ function [peak_indexes, rr_corrected, peak_indexes_corrected, rr_corrected_rule]
 %   - The correction rules assume a regular rhythm (thresholds relative to
 %     the mean RR); in irregular rhythms such as atrial fibrillation they
 %     can move, delete or insert correct beats.
+%   - With fewer than two detected peaks the RR outputs are empty (1 x 0)
+%     and peak_indexes_corrected equals peak_indexes.
 %
 % Example:
 %   % ECG at 500 Hz: wide (QRS, 100 ms) and narrow (R-wave, 30 ms)
@@ -78,6 +80,9 @@ function [peak_indexes, rr_corrected, peak_indexes_corrected, rr_corrected_rule]
 %       (snake_case); the legacy name remains as a deprecated wrapper.
 %       PP_diff_wlen is limited to the number of RR intervals, as in
 %       peak_det_matched_filter_pwr_env (trimmed_filter errored otherwise)
+%   2026 (v5.1.0): With fewer than two detected peaks the RR outputs are
+%       empty (1 x 0) and the corrected peaks are the detected ones (it
+%       errored with "Window length must be greater than 0.").
 %
 % Authors:
 %   Fahimeh Jamshidian Tehrani and Reza Sameni, 2018
@@ -94,6 +99,12 @@ multi_matched_peaks = peak_det_local_search(smoothed_matched_output_wide.*smooth
 peak_indexes = find(multi_matched_peaks);
 
 % RR smoothing: outliers replaced by their trimmed-filter value
+if numel(peak_indexes) < 2 % no RR interval and nothing to correct
+    rr_corrected = zeros(1, 0);
+    peak_indexes_corrected = peak_indexes;
+    rr_corrected_rule = zeros(1, 0);
+    return
+end
 multi_PeakToPeak_differences = diff(peak_indexes);
 if length(multi_PeakToPeak_differences) < PP_diff_wlen
     PP_diff_wlen = length(multi_PeakToPeak_differences);
@@ -122,7 +133,7 @@ CorrectedPeakLocation = peak_location;
 T = mean(diff(peak_location)); % mean RR interval (samples)
 % Misplaced R-peaks: a displaced peak gives second differences of
 % alternating sign; their product, normalized to the scale of the second
-% differences, flags it, and it is moved to the midpoint of its neighbours
+% differences, flags it, and it is moved to the midpoint of its neighbors
 PeakToPeak_2differences = diff(CorrectedPeakLocation, 2);
 pow_PeakToPeak_2differences = PeakToPeak_2differences(1:end-1) .* abs(PeakToPeak_2differences(2:end));
 pow_pow = pow_PeakToPeak_2differences(1:end-1) .* pow_PeakToPeak_2differences(2:end);
@@ -145,7 +156,7 @@ peak_location_cd = CorrectedPeakLocation;
 
 % Missing R-peaks: incoming RR longer than the previous one by more than
 % T/2.5 and outgoing RR above 1.2*T; the peak is replaced by two peaks at
-% one and two thirds of the span between its neighbours
+% one and two thirds of the span between its neighbors
 PeakToPeak_2differences = diff(CorrectedPeakLocation,2);
 ind_2differences = find(PeakToPeak_2differences>T/2.5)+2;
 PeakToPeak_differences = diff(CorrectedPeakLocation);

@@ -6,7 +6,7 @@ estimation.
 Each channel is processed on its own: the baseline wander (a median filter of w1 s followed by a moving
 average of w2 s) is subtracted; R-peaks are detected (peak_det_amp_threshold); one Gaussian kernel per
 segment is fitted by least squares to the level-corrected Q and T segments of every beat
-(qt_params_gaus_fit_cl), the wave boundaries being the kernel centre -/+ beta widths and QT = T offset - Q
+(qt_params_gaus_fit_cl), the wave boundaries being the kernel center -/+ beta widths and QT = T offset - Q
 onset (ML); optionally, the ML parameters over the beats give a Gaussian prior with which every beat is
 refitted by maximum a posteriori estimation (BYS). Estimates out of the physiological range (QT outside
 [shortest_qt, widest_qt], Q boundaries more than earliest_q_onset before the R-peak, T boundaries more than
@@ -19,7 +19,10 @@ Revision History:
     2026: New parameter shortest_qt (0.2 s): shorter QT estimates, including negative ones, are NaN
         (there was no lower limit). New parameter legacy (default False) keeps the previous behavior.
     2026: Help: the unbounded automatic Gaussian fits are documented (negative widths swap the
-        wave boundaries, which step 5 does not remove); matlab_issues item 52, kept unbounded
+        wave boundaries, which step 5 does not remove); kept unbounded
+    2026 (v5.1.0): a channel with one detected R-peak gives one value per output (the R-peak was read as a heart
+        rate and the detector was run again), and a channel without R-peaks gives empty outputs (it raised); with
+        fewer than two beats with an ML fit there is no prior, and the Bayesian outputs are NaN
 
 Authors:
     Davood Fattahi, Reza Sameni, 2023
@@ -46,7 +49,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from oset._compat import colon, mround, var
-from oset.ecg.delineation.qt_params_gaus_fit_cl import qt_params_gaus_fit_cl
+from oset.ecg.delineation._qt_params import qt_params_engine
 from oset.ecg.modeling.gaus_val import gaus_val
 from oset.ecg.peak_detection.peak_det_amp_threshold import peak_det_amp_threshold
 from oset.generic.filters.baseline_sliding_window import baseline_sliding_window
@@ -103,7 +106,7 @@ def qt_estimator_sum_of_gaussians(ecg, fs, params=None):
     (mostly in the Bayesian estimates).
 
     The fits of steps 3 and 4 are unbounded (automatic initialization of qt_params_gaus_fit_cl;
-    matlab_issues item 52, kept as in the original): a fitted width can be negative (about one
+    kept as in the original): a fitted width can be negative (about one
     beat-lead in three on QTDB and LUDB), which swaps the onset and offset of that wave and
     shortens the QT. Step 5 removes the QTs outside [shortest_qt, widest_qt] but not the swapped
     boundaries. MATLAB and Python can converge to different solutions of an unbounded fit. See
@@ -131,7 +134,7 @@ def qt_estimator_sum_of_gaussians(ecg, fs, params=None):
                                         int(mround(p["w2"] * fs)), "mn")
 
     def bounds(gp, tag):
-        # Wave boundaries of one channel: kernel centre -/+ beta widths (s from the R-peak).
+        # Wave boundaries of one channel: kernel center -/+ beta widths (s from the R-peak).
         fid[f"Q_onsets_{tag}"][ch] = gp["q"][2] - beta["q"] * gp["q"][1]
         fid[f"Q_offsets_{tag}"][ch] = gp["q"][2] + beta["q"] * gp["q"][1]
         fid[f"T_onsets_{tag}"][ch] = gp["t"][2] - beta["t"] * gp["t"][1]
@@ -141,7 +144,9 @@ def qt_estimator_sum_of_gaussians(ecg, fs, params=None):
         _, r = peak_det_amp_threshold(ecg[ch], p["f_hr"] / fs, p["amp_th"], p["polarity_detection_mode"], "MEDIAN")
         fid["R_peaks"][ch] = r
         r1 = r + 1  # MATLAB sample numbers
-        ml, _, soi_ml, wave_ml, qt_ml = qt_params_gaus_fit_cl(ecg[ch], fs, r, None, soi_initial, None, None, beta)
+        # (the level-corrected fits of qt_params_gaus_fit_cl, on the R-peaks detected here whatever their number)
+        ml, _, soi_ml, wave_ml, qt_ml = qt_params_engine(True, ecg[ch], fs, r, None, soi_initial, None, None, beta,
+                                                         rpeaks_are_indexes=True)
         fid["QT_ML"][ch] = qt_ml
         bounds(ml, "ML")
         # Bayesian refit: Gaussian prior of the kernel parameters from the ML fits over the beats (the beats whose
@@ -150,8 +155,16 @@ def qt_estimator_sum_of_gaussians(ecg, fs, params=None):
             pr_mu = {k: np.nanmean(ml[k], axis=1) for k in ("q", "t")}
             pr_cov = {k: _cov_omitrows(ml[k].T) for k in ("q", "t")}
             var_noise = var(ecg[ch]) / 10 ** (p["snr"] / 10)
-            by, _, soi_by, wave_by, qt_by = qt_params_gaus_fit_cl(ecg[ch], fs, r, None, soi_ml, None, None, beta,
-                                                                  pr_mu, pr_cov, var_noise)
+            if min(np.sum(~np.isnan(ml[k]).any(axis=0)) for k in ("q", "t")) < 2:
+                # Fewer than two beats with an ML fit: the prior covariance is not defined, so there is no Bayesian
+                # fit.
+                by = {k: np.full_like(ml[k], np.nan) for k in ("q", "t")}
+                soi_by, wave_by = soi_ml, {k: np.full_like(wave_ml[k], np.nan) for k in ("q", "t")}
+                qt_by = np.full_like(qt_ml, np.nan)
+            else:
+                by, _, soi_by, wave_by, qt_by = qt_params_engine(True, ecg[ch], fs, r, None, soi_ml, None, None,
+                                                                 beta, pr_mu, pr_cov, var_noise,
+                                                                 rpeaks_are_indexes=True)
             fid["QT_BYS"][ch] = qt_by
             bounds(by, "BYS")
         if p["plot_results"]:

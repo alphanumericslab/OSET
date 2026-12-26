@@ -93,7 +93,7 @@ def main():
         print(case, out["r_peaks"].size, "beats")
     sha = os.environ.get("ED_COMMIT") or subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, check=True,
                                                          text=True).stdout.strip()
-    (OUT / "PROVENANCE.txt").write_text(f"Computed with ecg-diagnosis commit {sha} (ecg_diagnosis.delineate.core."
+    (OUT / "ORIGIN.txt").write_text(f"Computed with ecg-diagnosis commit {sha} (ecg_diagnosis.delineate.core."
                                         "build_context, default params unless the case says otherwise) by\n"
                                         "make_reference_from_ecg_diagnosis.py in this folder (it imports "
                                         "ecg_diagnosis: run it in an ecg-diagnosis environment).\n")

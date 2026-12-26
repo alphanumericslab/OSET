@@ -8,7 +8,7 @@
 %       baseline_sliding_window_twice, bp_filter_dft and lp_filter_kalman
 %       replace BaseLine1, BaseLine2, BPFilter and KLPFilter.
 %   2026: Teaching figures: the estimates split by family, a zoom on a
-%       baseline jump, the corrected ECG over three beats, the edge artefact
+%       baseline jump, the corrected ECG over three beats, the edge artifact
 %       of the DFT filter, and the RMS error of each method on an ECG with a
 %       known added baseline (reference baseline removed by
 %       baseline_knot_lines at R-peaks of peak_det_likelihood); units (mV)
@@ -33,7 +33,7 @@
 %   filter (0.2 Hz).
 %
 % What to look for: how each estimate follows a fast baseline jump (zoom), what is left in the
-% baseline-corrected ECG over a few beats, the edge artefact of the DFT filter (which treats the
+% baseline-corrected ECG over a few beats, the edge artifact of the DFT filter (which treats the
 % record as periodic), and, on an ECG with a known added baseline, the RMS error of each method. The
 % baseline-corrected ECG is the ECG minus the estimate.
 
@@ -59,7 +59,7 @@ b = [b0(:)'; b1(:)'; b2(:)'; b3(:)'; b4(:)'; b5(:)']; % one estimate per row
 grey = [0.6 0.6 0.6];
 
 %% The six estimates over 15 s
-% (a) The sliding-window estimates and (b) the lowpass estimates, on the ECG (grey).
+% (a) The sliding-window estimates and (b) the lowpass estimates, on the ECG (gray).
 %
 % What to look for: all estimates follow the slow drift and the jump at 3.3-4 s; the 0.1 Hz lowpass
 % is the slowest to follow the jump, and the DFT lowpass bends away at both ends of the record.
@@ -118,14 +118,14 @@ xlabel('time (s)'); ylabel('amplitude (mV)');
 legend(strcat('ECG - ', names([2 4 6])), 'Location', 'northeastoutside');
 title('Baseline-corrected ECG after the jump: the lowpass corrections leave a residual baseline');
 
-%% Edge artefact of the DFT filter
+%% Edge artifact of the DFT filter
 % The first and the last second of the record: the ECG, the DFT lowpass estimate and the cascaded
 % median estimate.
 %
 % What to look for: the DFT filter treats the record as one period of a periodic signal, so the
 % baseline levels at its two ends (about -1.5 mV at the start, -0.5 mV at the end) are smoothed
-% into each other: its estimate bends towards their mean near both ends, by up to about 0.5 mV.
-% The sliding windows have no such artefact.
+% into each other: its estimate bends toward their mean near both ends, by up to about 0.5 mV.
+% The sliding windows have no such artifact.
 figure('Position', [50 50 1400 450]);
 tl = tiledlayout(1, 2, 'TileSpacing', 'compact');
 sels = {t <= 1, t >= t(end) - 1};
@@ -179,7 +179,7 @@ end
 % Kalman lowpass lags both. All the errors also sit some 30-50 uV above zero: the median or mean of
 % the ECG over a beat is not its PR level (the T waves raise it), so these estimators place the
 % baseline slightly above the isoelectric line of the reference. The known baseline starts and ends
-% at similar levels, so the DFT lowpass has little edge artefact here (compare with the real record
+% at similar levels, so the DFT lowpass has little edge artifact here (compare with the real record
 % above, whose ends differ by about 1 mV).
 figure('Position', [50 50 1400 1000]);
 tl = tiledlayout(3, 1, 'TileSpacing', 'compact');

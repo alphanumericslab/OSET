@@ -54,7 +54,7 @@ def inside(ecg, t):
 def sample(ecg, t):
     """The signal at fractional sample index t, by linear interpolation (t must be inside the signal)."""
     i = math.floor(t)
-    # At the last sample there is no right neighbour to interpolate with.
+    # At the last sample there is no right neighbor to interpolate with.
     if i >= len(ecg) - 1:
         return float(ecg[len(ecg) - 1])
     frac = t - i

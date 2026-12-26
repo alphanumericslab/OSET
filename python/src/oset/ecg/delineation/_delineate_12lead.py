@@ -26,6 +26,17 @@ Revision History:
     2026: wavedet ("required" or "exclude"): "exclude" runs the fusion without its wavedet-based components
           (optional extra), with a WavedetExcludedWarning; "required" (default) stops with the missing-dependency
           error, which names the extra and the option
+    2026 (v5.1.0): bayes_diff compares the params by value (dicts key by key, lists, tuples and arrays element by
+          element), so a delineator setting given as a NumPy array falls back instead of raising; a per-beat
+          delineation that raises counts as a beat without the waves in the majority rule of the per-beat median
+          (it was left out of the count); bayes_gate_ms is checked at the start (ParamError naming it); the
+          results carry "mains_hz"
+    2026 (v5.1.0): cluster_exclude_incomplete (default True): a beat the record does not wholly contain (its
+          clustering window leaves the record or enters a flat run of all recorded leads at the record's edge;
+          beat_clustering_correlation, with the recorded ECG as edge_signal) gets no cluster (label -1), is not
+          dominant, enters no average beat and gets no points; the results carry "incomplete" (bool per beat).
+          Its R peak stays in "r_peaks". When no beat is complete, every beat is clustered as before. The key is
+          not a calibrated param of the fusion (either value keeps it; the components follow the caller's value)
 
 Authors:
     Reza Sameni, 2026
@@ -47,6 +58,7 @@ https://github.com/alphanumericslab/OSET
 """
 
 import itertools
+import numbers
 import warnings
 
 import numpy as np
@@ -96,13 +108,17 @@ DEFAULTS = {
     # count: cluster sizes this close are near ties, given to the not premature, narrower cluster (bigeminy; GE's
     # primary beat type is the one of highest origin, GE 12SL Physician's Guide, p. 25). Added by interpretation.
     "cluster_tie_beats": 1,
+    # True: a beat the record does not wholly contain (clustering window outside the record, or in a flat run of
+    # all recorded leads at the record's edge) gets no cluster, no template share and no points; False: every beat
+    # is clustered (OSET 5.0.0)
+    "cluster_exclude_incomplete": True,
     "avg_kind": "median",       # GE prescribes a median beat (GE 12SL Physician's Guide, pp. 24-26)
     # "per_beat_median" (each dominant beat delineated on its own, each point the median over the beats), "average"
     # (the median beat's own points), "wavedet", "lsim" or "bayes" (the fusion of several delineators)
     "fiducial_source": "bayes",
     # params of the caller's wavedet; the fusion's components always run with their calibrated params
     "wavedet_params": None,
-    "bayes_reference": "12sl",  # the ground truth of the fusion's calibration: "12sl" or "cardiologists"
+    "bayes_reference": "12sl",  # the reference of the fusion's calibration: "12sl" or "cardiologists"
     "bayes_calibration": None,  # None: the calibration shipped in oset/data for bayes_reference
     "bayes_gate_ms": 40.0,      # ms: a method this far from the median of the corrected estimates is left out
     # "required": the fusion runs its wavedet-based components (the optional extra oset[wavedet]; missing-dependency
@@ -159,7 +175,12 @@ WAVEDET_HINT = ('or pass wavedet="exclude" to run the fusion without its wavedet
                 "a warning is issued and the results differ from the full fusion)")
 #: params of the caller's wavedet only: the fusion's components run with their calibrated params
 _WAVEDET_ONLY_KEYS = ("wavedet_params", "wavedet_slr_leads")
+#: params that are not part of the fusion's calibration: either value keeps the fusion, and its components run with
+#: the caller's value (the calibrations were fitted before the param existed; it changes at most the edge beats)
+_UNCALIBRATED_KEYS = ("cluster_exclude_incomplete",)
 POINT_ORDER = ("p_onset", "p_peak", "p_offset", "qrs_onset", "qrs_offset", "t_onset", "t_peak", "t_offset")
+#: the columns of the per-beat point arrays (per_beat_points): the points of the P, QRS, T and U waves
+BEAT_POINT_NAMES = POINT_ORDER + ("u_onset", "u_peak", "u_offset")
 #: names of the per-beat points of the external delineators (OSET's LSIM; the wavedet port) in ours
 EXT_NAMES = {"Pon": "p_onset", "P": "p_peak", "Poff": "p_offset", "QRSon": "qrs_onset", "QRSoff": "qrs_offset",
              "Ton": "t_onset", "T": "t_peak", "Toff": "t_offset"}
@@ -182,7 +203,7 @@ def baseline(x, fs, method, p):
     "lp": a zero-phase low-pass at ``baseline_lp_hz``; "median_200_600": two cascaded medians of
     ``baseline_median_ms`` and ``baseline_median2_ms`` (de Chazal et al. 2004); "mdmn": a median then a moving mean;
     "md_md_mn": the two medians then a moving mean of ``baseline_median_ms``. Window lengths are odd sample counts
-    so that the median is centred. ParamError for another method."""
+    so that the median is centered. ParamError for another method."""
     from oset.generic.filters.baseline_sliding_window import baseline_sliding_window
     from oset.generic.filters.lp_filter_zero_phase import lp_filter_zero_phase
 
@@ -282,7 +303,7 @@ def average(x, fs, pos, p, n, info=None, rr_next=None):
     avg, cover = avg_beat_multilead(x, use, pre, post, p["avg_kind"])
     ok = np.flatnonzero(cover > 0)
     a, b = int(ok[0]), int(ok[-1])
-    return avg[:, a:b + 1], pre - a, use  # the centre moves by the samples cut at the start
+    return avg[:, a:b + 1], pre - a, use  # the center moves by the samples cut at the start
 
 
 def per_beat_outs(x, fs, pos, width, center, rr, rr_next, delineator, sv, fails=None):
@@ -290,7 +311,8 @@ def per_beat_outs(x, fs, pos, width, center, rr, rr_next, delineator, sv, fails=
 
     Each beat is cut with the average beat's window and alignment, so its points are on the same axis as the
     average beat's. Beats whose window leaves the record are skipped. A beat whose delineation raises has no points
-    (it counts as a beat without the waves); with `fails` (a list, optional) its reason is appended."""
+    and no entry here; with `fails` (a list, optional) its reason is appended, and the caller passes their count to
+    merge_beat_points, where such a beat counts as a beat without the waves."""
     from oset.ecg.delineation.ecg_delineate_avg_beat import ecg_delineate_avg_beat
     n = x.shape[1]
     outs = {}
@@ -307,12 +329,54 @@ def per_beat_outs(x, fs, pos, width, center, rr, rr_next, delineator, sv, fails=
     return outs
 
 
-def merge_beat_points(dl, outs):
+def per_beat_points(dl, outs, n_failed=0, beats=None):
+    """The points of the beats of `outs` before they are merged, as arrays (the input of merge_beat_points).
+
+    `dl` is the average beat's delineation before the merge, `outs` the dict of per_beat_outs, `n_failed` the number
+    of beats whose delineation raised and `beats` (optional) the caller's index of every beat of `pos` given to
+    per_beat_outs (default: the position in `pos`). Returns a dict:
+
+    * "names": the point names, the last axis of the arrays (BEAT_POINT_NAMES: the P, QRS, T and U points);
+    * "beats": 1-D int array, the index of each delineated beat (the rows of the arrays);
+    * "global": float array, beats x points, each beat's global points (0-based samples of the average-beat axis;
+      NaN = the beat does not have the point: absent or not delineated; the U columns are NaN, there is no global
+      U wave);
+    * "leads": float array, beats x leads x points, each beat's points per lead (same units and NaN meaning);
+    * "n_failed": the number of beats whose delineation raised (count; they have no row);
+    * "average": {"global": dict, "global_extremes": dict, "leads": list of dicts} the average beat's own points
+      before the merge, in the delineator's naming (None = absent, a key left out = not delineated): the points a
+      wave keeps when fewer than half of the beats have it, or when the merged wave is out of order.
+
+    merge_beat_points applied to these gives the merged points: nothing else enters the merge (a point that a beat
+    lacks and a point that it leaves out both count as not having the wave; without a delineated beat the average
+    beat's points stand)."""
+    keys = sorted(outs)
+    nl = len(dl["leads"])
+
+    def row(pt):
+        v = [pt.get(k) for k in BEAT_POINT_NAMES]
+        return [float(q) if isinstance(q, (int, np.integer)) else np.nan for q in v]
+
+    glob = np.full((len(keys), len(BEAT_POINT_NAMES)), np.nan)
+    leads = np.full((len(keys), nl, len(BEAT_POINT_NAMES)), np.nan)
+    for i, j in enumerate(keys):
+        glob[i] = row(outs[j]["global"])
+        for lead in range(nl):
+            leads[i, lead] = row(outs[j]["leads"][lead])
+    idx = np.asarray(keys if beats is None else [beats[j] for j in keys], dtype=int)
+    return {"names": BEAT_POINT_NAMES, "beats": idx, "global": glob, "leads": leads, "n_failed": int(n_failed),
+            "average": {"global": dict(dl["global"]), "global_extremes": dict(dl["global_extremes"]),
+                        "leads": [dict(d) for d in dl["leads"]]}}
+
+
+def merge_beat_points(dl, outs, n_failed=0):
     """Replace the points of `dl` (the average beat's delineation) by medians over the beats of `outs`, in place.
 
     Wave by wave, globally and per lead, a point becomes the median over the beats that have the whole wave, when
     these are at least half of the beats; otherwise the wave keeps the average beat's points (a wave found in a
-    minority of beats is not taken from them). Half is the majority rule and the median's 50 % breakdown point: when
+    minority of beats is not taken from them). `n_failed` (count, default 0) is the number of beats whose own
+    delineation raised: they are beats without the waves, so they count among the beats and not among those that
+    have a wave. Half is the majority rule and the median's 50 % breakdown point: when
     most beats lack the whole wave, a median over the others would come from a minority. The median of independent
     per-beat estimates removes the beat-to-beat noise that delineating one beat carries, and avoids the smearing of
     an averaged beat (Li et al. 2026). A merged wave that would break the order of the points (P before QRS before
@@ -323,7 +387,7 @@ def merge_beat_points(dl, outs):
     waves = (("p_onset", "p_peak", "p_offset"), ("qrs_onset", "qrs_offset"), ("t_onset", "t_peak", "t_offset"),
              ("u_onset", "u_peak", "u_offset"))
 
-    # True when the points of each wave and its neighbours are in time order.
+    # True when the points of each wave and its neighbors are in time order.
     def ordered(pt):
         seq = [("p_onset", "p_peak", "p_offset", "qrs_onset"), ("qrs_onset", "qrs_offset"),
                ("qrs_offset", "t_onset", "t_peak", "t_offset"), ("t_offset", "u_onset", "u_peak", "u_offset")]
@@ -339,7 +403,7 @@ def merge_beat_points(dl, outs):
             if not names:
                 continue
             have = [g for g in got if all(isinstance(g.get(k), (int, np.integer)) for k in names)]
-            if len(have) * 2 >= len(got):  # at least half of the beats have the whole wave
+            if len(have) * 2 >= len(got) + n_failed:  # at least half of the beats have the whole wave
                 old = {k: target[k] for k in names}
                 for k in names:
                     target[k] = round(float(np.median([g[k] for g in have])))
@@ -497,13 +561,39 @@ def _effective(q):
     return out
 
 
+def _params_equal(a, b):
+    """True when two param values are equal: None only to None, text only to the same text, dicts key by key,
+    and lists, tuples and arrays element by element (a list, a tuple and an array of the same values are equal, in
+    any array orientation; a number equals a one-element sequence of it), as the MATLAB version compares them."""
+    if a is None or b is None:
+        return a is None and b is None
+    if isinstance(a, dict) or isinstance(b, dict):
+        return (isinstance(a, dict) and isinstance(b, dict) and set(a) == set(b)
+                and all(_params_equal(a[k], b[k]) for k in a))
+    if isinstance(a, str) or isinstance(b, str):
+        return isinstance(a, str) and isinstance(b, str) and a == b
+    # Numbers and sequences: sequences as flat lists, compared element by element (elements may be text or None).
+    def flat(v):
+        if isinstance(v, np.ndarray):
+            return list(np.ravel(v))
+        return list(v) if isinstance(v, (list, tuple)) else None
+
+    la, lb = flat(a), flat(b)
+    if la is None and lb is None:
+        return bool(a == b)
+    la, lb = [a] if la is None else la, [b] if lb is None else lb
+    return len(la) == len(lb) and all(_params_equal(u, v) for u, v in zip(la, lb))
+
+
 def bayes_diff(p, spec):
     """The params in which `p` differs from those the fusion's "ours" was trained with (DEFAULTS plus `spec`),
     apart from the fusion's own keys, the wavedet-only keys (the caller's wavedet params never reach the fusion's
-    components) and private keys."""
+    components) and private keys. The values are compared by `_params_equal` (a setting given as a list, a tuple or
+    a NumPy array is the same setting)."""
     a, b = _effective(p), _effective(bayes_method_params(spec))
-    skip = set(_BAYES_KEYS) | set(_WAVEDET_ONLY_KEYS)
-    return sorted(k for k in set(a) | set(b) if k not in skip and not k.startswith("_") and a.get(k) != b.get(k))
+    skip = set(_BAYES_KEYS) | set(_WAVEDET_ONLY_KEYS) | set(_UNCALIBRATED_KEYS)
+    return sorted(k for k in set(a) | set(b)
+                  if k not in skip and not k.startswith("_") and not _params_equal(a.get(k), b.get(k)))
 
 
 def check_component_spec(m, spec):
@@ -588,7 +678,9 @@ def bayes_points(dl, ecg, fs, leads, p, center, width, ours=None):
     failed = {}
     for m in need:
         try:
-            c2 = run(ecg, fs, leads, bayes_method_params(cal["methods"][m]))
+            q2 = bayes_method_params(cal["methods"][m])
+            q2.update({k: p[k] for k in _UNCALIBRATED_KEYS})   # not calibrated: the caller's value
+            c2 = run(ecg, fs, leads, q2)
         except (ParamError, ImportError):
             raise               # a configuration error or a missing install (e.g. oset[wavedet]) is not a missing point
         except Exception as e:  # noqa: BLE001 - a method that fails on this record gives no points; recorded
@@ -744,6 +836,10 @@ def run(ecg, fs, leads, p):
         raise ParamError(f"wavedet: {p['wavedet']!r} is not 'required' or 'exclude'")
     if p["wavedet"] == "exclude" and p["fiducial_source"] == "wavedet":
         raise ParamError("wavedet 'exclude' with fiducial_source 'wavedet': the wavedet marks cannot be excluded")
+    # The fusion's outlier gate (ms), named as the caller passed it (fusion_blue would name its own "gate").
+    g = p["bayes_gate_ms"]
+    if g is not None and (isinstance(g, bool) or not isinstance(g, numbers.Real) or not (np.isfinite(g) and g > 0)):
+        raise ParamError(f"bayes_gate_ms: {g!r} is not None or a finite number > 0 (ms)")
     n = raw.shape[1]
     # Pace spikes, detected on the independent leads, are removed before filtering (12SL removes them too, GE 12SL
     # Physician's Guide, p. 22); their ends are kept for the paced-onset clamp.
@@ -771,20 +867,27 @@ def run(ecg, fs, leads, p):
     # R peaks; without any, the record has no beats and no points.
     r = detect_r_peaks(x, fs, p)
     out = {"fs": fs, "leads": leads, "signals": x, "r_peaks": r, "params": p, "filters": finfo["text"],
-           "filter_info": finfo, "pace_spikes": np.asarray(spikes, dtype=int),
+           "filter_info": finfo, "mains_hz": finfo.get("mains"), "pace_spikes": np.asarray(spikes, dtype=int),
            "pace_spike_ends": np.asarray(extent[1] if len(spikes) else [], dtype=int),
            "failure": None, "bayes": None, "fallback": p.get("_bayes_fallback"), "partial_window": None,
-           "per_beat_failed": None}
+           "per_beat_failed": None, "per_beat_points": None}
     if r.size == 0:
         out["failure"] = "no R peak found"
         return out
 
     # Beats grouped by QRS shape; cluster 0 is the dominant shape. A beat's alignment sample is its R peak moved by
     # its template lag.
-    labels, lags, corr = beat_clustering_correlation(x, fs, r, corr_threshold=p["cluster_corr"],
-                                                     amp_ratio=p["cluster_amp_ratio"],
-                                                     width_tol_ms=p["cluster_width_tol_ms"],
-                                                     tie_beats=p["cluster_tie_beats"])
+    # A beat the record does not wholly contain (its window leaves the record or enters a flat run of all recorded
+    # leads at the record's edge; the run is looked for on the recorded ECG, since the filters turn it into a
+    # transient) is incomplete: no cluster (label -1), not dominant, no points. When no beat is complete, every beat
+    # is clustered (a record of edge beats only is still delineated); "incomplete" reports the beats either way.
+    ckw = {"corr_threshold": p["cluster_corr"], "amp_ratio": p["cluster_amp_ratio"],
+           "width_tol_ms": p["cluster_width_tol_ms"], "tie_beats": p["cluster_tie_beats"], "edge_signal": raw,
+           "return_incomplete": True}
+    labels, lags, corr, incomplete = beat_clustering_correlation(
+        x, fs, r, exclude_incomplete=bool(p["cluster_exclude_incomplete"]), **ckw)
+    if not np.any(labels == 0):
+        labels, lags, corr, incomplete = beat_clustering_correlation(x, fs, r, exclude_incomplete=False, **ckw)
     normal = labels == 0
     pos = r + lags
     sv = curve_leads(leads, p)
@@ -800,8 +903,11 @@ def run(ecg, fs, leads, p):
     if fsrc == "average":
         pass
     elif fsrc in ("per_beat_median", "bayes"):
-        merge_beat_points(dl, list(per_beat_outs(x, fs, pos[normal], avg.shape[1], center, rr, rr_next,
-                                                 p["delineator"], sv, beat_fails).values()))
+        beat_outs = per_beat_outs(x, fs, pos[normal], avg.shape[1], center, rr, rr_next, p["delineator"], sv,
+                                  beat_fails)
+        # The beats' own points are kept as they enter the merge (info["per_beat_points"]).
+        out["per_beat_points"] = per_beat_points(dl, beat_outs, len(beat_fails), np.flatnonzero(normal))
+        merge_beat_points(dl, list(beat_outs.values()), len(beat_fails))
     elif fsrc in ("wavedet", "lsim"):
         merge_beat_points(dl, list(external_outs(x, fs, pos[normal], center, avg.shape[1], p, fsrc, pos).values()))
     else:
@@ -839,7 +945,8 @@ def run(ecg, fs, leads, p):
     out.update({"avg": avg, "avg_center": int(center), "avg_points": [dict(d) for d in dl["leads"]],
                 "global_points": dict(dl[gkey]), "own_points": dict(dl.get("own_" + gkey) or {}),
                 "avg_beats_used": tuple(i for i in range(r.size) if normal[i] and int(pos[i]) in used),
-                "labels": labels, "lags": lags, "cluster_corr": corr, "rr_ms": rr, "rr_next_ms": rr_next,
+                "labels": labels, "lags": lags, "cluster_corr": corr, "incomplete": incomplete, "rr_ms": rr,
+                "rr_next_ms": rr_next,
                 "p_sync": p_sync, "global_multilead": dl["global"], "global_extremes": dl["global_extremes"],
                 "sv_leads": tuple(leads[i] for i in (sv or range(len(leads)))), "curves": dl["curves"]})
 
@@ -852,7 +959,7 @@ def run(ecg, fs, leads, p):
     beat_p_corr = [None] * r.size
     g0 = dl["global"]
     t_end_rel = None if g0.get("t_offset") is None else int(g0["t_offset"]) - int(center)
-    for k in np.unique(labels):
+    for k in np.unique(labels[labels >= 0]):    # an incomplete beat (label -1) has no cluster and gets no points
         members = np.flatnonzero(labels == k)
         p_note = None
         if k == 0:

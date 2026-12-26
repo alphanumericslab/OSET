@@ -13,9 +13,9 @@ An application is a folder ``ecg-<name>`` (imported as ``benchmarks.ecg_<name>``
 row in ``APPLICATIONS`` and its benchmarks, in order, in ``ORDER``.
 
 Bold: no value is bold by being the best printed one. A value is bold only when the benchmark marks it with
-``bold`` because its paired 95 % record-bootstrap interval against the reference row excludes 0 after Holm
-adjustment within its table (``stats.highlight``; no minimal relevant difference, no floor condition); tuning lists
-and record sets that hold a tuning half are never bold.
+``bold`` because the 95 % record-bootstrap interval of its paired difference against the reference row excludes 0
+(``stats.highlight``; not adjusted for the number of comparisons, no minimal relevant difference, no floor
+condition); tuning lists and record sets that hold a tuning half are never bold.
 
 The Open-Source Electrophysiological Toolbox (OSET)
 https://github.com/alphanumericslab/OSET
@@ -25,10 +25,11 @@ import csv
 import json
 import math
 import os
+import re
 import shutil
 from pathlib import Path
 
-from benchmarks.common import archive, config, data, metadata, models
+from benchmarks.common import archive, config, data, metadata, models, stats
 
 #: benchmarks/: the default results root (each benchmark's results are beside its code)
 BENCH = Path(__file__).resolve().parents[1]
@@ -66,6 +67,8 @@ ORDER = {"ecg-fiducial-points": ("ludb_lead", "ludb_across", "ludb_crossfit", "q
 #: the benchmarks that read a run folder of the archive instead of the data (nothing delineated): run_all runs them
 #: after the others, with --run on the run folder
 FROM_RUN = {"ecg-wavedet-variants": ("implementations",)}
+#: the analyses run by hand on one archived run (run_all leaves them as they are), listed in the index after the others
+BY_HAND = {"ecg-fiducial-points": ("per_beat_merge",)}
 
 
 def module(application, benchmark=None):
@@ -83,7 +86,7 @@ def results_dir(application, benchmark, root=None):
 def run_dir(application, benchmark, out_root=None):
     """The folder of this run, <root>/<application>/<benchmark>/results/LATEST/, emptied and created: a rerun
     replaces the previous results (the commit and date are in the report and metadata.json), so the repository holds
-    one result set per benchmark (review 8538c64, item 139). An addition to an archived run (archive.addition) writes
+    one result set per benchmark. An addition to an archived run (archive.addition) writes
     <root>/<application>/<benchmark>+<name>/results/LATEST/, the root by default the run folder's additions/<name>/,
     so the repository's results and the run's own are never replaced."""
     add = archive.addition()
@@ -137,12 +140,58 @@ def table(header, rows, specs):
     return "\n".join(out)
 
 
+#: the definition a page carries where it first uses the robust statistics (stats.robust_bias, stats.robust_sd)
+ROBUST_DEFINITION = ("*Robust bias: the median over records of each record's median error. Robust SD: 1.4826 × the "
+                     "median absolute deviation (MAD) of those record medians.*")
+
+
+def define_robust(text):
+    """`text` (a Markdown page) with ROBUST_DEFINITION placed before the block (paragraph, table or heading) that
+    first uses "robust SD" or "robust bias", when the page uses one and does not already give the definition (the
+    factor 1.4826). A page without the terms is returned as is."""
+    if "1.4826" in text:
+        return text
+    lines = text.split("\n")
+    first = next((i for i, ln in enumerate(lines) if "robust sd" in ln.lower() or "robust bias" in ln.lower()), None)
+    if first is None:
+        return text
+    while first > 0 and lines[first - 1].strip():
+        first -= 1
+    return "\n".join(lines[:first] + [ROBUST_DEFINITION, ""] + lines[first:])
+
+
+#: Uni-G at its first use on a page, and the note a page gets when that use is a label ("Uni-G-trained") that the full
+#: name would not fit
+UNIG_NAME = "the University of Glasgow Program (Uni-G)"
+UNIG_DEFINITION = "*Uni-G: the University of Glasgow Program, whose measurements PTB-XL+ provides.*"
+_UNIG_NOUN = re.compile(r"(?<![\w(\[-])Uni-G(?=\s*$|[.,;:)|<\]]| (?:agree|and|or|on|in|is|are|by|with|as|for|from|to)\b| \((?:PTB|each apart))")
+
+
+def define_unig(text):
+    """`text` (a Markdown page) with Uni-G written out where the page first uses it: "the University of Glasgow
+    Program (Uni-G)" in place of the name, or UNIG_DEFINITION before the block when the first use is a label. The
+    headings, the image texts and the comments are not counted as a use; a page that gives the full name by then, or
+    does not use the name, is returned as is."""
+    lines = text.split("\n")
+    i = next((i for i, ln in enumerate(lines) if "Uni-G" in ln and not ln.startswith(("#", "![", "<!--"))), None)
+    if i is None or any("University of Glasgow Program" in ln for ln in lines[:i + 1]):
+        return text
+    m = _UNIG_NOUN.search(lines[i])
+    if m and m.start() == lines[i].index("Uni-G"):
+        ln = lines[i][:m.start()] + UNIG_NAME + lines[i][m.end():]
+        lines[i] = ln.replace("(Uni-G) (", "(Uni-G; ", 1)  # one parenthesis, not two in a row
+        return "\n".join(lines)
+    while i > 0 and lines[i - 1].strip():
+        i -= 1
+    return "\n".join(lines[:i] + [UNIG_DEFINITION, ""] + lines[i:])
+
+
 def write_page(folder, name, title, lines, back="report.md"):
     """Write the appendix page `name` (a markdown file of the run folder `folder`) with its title, a link back to
     the report and `lines`; returns the relative link to it. Wide tables go on such pages, so the report's own
     tables stay narrow enough for the website's content column."""
     text = [f"# {title}", "", f"Appendix of [the report]({back}).", ""] + list(lines)
-    (Path(folder) / name).write_text("\n".join(text).rstrip() + "\n")
+    (Path(folder) / name).write_text(define_unig(stats.unsigned_zero("\n".join(text).rstrip() + "\n")))
     return name
 
 
@@ -169,9 +218,10 @@ def finish(application, benchmark, folder, report_md, scores, meta, title, headl
     leaderboards. `headline`: markdown lines summarizing the run for the leaderboard (headline_md); `data_use`: the
     data-use label of the headline numbers (e.g. "validation (records seen during development)")."""
     folder = Path(folder)
-    (folder / "report.md").write_text(report_md.rstrip() + "\n")
+    (folder / "report.md").write_text(define_unig(stats.unsigned_zero(report_md.rstrip() + "\n")))
     write_scores(folder / "scores.csv", scores)
-    meta = dict(meta, title=title, headline=headline, data_use=data_use, protocol_version=PROTOCOL_VERSION)
+    meta = dict(meta, title=title, headline=stats.unsigned_zero(headline), data_use=data_use,
+                protocol_version=PROTOCOL_VERSION)
     metadata.write(folder / "metadata.json", meta)
     # The run's archive: its tables closed, its results copied, and the compact per-record table (or, for a sealed
     # run, only its manifest checksum) written here.
@@ -185,14 +235,28 @@ def finish(application, benchmark, folder, report_md, scores, meta, title, headl
 LEADERBOARD_RULES = ("Rankings are given per reference and never merged into one score. References in order: the "
                      "cardiologists' annotations, then GE 12SL and Uni-G (each apart); no other algorithm is used as a "
                      "reference. Each entry "
-                     "links to the benchmark's newest report and states the data use of its numbers (tuning, "
+                     "links to the benchmark's report and states the data use of its numbers (tuning, "
                      "validation on records seen during development, validation on records not seen, or test). Per "
                      "item: the value with its 95 % record-bootstrap interval, the robust bias with its interval, the "
                      "robust SD, the Se within the CSE tolerance and the records / reference beats; never the RMS "
-                     "alone. A value is bold only when its paired 95 % interval against the reference row excludes 0 "
-                     "after Holm adjustment within its table (no minimal relevant difference; the floors are "
-                     "descriptive); ties and overlaps are not bold, and tuning data never is. The statistics "
+                     "alone. A value is bold only when the 95 % interval of its paired difference against the reference "
+                     "row excludes 0 (no minimal relevant difference; the floors are descriptive); the intervals "
+                     "are not adjusted for the number of comparisons, so among many comparisons a few bold values "
+                     "are expected by chance; ties and overlaps are not bold, and tuning data never is. The statistics "
                      "are defined in benchmarks/PROTOCOL.md.")
+
+
+#: the heading of the data-splits table every benchmark page opens with (common/splits.py)
+SPLITS_HEADING = "## Data: training, validation and unseen test"
+
+
+def data_splits(app):
+    """The lines of the data-splits section of application `app` (heading, table, notes, a blank line): the records
+    that train, validate and test, per database (common/splits.py; config/data_splits.json). Every page opens with
+    it; [] for an application data_splits.json does not list."""
+    from benchmarks.common import splits
+    dbs = splits.spec()["applications"].get(app)
+    return [SPLITS_HEADING, "", splits.markdown(dbs), ""] if dbs else []
 
 
 def write_leaderboards(root=None, apps=None):
@@ -206,7 +270,7 @@ def write_leaderboards(root=None, apps=None):
         ad = root / app
         if not ad.is_dir():
             continue
-        lines = [f"# Leaderboard: {title}", "", desc, "", LEADERBOARD_RULES, "", "## Models", "",
+        lines = [f"# Leaderboard: {title}", "", desc, "", LEADERBOARD_RULES, ""] + data_splits(app) + ["## Models", "",
                  ("Every model is an OSET tool (marked \"(OSET)\") or an external comparison method (marked "
                   "\"external, not OSET\", benchmark-only, never a reference); its function (an OSET one linked to "
                   "its Python source and MATLAB twin) and keyword arguments are those of config/methods.json, as the "
@@ -232,7 +296,7 @@ def write_leaderboards(root=None, apps=None):
         if missing:
             lines += ["## Not run yet", "", ", ".join(f"`{b}`" for b in missing)
                       + f": no stored run; the next full run writes {'it' if len(missing) == 1 else 'them'}.", ""]
-        (ad / LEADERBOARD).write_text("\n".join(lines).rstrip() + "\n")
+        (ad / LEADERBOARD).write_text(define_unig(define_robust(stats.unsigned_zero("\n".join(lines).rstrip() + "\n"))))
     write_chapters(root, apps)
     if root.resolve() == BENCH.resolve():
         write_index()
@@ -242,9 +306,41 @@ def write_leaderboards(root=None, apps=None):
 INDEX_BLOCK = ("<!-- index -->", "<!-- /index -->")
 
 
+#: the words of the index: per application, what it measures, the text of the link to its method comparison, and the
+#: name of every benchmark
+INDEX_TEXT = {
+    "ecg-fiducial-points": (
+        "P, QRS and T boundaries and the PR, QRS and QT intervals", "Delineators compared",
+        {"ludb_lead": "LUDB, lead by lead", "ludb_across": "LUDB, across the 12 leads",
+         "ludb_crossfit": "LUDB, cross-fitted fusion", "qtdb": "QT Database, every annotated beat",
+         "wavedet_martinez": "Wavedet against its published results", "pwave": "P waves in arrhythmia",
+         "ptbxl_12sl": "PTB-XL against GE 12SL", "ptbxl_unig": "PTB-XL against the University of Glasgow Program (Uni-G)",
+         "features_fusion": "Fused features or fused points", "nstdb": "Robustness to noise",
+         "timing": "Run time", "options": "Sensitivity to the options",
+         "per_beat_merge": "Median, mean or trimmed mean over the beats"}),
+    "ecg-r-peak-detection": (
+        "Beat detection in ambulatory, 12-lead and noisy ECGs", "Detectors compared",
+        {"mitdb": "MIT-BIH arrhythmia database", "ludb": "LUDB, 12 leads", "nstdb": "Noise stress test"}),
+    "ecg-st-level": (
+        "ST deviation during ischemic episodes", "ST measurement methods compared",
+        {"edb": "European ST-T database"}),
+    "ecg-12lead-measurements": (
+        "Amplitudes, durations, ST levels, axes and heart rate", "Measurements compared with GE 12SL",
+        {"ptbxl_12sl": "PTB-XL against GE 12SL"}),
+    "ecg-wavedet-variants": (
+        "OSET's wavedet beside the original ecg-kit code", "Implementations compared",
+        {"implementations": "Accuracy and agreement on the same beats"}),
+}
+
+
+#: the first row of the index: the detailed technical report (its folder below benchmarks/)
+DETAILED_REPORT = "ecg-delineation-detailed-report"
+WEBSITE = "https://sameni.org/OSET/benchmarks"
+
+
 def write_index():
     """Rewrite the index of the applications in benchmarks/README.md (``index_table``: every application, its
-    leaderboard, chapter and benchmarks, a benchmark without a stored run marked "not run yet")."""
+    results page, method comparison and benchmarks, a benchmark without a stored run marked "not run yet")."""
     readme = BENCH / "README.md"
     text = readme.read_text()
     a, b = INDEX_BLOCK
@@ -255,17 +351,24 @@ def write_index():
 
 
 def index_table(start=None):
-    """The index of the applications (benchmarks/README.md): each application with its leaderboard, its chapter
-    and its benchmarks, linked from the folder `start` (benchmarks/ by default)."""
+    """The index of the applications (benchmarks/README.md): the detailed technical report first, then each application
+    with what it measures (linked to its results page), its method comparison (the leaderboard) and its benchmarks,
+    linked from the folder `start` (benchmarks/ by default)."""
     start = Path(start or BENCH)
-    rows = []
+    folder = rel(BENCH / DETAILED_REPORT, start)
+    rows = [[f"[Multilead delineation of the 12-lead ECG]({folder}/delineation_detailed_report.md)<br>"
+             "Technical report: the design, the alternatives explored and the validation of the 12-lead delineator",
+             f"[Validation results]({folder}/delineation_detailed_report.md#v-results)",
+             f"[Read it on the website]({WEBSITE}/{DETAILED_REPORT}/delineation_detailed_report.html)<br>"
+             f"[About the files]({folder}/README.md)"]]
     for app, (title, _) in APPLICATIONS.items():
-        rows.append([f"{title} (`{app}/`)", f"[{LEADERBOARD}]({rel(BENCH / app / LEADERBOARD, start)})",
-                     f"[README.md]({rel(BENCH / app / 'README.md', start)})",
-                     ", ".join(f"[{b}]({rel(results_dir(app, b) / LATEST / 'report.md', start)})"
-                               if (results_dir(app, b) / LATEST / "report.md").exists() else f"{b} (not run yet)"
-                               for b in ORDER.get(app, ()))])
-    return table(["Application", "Leaderboard", "Chapter", "Benchmarks (newest report)"], rows, [None] * 4)
+        what, compared, names = INDEX_TEXT[app]
+        rows.append([f"[{title}]({rel(BENCH / app / 'README.md', start)})<br>{what}",
+                     f"[{compared}]({rel(BENCH / app / LEADERBOARD, start)})",
+                     "<br>".join(f"[{names[b]}]({rel(results_dir(app, b) / LATEST / 'report.md', start)})"
+                                 if (results_dir(app, b) / LATEST / "report.md").exists() else f"{names[b]} (not run yet)"
+                                 for b in ORDER.get(app, ()) + BY_HAND.get(app, ()))])
+    return table(["Application", "Method comparison", "Detailed reports"], rows, [None] * 3)
 
 
 def rel(path, start):
@@ -275,13 +378,8 @@ def rel(path, start):
 
 #: references cited by every report (the statistics and the protocol)
 COMMON_REFERENCES = (
-    ("Benchmark review: 2026-12-20 (OSET development records), items 68-77 and "
-    "123-140."),
     ("Efron B, Tibshirani RJ. An Introduction to the Bootstrap. New York: Chapman & Hall; 1993 (percentile "
     "intervals)."),
-    "Holm S. A simple sequentially rejective multiple test procedure. Scand J Stat. 1979;6:65-70.",
-    ("Benjamini Y, Hochberg Y. Controlling the false discovery rate: a practical and powerful approach to multiple "
-    "testing. J R Stat Soc B. 1995;57:289-300."),
     ("Bland JM, Altman DG. Statistical methods for assessing agreement between two methods of clinical measurement. "
     "Lancet. 1986;1:307-310."),
     "Goldberger AL, et al. PhysioBank, PhysioToolkit, and PhysioNet. Circulation. 2000;101:e215-e220.",
@@ -381,8 +479,8 @@ def write_chapters(root=None, apps=None):
                     (root / app / CHAPTER_FIGURES).mkdir(exist_ok=True)
                     shutil.copyfile(src, root / app / CHAPTER_FIGURES / f"{name}.png")
             for name, md in (ch.get("blocks") or {}).items():
-                text = replace_block(text, name, md)
-        readme.write_text(text)
+                text = replace_block(text, name, stats.unsigned_zero(md))
+        readme.write_text(define_unig(text))
 
 
 def replace_block(text, name, md):
@@ -430,7 +528,7 @@ def write_latex(path, header, rows, caption="", label=None):
     """Write ``latex_table`` to `path` (its folder made); the file is linked from the report, never inlined. Returns
     its file name."""
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text(latex_table(header, rows, caption, label))
+    Path(path).write_text(stats.unsigned_zero(latex_table(header, rows, caption, label)))
     return Path(path).name
 
 

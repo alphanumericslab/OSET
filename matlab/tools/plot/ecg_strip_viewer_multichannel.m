@@ -13,7 +13,7 @@ function ecg_strip_viewer_multichannel(data, fs, varargin)
 %   consecutive R-peaks within the long window, plotted at the second peak.
 %   For the average beat, every beat is cut out around its R-peak
 %   (event_stacker) with a window of 1.05 times the median RR interval,
-%   rounded to an odd number of samples so that the R-peak is the centre
+%   rounded to an odd number of samples so that the R-peak is the center
 %   sample, and the ensemble is averaged by robust weighted averaging
 %   (robust_weighted_average): each beat is weighted by the inverse of its
 %   residual variance about the ensemble mean, so noisy or ectopic beats
@@ -28,7 +28,8 @@ function ecg_strip_viewer_multichannel(data, fs, varargin)
 % Inputs:
 %   data: Multilead ECG (leads x samples), one lead per row. Any number of
 %       leads: the leads are arranged in a grid of about 1.5 columns per row
-%       (1 x 3 for 3 leads, 2 x 3 for 6, 3 x 4 for 12, 3 x 5 for 15).
+%       (1 x 3 for 3 leads, 2 x 3 for 6, 3 x 4 for 12, 3 x 5 for 15). A
+%       vector (any orientation) is one lead.
 %       Any amplitude unit (plotted as given; the y-axes carry no unit).
 %   fs: Sampling frequency (Hz).
 %   ch_names (optional): Cell array of lead names, one per row of data,
@@ -80,14 +81,20 @@ function ecg_strip_viewer_multichannel(data, fs, varargin)
 %       grid; smaller font for more than 16 leads; default lead names are
 %       the lead numbers; average-beat axis with 10% margins of the range
 %       (1.1 times the extrema clipped averages that stay above zero)
-%   2026: The average-beat time axis puts the R-peak (centre sample) at 0 ms
+%   2026: The average-beat time axis puts the R-peak (center sample) at 0 ms
 %       (it was half a sample early)
+%   2026 (v5.1.0): A vector data of any orientation is one lead (a column
+%       was taken as one-sample leads and failed)
 %
 % Authors:
 %   Reza Sameni, 2022-2026
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
+
+if isvector(data)
+    data = data(:)'; % a vector of any orientation is one lead
+end
 
 % Optional inputs; empty inputs take the defaults
 if nargin > 2 && ~isempty(varargin{1})
@@ -143,7 +150,7 @@ fig_height = 900;
 
 % Beat window: 1.05 times the median RR interval (the signal edges count as
 % events, so a record with a single beat still has a width), made odd so
-% that the R-peak is the centre sample
+% that the R-peak is the center sample
 event_width = round(1.05 * median(diff([1, peak_indexes, size(data, 2)])));
 if mod(event_width, 2) == 0
     event_width = event_width + 1;
@@ -209,7 +216,7 @@ xlabel('time (s)');
 axis tight
 
 % All beats of the reference lead with their robust mean and median, on a
-% time axis (ms) centred on the R-peak (the centre sample of the odd-length
+% time axis (ms) centered on the R-peak (the center sample of the odd-length
 % stacked beats, event_stacker)
 lgnd = {};
 event_width = size(stacked_beats, 2);

@@ -22,6 +22,8 @@ record's global P points, one window shared by I and aVF.
 Revision History:
     2026: First release (ecg-diagnosis project, ecg_diagnosis/delineate/detections/morphology_p.py)
     2026: Moved to OSET from ecg-diagnosis
+    2026 (v5.1.0): A lead whose P wave is shorter than p_min_samples is not judged (None) and the other leads are
+          measured (the error of p_wave_notches stopped the whole record)
 
 Authors:
     Reza Sameni, 2026
@@ -103,7 +105,7 @@ def ecg_morphology_p_12lead(delineation, fs, *, notch_params=None, notch_interva
     """P-wave shape detections of the average beats of a delineated 12-lead ECG.
 
     Method. The P wave of every lead's average beat, between the delineator's own P onset and P offset, is the
-    model of one atrial depolarisation. (1) Each lead's P wave is split, against its onset level, into positive
+    model of one atrial depolarization. (1) Each lead's P wave is split, against its onset level, into positive
     and negative parts, and each part is searched for a notch: two peaks with a dip between them
     (oset.ecg.morphology.p_wave_notches). (2) The notch interval of the record is the largest peak-to-peak
     interval of a notch over ``notch_interval_leads`` ('widely notched P wave (40 ms or more)', Hancock et al.
@@ -116,11 +118,14 @@ def ecg_morphology_p_12lead(delineation, fs, *, notch_params=None, notch_interva
     ----------
     delineation : dict
         The result of oset.ecg.delineation.ecg_delineate_12lead; its ECG must be in microvolts (uV): the
-        absolute thresholds (``*_uv``, ``*_uV``) are in uV.
+        absolute thresholds (``*_uv``, ``*_uV``) are in uV. A delineation built by hand must hold the
+        beats (``r_peaks`` and the beats' points in ``named_points``): the average beats and their points are read
+        only when it has beats.
     fs : float
         Sampling frequency (Hz).
     notch_params : dict, optional
-        Overrides of oset.ecg.morphology.p_wave_notches.DEFAULTS.
+        Overrides of the DEFAULTS of p_wave_notches (``from oset.ecg.morphology.p_wave_notches import DEFAULTS``;
+        ``oset.ecg.morphology.p_wave_notches`` itself is the function).
     notch_interval_leads : tuple of str, default the twelve standard leads
         Leads of P_notch_interval_ms (all twelve; no source names the leads).
     terminal_ms : float, default 40.0
@@ -151,7 +156,8 @@ def ecg_morphology_p_12lead(delineation, fs, *, notch_params=None, notch_interva
     P_notch_interval_ms is 0 when the P waves of ``notch_interval_leads`` have no notch, and NaN when none of those
     leads is judged. P_terminal_axis_deg is NaN without a P wave in I or aVF. P_low_amplitude is None without
     judged leads, without a judged lead among ``p_low_leads``, or with ``p_low_uv`` None and P waves present. A
-    lead whose average beat contains NaN is not judged (None in the per-lead lists).
+    lead whose average beat contains NaN, or whose P wave is shorter than the ``p_min_samples`` of p_wave_notches
+    (4 samples by default), is not judged (None in the per-lead lists); the other leads are measured.
 
     References
     ----------
@@ -177,7 +183,7 @@ def ecg_morphology_p_12lead(delineation, fs, *, notch_params=None, notch_interva
         r = morph(p_wave_notches, x, v.fs, on, off, npar)
         if r is None:
             nan_leads.append(lead)
-            continue                     # the lead's beat contains NaN: not delineated
+            continue                     # the lead's beat contains NaN, or its P wave is too short: not judged
         pn[lead], pp[lead] = r["any_notch"], r["positive_notch"]
         mi = r["max_interval_ms"]
         intervals[lead] = mi if is_number(mi) else 0.0      # NaN or None: no notch

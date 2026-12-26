@@ -34,7 +34,7 @@ function j = first_valley(v, a, b, th, rise, rise_ratio)
 if nargin < 5 || isempty(rise), rise = 10; end
 if nargin < 6 || isempty(rise_ratio), rise_ratio = 1.5; end
 n = numel(v);
-% The first and last samples have no two neighbours and cannot be a local minimum.
+% The first and last samples have no two neighbors and cannot be a local minimum.
 for j = max(2, a) : min(n - 1, b)
     % Local minimum below th, then a rise (1e-9 so that a zero minimum on a flat curve does not count).
     if v(j) < th && v(j) <= v(j - 1) && v(j) <= v(j + 1) && ...

@@ -13,8 +13,8 @@ the lead with the best beat signal-to-noise ratio and shows its average beat and
 a 3-D waterfall.
 
 What to look for: the leads in the layout clinicians are used to; the calibration pulse gives the
-amplitude and time scales; in the waterfall, beats that differ from their neighbours (ectopic
-beats, artefacts, missed or false R-peaks).
+amplitude and time scales; in the waterfall, beats that differ from their neighbors (ectopic
+beats, artifacts, missed or false R-peaks).
 
 sample record ecg_0008 (PTB Diagnostic ECG Database). Python twin of matlab/examples/ecg/example_multi_lead_ecg_viewers.m
 (the standard grid page is not saved to PDF here: pdf_path=None).

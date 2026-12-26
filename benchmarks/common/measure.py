@@ -2,15 +2,17 @@
 value per key (a key is (database, record, item, lead, quantity)), its error method − reference in the unit of the
 quantity (µV, ms, deg, bpm), the named statistics of benchmarks.common.stats with record-bootstrap intervals, the
 coverage, Pearson's r and the MAE over the SD of the reference values, the paired comparisons with the reference
-row (Holm within a table, Benjamini-Hochberg across the tables of a report), the identical-output check, and for
+row (the paired difference with its 95 % record-bootstrap interval, not adjusted for the number of comparisons;
+the count of comparisons of a report and the count expected marked by chance), the identical-output check, and for
 the measurement section the family score (the median over a family's entries of MAE / SD of the reference, with
 its record bootstrap and paired difference) and the agreement and Cohen's kappa of a binary measurement.
 
 Rules (benchmarks/PROTOCOL.md): the record is the resampling unit (4000 resamples, seed 0, config/protocol.json),
 however many values a record holds (several ST episodes, or twelve leads); a reference value the method does not
 give is a counted miss (coverage), never an exclusion; the paired comparisons use the keys both methods give; a
-value is bold only when its paired 95 % interval against the reference row excludes 0 after Holm adjustment within
-its table (the methods compared, one statistic at a time; stats.highlight); the reference row is never bold. Angles (deg) are compared by their difference wrapped to (−180, 180].
+value is bold only when its paired 95 % interval against the reference row excludes 0 on the side of a lower error
+(stats.highlight; no adjustment for the number of comparisons); the reference row is never bold. Angles (deg) are
+compared by their difference wrapped to (−180, 180].
 
 The Open-Source Electrophysiological Toolbox (OSET)
 https://github.com/alphanumericslab/OSET
@@ -139,32 +141,23 @@ def identical(rows, order):
 
 
 def compare_table(rows, ref_row, twins=None):
-    """{method: compare(rows[ref_row], rows[method])} for every method but the reference row and its twins, with
-    the Holm-adjusted p of d_rms (p_holm) and of every difference (d_X_p_holm, stats.holm_family) within the
-    table (the family: the methods of the table, one statistic at a time)."""
+    """{method: compare(rows[ref_row], rows[method])} for every method but the reference row and its twins (each
+    difference with its unadjusted 95 % interval)."""
     twins = twins or {}
-    out = {m: compare(rows[ref_row], r) for m, r in rows.items() if m != ref_row and m not in twins}
-    ms = list(out)
-    for m, h in zip(ms, stats.holm([out[m]["p"] for m in ms])):
-        out[m]["p_holm"] = float(h)
-    stats.holm_family([out[m] for m in ms])
-    return out
+    return {m: compare(rows[ref_row], r) for m, r in rows.items() if m != ref_row and m not in twins}
 
 
-def bh_across(tables):
-    """Benjamini-Hochberg q (q_bh) of d_rms's p across every comparison of `tables` (a list of compare_table
-    outputs), written into them; returns the count of tests and the count expected below alpha by chance."""
-    flat = [(t, m) for t in tables for m in t]
-    for (t, m), q in zip(flat, stats.bh([t[m]["p"] for t, m in flat])):
-        t[m]["q_bh"] = float(q)
-    n = sum(1 for t, m in flat if np.isfinite(t[m]["p"]))
-    return n, n * config.protocol()["alpha"]
+def count_tests(tables):
+    """(the count of paired ΔRMS comparisons of `tables` (a list of compare_table outputs) with an interval, the
+    count of them expected to exclude 0 by chance alone when no method differs: stats.expected_by_chance)."""
+    n = sum(1 for t in tables for m in t if all(np.isfinite(t[m].get("d_rms_ci", (np.nan,)))))
+    return n, stats.expected_by_chance(n)
 
 
 def bold_marks(q):
     """{statistic: bold} of a method row from its paired comparison `q` with the reference row (None: the reference
     row or a twin, never bold)."""
-    return {s: bool(q and stats.highlight(q.get(d), q.get(d[:-3] + "_p_holm"), h)) for s, d, h in BOLD}
+    return {s: bool(q and stats.highlight(q.get(d), h)) for s, d, h in BOLD}
 
 
 def cell(v, c=None, spec="+.1f"):
@@ -194,7 +187,8 @@ def pct(v, c=None):
 
 
 def flat(row, prefix=""):
-    """The flat scores.csv fields of an evaluate_row output (and its comparison, when given as row['cmp'])."""
+    """The flat scores.csv fields of an evaluate_row output (and its comparison, when given as row['cmp']: every
+    difference with its interval and its unadjusted bootstrap p, stored and not printed)."""
     out = {}
     if row.get("err"):
         out.update({f"{prefix}err_{k}": v for k, v in row["err"].items()})
@@ -211,11 +205,9 @@ def flat(row, prefix=""):
         for k in ("d_rms", "d_sd", "d_rbias", "d_rsd", "d_mae_sd"):
             out[f"{prefix}{k}"] = q.get(k)
             out[f"{prefix}{k}_low"], out[f"{prefix}{k}_high"] = q.get(f"{k}_ci", (float("nan"),) * 2)
-            out[f"{prefix}{k}_p"], out[f"{prefix}{k}_p_holm"] = q.get(f"{k}_p"), q.get(f"{k}_p_holm")
+            out[f"{prefix}{k}_p"] = q.get(f"{k}_p")
         out[f"{prefix}common_keys"] = q.get("n")
         out[f"{prefix}p"] = q.get("p")
-        out[f"{prefix}p_holm"] = q.get("p_holm")
-        out[f"{prefix}q_bh"] = q.get("q_bh")
     return out
 
 
@@ -269,8 +261,8 @@ def family_score(rows):
 
 def family_paired(rows_a, rows_b):
     """The paired difference of family scores b - a on the entries both give (rows_a, rows_b: {entry: evaluate_row
-    output}), each entry on the keys both give: {d, ci, p (two-sided bootstrap, floored at 1 / resamples),
-    entries}."""
+    output}), each entry on the keys both give: {d, ci (95 % interval, unadjusted), p (two-sided bootstrap,
+    stats.boot_p, unadjusted), entries}."""
     nb, seed = boot()
     common = [e for e in rows_a if e in rows_b and rows_a[e]["errors"] and rows_b[e]["errors"]]
     ba, bb = [], []
@@ -289,10 +281,7 @@ def family_paired(rows_a, rows_b):
         return {"d": d0, "ci": nan2, "p": float("nan"), "entries": len(ba)}
     w = stats._weights(len(recs), nb, seed)
     d = _median_mae_sd(w @ sb) - _median_mae_sd(w @ sa)
-    d = d[np.isfinite(d)]
-    p = 2.0 * min(np.mean(d <= 0), np.mean(d >= 0)) if d.size else float("nan")
-    return {"d": d0, "ci": stats._ci(d), "p": float(min(1.0, max(p, 1.0 / nb))) if d.size else float("nan"),
-            "entries": len(ba)}
+    return {"d": d0, "ci": stats._ci(d), "p": stats.boot_p(d, nb), "entries": len(ba)}
 
 
 def agreement(values, reference):

@@ -18,9 +18,9 @@ Protocol:
 - Matching: one to one within peak_match_ms (the EC57 window) by an optimal assignment; Se, PPV, FN, FP; the R error
   (detection − reference R) of the matched beats.
 - Statistics: 95 % percentile intervals of the record bootstrap; paired bootstrap of each detector against the
-  default likelihood row (ENV, the reference row) on the same records, Holm within each table. A Se or PPV is bold
-  only when its paired interval excludes 0 above after Holm adjustment within the table, and only on the scored
-  list. R timing: robust bias (median of the
+  default likelihood row (ENV, the reference row) on the same records: the difference (percentage points) with its
+  95 % interval, not adjusted for the number of comparisons. A Se or PPV is bold only when that interval excludes 0
+  above, and only on the scored list. R timing: robust bias (median of the
   record medians) and robust SD (1.4826 × MAD of the record medians) beside the pooled mean and SD.
 - Checks: the reference offset (peak_det_likelihood on lead II alone against the reference R and against lead II's
   own QRS mark, and lead II's mark against the reference R), and the Pan-Tompkins threshold warm-up (where its false
@@ -157,7 +157,7 @@ def offset_check(raw, res, recs, dets):
 
 def warmup(raw, res, recs, warm_s):
     """The Pan-Tompkins warm-up: where its false detections fall, and its scores with the first `warm_s` seconds
-    left out (beats and detections), as a secondary, labelled row."""
+    left out (beats and detections), as a secondary, labeled row."""
     if PT not in res:
         return [], None
     fp_t = [t for r in recs for t in res[PT][r]["fp_s"]]
@@ -193,19 +193,17 @@ def warmup(raw, res, recs, warm_s):
 
 
 def compare(res, recs, dets, key):
-    """Paired record bootstrap of each detector against REF_DET on `key` ('se' or 'ppv'); Holm within the table."""
+    """Paired record bootstrap of each detector against REF_DET on `key` ('se' or 'ppv'): the difference, its unadjusted 95 %
+    interval and bootstrap p."""
     p = config.protocol()
     nb, seed = p["bootstrap"]["resamples"], p["bootstrap"]["seed"]
     if REF_DET not in dets:
         return {}
     den = (lambda x: x["tp"] + x["fn"]) if key == "se" else (lambda x: x["tp"] + x["fp"])
     a = res[REF_DET]
-    out = {d: stats.paired_ratio([a[r]["tp"] for r in recs], [den(a[r]) for r in recs],
-                                 [res[d][r]["tp"] for r in recs], [den(res[d][r]) for r in recs], nb, seed)
-           for d in dets if d != REF_DET}
-    for d, h in zip(list(out), stats.holm([out[d]["p"] for d in out])):
-        out[d]["p_holm"] = float(h)
-    return out
+    return {d: stats.paired_ratio([a[r]["tp"] for r in recs], [den(a[r]) for r in recs],
+                                  [res[d][r]["tp"] for r in recs], [den(res[d][r]) for r in recs], nb, seed)
+            for d in dets if d != REF_DET}
 
 
 def group_stats(res, recs, dets, may_bold):
@@ -226,7 +224,7 @@ def group_stats(res, recs, dets, may_bold):
                   "err": stats.error_stats(e, er) if e else None, "ci": stats.boot_error_ci(e, er, nb, seed) if e else {},
                   "perfect": sum(1 for x in rr if x["fn"] == 0 and x["fp"] == 0),
                   "cmp": {"se": cse.get(d), "ppv": cppv.get(d)}}
-        out[d]["bold"] = {k: bool(may_bold and q and stats.highlight(q["ci"], q.get("p_holm"), higher=True))
+        out[d]["bold"] = {k: bool(may_bold and q and stats.highlight(q["ci"], higher=True))
                           for k, q in out[d]["cmp"].items()}
     return out
 
@@ -252,8 +250,7 @@ def group_table(g):
         delta = []
         for q in r["cmp"].values():
             delta.append("reference row" if d == REF_DET else (
-                f"{100 * q['d']:+.2f} [{100 * q['ci'][0]:+.2f}, {100 * q['ci'][1]:+.2f}]; p {q['p']:.4f}, Holm "
-                f"{q['p_holm']:.4f}" if q else "–"))
+                f"{100 * q['d']:+.2f} [{100 * q['ci'][0]:+.2f}, {100 * q['ci'][1]:+.2f}]" if q else "–"))
         rows.append([D.label(d), r["records"], dt["tp"] + dt["fn"], dt["tp"], dt["fn"], dt["fp"],
                      report.bold(_pct(dt["se"], r["se_ci"]), r["bold"]["se"]),
                      report.bold(_pct(dt["ppv"], r["ppv_ci"]), r["bold"]["ppv"]),
@@ -282,7 +279,7 @@ def score_rows(unit, data_use, g):
         for k, q in r["cmp"].items():
             if q:
                 row[f"d_{k}"], (row[f"d_{k}_low"], row[f"d_{k}_high"]) = q["d"], q["ci"]
-                row[f"d_{k}_p"], row[f"d_{k}_p_holm"] = q["p"], q.get("p_holm")
+                row[f"d_{k}_p"] = q["p"]
         rows.append(row)
     return rows
 
@@ -371,7 +368,7 @@ def main(argv=None):
         out = runner.pmap(_task, recs, (d, not args.no_cache), args.workers, f"ludb {d}")
         res[d], raw[d] = {}, {}
         for r, o in zip(recs, out):
-            # A failed record detects nothing: its beats are counted as misses, not left out (item 70).
+            # A failed record detects nothing: its beats are counted as misses, not left out.
             if "error" in o:
                 failed.setdefault(d, []).append(r)
                 o = {"fs": data.record_shape("ludb", r)[0], "peaks": []}
@@ -420,11 +417,10 @@ def main(argv=None):
     p = config.protocol()
     n_beats = sum(len(refs[r][0]) for r in recs)
     md = [f"# {TITLE}", "", (f"OSET commit {prov}, run {metadata.today()}. Generated by `python -m {MODULE}` "
-          f"({' '.join(sys.argv[1:]) or 'default arguments'}). Protocol: config/protocol.json. Review: "
-          f"{config.REVIEW}."), "", f"> {sl['disclosure']}", "",
+          f"({' '.join(sys.argv[1:]) or 'default arguments'}). Protocol: config/protocol.json."), "", f"> {sl['disclosure']}", "",
           "## Summary", "", (f"{len(dets)} R-peak detectors on the 12-lead LUDB records, scored beat by beat "
           "against the cardiologists' QRS marks, pooled and per record. Bold: the paired 95 % interval against "
-          f"{D.label(REF_DET)} excludes 0 above after Holm adjustment within the table."), ""] + report.headline_md(head) + ["",
+          f"{D.label(REF_DET)} excludes 0 above (unadjusted for the number of comparisons)."), ""] + report.headline_md(head) + ["",
           "## Data", "", (f"**Lobachevsky University Electrocardiography Database (LUDB)** "
           f"{data.db_info('ludb')['version']} ({data.db_info('ludb')['licence']}; {data.db_info('ludb')['page']}): "
           f"{len(data.records('ludb'))} records, 12 leads, 10 s, 500 Hz, with the cardiologists' QRS onsets, peaks "
@@ -445,9 +441,10 @@ def main(argv=None):
           "(unmatched detections in the span). Se = TP / (TP + FN), PPV = TP / (TP + FP), pooled over the group's "
           "beats; the R error is detection − reference R (ms). Every rate and error statistic has a 95 % "
           f"{stats.CI_METHOD} interval (B = {p['bootstrap']['resamples']}, seed {p['bootstrap']['seed']}). ΔSe and "
-          f"ΔPPV: the paired record bootstrap of each detector against {D.label(REF_DET)} on the same records; "
-          "p = 2 min(P*(d <= 0), P*(d >= 0)) over the resamples (uncentred, the inversion of the percentile "
-          "interval), floored at 1 / B; Holm within each table."), "",
+          f"ΔPPV: the paired record bootstrap of each detector against {D.label(REF_DET)} on the same records, "
+          "in percentage points with its 95 % interval (bold: the interval excludes 0 above). The intervals are "
+          "not adjusted for the number of comparisons, so among many comparisons a few marked differences are "
+          "expected by chance."), "",
           "## Results", ""] + res_md + ["## Limitations", "", LIMITS, "", "## References", ""]
     md += report.references(("ludb",), (
         ("ANSI/AAMI EC57:2012. Testing and reporting performance results of cardiac rhythm and ST segment "

@@ -12,7 +12,7 @@ The kernels are fitted by maximum likelihood (ML, least squares) or by Bayesian 
 posteriori estimation (BYS), with a Gaussian prior on the kernel parameters, which is usually
 built from the ML estimates of all beats. It is the model-based alternative to the LSIM
 delineator (`ecg/delineation`, [docs/lsim-deli](../lsim-deli/README.md)), and the model
-analysed in the reference below.
+analyzed in the reference below.
 
 ## Location
 
@@ -76,11 +76,14 @@ The optional structure (Python: dict) `params` has the fields:
 - `beta`: wave boundary factor, a scalar or a structure with fields `q` and `t` (to be tuned
   per application). Default: 3
 - `widest_qt`: QT intervals longer than this (s) are set to NaN. Default: 0.6
+- `shortest_qt`: QT intervals shorter than this (s) are set to NaN. Default: 0.2
 - `earliest_q_onset`: Q onsets and offsets earlier than this (s before the R-peak) are set to
   NaN. Default: 0.15
 - `latest_t_offset`: T onsets and offsets later than this (s after the R-peak) are set to NaN.
   Default: 0.4
 - `plot_results`: plot the fitted kernels. Default: false
+- `legacy`: true reproduces the behavior before 2026 (no lower QT limit; `shortest_qt` is
+  ignored). Default: false
 
 `fiducials` has, for every channel, the R-peaks (`R_peaks`) and the per-beat QT intervals and
 Q/T onsets and offsets (s, relative to the R-peak) of the ML fits (`QT_ML`, `Q_onsets_ML`,
@@ -97,7 +100,7 @@ disp(median(fiducials.QT_BYS{2}, 'omitnan'))     % lead II
 
 ## Examples
 
-- `examples/{matlab,python}/ecg/example_qt_interval_gaussian_fit`: segments of interest, the
+- `{matlab,python}/examples/ecg/example_qt_interval_gaussian_fit`: segments of interest, the
   three QT shortcuts, ML and Bayesian fits of a PTB record (`ecg_0010`) and the
   multilead analysis (paired, same results in both languages).
 - `python/notebooks/ecg/tutorial_qt_interval.ipynb`: every function of `oset.ecg.delineation`,

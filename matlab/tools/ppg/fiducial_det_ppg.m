@@ -426,7 +426,7 @@ positions.w_peak = dw_peak_index;
 % Post-processing: for each point, the distance to the systolic peak is
 % smoothed across beats. The offset max(0, 0.1*fs - md_temp) raises the
 % median distance to at least 0.1 s before the smoother (whose thresholds
-% are relative to the median) and is removed afterwards; distances still
+% are relative to the median) and is removed afterward; distances still
 % more than 10% from their moving median (+-120 beats) take the median.
 if flag_post_processing>0
 

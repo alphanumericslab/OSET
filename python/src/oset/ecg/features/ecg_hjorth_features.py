@@ -4,7 +4,7 @@ ecg_hjorth_features - Hjorth parameters (activity, mobility, complexity) of a si
 Revision History:
     2026: First release
     2026: Mobility reported in Hz (divided by 2*pi; it was the RMS angular frequency in rad/s
-        labelled 'Hz'; former values are 2*pi times the new ones); activity unit label 'uV^2'
+        labeled 'Hz'; former values are 2*pi times the new ones); activity unit label 'uV^2'
 
 Authors:
     Seyedeh Somayyeh Mousavi, Sajjad Karimi, Reza Sameni, 2026

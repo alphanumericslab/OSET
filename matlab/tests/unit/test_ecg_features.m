@@ -78,7 +78,7 @@ w = size(m, 1);
 tc.verifySize(m, [w 2]); tc.verifySize(cv, [w w 2]); tc.verifyTrue(all(sqi(:) > 0.9));
 [m, ~, ~, ~, ~, st] = ecg_features_phase_domain(d.x, d.peaks, struct('bins', 100, 'BEAT_AVG_METHOD', 'MEDIAN'));
 tc.verifySize(m, [100 1]); tc.verifySize(st, [length(d.r) - 1, 100]);
-% beats_sqi: absolute correlation coefficient, as in the time domain; the deprecated wrapper squares it (item 84)
+% beats_sqi: absolute correlation coefficient, as in the time domain; the deprecated wrapper squares it
 [~, ~, ~, ~, ~, st, sqi] = ecg_features_phase_domain(-d.x, d.peaks, struct('bins', 100, 'BEAT_AVG_METHOD', 'MEAN'));
 r = corrcoef(st(1, :), mean(st, 1));
 tc.verifyEqual(sqi(1), abs(r(1, 2)), 'AbsTol', 1e-14); tc.verifyTrue(all(sqi > 0.9));

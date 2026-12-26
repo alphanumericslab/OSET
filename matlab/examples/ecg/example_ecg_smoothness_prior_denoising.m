@@ -46,7 +46,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 
@@ -84,7 +84,7 @@ f = linspace(0, fs/2, 2001); % Hz
 w = 2*pi*f/fs; % rad/sample
 lam_list = [1 10 100 1e3 1e4 1e5]; % smoothness factors of the sweeps (dimensionless)
 half_power_hz = @(lam_) acos(1 - sqrt((sqrt(2) - 1)./lam_)/2)*fs/(2*pi); % half-power frequency (Hz)
-% one colour per lambda, dark to light (matplotlib's viridis at 0 to 0.9, as in the Python twin)
+% one color per lambda, dark to light (matplotlib's viridis at 0 to 0.9, as in the Python twin)
 lam_colors = [0.267 0.005 0.329; 0.262 0.242 0.521; 0.179 0.434 0.557; 0.120 0.604 0.541; 0.304 0.765 0.420;
     0.741 0.873 0.150];
 figure('Position', [50 50 1100 450]);
@@ -277,7 +277,7 @@ title(sprintf(['The adaptive smoother picks a low lambda on the QRS complexes an
 % (blue), the discrepancy factor (green, on the noise-variance line by construction) and the mode-7
 % choice (red); (right) the segment smoothed with both. What to look for: the curve bends near the
 % noise-variance line, the knee between fitting the noise (left branch, steep) and removing the ECG
-% (right branch); both factors lie in the knee, the mode-7 one slightly towards less smoothing.
+% (right branch); both factors lie in the knee, the mode-7 one slightly toward less smoothing.
 i0 = 1551; i1 = 1950; % samples: 1.55 to 1.95 s (1-based; 1550 to 1950 in Python)
 seg = x(i0 : i1);
 N = length(seg);

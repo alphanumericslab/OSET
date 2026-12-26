@@ -52,6 +52,8 @@ function [S, R, e] = subspace_mapping(A, B, ITR, mode)
 %
 % Revision History:
 %   2025: First release.
+%   2026 (v5.1.0): Python fixed to read a 1-D array as one column vector;
+%       results unchanged here.
 %
 % Authors:
 %   Reza Sameni, 2025

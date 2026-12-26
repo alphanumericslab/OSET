@@ -12,6 +12,9 @@ Revision History:
     2026: AVG_BEAT_* methods: beat_width is the full beat width, as in STACKED_BEAT_EIG (half-window
           (beat_width - 1)/2; it was passed as the half-window, so each averaged beat spanned two RR
           intervals)
+    2026 (v5.1.0): A flat channel (e.g. all zeros), a channel with a NaN sample or with fewer than
+          two detected R peaks gets a NaN index and is ranked last in either ranking mode (the
+          call raised an error)
 
 Authors:
     Reza Sameni, 2009-2026
@@ -25,11 +28,11 @@ import warnings
 import matplotlib.pyplot as plt
 import numpy as np
 
-from oset._compat import mround, sort_rank, std
+from oset._compat import mround, std
 from oset.ecg.beats.avg_beat_calculator import avg_beat_calculator
 from oset.ecg.peak_detection.peak_det_local_search import peak_det_local_search
 from oset.generic.events.event_stacker import event_stacker
-from oset.sqi._common import as_matrix, check_ranking_mode
+from oset.sqi._common import as_matrix, check_ranking_mode, rank_nan_last
 
 METHODS = ("STACKED_BEAT_EIG", "AVG_BEAT_MAX", "AVG_BEAT_MAX_PEAK_ALIGNED", "AVG_BEAT_VAR",
            "AVG_BEAT_VAR_PEAK_ALIGNED")
@@ -46,7 +49,7 @@ def sqi_beat_shape_variability(x, ff, fs, method=None, num_peak_det_itr=None, be
     channels, so the default ranking is 'descend' (best channel first). The method selects the
     measure:
 
-    - 'STACKED_BEAT_EIG' (default): the beats (``beat_width`` samples centred on each R peak,
+    - 'STACKED_BEAT_EIG' (default): the beats (``beat_width`` samples centered on each R peak,
       event_stacker) are the rows of a matrix B; the index is the share of the leading eigenvalue
       of B B^T in the sum of its eigenvalues, i.e. the fraction of the stacked-beat energy captured
       by one beat shape (between 1/number of beats and 1).
@@ -61,7 +64,7 @@ def sqi_beat_shape_variability(x, ff, fs, method=None, num_peak_det_itr=None, be
 
     ``beat_width`` is the full beat width in every method: the avg_beat_calculator methods use the
     half-window (beat_width - 1)/2 on each side of the R peak, so that with the default (the mean RR
-    interval) every method averages windows of one RR interval centred on the R peak.
+    interval) every method averages windows of one RR interval centered on the R peak.
 
     Parameters
     ----------
@@ -89,11 +92,16 @@ def sqi_beat_shape_variability(x, ff, fs, method=None, num_peak_det_itr=None, be
     Returns
     -------
     index : ndarray
-        Signal quality index of each channel (unitless).
+        Signal quality index of each channel (unitless). NaN for a channel on which the index is
+        undefined: a flat channel (zero energy after mean removal, e.g. all zeros), a channel
+        with a NaN sample, or one on which fewer than two R peaks are found.
     rank : ndarray of int
-        0-based channel numbers sorted by index in ``ranking_mode``.
+        0-based channel numbers sorted by index in ``ranking_mode``; the channels with a NaN index
+        are last in either order.
     """
     method = method or "STACKED_BEAT_EIG"
+    if method not in METHODS:
+        raise ValueError("Undefined method")
     num_peak_det_itr = 1 if num_peak_det_itr is None else num_peak_det_itr
     beat_width_auto = beat_width is None
     if not beat_width_auto and beat_width % 2 == 0:
@@ -106,8 +114,16 @@ def sqi_beat_shape_variability(x, ff, fs, method=None, num_peak_det_itr=None, be
     x = x - np.mean(x, axis=1, keepdims=True)
     index = np.zeros(x.shape[0])
     for i in range(x.shape[0]):
+        # A flat channel (no energy about its mean) or a NaN sample: no beat shape to measure
+        if not np.sum(x[i] ** 2) > 0:
+            index[i] = np.nan
+            continue
         # R peaks of this channel; the beat width follows its own mean RR interval unless given
         peaks, peak_indexes = peak_det_local_search(x[i], ff / fs, None, num_peak_det_itr)
+        # Fewer than two R peaks: no RR interval and no beat-to-beat variability
+        if len(peak_indexes) < 2:
+            index[i] = np.nan
+            continue
         if beat_width_auto:
             beat_width = int(mround(np.mean(np.diff(peak_indexes))))
             if beat_width % 2 == 0:
@@ -140,4 +156,5 @@ def sqi_beat_shape_variability(x, ff, fs, method=None, num_peak_det_itr=None, be
             plt.ylabel("Amplitude")
             plt.title(f"channel #{i + 1}")
     # Rank the channels by their index
-    return index, sort_rank(index, ranking_mode)
+    # (an undefined, NaN, index is ranked last in either order)
+    return index, rank_nan_last(index, ranking_mode)

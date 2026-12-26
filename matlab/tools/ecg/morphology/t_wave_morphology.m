@@ -5,7 +5,7 @@ function res = t_wave_morphology(x, fs, t_start, t_peak, t_offset, params, opts)
 %   flat, upright, biphasic, symmetric and notched descriptors; with a U
 %   wave, the T-U relation (merged, U taller than T).
 %
-%   Method. The beat is smoothed (centred moving average of smooth_ms) and
+%   Method. The beat is smoothed (centered moving average of smooth_ms) and
 %   referred to the given level (the QRS-onset level). In the T window,
 %   t_start to t_offset, the largest positive and negative levels are the
 %   amplitudes of the two parts; the larger is the dominant part (ties:

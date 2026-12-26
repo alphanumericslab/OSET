@@ -1,5 +1,5 @@
 """Unit tests of the fixes agreed in the OSET review of the step-1 functions (28 items, batches 1-3), ported from the
-ecg-diagnosis project (tests/delineate/test_oset_review_rq942.py, RQ-942). One test per behaviour fix; each fails on
+ecg-diagnosis project (tests/delineate/test_oset_review_rq942.py, RQ-942). One test per behavior fix; each fails on
 the code before the fix. The test number is the item number of the review.
 
 The Open-Source Electrophysiological Toolbox
@@ -98,7 +98,7 @@ def test_3_pace_spike_beat_searched_on_r_peaks():
     assert beat_of.tolist() == [0]
     with pytest.raises(ValueError, match="increasing"):
         pace_spike_classify(spikes, r_peaks[::-1], FS)
-    # a NaN R peak has its own error (item 117): with several peaks it gave "must be increasing", alone none
+    # a NaN R peak has its own error: with several peaks it gave "must be increasing", alone none
     for bad in ([NAN], [1000, NAN]):
         with pytest.raises(ValueError, match="r_peaks must be finite"):
             pace_spike_classify(spikes, bad, FS)
@@ -164,6 +164,9 @@ def test_8_clustering_window_outside_record_and_order():
     x = np.sin(np.arange(n) / period)[None, :]
     labels, _, _ = beat_clustering_correlation(x, FS, peaks)
     assert labels.size == len(peaks)
+    assert labels[-1] == -1                     # since 5.1.0: a beat outside the record is incomplete, in no cluster
+    labels, _, corr = beat_clustering_correlation(x, FS, peaks, exclude_incomplete=False)
+    assert labels[-1] == labels.max() > 0 and corr[-1] == 1.0   # OSET 5.0.0: a cluster of its own
     with pytest.raises(ValueError, match="increasing"):
         beat_clustering_correlation(x, FS, peaks[1::-1])
 
@@ -248,7 +251,7 @@ def test_18_a_sample_index_0_is_set():
 
 def test_18_envelope_peak_at_sample_0_is_used(monkeypatch):
     # The three envelope-polynomial sites (the P wave, the global T end, the lead T ends) keep a peak at sample 0:
-    # with `x or y` it fell back to the P peak or the last T peak. Every half-Gaussian fit must be centred on it.
+    # with `x or y` it fell back to the P peak or the last T peak. Every half-Gaussian fit must be centered on it.
     centres = []
     fit = AVG_BEAT.half_gaussian_bounds
 

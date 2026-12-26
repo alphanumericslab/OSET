@@ -2,8 +2,9 @@
 
 - 154: the VCG window measures read any vector (1-D, 1 x n or n x 1) as one lead, as MATLAB; a matrix stays leads x
   samples (never transposed). Python read a k x 1 array as k leads of one sample.
-- 160: st_segment_shape's coved (Brugada type 1) needs a J elevation of at least coved_min_elev_uV (200 uV, 'coved
-  ST-segment elevation >= 2 mm', Antzelevitch et al. 2016, p. 3); the saddle-back keeps brugada_min_elev_uV (50 uV).
+- 160: st_segment_shape's coved needs a J elevation of at least coved_min_elev_uV (with 200 uV: Brugada type 1,
+  'coved ST-segment elevation >= 2 mm', Antzelevitch et al. 2016, p. 3; since 5.1.0 the default is the 50 uV of
+  brugada_min_elev_uV and 200 is an option); the saddle-back keeps brugada_min_elev_uV (50 uV).
 - 162: ecg_morphology_qrs_12lead's R_notched_or_slurred is a notched or slurred R of any width; it was the same as
   R_broad_notched_slurred.
 
@@ -74,10 +75,13 @@ def _brugada(x, params=None):
 
 
 def test_160_coved_needs_200_uv():
+    # Item 160 with the 5.1.0 decision: the 200 uV type 1 floor is an option of the shape (coved_min_elev_uV = 200,
+    # the 5.0.0 default); by default the coved shape takes the 50 uV floor of brugada_min_elev_uV
     low_j_uv, high_j_uv = 120.0, 250.0           # uV: between the type 2 and type 1 floors; above type 1
-    assert _brugada(_coved_beat(low_j_uv)) == "other"
-    assert _brugada(_coved_beat(high_j_uv)) == "coved"
-    # the former reading: the type 2 floor for both shapes
+    type1 = {"coved_min_elev_uV": 200.0}
+    assert _brugada(_coved_beat(low_j_uv), type1) == "other"
+    assert _brugada(_coved_beat(high_j_uv), type1) == "coved"
+    assert _brugada(_coved_beat(low_j_uv)) == "coved"
     assert _brugada(_coved_beat(low_j_uv), {"coved_min_elev_uV": 50.0}) == "coved"
 
 

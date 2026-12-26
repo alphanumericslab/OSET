@@ -75,7 +75,7 @@ METHODS = {m["key"]: (m["label"], m.get("kwargs", {}), m.get("training"))
 #: key -> the method's entry of config/methods.json (function, points_by, kwargs, training; external, requires)
 SPECS = {m["key"]: m for m in config.methods()["delineators"] + config.methods()["external_delineators"]}
 #: the OSET default of the benchmarks, the reference row of the paired comparisons (config/protocol.json,
-#: reference_method: "per_beat_median", labelled "Per-beat median (OSET)")
+#: reference_method: "per_beat_median", labeled "Per-beat median (OSET)")
 DEFAULT = config.protocol()["reference_method"]
 #: the reference row of a benchmark's paired comparisons, where it is not DEFAULT (config/protocol.json,
 #: reference_method_by_scenario: benchmark -> method, both its interval and its point scenarios)
@@ -168,7 +168,7 @@ def label(m):
 
 
 def index(m):
-    """The method's style key in every figure: its key (benchmarks.common.style.METHOD_STYLES: one colour and
+    """The method's style key in every figure: its key (benchmarks.common.style.METHOD_STYLES: one color and
     marker per method, the same in every section)."""
     return m
 
@@ -187,6 +187,14 @@ def delineate(x, fs, names, method):
     return ecg_delineate_12lead(x, fs, names, **resolved_kwargs(kw))
 
 
+def run_settings(rd=None):
+    """The arguments of ecg_delineate_12lead of an archived run (default: the current run folder) that differ from the
+    function's defaults in this checkout (config/methods.json, "run_settings"); {} for a run without an entry."""
+    rd = rd or archive.run_dir()
+    conf = config.methods().get("run_settings", {})
+    return dict(conf.get(Path(rd).name, {})) if rd else {}
+
+
 def parameter_record(methods):
     """The parameter record of every method: its keyword arguments, the defaults of ecg_delineate_12lead and of
     the average-beat delineator, and, for the fusion, its calibration (path, sha256, last commit)."""
@@ -194,6 +202,8 @@ def parameter_record(methods):
     from oset.ecg.delineation.ecg_delineate_avg_beat import DEFAULTS
     sig = {k: v.default for k, v in inspect.signature(ecg_delineate_12lead).parameters.items()
            if v.default is not inspect.Parameter.empty}
+    if archive.replaying():  # the record describes the archived outputs, not this checkout's defaults
+        sig.update(run_settings())
     out = {}
     for m in methods:
         if is_external(m):

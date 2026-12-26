@@ -83,14 +83,14 @@ function [a_kf_prior, a_kf_post, a_ks, P_kf_prior, P_kf_post, P_ks, kf_gain, eta
 %   2023: Released as tvar_kalman_sys_identify, adapted from arma_kalman_filter (the TV-ARMA
 %       Kalman filter renamed in 2023 from KalmanARFilter; now arma_filter_kalman) to identify
 %       TV-AR coefficients. (The original line "Renamed from deprecated version KalmanARFilter()"
-%       was inaccurate; corrected 2026-12-21, matlab_issues item 115.)
+%       was inaccurate; corrected 2026-12-21.)
 %   2026: The 8th argument (predict_forward) was read under nargin > 6 (a 7-argument call errored);
 %       a scalar Q was added to every entry of the covariance (fully correlated random walks)
 %       instead of Q * eye(L); the initial state was -y(1) (now zero coefficients); NaN samples
 %       are skipped; help rewritten (it described arma_filter_kalman)
 %   2026: Renamed from tvar_kalman_sys_identify (purpose-based names; tvar_kalman_sys_identify
 %       remains as a deprecated wrapper), then from tvar_kalman_adaptive to
-%       tvar_identify_kalman_adaptive (matlab_issues item 115), for coherence with the other
+%       tvar_identify_kalman_adaptive, for coherence with the other
 %       identification tools (no wrapper for tvar_kalman_adaptive)
 %   2026: The innovations monitor window is a required input in samples (innov_wlen, 6th
 %       argument; was the optional wlen, by default round(0.1 * T)); Q, R and gamma accept [].
@@ -98,11 +98,13 @@ function [a_kf_prior, a_kf_post, a_ks, P_kf_prior, P_kf_post, P_ks, kf_gain, eta
 %   2026: Optional initial values X0 and P0; the default P0 is a large multiple of the identity,
 %       independent of Q (it was 1e8 * Q, so with Q = 0 the gain was zero and the coefficients
 %       never moved); Q is required (its default var(y) carried the signal's units squared,
-%       whereas the coefficients have no units) (matlab_issues item 110)
+%       whereas the coefficients have no units)
 %   2026: A warning when the given Q or R is zero; Q = 0 (recursive least squares) stays
 %       supported and its zero-Q warning is expected.
 %   2026: Python fixed to take a one-element array Q or P0 as a scalar, as
 %       here; results unchanged here.
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2020-2023

@@ -8,6 +8,8 @@ Revision History:
     2026: outlier_mse_percentage renamed after its meaning: outlier_percentile
         ('MED_PERCENTILE') and outlier_rel_deviation ('MED_MSE', 'MEAN_MSE'); the old name is
         accepted with a DeprecationWarning. Results unchanged.
+    2026 (v5.1.0): A column vector (N, 1) is one channel, processed along its length and
+        returned as a column (it was read as N one-sample channels and returned unchanged).
 
 Authors:
     Reza Sameni, 2023-2026
@@ -38,7 +40,7 @@ def freq_domain_equalizer(x, method, params, plot_flag=None):
     globally or only at outlier bins, while the phase is kept; the inverse DFT gives the
     equalized signal. Narrow spectral peaks (e.g. power-line harmonics or other narrowband
     interference in an ECG, EEG or EMG recording) are thereby flattened to the level of their
-    spectral neighbourhood, without designing a notch for each peak. The methods are:
+    spectral neighborhood, without designing a notch for each peak. The methods are:
 
     - 'GLOBAL_EQ': the magnitude is smoothed at every frequency by
       smoothness_prior_filter_tikhonov (a smoothness-prior penalty on its differences across
@@ -54,13 +56,15 @@ def freq_domain_equalizer(x, method, params, plot_flag=None):
     magnitude of their channel can be replaced (low-level bins are kept). In all methods the
     magnitude is then made even (|X[k]| averaged with its mirror |X[T-k]|, T the number of
     samples, DC excluded) so that the output is real. The
-    windows are cut at the ends of the spectrum (the spectrum is centred by fftshift, so DC is in
+    windows are cut at the ends of the spectrum (the spectrum is centered by fftshift, so DC is in
     the middle and the windows run across it).
 
     Parameters
     ----------
     x : array_like
-        Multichannel signal (channels x samples), or a vector. Any amplitude unit.
+        Input data, a vector or a matrix (channels x samples). A vector in any orientation (1-D,
+        1 x N or N x 1) is one channel, and the output has the shape of the input. Any amplitude
+        unit.
     method : {'GLOBAL_EQ', 'MED_PERCENTILE', 'MED_MSE', 'MEAN_MSE'}
         Equalization method; another value raises ValueError.
     params : dict
@@ -94,9 +98,10 @@ def freq_domain_equalizer(x, method, params, plot_flag=None):
     >>> x_filtered = freq_domain_equalizer(x, "MED_MSE", params)
     """
     x = np.asarray(x, dtype=float)
-    x2 = np.atleast_2d(x)
+    # A vector in any orientation is one channel: an (N, 1) column is processed along its length
+    x2 = x.T if x.ndim == 2 and x.shape[1] == 1 else np.atleast_2d(x)
     N, T = x2.shape
-    # Magnitude spectrum, centred (DC in the middle) so that the sliding windows run continuously
+    # Magnitude spectrum, centered (DC in the middle) so that the sliding windows run continuously
     # across DC.
     X = np.fft.fft(x2, T, axis=1)
     Xa = np.abs(np.fft.fftshift(X, axes=1))

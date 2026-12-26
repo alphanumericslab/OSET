@@ -153,7 +153,56 @@ end
 end
 
 function test_hr_smoother_conditional_column_input(tc)
-% item 66: a column input works and gives the column of the row result
+% a column input works and gives the column of the row result
 hr = 75*ones(1, 20); hr(6) = 150;
 tc.verifyEqual(hr_smoother_conditional(hr', 20, 2), hr_smoother_conditional(hr, 20, 2)');
+end
+
+function test_data_scaling_quantization_missing_samples(tc)
+% audit X-02 / TODO T12 (v5.1.0): a NaN sample is written as the reserved missing code and left out
+% of the bias, the limiter, the gain and the SNRs (one NaN made the gain NaN and erased the
+% channel); +/-Inf are written as +/- max_amp
+x = [0 1 -1 0.5 -0.25 0.75];
+xn = [0 1 NaN -1 0.5 Inf -0.25 -Inf 0.75];
+keep = isfinite(xn);
+for method = {'max_scale', 'tanh_sat', 'clip'}
+    for remove_mean = [false true]
+        p = struct('quant_bits', 16, 'k_sigma_sat', 3, 'clip_level', 0.8, 'plot_mode', 'noplots', 'remove_mean', remove_mean);
+        ref = cell(1, 7); out = cell(1, 7);
+        [ref{:}] = data_scaling_quantization(x, method{1}, p);
+        [out{:}] = tc.verifyWarningFree(@() data_scaling_quantization(xn, method{1}, p));
+        q = out{1};
+        tc.verifyEqual(q(keep), ref{1});
+        tc.verifyEqual(q([3 6 8]), int16([-32768 32767 -32767]));
+        tc.verifyEqual(out(2 : 7), ref(2 : 7)); % bias, gains, max_amp, snr, snr_med, num_quant_levs
+    end
+end
+p = struct('quant_bits', 16, 'plot_mode', 'noplots', 'remove_mean', false);
+[q, ~, gains] = data_scaling_quantization([0 1 NaN -1], 'max_scale', p);
+tc.verifyEqual(q, int16([0 32767 -32768 -32767]));
+tc.verifyEqual(gains, 32767);
+end
+
+function test_data_scaling_quantization_channels_without_finite_samples(tc)
+% audit X-02: a missing sample in one channel leaves the other channels unchanged; a channel without
+% finite samples has a zero bias, a NaN gain, NaN SNRs and no quantization level
+p = struct('quant_bits', 8, 'k_sigma_sat', 3, 'clip_level', 1, 'plot_mode', 'noplots', 'remove_mean', true);
+x = [NaN NaN Inf -Inf; 0 0 0 0; 1 NaN 3 -2];
+for method = {'max_scale', 'tanh_sat', 'clip'}
+    [q, bias, gains, max_amp, snr, snr_med, levs] = data_scaling_quantization(x, method{1}, p);
+    tc.verifyClass(q, 'int8'); tc.verifyEqual(max_amp, 127);
+    tc.verifyEqual(q(1, :), int8([-128 -128 127 -127]));
+    tc.verifyEqual(q(2, :), int8([0 0 0 0]));
+    % the same codes as Python (bias 2/3; gain 127/(8/3), or 127 after clipping at 1)
+    if strcmp(method{1}, 'clip')
+        tc.verifyEqual(q(3, :), int8([42 -128 127 -127]));
+    else
+        tc.verifyEqual(q(3, :), int8([16 -128 111 -127]));
+    end
+    tc.verifyEqual(bias, [0 0 2/3], 'AbsTol', 1e-12);
+    tc.verifyTrue(isnan(gains(1)) && isnan(snr(1)) && isnan(snr_med(1)));
+    tc.verifyEqual(levs, [0 1 3]);
+    [q1, ~, g1, ~, s1] = data_scaling_quantization(x(3, :), method{1}, p);
+    tc.verifyEqual(q1, q(3, :)); tc.verifyEqual(g1, gains(3)); tc.verifyEqual(s1, snr(3));
+end
 end

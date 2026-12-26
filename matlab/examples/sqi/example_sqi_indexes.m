@@ -35,14 +35,14 @@
 %
 % What to look for: the maternal indexes (pseudo-periodicity, beat shape) rank the thoracic channels 6-8 first;
 % among the abdominal channels, the fetal matched filters pick the one where the fetal QRS complexes
-% stand out best. On the degraded copies, no index sees every artefact, and some react to an artefact as if
+% stand out best. On the degraded copies, no index sees every artifact, and some react to an artifact as if
 % the channel were cleaner (the negentropy to spikes, the zero crossings to wander and spikes). Try another
 % rough heart rate (e.g. the fetal 2.2 Hz in sqi_pseudo_periodicity) and see how the ranking changes.
 
 clear
 close all
 clc
-% Colours (RGB), the same in the Python twin
+% Colors (RGB), the same in the Python twin
 c_maternal = [1.000 0.498 0.055]; % maternal R-peaks
 c_abd = [0.122 0.467 0.706];      % abdominal channels, degraded copies
 c_thor = [0.498 0.498 0.498];     % thoracic channels, the clean channel
@@ -104,7 +104,7 @@ for i = 1 : size(x, 1)
     if i < size(x, 1), set(gca, 'XTickLabel', []); end
 end
 xlabel('time (s)');
-% Figure: the channels (blue: abdominal; grey: thoracic) with the maternal R-peaks. What to look for: the
+% Figure: the channels (blue: abdominal; gray: thoracic) with the maternal R-peaks. What to look for: the
 % thoracic channels 6-8, where the maternal ECG is clean and repeats at the orange lines, have the highest
 % pseudo-periodicity (0.97 to 0.98); the abdominal channels mix the maternal and the faster, smaller fetal
 % beats, and channels 1 and 4, where the fetal ECG and the noise are largest relative to the maternal
@@ -165,7 +165,7 @@ end
 
 %%
 % The clean channel and five of the degraded copies, over 2 to 8 s (the flat stretch included), each drawn
-% over the clean channel (grey):
+% over the clean channel (gray):
 panel = {'clean', 'noise 10 dB', 'noise 0 dB', 'baseline wander', 'flat lead', 'spikes', 'clipping'};
 seg = (t >= 2.0) & (t < 8.0);
 figure('Position', [50 50 1400 1100]);
@@ -180,7 +180,7 @@ for k = 1 : numel(panel)
     if mod(k, 2) == 1, ylabel('record units'); end
     if k >= 6, xlabel('time (s)'); else, set(gca, 'XTickLabel', []); end
 end
-title(tl, 'The clean channel 8 (grey) and its degraded copies (blue)');
+title(tl, 'The clean channel 8 (gray) and its degraded copies (blue)');
 % Figure: what the indexes are given. What to look for: at 10 dB the beats are still clear, at 0 dB they are
 % half buried; the wander moves the whole trace, the flat stretch removes four beats, the spikes are much
 % taller than the R waves, and the clipping cuts the R waves.
@@ -209,7 +209,7 @@ title(tl, 'Each index against the noise level (left: clean; right: noise power t
 % since noise is not saturation.
 
 %%
-% The table below gathers every index (row) for every condition (column): the colour is the change from the
+% The table below gathers every index (row) for every condition (column): the color is the change from the
 % clean channel, scaled per index by its largest change over the conditions (red: the index rises; blue: it
 % falls), the raw value is written in each cell.
 summary = {'clean', 'noise 20 dB', 'noise 10 dB', 'noise 0 dB', 'baseline wander', 'flat lead', 'spikes', ...
@@ -235,14 +235,14 @@ set(gca, 'XTick', 1 : numel(summary), 'XTickLabel', summary, 'FontSize', 9, 'YTi
     'YTickLabel', names, 'TickLabelInterpreter', 'none');
 title('Index x condition: change from the clean channel (red: rises, blue: falls), raw values in the cells', ...
     'FontWeight', 'normal');
-% Figure: how each index reacts to each artefact. What to look for: no index sees everything, and some
+% Figure: how each index reacts to each artifact. What to look for: no index sees everything, and some
 % react the wrong way. The spikes raise the negentropy and lower the zero crossings, as a cleaner ECG would;
 % the wander lowers the zero crossings to almost none, again as if the channel were cleaner, while the
 % negentropy collapses. The periodicity indexes fall with noise, wander and spikes, but not for a flat
 % stretch; the saturation detector flags the clipping clearly (3.16 % of the samples, against at most 0.2 %
 % otherwise), and the beat shape variability and the negentropy fall with it. The two periodicity indexes take
 % the same values here except for the flat lead and the clipping, which change the beat shapes but not their
-% timing. To choose an index, read the row of the artefact you expect.
+% timing. To choose an index, read the row of the artifact you expect.
 
 %% Fetal QRS matched filters
 % sqi_multi_matched_filter correlates every channel with three QRS-like templates (of fetal QRS width) and

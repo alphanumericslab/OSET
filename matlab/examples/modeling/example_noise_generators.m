@@ -74,10 +74,12 @@ fprintf('noise power / ECG power (dB): %s\n', strjoin(compose('%.1f', pw), ', ')
 % A 3 s window (10-13 s) of the clean ECG and of the ECG plus each noise, on the same amplitude
 % scale.
 %
-% What to look for: the same SNR of 5 dB gives a dense fuzz that blurs the P waves (white noise),
-% bursts of fast oscillations that mimic small waves (muscle artifact and the mixture), or only a
-% slow shift of the trace that leaves every wave intact (baseline wander, electrode movement and the
-% colored noise, over this short window).
+% What to look for: in this 3 s excerpt at 5 dB SNR, compare the high-frequency fluctuations between
+% beats and the visibility of the P, QRS and T waves. White noise adds fluctuations at all
+% frequencies, which obscure the P waves; the muscle artifact and the mixture add bursts of fast
+% oscillations that can be mistaken for small waves; the baseline wander, the electrode movement and
+% the colored noise mainly shift the trace slowly, and the P, QRS and T waves remain visible in this
+% short window.
 win = t >= 10 & t <= 13;
 colors = lines(7);
 figure('Units', 'inches', 'Position', [1 1 14 15.4]);

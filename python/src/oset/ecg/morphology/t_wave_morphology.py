@@ -21,7 +21,7 @@ given (merged, U taller than T).
   u_taller when the U amplitude exceeds the T amplitude ('its amplitude is greater than that of the T wave', ibid.,
   p. 5).
 
-All T levels are taken on the beat smoothed by a centred moving average (`smooth_ms`) against `level` (the
+All T levels are taken on the beat smoothed by a centered moving average (`smooth_ms`) against `level` (the
 QRS-onset level), over the window `t_start` to `t_offset`.
 
 Revision History:
@@ -30,6 +30,8 @@ Revision History:
         width is not found (fixed key set); t_peak documented as used only for the T-U relation
     2026: Python arguments in the MATLAB order: params is the 6th positional argument, level and u_peak keyword-only
         (Python before: level 6th and params 7th positional)
+    2026 (v5.1.0): The error of a missing or too short window is a WaveWindowError (a ValueError; same message),
+        which the 12-lead detectors read as "lead not measured". Levels on a threshold: see _morphology_common
 
 Authors:
     Reza Sameni, 2026
@@ -49,7 +51,7 @@ https://github.com/alphanumericslab/OSET
 
 import numpy as np
 
-from oset.ecg.morphology._morphology_common import as_index, beat_array, smooth
+from oset.ecg.morphology._morphology_common import WaveWindowError, as_index, beat_array, smooth
 from oset.ecg.morphology.wave_notches import wave_notches
 
 DEFAULTS = {
@@ -116,14 +118,15 @@ def t_wave_morphology(x, fs, t_start, t_peak, t_offset, params=None, *, level=0.
     Raises
     ------
     ValueError
-        "beat contains NaN" when any sample of `x` is NaN, in the window or not (checked before the window).
+        "beat contains NaN" when any sample of `x` is NaN, in the window or not (checked before the window);
+        when `t_start` or `t_offset` is missing or `t_offset` is less than t_min_samples after `t_start`.
     """
     p = dict(DEFAULTS, **(params or {}))
     x = beat_array(x)      # ValueError when a sample is NaN
     n = len(x)
     a, b = as_index(t_start, n), as_index(t_offset, n)
     if a is None or b is None or b - a < p["t_min_samples"]:
-        raise ValueError("t_wave_morphology: need t_start < t_offset inside the beat")
+        raise WaveWindowError("t_wave_morphology: need t_start < t_offset inside the beat")
     y = smooth(x, fs, p["smooth_ms"]) - level
     seg = y[a:b + 1]
     # Largest positive and negative levels in the T window; the dominant part is the larger one (ties: positive).

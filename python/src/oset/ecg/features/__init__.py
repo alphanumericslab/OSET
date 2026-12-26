@@ -35,7 +35,9 @@ from .extract_ecg_features import extract_ecg_features
 from .extract_ecg_features_leadwise import extract_ecg_features_leadwise
 from .extract_ecg_features_multileads import extract_ecg_features_multileads
 from .heart_rate_fragmentation import heart_rate_fragmentation
+from .heart_rate_variability import heart_rate_variability
 from .hrf import hrf
+from .hrv import hrv
 from .load_and_preprocess_ecg import load_and_preprocess_ecg
 from .preprocess_ecg_leads_for_leadwise_features import preprocess_ecg_leads_for_leadwise_features
 from .preprocess_for_ecg_angle_features import preprocess_for_ecg_angle_features
@@ -82,7 +84,9 @@ __all__ = [
     "extract_ecg_features_leadwise",
     "extract_ecg_features_multileads",
     "heart_rate_fragmentation",
+    "heart_rate_variability",
     "hrf",
+    "hrv",
     "load_and_preprocess_ecg",
     "preprocess_ecg_leads_for_leadwise_features",
     "preprocess_for_ecg_angle_features",

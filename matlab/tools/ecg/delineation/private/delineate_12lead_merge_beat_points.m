@@ -1,4 +1,4 @@
-function dl = delineate_12lead_merge_beat_points(dl, outs)
+function dl = delineate_12lead_merge_beat_points(dl, outs, n_failed)
 % delineate_12lead_merge_beat_points - The points of an average beat's delineation
 %   replaced by the medians over its beats' own points.
 %
@@ -11,15 +11,20 @@ function dl = delineate_12lead_merge_beat_points(dl, outs)
 %   beat-to-beat noise that delineating one beat carries, and avoids the smearing of
 %   an averaged beat (Li et al. 2026). A merged wave that would break the order of
 %   the points (P before QRS before T before U) keeps the average beat's points. The
-%   extremes over the leads are rebuilt from the merged lead points.
+%   extremes over the leads are rebuilt from the merged lead points. A beat whose
+%   own delineation raised (n_failed of them) is a beat without the waves: it
+%   counts among the beats and not among those that have a wave.
 %
 % Syntax:
 %   dl = delineate_12lead_merge_beat_points(dl, outs)
+%   dl = delineate_12lead_merge_beat_points(dl, outs, n_failed)
 %
 % Inputs:
 %   dl: The average beat's delineation (fields global_points, global_extremes,
 %       leads), point structs with [] for an absent wave
 %   outs: Cell array of the beats' delineations (fields global_points, leads)
+%   n_failed (optional): Number of beats whose delineation raised (count);
+%       default 0
 %
 % Outputs:
 %   dl: dl with the merged points (a P or T extreme that no lead has is [])
@@ -31,6 +36,8 @@ function dl = delineate_12lead_merge_beat_points(dl, outs)
 %
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project)
+%   2026 (v5.1.0): n_failed: the beats whose delineation raised count in the
+%       majority rule (they were left out of the count)
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -38,13 +45,14 @@ function dl = delineate_12lead_merge_beat_points(dl, outs)
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
 
+if nargin < 3 || isempty(n_failed), n_failed = 0; end
 if isempty(outs)
     return
 end
 % Global points from the beats' global points; each lead from the beats' points in that lead.
-dl.global_points = merge(dl.global_points, cellfun(@(o) o.global_points, outs, 'UniformOutput', false));
+dl.global_points = merge(dl.global_points, cellfun(@(o) o.global_points, outs, 'UniformOutput', false), n_failed);
 for i = 1 : numel(dl.leads)
-    dl.leads{i} = merge(dl.leads{i}, cellfun(@(o) o.leads{i}, outs, 'UniformOutput', false));
+    dl.leads{i} = merge(dl.leads{i}, cellfun(@(o) o.leads{i}, outs, 'UniformOutput', false), n_failed);
 end
 % Earliest onset and latest end over the leads. A P or T wave no lead has is cleared (P and T waves can be truly
 % absent, and a stale extreme would be a guessed point); the QRS extremes are kept (every beat has a QRS: a beat is
@@ -68,10 +76,11 @@ end
 dl.global_extremes = ext;
 end
 
-function target = merge(target, got)
+function target = merge(target, got, n_failed)
 % merge - Wave by wave, the points of the point struct target replaced by their
 %   medians over the beats' point structs got that have the whole wave, when
-%   these are at least half of the beats; a merged wave out of order is
+%   these are at least half of the beats (got and the n_failed beats whose
+%   delineation raised); a merged wave out of order is
 %   reverted to target's points. The medians are rounded half to even on the
 %   0-based sample, as Python's round, for parity.
 waves = {{'p_onset', 'p_peak', 'p_offset'}, {'qrs_onset', 'qrs_offset'}, {'t_onset', 't_peak', 't_offset'}, ...
@@ -82,7 +91,7 @@ for w = 1 : numel(waves)
         continue
     end
     have = got(cellfun(@(g) all(cellfun(@(k) ~isempty(delineate_12lead_get(g, k)), names)), got));
-    if numel(have) * 2 >= numel(got)     % at least half of the beats have the whole wave
+    if numel(have) * 2 >= numel(got) + n_failed     % at least half of the beats have the whole wave
         old = target;
         for i = 1 : numel(names)
             k = names{i};
@@ -97,7 +106,7 @@ end
 end
 
 function ok = ordered(pt)
-% ordered - True when the points of each wave and its neighbours are in time order.
+% ordered - True when the points of each wave and its neighbors are in time order.
 seq = {{'p_onset', 'p_peak', 'p_offset', 'qrs_onset'}, {'qrs_onset', 'qrs_offset'}, ...
     {'qrs_offset', 't_onset', 't_peak', 't_offset'}, {'t_offset', 'u_onset', 'u_peak', 'u_offset'}};
 ok = true;

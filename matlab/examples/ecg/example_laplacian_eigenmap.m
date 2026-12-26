@@ -111,12 +111,12 @@ fprintf('smallest eigenvalue of the %d matrices: %.2e mV^2 (positive definite)\n
 %% One window: distances and embedding
 % The first window (beats 1 to 7): (a) the matrix of squared Riemannian distances $\delta_{ij}$
 % between its beats (dimensionless); (b) the 2-D embedding of the 7 beats, the rows of
-% $V(:, 2{:}3)$, each point labelled by its beat number (eigenvectors are defined up to a sign: each
+% $V(:, 2{:}3)$, each point labeled by its beat number (eigenvectors are defined up to a sign: each
 % is given the sign that makes its largest entry positive). The eigenvalues $d$ of the window are
 % printed.
 %
 % What to look for: beats with a small distance in (a) are close in (b); the embedding is a picture
-% of the distance matrix, not of time (consecutive beats need not be neighbours). The distances are
+% of the distance matrix, not of time (consecutive beats need not be neighbors). The distances are
 % large (tens) although the beats look alike: every generalized eigenvalue counts equally in
 % $\delta_{ij}$, and the 12 standard leads are linearly dependent (only 8 are independent), so 4 or
 % more directions of each $C_k$ hold only the noise and the 0.001 mV rounding of the record (the

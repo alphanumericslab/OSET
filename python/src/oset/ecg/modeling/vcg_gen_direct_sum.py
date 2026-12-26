@@ -29,7 +29,7 @@ def _gmm_xyz(phase, alpha, b, theta):
     phase : ndarray
         Cardiac phase in radians (1-D).
     alpha, b, theta : dict
-        Keys 'x', 'y', 'z': amplitudes, widths (STD, radians) and centres (radians) of the
+        Keys 'x', 'y', 'z': amplitudes, widths (STD, radians) and centers (radians) of the
         Gaussian kernels of each coordinate (1-D float arrays).
 
     Returns
@@ -50,7 +50,7 @@ def _gmm_xyz(phase, alpha, b, theta):
 def vcg_gen_direct_sum(N, fs, f, alpha, b, theta, theta0):
     """Synthetic cardiac dipole/VCG from the closed-form sum of Gaussian kernels.
 
-    The cardiac dipole (the vectorcardiogram, VCG) is modelled as in
+    The cardiac dipole (the vectorcardiogram, VCG) is modeled as in
     Sameni et al. (2007), the three-dimensional extension of the dynamical
     ECG model of McSharry et al. (2003): each coordinate c = x, y, z is a
     sum of Gaussian kernels in the cardiac phase,
@@ -86,7 +86,7 @@ def vcg_gen_direct_sum(N, fs, f, alpha, b, theta, theta0):
         Keys 'x', 'y', 'z': widths of the kernels (same lengths as alpha, STD
         in radians).
     theta : dict
-        Keys 'x', 'y', 'z': centres of the kernels (same lengths as alpha,
+        Keys 'x', 'y', 'z': centers of the kernels (same lengths as alpha,
         radians).
     theta0 : float
         Initial phase in radians.

@@ -6,16 +6,24 @@ Revision History:
     2023: First release (MATLAB)
     2026: Python port; ICA mode uses jade_r; MIN_PHASE through oset._compat.firminphase (a port
         of MATLAB's firminphase)
-    2026: The impulse response is the spectral_len-point inverse DFT, centred, of which the
+    2026: The impulse response is the spectral_len-point inverse DFT, centered, of which the
         central filter_len taps are kept (the filter_len-point inverse DFT truncated or zero-padded
         the spectrum, not the impulse response); for an even filter_len the unpaired tap is zero
-        (the flip-average paired lag l with -l - 1, multiplying the response by cos(w/2))
-        (matlab_issues items 103, 104); plot_results defaults to False (was True), as in
-        equalizer_filter_design (matlab_issues item 111)
+        (the flip-average paired lag l with -l - 1, multiplying the response by cos(w/2));
+        plot_results defaults to False (was True), as in equalizer_filter_design
     2026: A column vector (N, 1) given as template_records is a single channel, as in MATLAB (it
         was read as N one-sample channels and failed)
     2026: params['fs'] has no default (was 1): it is required with plot_results, the only use of
         fs (the design is unchanged)
+    2026 (v5.1.0): The filters are designed from 2*pi times the spectra (densities per
+        rad/sample), so that unit-variance white noise filtered by h[ch] has the variance and the
+        spectrum of source ch, as documented (the taps were sqrt(2*pi) too small: the synthetic
+        signal had 1/(2*pi) of the power, -8 dB); the returned spectra are unchanged. The filter
+        plot shows |H|^2/(2*pi) against the spectrum. Plot of the spectra: one color and one
+        legend entry per statistic for multichannel records (every channel line had its own
+        color and legend entry), as in MATLAB.
+    2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
+        removed; the text states each change.
 
 Authors:
     Reza Sameni, 2023-2026
@@ -71,8 +79,9 @@ def spatio_temp_innovs_flt_designer(template_records, params=None):
     4. Optional smoothing of the selected spectrum with a second-order smoothness-prior
        (Tikhonov) filter, clipped at zero and symmetrized.
     5. Linear-phase filter: the zero-phase impulse response is the inverse DFT of the square
-       root of the spectrum, of which the central filter_len taps are kept; minimum-phase
-       filter: the spectral factor of the autocorrelation of that response (firminphase).
+       root of 2*pi times the spectrum (see Notes), of which the central filter_len taps are
+       kept; minimum-phase filter: the spectral factor of the autocorrelation of that response
+       (firminphase).
 
     Parameters
     ----------
@@ -94,7 +103,7 @@ def spatio_temp_innovs_flt_designer(template_records, params=None):
         - ``filter_len``: innovations filter length (default 512; best practice
           filter_len = spectral_len, at the cost of long impulse responses). The filter is the
           central part of the zero-phase impulse response (the spectral_len-point inverse DFT
-          of the square root of the spectrum), lags -K to K with K = floor((filter_len - 1) /
+          of the square root of 2*pi times the spectrum), lags -K to K with K = floor((filter_len - 1) /
           2): truncated when filter_len < spectral_len, zero beyond the spectral_len-point
           response when longer (for an even spectral_len the lag spectral_len/2 is split in
           halves between +/-). For an even filter_len the first tap (lag -filter_len/2, with no
@@ -115,7 +124,9 @@ def spatio_temp_innovs_flt_designer(template_records, params=None):
     h : list of ndarray
         Innovations filter of each channel (filter_len taps).
         Taps in the units of the spatially filtered records (dimensionless when
-        normalize_records is true), for unit-variance white innovations.
+        normalize_records is true), for unit-variance white innovations: |H(w)|^2 = 2*pi*S(w)
+        and, for filter_len = spectral_len, sum(h[ch]**2) is the variance of source ch (the
+        mean of 2*pi*S over the bins).
     A : ndarray
         Channels x channels mixing matrix of the spatial filter (identity, PCA eigenvectors or
         pinv of the JADE separating matrix, of the last record).
@@ -133,10 +144,17 @@ def spatio_temp_innovs_flt_designer(template_records, params=None):
 
     Notes
     -----
-    Synthesis: white noise filtered by h[ch] has the selected spectrum of source ch (of the
-    normalized records when normalize_records is True); A mixes the synthetic sources back into
-    channels. See examples/generic/example_spatio_temp_innovs_flt_designer.py (EEG ensemble,
-    median spectra, linear-phase filters).
+    Synthesis: unit-variance white noise filtered by h[ch] has the selected spectrum and the
+    variance of source ch (of the normalized records, i.e. unit variance, when
+    normalize_records is True); A mixes the synthetic sources back into channels.
+
+    Scale: the spectra are densities per rad/sample, so that their mean over the bins is the
+    variance of the source divided by 2*pi, and unit-variance white noise has the density
+    1/(2*pi). The filter is therefore designed from 2*pi*S: |H(w)|^2/(2*pi) = S(w) is the
+    density of the filtered unit-variance noise.
+
+    See examples/generic/example_spatio_temp_innovs_flt_designer.py (EEG ensemble, median
+    spectra, linear-phase filters).
     """
     p = dict(_DEFAULTS) if params is None else dict(params)
     incomplete = False
@@ -224,8 +242,9 @@ def spatio_temp_innovs_flt_designer(template_records, params=None):
         S_s = S
 
     # Zero-phase impulse response at the spectral length (lag 0 first): inverse DFT of the square
-    # root of the PSD, so that |H|^2 equals the PSD.
-    h0 = np.real(np.fft.ifft(np.sqrt(np.abs(S_s)), axis=1))
+    # root of 2*pi times the PSD (per rad/sample), so that |H|^2/(2*pi), the PSD of the filtered
+    # unit-variance white noise, equals the PSD.
+    h0 = np.real(np.fft.ifft(np.sqrt(2 * np.pi * np.abs(S_s)), axis=1))
     spec_len = h0.shape[1]
     # Central taps, lags -K..K (for an even spec_len, lag spec_len/2 is split in halves between +/-)
     filter_len = int(p["filter_len"])
@@ -262,11 +281,13 @@ def _plot(p, S_max, S_min, S_mean, S_median, S_max_min_avg, S_s, h):
     fs, n = p["fs"], int(p["spectral_len"])
     ff = fs * np.arange(n) / n
     plt.figure()
-    for S, label in ((S_max, "Max"), (S_min, "Min"), (S_mean, "Mean"), (S_median, "Median"),
-                     (S_max_min_avg, "Min-Max Avg."),
-                     (S_s, f"Smoothed {p['spectral_averaging_method']}")):
-        plt.plot(ff - fs / 2, np.fft.fftshift(10 * np.log10(S), axes=1).T, linewidth=3,
-                 label=label)
+    # One color and one legend entry per statistic (the lines of the channels share them)
+    for m, (S, label) in enumerate(((S_max, "Max"), (S_min, "Min"), (S_mean, "Mean"),
+                                    (S_median, "Median"), (S_max_min_avg, "Min-Max Avg."),
+                                    (S_s, f"Smoothed {p['spectral_averaging_method']}"))):
+        lines = plt.plot(ff - fs / 2, np.fft.fftshift(10 * np.log10(S), axes=1).T, linewidth=3,
+                         color=f"C{m}")
+        lines[0].set_label(label)
     plt.xlabel("Frequency (Hz)")
     plt.ylabel("Magnitude response (dB)")
     plt.legend()
@@ -280,8 +301,9 @@ def _plot(p, S_max, S_min, S_mean, S_median, S_max_min_avg, S_s, h):
         ax[0].set_ylabel("Impulse response")
         ax[0].grid(True)
         ax[1].plot(ff, 10 * np.log10(S_s[ch]), label="Data spectrum")
-        ax[1].plot(fs * F / 2 / np.pi, 20 * np.log10(np.abs(H)),
-                   label="Innovations filter's squared magnitude response")
+        # PSD of the filtered unit-variance white noise
+        ax[1].plot(fs * F / 2 / np.pi, 10 * np.log10(np.abs(H) ** 2 / (2 * np.pi)),
+                   label=r"Innovations filter's squared magnitude response / (2$\pi$)")
         ax[1].set_xlabel("Frequency (Hz)")
         ax[1].set_ylabel("Magnitude response (dB)")
         ax[1].legend()

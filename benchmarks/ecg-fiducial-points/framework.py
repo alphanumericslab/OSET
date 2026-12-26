@@ -1,14 +1,14 @@
 """The shared flow of the delineation benchmarks: raw outputs (cached), keyed rows, the evaluation of every point
 (detection and error, with record-bootstrap intervals), the paired comparisons with the reference row, the OSET
-default Per-beat median (OSET) (Holm within each table, Benjamini-Hochberg across the tables), the bold rule, the
+default Per-beat median (OSET) (the paired difference with its 95 % record-bootstrap interval), the bold rule, the
 identical-output check, the error-correlation matrices, the figures and the report sections.
 
-The protocol is benchmarks/PROTOCOL.md (protocol_version 2 of config/protocol.json, which holds its parameters):
+The protocol is benchmarks/PROTOCOL.md (protocol_version 3 of config/protocol.json, which holds its parameters):
 the headline of a point is its robust bias and robust SD (of the per-record median errors), its pooled mean, SD and
 RMS beside them, and its Se within the CSE tolerance; a value is bold only when its paired record-bootstrap
-interval against the reference row excludes 0 after Holm adjustment within its table (the methods compared, one
-statistic at a time; stats.highlight), on the side of a lower error or a higher Se, and never on a tuning list or on
-a record set that holds one. No minimal relevant difference and no floor enter the rule.
+interval against the reference row excludes 0 (stats.highlight), on the side of a lower error or a higher Se, and
+never on a tuning list or on a record set that holds one. The intervals are not adjusted for the number of
+comparisons; no minimal relevant difference and no floor enter the rule.
 
 The Open-Source Electrophysiological Toolbox (OSET)
 https://github.com/alphanumericslab/OSET
@@ -142,20 +142,20 @@ def point_eval(a, k, tol, recs=None, stratum=None, boot=True, keys=None):
         s &= np.asarray([(r, b) in keys for r, b in zip(a["rec"], a["beat"])], bool)
     rec, ref, val, det, err, bnd = (a[c][s] for c in ("rec", "ref", "val", "detected", "err", "bound"))
     # A method value counts only on a matched beat; a missed beat leaves its reference point an FN, never an
-    # exclusion, so a method cannot gain accuracy by skipping hard beats (review 8538c64, item 70).
+    # exclusion, so a method cannot gain accuracy by skipping hard beats.
     has_ref, has_val = np.isfinite(ref), np.isfinite(val) & det
     pair = has_ref & has_val
     ae = np.abs(np.where(pair, err, np.inf))
     # A tolerance of inf keeps every pair (the paper's convention in wavedet_martinez).
     within = pair & (ae <= tol)
-    # A pair beyond the tolerance is an FN and an FP, and stays out of the error statistics (item 126). The pairing
+    # A pair beyond the tolerance is an FN and an FP, and stays out of the error statistics. The pairing
     # tolerance defines TP / FN / FP only: the Se at it is not a performance claim.
     beyond = pair & ~within
     tp, fn, fp = within, has_ref & ~within, has_val & ~within
     out = {"ref_n": int(has_ref.sum()), "detected": int((has_ref & det).sum()), "beyond": int(beyond.sum()),
            **stats.detection(tp.sum(), fn.sum(), fp.sum()), "err": stats.error_stats(err[within], rec[within])}
     in_cse = (ae <= cse) if cse is not None else np.zeros(ae.size, bool)
-    # The headline sensitivity: the share of reference points the method gives within the CSE tolerance (item 124).
+    # The headline sensitivity: the share of reference points the method gives within the CSE tolerance.
     if cse is not None:
         out["se_cse"] = float(in_cse.sum() / has_ref.sum()) if has_ref.sum() else float("nan")
         out["cse_tp"] = int(in_cse.sum())
@@ -167,7 +167,7 @@ def point_eval(a, k, tol, recs=None, stratum=None, boot=True, keys=None):
     curve = [(ae <= t) for t in p["tolerance_curve_ms"]]
     out["tol_curve"] = [float(c.sum() / has_ref.sum()) if has_ref.sum() else float("nan") for c in curve]
     # Per-record counts, so that the bootstrap resamples records: beats of one record are not independent
-    # (item 73).
+    #.
     if boot and recs_u.size:
         nref = cnt(has_ref)
         out["se_ci"] = stats.boot_ratio_ci(cnt(tp), nref, nb, seed)
@@ -239,9 +239,8 @@ def ref_of(cmp, k):
 
 
 def compare(rows, keys, recs=None, ev=None, twins=None):
-    """{key: {method: paired comparison with the reference row}} with Holm-adjusted p within each key's
-    table (p_holm of ΔRMS, and d_X_p_holm of every difference, stats.holm_family) and BH q across every table of the
-    benchmark; with `ev` (evaluate's output on the same records), also the
+    """{key: {method: paired comparison with the reference row}} (stats.paired: every difference with its
+    unadjusted 95 % interval); with `ev` (evaluate's output on the same records), also the
     paired difference of the Se within the CSE tolerance (d_se_cse, its interval). A method identical to an earlier
     one (`twins`) is not compared again. The reference row is the active one (methods.reference_row: the
     benchmark's row of config/protocol.json reference_method_by_scenario, else reference_method); a table (key) in
@@ -251,7 +250,7 @@ def compare(rows, keys, recs=None, ev=None, twins=None):
     nb, seed = p["bootstrap"]["resamples"], p["bootstrap"]["seed"]
     twins = twins or {}
     out = {}
-    # Join on (record, beat, lead, point) so both methods are compared on exactly the same pairs (item 71).
+    # Join on (record, beat, lead, point) so both methods are compared on exactly the same pairs.
     for k in keys:
         ref = M.reference_row()
         a = keyed(rows[ref], k, recs) if ref in rows else {}
@@ -275,15 +274,6 @@ def compare(rows, keys, recs=None, ev=None, twins=None):
                                        [cb.get(r, (0, 0))[1] for r in rr], [cb.get(r, (0, 0))[0] for r in rr], nb,
                                        seed)
                 out[k][m].update({"d_se_cse": d["d"], "d_se_cse_ci": d["ci"], "d_se_cse_p": d["p"]})
-        # Holm controls the family-wise error within the methods of one table, one statistic at a time.
-        ms = list(out[k])
-        for m, h in zip(ms, stats.holm([out[k][m]["p"] for m in ms])):
-            out[k][m]["p_holm"] = float(h)
-        stats.holm_family([out[k][m] for m in ms])
-    # Benjamini-Hochberg across every table of the report bounds the false discoveries of the whole benchmark.
-    flat = [(k, m) for k in out for m in out[k]]
-    for (k, m), q in zip(flat, stats.bh([out[k][m]["p"] for k, m in flat])):
-        out[k][m]["q_bh"] = float(q)
     return out
 
 
@@ -332,16 +322,16 @@ BOLD_STATS = (("se_cse", "d_se_cse_ci", True), ("robust_bias", "d_rbias_ci", Fal
 
 def bold_marks(q, may_bold):
     """{statistic: bold} of one method's row from its paired comparison `q` (the highlight rule, stats.highlight:
-    the interval excludes 0 after Holm adjustment within the table)."""
-    return {s: bool(may_bold and q and stats.highlight(q.get(d), q.get(d[:-3] + "_p_holm"), h))
+    the paired 95 % interval excludes 0 on the better side)."""
+    return {s: bool(may_bold and q and stats.highlight(q.get(d), h))
             for s, d, h in BOLD_STATS}
 
 
 def accuracy_table(ev, cmp, k, methods, may_bold=True, twins=None):
     """The headline table of point k: per method, the records and reference points, the Se within the CSE
     tolerance, the robust bias and robust SD, and beside them the pooled mean, SD and RMS, each with its 95 %
-    record-bootstrap interval; bold by the highlight rule (paired interval against the reference row excluding 0
-    after Holm adjustment within the table)."""
+    record-bootstrap interval; bold by the highlight rule (paired interval against the reference row excluding
+    0)."""
     S = stats.STATISTICS
     cse = ev[k][methods[0]].get("cse_ms")
     ref = ref_of(cmp, k)
@@ -407,8 +397,8 @@ def point_tables(ev, cmp, k, methods, floors, fs, tol, may_bold=True, twins=None
                             spread, [None] * 7)
     out = [f"#### {LABELS[k]}", "", ("Accuracy (the headline: Se within the CSE tolerance, robust bias and robust "
            "SD of the per-record median errors, and beside them the pooled mean, SD and RMS; bold: the paired 95 % "
-           f"interval against the reference row, {M.label(ref_of(cmp, k))}, excludes 0 after Holm adjustment within this "
-           "table (the methods compared, one statistic at a time), on the side of a lower error or a higher Se"
+           f"interval against the reference row, {M.label(ref_of(cmp, k))}, excludes 0, on the side of a lower "
+           "error or a higher Se (unadjusted for the number of comparisons)"
            + ("" if may_bold else "; this record set is never bold") + "):"), "",
            accuracy_table(ev, cmp, k, methods, may_bold, twins), "",
            (f"Detection (the ±{tol:g} ms pairing tolerance defines TP, FN and FP of the error statistics; the Se at it "
@@ -421,7 +411,7 @@ def point_tables(ev, cmp, k, methods, floors, fs, tol, may_bold=True, twins=None
             if m == ref_of(cmp, k) or m not in cmp[k]:
                 continue
             q = cmp[k][m]
-            bb = lambda key, h=False, q=q: may_bold and stats.highlight(q.get(key), q.get(key[:-3] + "_p_holm"), h)
+            bb = lambda key, h=False, q=q: may_bold and stats.highlight(q.get(key), h)
             pp = (lambda v, c: "–" if v is None or not np.isfinite(v) else
                   f"{100 * v:+.1f} [{100 * c[0]:+.1f}, {100 * c[1]:+.1f}]" if c and all(np.isfinite(c))
                   else f"{100 * v:+.1f}")
@@ -431,21 +421,20 @@ def point_tables(ev, cmp, k, methods, floors, fs, tol, may_bold=True, twins=None
                            report.bold(ci(q["d_rbias"], q["d_rbias_ci"]), bb("d_rbias_ci")),
                            report.bold(ci(q["d_rsd"], q["d_rsd_ci"]), bb("d_rsd_ci")),
                            report.bold(pp(q.get("d_se_cse"), q.get("d_se_cse_ci")), bb("d_se_cse_ci", True)),
-                           stats.verdict(q["d_rms"], q["d_rms_ci"], q.get("p_holm")),
-                           q["p"], q.get("p_holm"), q.get("q_bh")])
+                           stats.verdict(q["d_rms"], q["d_rms_ci"])])
         alpha = config.protocol()["alpha"]
         out += [(f"Paired with the reference row, {M.label(ref_of(cmp, k))}, joined on the keys (Δ = method − reference "
                  f"row over the common pairs, the same resampled records for both; Δ abs. robust bias compares the "
-                 f"magnitudes): {len(c_rows)} tests of ΔRMS, {alpha * len(c_rows):.2f} expected below α = {alpha:g} "
-                 f"by chance alone; Holm within this table ({len(c_rows)} comparisons per statistic); bold: the "
-                 "interval excludes 0 after Holm adjustment, on the side of a lower error or a higher Se; ΔRMS, Holm: "
-                 "the wording of that test."), "",
+                 f"magnitudes). Each Δ is given in its unit with its 95 % record-bootstrap interval; bold: the "
+                 "interval excludes 0 on the side of a lower error or a higher Se; ΔRMS in words: the same test, "
+                 f"either side. The intervals are not adjusted for the number of comparisons: of the {len(c_rows)} "
+                 f"comparisons of one statistic in this table, {alpha * len(c_rows):.2f} are expected to exclude 0 "
+                 "by chance alone when no method differs."), "",
                 report.table(["Method", "Common pairs", "Records", "Default only", "Method only",
                               "ΔRMS (ms) [95 % CI]", "ΔSD pooled (ms) [95 % CI]", "Δ abs. robust bias (ms) [95 % CI]",
                               "Δrobust SD (ms) [95 % CI]", "ΔSe within CSE (pct points) [95 % CI]",
-                              "ΔRMS, Holm (this table)", "p (bootstrap, ΔRMS)", "p (Holm, this table)",
-                              "q (BH, all tables)"], c_rows,
-                             [None, "d", "d", "d", "d", None, None, None, None, None, None, ".4f", ".4f", ".4f"]), ""]
+                              "ΔRMS in words"], c_rows,
+                             [None, "d", "d", "d", "d", None, None, None, None, None, None]), ""]
     return out
 
 
@@ -540,7 +529,7 @@ def error_correlation(ev, keys, methods, folder, title, twins=None):
              "tolerance) between methods, per point, on the records both give a median for: how independent the "
              "inputs of a fusion are (near 1: the same errors, little to gain by fusing them). Never bold."), "",
             ("**Figure.** Correlation matrices of the per-record median errors between methods, one panel per point "
-             "(colour from −1 to 1; each cell prints r). ![error correlation](figures/error_correlation.png)"), ""]
+             "(color from −1 to 1; each cell prints r). ![error correlation](figures/error_correlation.png)"), ""]
     return head + md, rows
 
 
@@ -587,7 +576,7 @@ def figures(ev, keys, methods, folder, ref_label, fs, floors_plot, title):
     for i, (k, n, nm) in enumerate(names, 3):
         out += [(f"**Figure {i}.** {LABELS[k]}: per method (rows), the method's value against the reference "
                 f"({ref_label}; left) and the Bland-Altman plot (right): difference against mean, bias (solid) and "
-                f"95 % limits of agreement (dashed) with their 95 % record-bootstrap intervals (bands); grey band: "
+                f"95 % limits of agreement (dashed) with their 95 % record-bootstrap intervals (bands); gray band: "
                 f"±1.96 × the sampling floor. {n} pairs over {nm} methods, ms; points jittered by ±{ts / 2:g} ms "
                 f"(half a sample) for display. ![{LABELS[k]}](figures/{k}.png)"), ""]
     return out
@@ -620,21 +609,20 @@ def score_rows(ev, cmp, keys, methods, part, twins=None):
                             "d_sd_high": q["d_sd_ci"][1], "d_rbias": q["d_rbias"],
                             "d_rbias_low": q["d_rbias_ci"][0], "d_rbias_high": q["d_rbias_ci"][1],
                             "d_rsd": q["d_rsd"], "d_rsd_low": q["d_rsd_ci"][0], "d_rsd_high": q["d_rsd_ci"][1],
-                            "p": q["p"], "p_holm": q.get("p_holm"), "q_bh": q.get("q_bh"), "common_pairs": q["n"]})
+                            "p": q["p"], "common_pairs": q["n"]})
                 if "d_se_cse" in q:
                     row.update({"d_se_cse": q["d_se_cse"], "d_se_cse_low": q["d_se_cse_ci"][0],
                                 "d_se_cse_high": q["d_se_cse_ci"][1]})
-                # The raw and the Holm-adjusted p of every difference (the highlight rule's input).
+                # The unadjusted bootstrap p of every difference (stored; no table prints it, no mark uses it).
                 for d in ("d_rms", "d_sd", "d_rbias", "d_rsd", "d_se_cse"):
                     if f"{d}_p" in q:
-                        row[f"{d}_p"], row[f"{d}_p_holm"] = q[f"{d}_p"], q.get(f"{d}_p_holm")
+                        row[f"{d}_p"] = q[f"{d}_p"]
             out.append(row)
     return out
 
 
-METRICS_TEXT = """The protocol is benchmarks/PROTOCOL.md (protocol_version {version}); in short:
-
-**Reference beats and matching.** Every method is scored on the **same reference beats**, built from the annotations
+#: the matching and detection paragraphs of the beat-keyed benchmarks (metrics_text's default)
+BEAT_MATCHING = """**Reference beats and matching.** Every method is scored on the **same reference beats**, built from the annotations
 alone. Each method's beats are matched to them one to one within ±{beat:g} ms by an optimal assignment (the largest
 number of pairs, then the smallest total distance; ``scipy.optimize.linear_sum_assignment``). Every (reference beat,
 lead, point) is one row keyed by (database, record, beat, lead, point).
@@ -645,7 +633,11 @@ all misses, never exclusions. A method point is an **FP** when its beat is match
 point or the point lies beyond the tolerance; a pair beyond the tolerance is therefore an FN and an FP, is counted in
 the "Beyond" column, and is left out of the error statistics. The pairing tolerance only defines TP, FN and FP: the
 **Se at the pairing tolerance is not a performance claim**. The headline sensitivity of a point is its **Se within
-the CSE tolerance** ({cse}; {cse_src}); the tolerance curve gives Se at every tolerance from {tmin:g} to {tmax:g} ms.
+the CSE tolerance** ({cse}; {cse_src}); the tolerance curve gives Se at every tolerance from {tmin:g} to {tmax:g} ms."""
+
+METRICS_TEXT = """The protocol is benchmarks/PROTOCOL.md (protocol_version {version}); in short:
+
+{matching}
 
 **Errors.** Method − reference (ms), on the pairs within the pairing tolerance. The headline of a point or an
 interval is its **robust bias** (the median of the per-record median errors) and its **robust SD** (1.4826 × the
@@ -656,19 +648,19 @@ Statistics (each table names its statistic):
 **Uncertainty.** Every number of the error and detection tables has a 95 % interval: the {ci_method} with
 B = {nb} resamples (seed {seed}). A resample draws records with replacement and pools their beats; records, never
 beats, are resampled, because the per-beat points of a record are correlated: {per_beat}. Order statistics (median,
-percentiles, trimmed SD, the robust bias and SD) are taken in each resample as the inverted empirical distribution.
+percentiles, trimmed SD, the robust bias and SD) are computed in each resample by the rule of the printed value,
+each error counting as often as its record was drawn (benchmarks/PROTOCOL.md, Order statistics).
 
 **Comparisons and bold.** The paired comparisons with the reference row, {default}, join the two methods' rows on
 their keys and use only the keys both score (the counts left out are given), on the same resampled records. A value
-is **bold only when its paired 95 % interval against the reference row excludes 0 after Holm adjustment within the
-table** (the methods compared with the reference row, one statistic at a time; the Holm-adjusted bootstrap p below
-α), on the side of a lower error or a higher Se; there is no minimal relevant difference and the floors gate
-nothing. Ties and overlapping intervals are not bold, a tuning list or a record set holding one is never bold, and
-two methods with identical outputs are ranked once. The bootstrap p of a difference is 2 min(P*(d <= 0), P*(d >= 0))
-over the resamples (the inversion of the percentile interval), floored at 1 / B; scores.csv keeps the raw and the
-Holm-adjusted p of every difference (d_*_p, d_*_p_holm). Holm within each comparison table and
-Benjamini-Hochberg across all the tables of this report; the count of tests expected below α = {alpha:g} by chance
-alone is printed under each table.
+is **bold only when the 95 % interval of its paired difference against the reference row excludes 0**, on the side
+of a lower error or a higher Se; the difference is given in the unit of the statistic (ms, or percentage points for
+Se); there is no minimal relevant difference and the floors gate nothing. Ties and overlapping intervals are not
+bold, a tuning list or a record set holding one is never bold, and two methods with identical outputs are ranked
+once. The intervals are not adjusted for the number of comparisons, so among many comparisons a few marked
+differences are expected by chance (a share of {alpha:g} when no method differs); the count expected is printed
+under each comparison table. No p value is printed; scores.csv keeps the unadjusted bootstrap p of every difference
+(d_*_p: 2 min(P*(d <= 0), P*(d >= 0)) over the resamples).
 
 **Floors.** Below each point: the sampling floor (Ts/√6 for a point, Ts/√3 for an interval) and, where the database
 gives one, the inter-observer floor (QTDB q2c − q1c) or the across-lead offset of the reference (LUDB). The floors
@@ -684,15 +676,20 @@ PER_BEAT = ("every point of a beat is the window's template point shifted to the
             "of their information")
 
 
-def metrics_text():
+def metrics_text(matching=None):
+    """The Protocol section of a report. `matching`: the paragraphs on how reference and method points are paired
+    and counted (TP, FN, FP), for a benchmark that does not pair beats; default BEAT_MATCHING, the reference-beat
+    matching of the beat-keyed benchmarks, filled with the tolerances of config/protocol.json (ms)."""
     p = config.protocol()
     stat_list = "\n".join(f"- **{h}**: {d}." for k, (h, d) in stats.STATISTICS.items())
     tol = sorted(set(p["point_tolerance_ms"].values()))
     cse = ", ".join(f"{LABELS[k]} ±{v:g} ms" for k, v in p["cse_tolerance_ms"].items())
-    return METRICS_TEXT.format(version=p["protocol_version"], beat=p["beat_match_ms"],
-                               tol=tol[0] if len(tol) == 1 else max(tol), cse=cse,
-                               cse_src=p["cse_tolerance_source"], tmin=min(p["tolerance_curve_ms"]),
-                               tmax=max(p["tolerance_curve_ms"]), stat_list=stat_list, ci_method=stats.CI_METHOD,
+    if matching is None:
+        matching = BEAT_MATCHING.format(beat=p["beat_match_ms"], tol=tol[0] if len(tol) == 1 else max(tol), cse=cse,
+                                        cse_src=p["cse_tolerance_source"], tmin=min(p["tolerance_curve_ms"]),
+                                        tmax=max(p["tolerance_curve_ms"]))
+    return METRICS_TEXT.format(version=p["protocol_version"], matching=matching, stat_list=stat_list,
+                               ci_method=stats.CI_METHOD,
                                nb=p["bootstrap"]["resamples"], seed=p["bootstrap"]["seed"], alpha=p["alpha"],
                                per_beat=PER_BEAT, default=M.label(M.reference_row()))
 
@@ -756,12 +753,12 @@ def methods_table(methods, folder, in_sample_note="", cal_sha=None):
 
 
 def header(title, module, prov, sl, extra=""):
-    """The report header: title, provenance, command, protocol, review and the scored list's disclosure."""
+    """The report header: title, run record, command, protocol, review and the scored list's disclosure."""
     p = config.protocol()
     return [f"# {title}", "", (f"OSET commit {prov}, run {metadata.today()}. Generated by `python -m {module}` "
             f"({' '.join(sys.argv[1:]) or 'default arguments'}). Protocol: benchmarks/PROTOCOL.md, protocol_version "
             f"{p['protocol_version']} of config/protocol.json (test_set = {p['test_set']}, ptbxl_split = "
-            f"{p['ptbxl_split']}). Review: {config.REVIEW}."), "",
+            f"{p['ptbxl_split']})."), "",
             f"> {sl['disclosure']}" if sl else "", extra, ""]
 
 
@@ -816,8 +813,7 @@ def headline(scores, keys, label, part, may_bold=True):
     """Leaderboard lines from the rows of scores.csv (`part`: the rows of one record list): per key, a table of every
     method with its RMS (pooled) and robust bias, each with its 95 % interval, its robust SD, its Se within the CSE
     tolerance and its records / reference points; never the RMS alone. A value is bold only when its paired
-    interval against the reference row excludes 0 after Holm adjustment within its table (the d_*_low / d_*_high
-    and d_*_p_holm columns; stats.highlight), never when
+    interval against the reference row excludes 0 (the d_*_low / d_*_high columns; stats.highlight), never when
     `may_bold` is False; a method identical to another is listed once."""
     out = []
     for k in keys:
@@ -834,7 +830,7 @@ def headline(scores, keys, label, part, may_bold=True):
         cells = []
         for r in rows:
             b = lambda name, h=False, r=r, is_ref=is_ref: may_bold and not is_ref(r) and stats.highlight(
-                (_num(r.get(f"{name}_low")), _num(r.get(f"{name}_high"))), _num(r.get(f"{name}_p_holm")), h)
+                (_num(r.get(f"{name}_low")), _num(r.get(f"{name}_high"))), h)
             se = (report.bold(f"{100 * _se_cse(r):.1f} [{100 * _num(r.get('se_cse_low')):.1f}, "
                               f"{100 * _num(r.get('se_cse_high')):.1f}]", b("d_se_cse", True))
                   if np.isfinite(cse) else "–")
@@ -858,7 +854,7 @@ def headline(scores, keys, label, part, may_bold=True):
 
 def write_report(spec, args, prov, methods, rows, sl, tune, fs):
     """Evaluate, compare, draw and write one delineation benchmark: summary, data and counts, methods, protocol,
-    results, figures with captions, literature, limitations, references and how to reproduce (item 128).
+    results, figures with captions, literature, limitations, references and how to reproduce.
 
     Parameters
     ----------
@@ -882,7 +878,7 @@ def write_report(spec, args, prov, methods, rows, sl, tune, fs):
     folder = report.run_dir(spec["application"], spec["benchmark"], args.out or None)
     scored = [str(r) for r in sl["records"]]
     res, scores, head, ev = [], [], [], None
-    # A locked test list prints no score: unlocking it is a change of config/ only (item 68).
+    # A locked test list prints no score: unlocking it is a change of config/ only.
     if sl["locked"] or not scored:
         res += ["**Scores withheld**: " + sl["disclosure"], ""]
     else:

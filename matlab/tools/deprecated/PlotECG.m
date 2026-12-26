@@ -2,12 +2,12 @@ function PlotECG(data, L, varargin)
 % PlotECG - Deprecated: use plot_multichannel_data instead.
 %
 %   PlotECG(data, L, color, fs, title): without fs, the legacy time axis in
-%   samples (fs = 1 is passed; the axis is labelled samples).
+%   samples (fs = 1 is passed; the axis is labeled samples).
 %
 % Revision History:
 %   2026: Passes fs = 1 when fs is not given (plot_multichannel_data now
 %       requires fs).
-%   2026: Without fs the time axis is labelled 'samples' (it read 'time(s)'
+%   2026: Without fs the time axis is labeled 'samples' (it read 'time(s)'
 %       for an axis in samples).
 %
 % The Open-Source Electrophysiological Toolbox (OSET)

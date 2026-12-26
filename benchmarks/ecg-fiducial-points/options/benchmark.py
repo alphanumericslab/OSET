@@ -14,9 +14,11 @@ component was calibrated with the defaults.
 
 Per dataset, point and variant: the paired record-bootstrap difference variant − base of the pooled RMS (ΔRMS, ms),
 of the |robust bias| and of the robust SD, on the pairs both score (stats.paired; B and seed of
-config/protocol.json), Holm-adjusted within each dataset's table and Benjamini-Hochberg across the four tables.
-Sensitivity is not a ranking: no value is bold; a Holm-significant ΔRMS is marked †. The references are the
-cardiologists (LUDB, QTDB q1c) and GE 12SL (PTB-XL); the PTB-XL test list is locked and never scored here.
+config/protocol.json), each with its 95 % interval, not adjusted for the number of comparisons.
+Sensitivity is not a ranking: no value is bold; a ΔRMS whose interval excludes 0 is marked †. The references are the
+cardiologists (LUDB, QTDB q1c) and GE 12SL (PTB-XL); the PTB-XL test list is never scored here. The data-use
+label of each list is the one its split file states (config.data_use): the LUDB and QTDB lists were seen during
+development, the PTB-XL validation list (fold 9 of the by-patient split) was not.
 
 The Open-Source Electrophysiological Toolbox (OSET)
 https://github.com/alphanumericslab/OSET
@@ -191,6 +193,34 @@ def ptbxl_tables(methods, args):
 
 LOADERS = {"ludb": ludb_tables, "qtdb": qtdb_tables, "ptbxl": ptbxl_tables}
 REQUIRES = {"ludb": ("ludb",), "qtdb": ("qtdb",), "ptbxl": ("ptbxl", "ptbxl_plus")}
+#: the printed name of each dataset of --datasets
+DATASET_NAMES = {"ludb": "LUDB", "qtdb": "QTDB", "ptbxl": "PTB-XL"}
+#: the phrase of a split file's data-use label that says its records were seen during development
+SEEN = "records seen during development"
+
+
+def data_uses():
+    """{dataset: the data-use label of its validation list}, read from the split files (config.data_use), so the
+    report cannot state a use the split file does not."""
+    names = {"ludb": "ludb", "qtdb": "qtdb", "ptbxl": config.ptbxl_split_name()}
+    return {d: config.data_use(s, "validation") for d, s in names.items()}
+
+
+def limits_data_use(dsets, use):
+    """The Limitations sentence on the data use of the lists scored: which were seen during development and which
+    were not, from the split files' labels (`use`: data_uses())."""
+    seen = [DATASET_NAMES[d] for d in dsets if SEEN in use[d] and "not seen" not in use[d]]
+    fresh = [DATASET_NAMES[d] for d in dsets if DATASET_NAMES[d] not in seen]
+    parts = []
+    if seen:
+        parts.append(f"The {' and '.join(seen)} list{'s were' if len(seen) > 1 else ' was'} seen during development "
+                     "(the defaults were chosen on records of these databases)")
+    if fresh:
+        parts.append(f"the {' and '.join(fresh)} validation list{'s were' if len(fresh) > 1 else ' was'} not, but the "
+                     "defaults were chosen with results on other records of that database in view (the withdrawn "
+                     "lists of PROTOCOL.md)")
+    text = "; ".join(parts) + "."
+    return text[0].upper() + text[1:]
 
 
 def table_keys(rows):
@@ -202,8 +232,7 @@ def table_keys(rows):
 
 
 def compare(rows, recs, var):
-    """({(variant, key): stats.paired, with p_holm}, {variant: True when its outputs repeat its base's}) of one
-    table; Holm within the table (every variant and key)."""
+    """({(variant, key): stats.paired}, {variant: True when its outputs repeat its base's}) of one table."""
     p = config.protocol()
     nb, seed = p["bootstrap"]["resamples"], p["bootstrap"]["seed"]
     keys = table_keys(rows)
@@ -216,19 +245,13 @@ def compare(rows, recs, var):
         for k in keys:
             cells[(v, k)] = stats.paired(framework.keyed(rows[b], k, recs), framework.keyed(rows[v], k, recs), nb,
                                          seed)
-    # Holm controls the family-wise error within one table (every variant and point of it).
-    ks = [c for c in cells if np.isfinite(cells[c]["p"])]
-    for c, h in zip(ks, stats.holm([cells[c]["p"] for c in ks])):
-        cells[c]["p_holm"] = float(h)
     return cells, same
 
 
 def significant(c):
-    """True when the ΔRMS of paired comparison `c` is Holm-significant (p_holm below the protocol's alpha) and its
-    interval excludes 0."""
-    lo, hi = c["d_rms_ci"]
-    return (c.get("p_holm", 1.0) < config.protocol()["alpha"] and np.isfinite(lo) and np.isfinite(hi)
-            and (lo > 0 or hi < 0))
+    """True when the 95 % interval of the ΔRMS of paired comparison `c` excludes 0 (either side; not adjusted for
+    the number of comparisons)."""
+    return stats.excludes_zero(c["d_rms_ci"])
 
 
 def d_cell(d, c, mark=False):
@@ -237,8 +260,8 @@ def d_cell(d, c, mark=False):
 
 
 def headline_cell(cells, same, v, keys):
-    """The headline cell of variant `v` in one table: the point with the largest |ΔRMS| (its interval, † when
-    Holm-significant) and the count of Holm-significant points; 'identical to the base' or '–'."""
+    """The headline cell of variant `v` in one table: the point with the largest |ΔRMS| (its interval, † when it
+    excludes 0) and the count of points marked †; 'identical to the base' or '–'."""
     if v not in same:
         return "–"
     if same[v]:
@@ -247,7 +270,7 @@ def headline_cell(cells, same, v, keys):
     if not have:
         return "–"
     sig = [k for k, c in have if significant(c)]
-    # The largest change among the Holm-significant points, else among all.
+    # The largest change among the points marked †, else among all.
     pool = [(k, c) for k, c in have if k in sig] or have
     k, c = max(pool, key=lambda kc: abs(kc[1]["d_rms"]))
     return f"{LABELS[k]} {d_cell(c['d_rms'], c['d_rms_ci'], k in sig)}; {len(sig)} of {len(have)} points {DAGGER}"
@@ -255,11 +278,11 @@ def headline_cell(cells, same, v, keys):
 
 def full_rows(cells, same, var, keys, rows, recs):
     """The appendix rows of one table: per variant and point, records, the base's RMS and the three paired
-    differences with their intervals, Holm p and BH q."""
+    differences with their intervals."""
     out = []
     for v in var:
         if same.get(v):
-            out.append([short(v), "every point", "–", "–", "identical to the base", "–", "–", "–"])
+            out.append([short(v), "every point", "–", "–", "identical to the base", "–", "–"])
             continue
         for k in keys:
             c = cells.get((v, k))
@@ -267,13 +290,12 @@ def full_rows(cells, same, var, keys, rows, recs):
                 continue
             out.append([short(v), LABELS[k], c["records"], f"{c['rms_a']:.1f}",
                         d_cell(c["d_rms"], c["d_rms_ci"], significant(c)), framework.ci(c["d_rbias"], c["d_rbias_ci"]),
-                        framework.ci(c["d_rsd"], c["d_rsd_ci"]),
-                        f"{c.get('p_holm', float('nan')):.3g} / {c.get('q_bh', float('nan')):.3g}"])
+                        framework.ci(c["d_rsd"], c["d_rsd_ci"])])
     return out
 
 
 FULL_HEADER = ["Variant", "Point", "Records", "Base RMS (ms)", "ΔRMS (ms) [95 % CI]", "Δ abs. robust bias (ms) [95 % CI]",
-               "Δ robust SD (ms) [95 % CI]", "Holm p / BH q"]
+               "Δ robust SD (ms) [95 % CI]"]
 
 
 def score_rows(tables, var):
@@ -285,14 +307,15 @@ def score_rows(tables, var):
                         "value": M.VARIANTS[v]["value"], "point": k, "identical": same.get(v, False),
                         "pairs": c["n"], "records": c["records"], "rms_base": c["rms_a"], "rms_variant": c["rms_b"],
                         "d_rms": c["d_rms"], "d_rms_lo": c["d_rms_ci"][0], "d_rms_hi": c["d_rms_ci"][1],
-                        "d_rbias": c["d_rbias"], "d_rsd": c["d_rsd"], "p": c["p"], "p_holm": c.get("p_holm"),
-                        "q_bh": c.get("q_bh"), "holm_significant": significant(c)})
+                        "d_rbias": c["d_rbias"], "d_rbias_lo": c["d_rbias_ci"][0], "d_rbias_hi": c["d_rbias_ci"][1],
+                        "d_rsd": c["d_rsd"], "d_rsd_lo": c["d_rsd_ci"][0], "d_rsd_hi": c["d_rsd_ci"][1],
+                        "p": c["p"], "ci_excludes_zero": significant(c)})
     return out
 
 
 def figure(tables, var, folder):
-    """The summary forest plot: ΔRMS of the four intervals per variant, one panel per table; a filled marker is
-    Holm-significant. Returns the markdown lines ([] when nothing is scored)."""
+    """The summary forest plot: ΔRMS of the four intervals per variant, one panel per table; a filled marker: the
+    interval excludes 0. Returns the markdown lines ([] when nothing is scored)."""
     panels = []
     for t, title in TABLES:
         if t not in tables or not tables[t][0]:
@@ -311,8 +334,8 @@ def figure(tables, var, folder):
                        "ΔRMS, variant − base (ms)", cols=2)
     _pdf, png = style.save(fig, folder / "figures", "options_forest")
     return [(f"**Figure 1.** ΔRMS (variant − base, ms) of PR, P duration, QRS duration and QT per option variant "
-             f"(rows) and table (panels), with paired 95 % record-bootstrap intervals; a filled marker is "
-             f"Holm-significant within its table, a hollow one is not. ![options forest plot](figures/{png})"), ""]
+             f"(rows) and table (panels), with paired 95 % record-bootstrap intervals; a filled marker: the interval "
+             f"excludes 0; a hollow one: it includes 0. ![options forest plot](figures/{png})"), ""]
 
 
 def map_table(var):
@@ -328,7 +351,7 @@ def map_table(var):
 
 
 def headline(tables, var):
-    """The leaderboard lines: the variants with a Holm-significant ΔRMS on a headline interval (QT, QRS duration),
+    """The leaderboard lines: the variants whose ΔRMS interval excludes 0 on a headline interval (QT, QRS duration),
     per table."""
     out = []
     for t, title in TABLES:
@@ -337,7 +360,7 @@ def headline(tables, var):
         cells = tables[t][0]
         hits = [f"{short(v)} ({LABELS[k]} {cells[(v, k)]['d_rms']:+.1f} ms)" for v in var for k in ("QRSdur", "QT")
                 if (v, k) in cells and significant(cells[(v, k)])]
-        out.append(f"{title}: Holm-significant ΔRMS of QRS duration or QT: " + ("; ".join(hits) if hits else "none")
+        out.append(f"{title}: ΔRMS of QRS duration or QT whose 95 % interval excludes 0: " + ("; ".join(hits) if hits else "none")
                    + ".")
     return out
 
@@ -404,10 +427,7 @@ def _main(args, prov, var, dsets, t0):
             continue
         cells, same = compare(rows, recs, var)
         tables[t] = (cells, same, rows, recs, sl, failed)
-    # Benjamini-Hochberg across the four tables bounds the false discoveries of the whole benchmark.
-    flat = [(t, c) for t in tables for c in tables[t][0] if np.isfinite(tables[t][0][c]["p"])]
-    for (t, c), q in zip(flat, stats.bh([tables[t][0][c]["p"] for t, c in flat])):
-        tables[t][0][c]["q_bh"] = float(q)
+    n_tests = sum(1 for t in tables for c in tables[t][0] if np.isfinite(tables[t][0][c]["p"]))
     folder = report.run_dir(APP, BENCH, args.out or None)
     # The headline table: one row per variant, one column per table (7 columns at most).
     present = [(t, title) for t, title in TABLES if t in tables]
@@ -429,18 +449,18 @@ def _main(args, prov, var, dsets, t0):
     report.write_page(folder, f"{FULL_PAGE}.md", f"{TITLE}: full tables", full)
     p = config.protocol()
     head = headline(tables, var)
-    ds_text = {"ludb": "LUDB validation list (records seen during development), across leads and lead by lead, "
-                       "against the cardiologists",
-               "qtdb": "QTDB validation list (records seen during development), against the first cardiologist "
-                       "(q1c)",
+    use = data_uses()
+    ds_text = {"ludb": f"LUDB validation list (data use: {use['ludb']}), across leads and lead by lead, against the "
+                       "cardiologists",
+               "qtdb": f"QTDB validation list (data use: {use['qtdb']}), against the first cardiologist (q1c)",
                "ptbxl": (f"PTB-XL validation list of the frozen by-patient split `config/splits/"
-                         f"{config.ptbxl_split_name()}.json` (records seen during development; the test list is "
-                         "locked and never scored here), against GE 12SL")}
+                         f"{config.ptbxl_split_name()}.json` (data use: {use['ptbxl']}; the test list is never "
+                         "scored here), against GE 12SL")}
     md = framework.header(TITLE, MODULE, prov, None)
     md += ["## Summary", "", (f"{len(var)} option variants of ecg_delineate_12lead, each paired against the fiducial "
            f"source it modifies, on {len(present)} tables. A cell gives the point with the largest |ΔRMS| (variant − "
-           f"base, ms, paired 95 % record-bootstrap interval; {DAGGER} when Holm-significant within its table) and how "
-           f"many of the table's points change Holm-significantly; 'identical to the base': the option changes no scored "
+           f"base, ms, paired 95 % record-bootstrap interval; {DAGGER} when the interval excludes 0) and how "
+           f"many of the table's points are marked {DAGGER}; 'identical to the base': the option changes no scored "
            f"point of the table. Sensitivity, not ranking: nothing is bold."), "",
            head_tab, ""] + [f"- {w}" for w in withheld] + ([""] if withheld else [])
     md += ["## Data", ""] + [f"- {ds_text[d]}." for d in dsets] + ["", "## Methods", "", __doc__.split("\n\n")[2]
@@ -450,16 +470,17 @@ def _main(args, prov, var, dsets, t0):
            f"within the pairing tolerance (framework.keyed). ΔRMS: pooled RMS of the variant − of the base; "
            f"Δ abs. robust bias: |median of the per-record medians| of the variant − of the base; Δ robust SD: 1.4826 × "
            f"MAD of the per-record medians, variant − base; 95 % intervals over the same resampled records (B = "
-           f"{p['bootstrap']['resamples']}, seed {p['bootstrap']['seed']}). Holm within each table, BH across the "
-           f"tables; † marks p_holm < {p['alpha']:g} with an interval that excludes 0. A variant whose outputs equal "
+           f"{p['bootstrap']['resamples']}, seed {p['bootstrap']['seed']}). † marks a ΔRMS whose 95 % interval excludes "
+           f"0. The intervals are not adjusted for the number of comparisons: of the {n_tests} ΔRMS of this report, "
+           f"about {stats.expected_by_chance(n_tests):.0f} are expected to be marked by chance alone when no option "
+           f"changes anything. A variant whose outputs equal "
            f"its base's on every scored row is reported as identical."), "",
-           "## Results", "", f"Full tables (every point, the three differences, Holm p and BH q): "
+           "## Results", "", f"Full tables (every point, the three differences with their intervals): "
            f"[{FULL_PAGE}.md]({FULL_PAGE}.md); LaTeX: " + ", ".join(f"[{t}]({FULL_PAGE}_{t}.tex)" for t, _ in present)
            + ".", "", "### Figures", ""] + figure(tables, var, folder)
-    md += ["## Limitations", "", ("- One option at a time: interactions are not explored.\n- Every list was seen "
-           "during development (the defaults were chosen on records of these databases); a change here is a "
-           "sensitivity, not a validated improvement.\n- The base is the option's own fiducial source, not the Bayesian "
-           "fusion (which refuses these options).\n- The source map is from the help of ecg_delineate_12lead and a "
+    md += ["## Limitations", "", ("- One option at a time: interactions are not explored.\n- "
+           + limits_data_use(dsets, use) + " A change here is a sensitivity, not a validated improvement.\n- The "
+           "base is the option's own fiducial source, not the Bayesian fusion (which refuses these options).\n- The source map is from the help of ecg_delineate_12lead and a "
            "check on two LUDB records, not an exhaustive test."), "", "## References", ""]
     md += report.references(tuple(sorted({db for d in dsets for db in REQUIRES[d]}))) + ["", "## How to reproduce", ""]
     md += report.reproduce(MODULE, sys.argv[1:], time.time() - t0, dsets) + [""]
@@ -467,7 +488,7 @@ def _main(args, prov, var, dsets, t0):
                           {"tables": {t: {"records": len(v[3]), "failed": v[5]} for t, v in tables.items()},
                            "variants": var})
     report.finish(APP, BENCH, folder, "\n".join(md), score_rows(tables, var), meta, TITLE, head,
-                  "validation (records seen during development)")
+                  "validation: " + "; ".join(f"{DATASET_NAMES[d]}: {use[d]}" for d in dsets))
     print("options: done", file=sys.stderr)
     return tables
 

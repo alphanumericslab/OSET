@@ -55,7 +55,7 @@ MATLAB call is \code{plot\_multichannel\_data(data, L, color, fs, title, time\_w
 \item[data] Channels $\times$ samples (a matrix with more rows than columns is transposed);
   any amplitude unit, plotted as given (the y-axes carry no unit).
 \item[L] Number of panels per figure.
-\item[color] Line colour or style (\code{'b'}, \code{'k'}, \code{'r--'}, \ldots); empty for the
+\item[color] Line color or style (\code{'b'}, \code{'k'}, \code{'r--'}, \ldots); empty for the
   default \code{'b'}.
 \item[fs] Sampling frequency (Hz; required): the time axis is in seconds. There is no default
   (\code{fs = 1} gives a time axis in samples).
@@ -116,7 +116,10 @@ ecg_strip_viewer_standard_grid(data, fs, ch_names, ref_ch, t1_small, t2_small, t
 Draws the leads as on a printed ECG: a grid of 0.2\,s $\times$ 0.5\,mV major squares (5\,mm
 squares at the standard 25\,mm/s and 10\,mm/mV), the short strips of all leads in rows and
 columns (4\,mV apart), a rhythm strip of the reference lead over the whole record with its R
-peaks, and a 1\,mV, 0.2\,s calibration pulse; the figure is printed to a landscape PDF file.
+peaks, and a 1\,mV, 0.2\,s calibration pulse. The axes are sized from the time and amplitude
+ranges that they show, so that the page is at 25\,mm/s and 10\,mm/mV for every number of
+leads; the figure is printed to a PDF file whose page has the size of the figure (printed at
+100\,\%, without ``fit to page'', it is at the paper scale).
 \begin{params}
 \item[data] Multilead ECG, leads $\times$ samples, in mV (the grid assumes mV).
 \item[ch\_names, ref\_ch] Lead names and the row of the rhythm strip (1-based in MATLAB,

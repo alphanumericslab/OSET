@@ -24,7 +24,7 @@ function q = wavedet_filters(fs, general, design)
 %   depends on the LAPACK build; MATLAB's interp differs from the stored taps
 %   by as much). At other rates (or when general is true) the 250 Hz prototype
 %   impulse responses are band-limited (sinc) resampled to fs on a grid
-%   centred on their centre of antisymmetry. The original designs these online
+%   centered on their center of antisymmetry. The original designs these online
 %   with qs_filter_design.m (an equiripple differentiator iterated with
 %   fdesign/firpm plus a least-squares compensator), which has no exact
 %   counterpart here; the sinc resampling is what qspfilt5's interp does for
@@ -49,7 +49,7 @@ function q = wavedet_filters(fs, general, design)
 % Requirements:
 %   Signal Processing Toolbox (sinc): for the 'general' bank and for design = true
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %
@@ -273,7 +273,7 @@ beta = min(1, fs / 250);
 proto = prototype_250();
 q = cell(1, 5);
 for k = 1 : 5
-    % Centre of antisymmetry of the prototype (in 250 Hz samples) and half-length of the new filter (fs samples).
+    % Center of antisymmetry of the prototype (in 250 Hz samples) and half-length of the new filter (fs samples).
     v = proto{k};
     L = numel(v);
     c = (L - 1) / 2;

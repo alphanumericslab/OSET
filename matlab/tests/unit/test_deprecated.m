@@ -83,7 +83,7 @@ tc.verifyEqual(y1, y2);
 end
 
 function test_plotecg_axis_label_without_fs(tc)
-% PlotECG without fs plots against samples (fs = 1): the axis is labelled 'samples'; with fs, 'Time (s)'
+% PlotECG without fs plots against samples (fs = 1): the axis is labeled 'samples'; with fs, 'Time (s)'
 v = get(groot, 'DefaultFigureVisible'); set(groot, 'DefaultFigureVisible', 'off');
 c = onCleanup(@() set(groot, 'DefaultFigureVisible', v));
 x = randn(2, 300);

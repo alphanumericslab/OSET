@@ -1,6 +1,6 @@
 """Unit tests of butterworth_filter_zero_phase: identical to the direct scipy calls (butter, sosfiltfilt with odd
 padding of min(N - 1, floor(3 fs)) samples), the forward-backward magnitude response |H|^2, zero phase (a symmetric
-pulse stays centred), vectors of either orientation, short and empty records, and parameter validation.
+pulse stays centered), vectors of either orientation, short and empty records, and parameter validation.
 """
 
 import numpy as np
@@ -56,11 +56,11 @@ def test_minus_6_db_at_the_cutoff():
 @pytest.mark.parametrize("btype,cutoff", [("lowpass", 20.0), ("highpass", 1.0), ("bandpass", [2.0, 30.0])])
 def test_zero_phase_symmetric_pulse_stays_centred(btype, cutoff):
     n = np.arange(4001)
-    c = 2000  # pulse centre (sample)
+    c = 2000  # pulse center (sample)
     x = np.exp(-0.5 * ((n - c) / 10.0) ** 2)
     y = butterworth_filter_zero_phase(x, FS, cutoff, btype)
     assert int(np.argmax(y)) == c  # lag 0 samples
-    np.testing.assert_allclose(y, y[::-1], atol=1e-9)  # symmetric about the centre
+    np.testing.assert_allclose(y, y[::-1], atol=1e-9)  # symmetric about the center
 
 
 def test_vector_orientations_and_matrix_rows():
@@ -108,3 +108,27 @@ WHOLE_FLOAT_ORDER = 2.0     # a whole float order: the same filter as the int
 def test_whole_float_order_is_the_integer_order():
     np.testing.assert_array_equal(butterworth_filter_zero_phase(X, FS, 40.0, order=WHOLE_FLOAT_ORDER),
                                   butterworth_filter_zero_phase(X, FS, 40.0, order=int(WHOLE_FLOAT_ORDER)))
+
+
+@pytest.mark.parametrize("order", [1, 2, 4])
+@pytest.mark.parametrize("fc", [40.0, 150.0])
+def test_exact_design_cutoff_for_minus_3_db_zero_phase(order, fc):
+    # audit 07-07 (v5.1.0): the help gives the design cutoff that puts the -3 dB point of the
+    # forward-backward filter at fc exactly (on the prewarped frequency); fc/k and fc*k are its
+    # approximation for fc << fs/2
+    fs = 500.0
+    k = (np.sqrt(2) - 1) ** (1 / (2 * order))
+    design = {"lowpass": fs / np.pi * np.arctan(np.tan(np.pi * fc / fs) / k),
+              "highpass": fs / np.pi * np.arctan(np.tan(np.pi * fc / fs) * k)}
+    approx = {"lowpass": fc / k, "highpass": fc * k}
+    for btype in design:
+        gain = lambda cut: np.abs(sosfreqz(butter(order, cut, btype=btype, fs=fs, output="sos"),
+                                           worN=[fc], fs=fs)[1][0]) ** 2
+        assert abs(gain(design[btype]) - 1 / np.sqrt(2)) < 1e-9
+        assert abs(gain(approx[btype]) - 1 / np.sqrt(2)) > 1e-3
+    # and on a signal: a tone at fc through the low-pass designed at the exact cutoff
+    t = np.arange(20000) / fs
+    x = np.cos(2 * np.pi * fc * t)
+    y = butterworth_filter_zero_phase(x, fs, design["lowpass"], order=order)
+    m = slice(5000, 15000)
+    assert abs(np.sqrt(np.mean(y[m] ** 2) / np.mean(x[m] ** 2)) - 1 / np.sqrt(2)) < 1e-6

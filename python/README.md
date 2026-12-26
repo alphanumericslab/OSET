@@ -6,9 +6,11 @@ the MATLAB toolbox ([../matlab/](../matlab/)); the parity tests ([../tests/refer
 check that both give the same results.
 
 OSET v5 is the first official Python release (the earlier `oset` 0.1 package was an unannounced
-preview), so the package ships only the v5 names: no deprecated names, aliases or former import
-paths. The deprecated names of OSET v4 and earlier exist in MATLAB only
-([../matlab/tools/deprecated/](../matlab/tools/deprecated/)).
+preview), so the package ships only the v5 names: no aliases of renamed functions and no former
+import paths. The deprecated names of OSET v4 and earlier exist in MATLAB only
+([../matlab/tools/deprecated/](../matlab/tools/deprecated/)), with one exception:
+`oset.ecg.heart_rate_fragmentation0`, the earlier heart rate fragmentation implementation, is kept
+with a `DeprecationWarning` so that earlier results can be reproduced (use `hrf`).
 
 | Folder | Content |
 |---|---|
@@ -26,17 +28,20 @@ their outputs stored (the tutorials and the notebook of each example: [notebooks
 
 | Domain | Demo notebook | What it covers | Examples |
 |---|---|---|---|
-| Blind source separation | [All the examples](notebooks/bss/demos_bss.ipynb) | ICA (JADE) of simulated and real mixtures, periodic and spectral component analysis, dimension reduction and permutation correction | 8 |
-| ECG processing | [R-peaks, heart rate and rhythm](notebooks/ecg/demos_ecg_peaks_rhythm.ipynb) | R-peak detectors, heart rate, multilead peaks and pacing spikes, atrial activity, rhythm measures, PPG fiducials and acoustic beat detection | 12 |
+| Blind source separation | [All the examples](notebooks/bss/demos_bss.ipynb) | ICA (JADE) of simulated and real mixtures, periodic and spectral component analysis, second-order blind identification (SOBI), dimension reduction, permutation correction, component similarity and one-to-one component matching | 11 |
+| ECG processing | [R-peaks, heart rate and rhythm](notebooks/ecg/demos_ecg_peaks_rhythm.ipynb) | R-peak detectors, heart rate, heart rate fragmentation and variability, multilead peaks and pacing spikes, atrial activity, rhythm measures, PPG fiducials, acoustic beat detection and ECG-derived respiration | 14 |
 | ECG processing | [Baseline removal, denoising and filtering](notebooks/ecg/demos_ecg_filtering.ipynb) | Baseline wander removal, smoothness-prior, Kalman (EKF) and beat-model denoising, the Kalman notch filter, the LMS adaptive filter and the ECG spectrum | 11 |
-| ECG processing | [Phase, delineation and features](notebooks/ecg/demos_ecg_delineation_features.ipynb) | ECG phase and mean beats, wave bounds, delineation and its 12-lead fusion, LSIM, QT intervals, Gaussian beat models, beat selection, morphology and feature sets | 19 |
-| ECG processing | [Multichannel ECG and VCG](notebooks/ecg/demos_ecg_multichannel.ipynb) | ICA, PCA and PiCA components, VCG construction, loop alignment and features, multi-lead viewers, Laplacian eigenmaps and the correlation dimension | 8 |
+| ECG processing | [Phase, delineation and features](notebooks/ecg/demos_ecg_delineation_features.ipynb) | ECG phase and mean beats, wave bounds, delineation and its 12-lead fusion, LSIM, QT intervals, Gaussian beat models, beat selection, morphology and feature sets | 20 |
+| ECG processing | [Multichannel ECG and VCG](notebooks/ecg/demos_ecg_multichannel.ipynb) | ICA, PCA and PiCA components, VCG construction, loop alignment and features, the electrode-to-lead matrix and exchanged electrodes, multi-lead viewers, Laplacian eigenmaps and the correlation dimension | 9 |
+| ECG processing | [ECG images](notebooks/ecg/demos_ecg_images.ipynb) | Grid size of an ECG image, extraction of the trace and its alignment with the original signal | 1 |
 | EEG processing | [All the examples](notebooks/eeg/demos_eeg.ipynb) | ECG and EOG artifact removal, event-related potentials, synthetic EEG, EEG phase estimation and features, phase locking values and connectivity | 14 |
 | EMG processing | [All the examples](notebooks/emg/demos_emg.ipynb) | BioSemi BDF trial files, EMG trends, amplitude, onset, contraction and spectral measures | 2 |
 | Fetal ECG extraction | [All the examples](notebooks/fetal-ecg/demos_fetal_ecg.ipynb) | Preprocessing, maternal ECG cancellation, fetal ECG extraction (EKF, PCA, ICA, PiCA), denoising, periodicity and fetal heart rate series | 12 |
-| Generic signal processing and linear algebra | [All the examples](notebooks/generic/demos_generic.ipynb) | Filtering and filter design, Kalman notch filters, signal statistics, scaling and quantization, correlation and frequency tracking, spectral power, splines, noise and process models, estimator fusion, binary signal files and matrix decompositions | 30 |
+| Generic signal processing and linear algebra | [Filters and filter design](notebooks/generic/demos_generic_filters.ipynb) | Band-pass, baseline and outlier filters, Kalman notch and ARMA filters, the common-mode noise canceller, equalizer and innovations filter design, and the extended Kalman filter and smoother | 11 |
+| Generic signal processing and linear algebra | [Signal statistics, tracking and models](notebooks/generic/demos_generic_signals.ipynb) | Signal statistics, scaling and quantization, instantaneous and sliding lag correlations, frequency tracking, spectral power, splines and time warping, noise and process models, AR modal analysis, estimator fusion, binary signal files, blood pressure and electrodermal activity features, state-space model identification, sliding exponential fits, alignment of two recordings and median resampling of irregular series | 19 |
+| Generic signal processing and linear algebra | [Linear algebra](notebooks/generic/demos_generic_linear_algebra.ipynb) | Householder triangularization, Jacobi diagonalization, generalized SVD, orthogonal Procrustes and subspace mapping | 9 |
 | Data files | [All the examples](notebooks/io/demos_io.ipynb) | MATLAB v4 MAT-files and HTML reports, WFDB (PhysioNet) records | 2 |
-| ECG and VCG generators | [All the examples](notebooks/modeling/demos_modeling.ipynb) | Gaussian-kernel beat models, single-channel and dipole (VCG) ECG generators, T-wave alternans, noise models and synthetic maternal-fetal ECG mixtures | 16 |
+| ECG and VCG generators | [All the examples](notebooks/modeling/demos_modeling.ipynb) | Gaussian-kernel beat models, single-channel and dipole (VCG) ECG generators, T-wave alternans, noise models, synthetic maternal-fetal ECG mixtures and a continuous-wave Doppler ultrasound signal | 17 |
 | Signal quality indexes | [All the examples](notebooks/sqi/demos_sqi.ipynb) | Signal quality indexes of ECG and fetal ECG channels, and the channel rankings they give | 5 |
 
 <!-- demos-table:end -->
@@ -54,15 +59,16 @@ LGPL-2.1-or-later), an optional dependency: `pip install "./python[wfdb-x]"` (or
 The base install (`pip install -e ./python`) works without it; the functions that read WFDB
 records then raise an ImportError with the install command (`oset._optional.require_wfdbx`), and
 the tests, examples and notebooks that read WFDB records are skipped. The third-party tools kept
-under their own licences in [../third_party/](../third_party/README.md) are extras too: `wavedet`
+under their own licenses in [../third_party/](../third_party/README.md) are extras too: `wavedet`
 (package `oset-wavedet`, import `oset_wavedet`, GPL-2.0: `ecg_delineate_wavedet`, and the default
 12-lead delineation and features) and `bdf` (package `oset-eeg-read-bdf`: `eeg_read_bdf`,
 `emg_trials_from_bdf`); without them those functions raise a `ModuleNotFoundError` with the install
 command (`oset._optional`), and the tests that need them are skipped (`tests/conftest.py`). JADE
-(`jade_r`, BSD-like) ships with the package in `oset/_third_party/jade/`, under its own licence. To
+(`jade_r`, BSD-like) and SOBI (`sobi`, BSD-3-Clause) ship with the package in `oset/_third_party/jade/`
+and `oset/_third_party/sobi/`, under their own licenses. To
 check both setups, run `pytest python/tests` once with the extras and once without them.
 
-Licence: AGPL-3.0-or-later ([LICENSE](LICENSE)); commercial licences are available
+License: AGPL-3.0-or-later ([LICENSE](LICENSE)); commercial licenses are available
 ([../COMMERCIAL.md](../COMMERCIAL.md)). The third-party code keeps its own terms.
 
 See the repository [README](../README.md) for the toolbox overview.

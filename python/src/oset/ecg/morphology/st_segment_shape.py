@@ -13,15 +13,22 @@ descending), and the right-precordial Brugada morphology (coved, saddleback, oth
   elevation <= 0.1 mV within 100 ms after J point ...)' (J-wave syndromes consensus report, Antzelevitch et al.
   2016, p. 13, after Tikkanen et al. 2011): ascending when it rises more than `after_j_rise_uV`; descending when it
   falls more than `after_j_fall_uV` (a choice of this implementation); horizontal otherwise.
-- Brugada morphology (J-wave syndromes consensus report, p. 3): coved (type 1) = J elevated by at least
-  `coved_min_elev_uV` (type 1 'coved ST-segment elevation >= 2 mm', 200 µV) followed by a descending, convex ST
+- Brugada morphology (J-wave syndromes consensus report, p. 3): coved = J elevated by at least
+  `coved_min_elev_uV` (default None: the value of `brugada_min_elev_uV`, 50 µV) followed by a descending, convex ST
   without a trough into a negative T (the segment from J to the T peak bulges above its chord by more than
-  `coved_convex_uV`: 'coved', 'domed'; 'convex (rounded upward)', Fatemi 2016, p. 46); saddleback (type 2) = J
+  `coved_convex_uV`: 'coved', 'domed'; 'convex (rounded upward)', Fatemi 2016, p. 46). The label is the shape
+  only: the report's type 3 is 'either a saddleback or coved appearance with an ST-segment elevation < 1 mm', so
+  a coved ST exists below 2 mm. The type 1 criterion ('coved ST-segment elevation >= 2 mm', 200 µV at J) is an
+  amplitude test that the diagnostic rule applies on top of the shape, against its own isoelectric level: test
+  `j_uV >= 200` (or the caller's ST-J measurement) beside `brugada == 'coved'`, or pass `coved_min_elev_uV = 200`
+  to fold the test into the label (the 5.0.0 behavior). Saddleback (type 2) = J
   elevated by at least `brugada_min_elev_uV` (type 2 'ST-segment elevation >= 0.5 mm', 50 µV), a trough (at least `monotone_tol_uV` below the J
   level and below the T peak) that is itself elevated, at least `saddle_trough_min_uV` above the level (the
   saddle-back's ST segment is an 'ST-segment elevation': J-wave syndromes consensus report, p. 3, type 2 '>= 0.5 mm';
-  international criteria for athletes, Drezner et al. 2017, p. 21, types 2 and 3), then a positive T; other
-  otherwise. The convexity and elevated-trough conditions keep the isoelectric ST after a small terminal notch of a
+  international criteria for athletes, Drezner et al. 2017, p. 21, types 2 and 3), then a positive T
+  ('positive T wave in V2 and variable morphology V1', same page; `saddleback_needs_positive_t` True, the default.
+  False accepts any T: the trace must then rise by at least `monotone_tol_uV` after the trough, the hump of the
+  saddle, which with a positive T is the T wave itself); other otherwise. The convexity and elevated-trough conditions keep the isoelectric ST after a small terminal notch of a
   normal V2 from being called a saddle-back.
 
 All measures are taken on the beat smoothed by a moving average of `smooth_ms`, against `level`.
@@ -37,6 +44,10 @@ Revision History:
         keyword-only (Python before: st_end, t_peak, level and params positional, in that order)
     2026: coved_min_elev_uV (default 200 uV, Brugada type 1 'coved ST-segment elevation >= 2 mm'): a coved ST
         needs this J elevation (before: brugada_min_elev_uV, the 50 uV type 2 floor); saddle-back unchanged
+    2026 (v5.1.0): coved_min_elev_uV defaults to None, the value of brugada_min_elev_uV (50 uV): 'coved' is the
+        shape, and the 2 mm of the type 1 criterion is the caller's amplitude test (5.0.0: 200 uV; pass 200 for
+        it). New saddleback_needs_positive_t (default True, as before; False accepts a saddle-back with a
+        negative or flat T)
 
 Authors:
     Reza Sameni, 2026
@@ -70,9 +81,13 @@ DEFAULTS = {
     "after_j_rise_uV": 100.0,     # µV; J-wave consensus report p. 13 '<= 0.1 mV'
     "after_j_fall_uV": 50.0,      # µV; fall that makes the course descending (chosen)
     "brugada_min_elev_uV": 50.0,  # µV; saddle-back J elevation; J-wave consensus report p. 3, type 2 '>= 0.5 mm'
-    # µV; coved J elevation; J-wave consensus report p. 3, type 1 'coved ST-segment elevation >= 2 mm'. Before 2026 a
-    # coved ST needed only brugada_min_elev_uV (50 µV); pass 50 for that reading
-    "coved_min_elev_uV": 200.0,
+    # µV; coved J elevation. None: the value of brugada_min_elev_uV (the shape only; J-wave consensus report p. 3,
+    # type 3 'saddleback or coved appearance with an ST-segment elevation < 1 mm'). 200: the type 1 limit ('coved
+    # ST-segment elevation >= 2 mm') folded into the label, the default of OSET 5.0.0
+    "coved_min_elev_uV": None,
+    # True: a saddle-back needs a positive T (J-wave consensus report p. 3, type 2 'positive T wave in V2'). False:
+    # any T; the trace must rise by at least monotone_tol_uV after the trough
+    "saddleback_needs_positive_t": True,
     "monotone_tol_uV": 15.0,      # µV; a rise smaller than this does not break 'descending' (chosen)
     # uV; a coved ST bulges above the chord from J to the T peak by more than this ('coved', 'domed'; Fatemi 2016,
     # p. 46 'convex (rounded upward)'; the straight_uV limit of the curvature). None: no convexity test
@@ -82,8 +97,19 @@ DEFAULTS = {
     # segment elevation'). None: > 0
     "saddle_trough_min_uV": 50.0,
     "smooth_ms": 8.0,             # ms; moving average before all measures
-    "shape_min_samples": 3,       # count: the shape measures need the segment to span this many samples
+    "shape_min_samples": 3,       # count: the shape measures need the endpoints this many sample intervals apart
 }
+
+
+def _saddle_rise(seg, minima, t_amp, p):
+    """The rise after the trough of a saddle-back: the positive T peak (the end of `seg`) lies more than
+    monotone_tol_uV above the trough; with saddleback_needs_positive_t False, the highest level after the (first
+    lowest) trough does, whatever the sign of the T peak."""
+    trough = float(seg[minima].min())
+    if p["saddleback_needs_positive_t"]:
+        return t_amp > 0 and t_amp > trough + p["monotone_tol_uV"]
+    k = int(minima[int(np.argmin(seg[minima]))])
+    return float(np.max(seg[k:])) > trough + p["monotone_tol_uV"]
 
 
 def st_segment_shape(x, fs, j_index, params=None, *, st_end=None, t_peak=None, level=0.0):
@@ -99,8 +125,9 @@ def st_segment_shape(x, fs, j_index, params=None, *, st_end=None, t_peak=None, l
         The J point (QRS offset), sample index (0-based).
     params : dict, optional
         Overrides of `DEFAULTS` (units in the key names: _ms in ms, _uV in µV), e.g. brugada_min_elev_uV (50 µV,
-        the J elevation of a saddle-back, type 2) and coved_min_elev_uV (200 µV, the J elevation of a coved ST,
-        type 1).
+        the J elevation of a saddle-back, type 2), coved_min_elev_uV (µV, the J elevation of a coved ST; None,
+        the default, takes brugada_min_elev_uV; 200 is the type 1 limit and the default of OSET 5.0.0) and
+        saddleback_needs_positive_t (bool, default True; False accepts a saddle-back with a negative or flat T).
     st_end : float, keyword-only, optional
         End of the ST segment (T onset; sample index, 0-based). None (default): J + st_default_ms, but not past the
         T peak.
@@ -115,8 +142,10 @@ def st_segment_shape(x, fs, j_index, params=None, *, st_end=None, t_peak=None, l
         j_uV, end_uV, change_uV : levels against `level` and their difference; slope : 'upsloping' / 'horizontal' /
         'downsloping'; sagitta_uV and curvature : 'straight' / 'concave_up' / 'concave_down'; after_j :
         'ascending' / 'horizontal' / 'descending' (None when the beat ends earlier); brugada : 'coved' /
-        'saddleback' / 'other' (None without a T peak). The key set is fixed: end_uV, change_uV and sagitta_uV
-        are NaN, and slope and curvature None, when the segment is too short to measure.
+        'saddleback' / 'other' (None without a T peak; the shape only: Brugada type 1 also needs j_uV >= 200 µV,
+        which the caller tests). The key set is fixed: end_uV, change_uV and sagitta_uV
+        are NaN, and slope and curvature None, when the endpoints of the segment are fewer than
+        `shape_min_samples` sample intervals apart (the default of 3 requires 4 samples, both endpoints included).
 
     Raises
     ------
@@ -144,7 +173,7 @@ def st_segment_shape(x, fs, j_index, params=None, *, st_end=None, t_peak=None, l
            "sagitta_uV": float("nan"),
            "curvature": None, "after_j": None, "brugada": None}
     # Slope and curvature: the end-to-end change, and the largest signed deviation from the chord (the sagitta;
-    # positive above the chord, i.e. convex).
+    # positive above the chord, where the segment bulges upward: 'concave_down').
     if e - a >= p["shape_min_samples"]:
         seg = y[a:e + 1]
         chord = np.linspace(seg[0], seg[-1], len(seg))
@@ -169,7 +198,9 @@ def st_segment_shape(x, fs, j_index, params=None, *, st_end=None, t_peak=None, l
         seg = y[j:tp + 1]
         t_amp = float(y[tp])
         elevated = seg[0] >= p["brugada_min_elev_uV"]        # type 2 floor (saddle-back)
-        coved_elevated = seg[0] >= p["coved_min_elev_uV"]    # type 1 floor (coved)
+        # Coved floor: by default that of the saddle-back (the shape only; the 2 mm of type 1 is the caller's test)
+        cmin = p["brugada_min_elev_uV"] if p["coved_min_elev_uV"] is None else p["coved_min_elev_uV"]
+        coved_elevated = seg[0] >= cmin
         _, minima = local_extrema(seg)
         # Descending: the trace never rises more than monotone_tol_uV above its running minimum.
         run_min = np.minimum.accumulate(seg)
@@ -183,10 +214,10 @@ def st_segment_shape(x, fs, j_index, params=None, *, st_end=None, t_peak=None, l
         trough_min = 0.0 if tr is None else tr
         if coved_elevated and t_amp < 0 and descending and convex:
             out["brugada"] = "coved"
-        # Saddle-back: an elevated trough lying at least monotone_tol_uV below both the J level and the positive T peak.
-        elif elevated and t_amp > 0 and minima.size and seg[minima].min() > trough_min and \
-                t_amp > seg[minima].min() + p["monotone_tol_uV"] and \
-                seg[0] > seg[minima].min() + p["monotone_tol_uV"]:
+        # Saddle-back: an elevated trough lying at least monotone_tol_uV below both the J level and the positive T
+        # peak; with saddleback_needs_positive_t False, below the highest level after the trough (any T).
+        elif elevated and minima.size and seg[minima].min() > trough_min and \
+                seg[0] > seg[minima].min() + p["monotone_tol_uV"] and _saddle_rise(seg, minima, t_amp, p):
             out["brugada"] = "saddleback"
         else:
             out["brugada"] = "other"

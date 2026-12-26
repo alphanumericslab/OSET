@@ -2,7 +2,7 @@
 
 Appendix of [the report](report.md).
 
-How a global interval is derived from ECGDeli's points changes its agreement with Uni-G. The definitions (benchmarks/common/external/ecgdeli.py):
+How a global interval is derived from ECGDeli's points changes its agreement with the University of Glasgow Program (Uni-G). The definitions (benchmarks/common/external/ecgdeli.py):
 
 - **global_file**: ECGDeli's own global (multilead) points of each beat (per beat, the median over the leads); the median over the beats (the definition scored).
 - **extremes**: per beat, the earliest onset and the latest end over the 12 leads' own points; the median over the beats.

@@ -34,19 +34,27 @@
     },
     {
      "name": "Pbar",
-     "compare": "skip"
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
     },
     {
      "name": "Phat",
-     "compare": "skip"
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
     },
     {
      "name": "PSmoothed",
-     "compare": "skip"
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
     },
     {
      "name": "Kgain",
-     "compare": "skip"
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
     },
     {
      "name": "alpha",
@@ -56,6 +64,24 @@
     },
     {
      "name": "y3",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    {
+     "name": "PPhat",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    {
+     "name": "KKgain",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    {
+     "name": "margin",
      "compare": "close",
      "rtol": 1e-08,
      "atol": 1e-12

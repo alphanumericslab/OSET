@@ -145,7 +145,8 @@ def page(rows: list[dict]) -> str:
            ("Every OSET function, with the Python notebooks and the MATLAB examples that use it, and the number of "
             "unit tests that call it. The notebooks are the topic notebooks "
             "([python/notebooks/](../python/notebooks/README.md), Python) and the example notebooks, each built from a "
-            "narrated Python example that has a MATLAB twin with the same text and results "
+            "narrated Python example that has a MATLAB twin with the same narration and, on the compared variables "
+            "(`tests/reference/examples/parity.json`), the same results "
             "([matlab/examples/](../matlab/examples/README.md)). Open a notebook on GitHub to see its stored "
             "outputs, or run a MATLAB example section by section.\n"),
            (f"{a} of the {b} Python functions are shown in a notebook and {c} of the {d} MATLAB functions in a MATLAB "
@@ -155,8 +156,9 @@ def page(rows: list[dict]) -> str:
             "[devtools/test_exemptions.csv](../devtools/test_exemptions.csv)); `-` means that the function does not "
             "exist in that language ([language_gaps.csv](language_gaps.csv)). At most two places are linked per "
             f"cell, the most specific first; every place is listed in [{CSV.name}]({CSV.name}). **Tests** gives the "
-            "number of MATLAB and Python unit test files that call the function (the MATLAB/Python parity cases of "
-            "`tests/reference` are not counted).\n"),
+            "number of MATLAB and Python test files that use the function: they call it, name it in a string (the "
+            "stored-reference cases call the functions by name) or, in MATLAB, replay its stored references (the "
+            "MATLAB/Python parity cases of `tests/reference` are not counted).\n"),
            "| Domain | Functions | In a notebook | In a MATLAB example | Helpers |", "|---|---|---|---|---|"]
     for dom in doms:
         sel = [r for r in rows if r["domain"] == dom]

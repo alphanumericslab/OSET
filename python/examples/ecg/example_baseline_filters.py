@@ -12,7 +12,7 @@ are compared on the same ECG:
   filter (0.2 Hz).
 
 What to look for: how each estimate follows a fast baseline jump (zoom), what is left in the
-baseline-corrected ECG over a few beats, the edge artefact of the DFT filter (which treats the
+baseline-corrected ECG over a few beats, the edge artifact of the DFT filter (which treats the
 record as periodic), and, on an ECG with a known added baseline, the RMS error of each method. The
 baseline-corrected ECG is the ECG minus the estimate.
 
@@ -71,7 +71,7 @@ b = np.vstack([np.ravel(v) for v in (b0, b1, b2, b3, b4, b5)])  # one estimate p
 
 # %% [markdown]
 # ## The six estimates over 15 s
-# (a) The sliding-window estimates and (b) the lowpass estimates, on the ECG (grey).
+# (a) The sliding-window estimates and (b) the lowpass estimates, on the ECG (gray).
 #
 # What to look for: all estimates follow the slow drift and the jump at 3.3-4 s; the 0.1 Hz lowpass
 # is the slowest to follow the jump, and the DFT lowpass bends away at both ends of the record.
@@ -130,14 +130,14 @@ plt.legend(loc="upper left", bbox_to_anchor=(1.01, 1))
 plt.title("Baseline-corrected ECG after the jump: the lowpass corrections leave a residual baseline")
 
 # %% [markdown]
-# ## Edge artefact of the DFT filter
+# ## Edge artifact of the DFT filter
 # The first and the last second of the record: the ECG, the DFT lowpass estimate and the cascaded
 # median estimate.
 #
 # What to look for: the DFT filter treats the record as one period of a periodic signal, so the
 # baseline levels at its two ends (about -1.5 mV at the start, -0.5 mV at the end) are smoothed
-# into each other: its estimate bends towards their mean near both ends, by up to about 0.5 mV.
-# The sliding windows have no such artefact.
+# into each other: its estimate bends toward their mean near both ends, by up to about 0.5 mV.
+# The sliding windows have no such artifact.
 # %%
 fig, ax = plt.subplots(1, 2, figsize=(14, 4.5), layout="constrained", sharey=True)
 for a, sel, title in zip(ax, (t <= 1, t >= t[-1] - 1), ("(a) The first second", "(b) The last second")):
@@ -185,7 +185,7 @@ for k in range(6):
 # Kalman lowpass lags both. All the errors also sit some 30-50 uV above zero: the median or mean of
 # the ECG over a beat is not its PR level (the T waves raise it), so these estimators place the
 # baseline slightly above the isoelectric line of the reference. The known baseline starts and ends
-# at similar levels, so the DFT lowpass has little edge artefact here (compare with the real record
+# at similar levels, so the DFT lowpass has little edge artifact here (compare with the real record
 # above, whose ends differ by about 1 mV).
 # %%
 fig, ax = plt.subplots(3, 1, figsize=(14, 10), layout="constrained")

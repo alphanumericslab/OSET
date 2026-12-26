@@ -7,6 +7,7 @@
 %
 % Revision History:
 %   2026: Renamed from test_spatio_temp_innovs_flt_designer (the test_ prefix is reserved for the unit tests).
+%   2026 (v5.1.0): The synthetic process is compared as it is (it has the variance of the normalized records).
 %
 % Reza Sameni, 2023
 % The Open-Source Electrophysiological Toolbox
@@ -23,8 +24,9 @@
 % This example estimates the filters of three EEG channels from five 10-s segments (median spectra,
 % linear-phase filters) and filters white noise through them.
 %
-% What to look for: the synthetic processes have the same spectral content as the EEG (compare the
-% power spectral densities), although they are different realizations; the first second of each
+% What to look for: the synthetic processes have the same spectral content and the same power as
+% the normalized EEG (compare the power spectral densities), although they are different
+% realizations; the first second of each
 % synthetic process is the start-up transient of the 513-tap filter (about 2 s long at 250 Hz).
 
 close all
@@ -61,8 +63,10 @@ params.plot_results = false;
 
 %% Synthetic processes
 % White noise filtered by the innovations filters. For each channel: the real and the synthetic
-% signals, their power spectral densities (Welch, 2-s windows; both normalized to unit variance, as
-% the records are normalized in the design) and the magnitude response of the filter.
+% signals, their power spectral densities (Welch, 2-s windows; the real data normalized to unit
+% variance, as the records are normalized in the design; the synthetic process as it is, since
+% unit-variance white noise through the innovations filter has the variance of the normalized
+% records) and the magnitude response of the filter.
 % Synthetic innovations processes: white noise through the innovations filters
 dat = sample_data{1};
 x = randn(length(h_innovations), size(dat, 2));
@@ -85,10 +89,10 @@ for ch = 1 : length(h_innovations)
     ylabel('innovations process');
     subplot(413)
     [P1, f] = pwelch(dat(ch, :)/std(dat(ch, :)), wl, floor(wl/2), wl, fs);
-    [P2, f] = pwelch(y(ch, :)/std(y(ch, :)), wl, floor(wl/2), wl, fs);
+    [P2, f] = pwelch(y(ch, :), wl, floor(wl/2), wl, fs);
     plot(f, 10*log10(P1), f, 10*log10(P2));
     grid
-    legend('real data', 'innovations process');
+    legend('real data (unit variance)', 'innovations process');
     xlabel('Frequency (Hz)');
     ylabel('PSD (dB/Hz)');
     subplot(414)

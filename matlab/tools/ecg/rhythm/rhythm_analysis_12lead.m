@@ -37,7 +37,8 @@ function out = rhythm_analysis_12lead(delineation, fs, opts)
 %   - PP_shortening_before_pause: a pause (a PP interval at least
 %     pause_pp_ratio times the median PP; Minnesota 'a fixed multiple of the
 %     normal interval, + 10%', read as twice the interval minus 10 %) preceded
-%     by at least two successively shorter PP intervals.
+%     by two successively shorter PP intervals, or by one when only two PP
+%     intervals precede the pause.
 %   - P_before_dominant: P waves before at least no_p_share of the dominant
 %     beats ('fewer than 15% of the QRS complexes are preceded by P waves',
 %     MEANS); P_coupled_to_QRS: a P wave before at least coupled_share of the
@@ -90,7 +91,7 @@ function out = rhythm_analysis_12lead(delineation, fs, opts)
 %   the order in which each needs the earlier ones:
 %   1. RR regularity: the range of the RR intervals against
 %      rr_irregular_tol_ms, their clusters, and repeating patterns (bigeminy,
-%      trigeminy), which are organised rhythms and not irregular.
+%      trigeminy), which are organized rhythms and not irregular.
 %   2. AV relation: av_conduction_pattern pairs the P onsets with the QRS
 %      onsets of the beats that can be conducted (not ventricular, junctional,
 %      paced or fusion beats). When more P waves than QRS complexes sit on a
@@ -110,7 +111,7 @@ function out = rhythm_analysis_12lead(delineation, fs, opts)
 %      longest run of ventricular beats (monomorphic, polymorphic, torsades,
 %      bidirectional), and short-coupled PVCs (QRS onset before the preceding
 %      T end).
-%   7. Organised or chaotic ventricular activity (ventricular fibrillation
+%   7. Organized or chaotic ventricular activity (ventricular fibrillation
 %      has no discrete QRS complexes).
 %   8. Paroxysmal onset or termination of a fast run.
 %   9. T-wave alternans on consecutive usable dominant beats.
@@ -125,7 +126,10 @@ function out = rhythm_analysis_12lead(delineation, fs, opts)
 %
 % Inputs:
 %   delineation: The output struct of ecg_delineate_12lead; its ECG must
-%       be in microvolts (uV): the absolute thresholds (*_uv, *_uV) are in uV
+%       be in microvolts (uV): the absolute thresholds (*_uv, *_uV) are in uV.
+%       A delineation built by hand must hold the beats (r_peaks and the
+%       beats' points in named_points): the average beats and their points
+%       are read only when it has beats
 %   fs: Sampling frequency (Hz)
 %   Name-Value options:
 %   atrial: The output struct of atrial_activity_12lead on the same
@@ -151,8 +155,10 @@ function out = rhythm_analysis_12lead(delineation, fs, opts)
 %       (ms). Default: 100
 %   march_rr_stat: 'median' or 'mean': RR statistic the marched atrial cycle
 %       must be shorter than by more than pp_tol_pct for the AV relation to
-%       be judged on the marched P waves (atrial_activity_12lead's parameter
-%       of the same name for its own tests; set both alike). Default: 'median'
+%       be judged on the marched P waves (atrial_activity_12lead has a
+%       parameter of the same name for its 'marched' evidence, and
+%       march_select_rr_stat, default 'mean', for its selection of the events
+%       on the march). Default: 'median'
 %   tachy_bpm: Tachycardia rate (bpm). Default: 100
 %   wide_qrs_ms: Wide dominant QRS (ms). Default: 120
 %   flat_p_uv: A P wave in aVF smaller than this is flat (uV). Default: 25
@@ -168,7 +174,7 @@ function out = rhythm_analysis_12lead(delineation, fs, opts)
 %       source). Default: 40
 %   rr_cluster_gap_ms: RR intervals split into clusters at gaps above this
 %       (ms). Default: 80
-%   chaotic_dominant_share, chaotic_min_corr: Organised ventricular activity:
+%   chaotic_dominant_share, chaotic_min_corr: Organized ventricular activity:
 %       the dominant share of the beats and their median template correlation
 %       (unitless). Empirical (no published source). Default: 0.5, 0.8
 %   chaotic_min_beats: Fewest deflections for chaotic activity (count).
@@ -318,7 +324,13 @@ function out = rhythm_analysis_12lead(delineation, fs, opts)
 %         atrial_activity_12lead); av.p_of_beat of the Python version is NaN for a beat without a conducting P
 %         wave (was -1), as here (OSET review)
 %   2026: The RR-pattern parameters default to atrial_activity_12lead's (atrial12_constants
-%         rr_pattern_defaults) instead of literal fallbacks; their sources documented (OSET review, item 174)
+%         rr_pattern_defaults) instead of literal fallbacks; their sources documented
+%   2026 (v5.1.0): The shape shares and cluster correlations of the chaotic-activity test are taken over the
+%         complete beats (an incomplete beat of the delineation, beat_labels 0, has no shape cluster); help:
+%         PP_shortening_before_pause needs one shortening when only two PP intervals precede the pause, as
+%         the code always did (the help said at least two)
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -733,24 +745,27 @@ else
     end
 end
 
-% Organised ventricular activity
+% Organized ventricular activity
 % discrete QRS complexes of a dominant shape rule VF out; chaotic only when both morphology and timing are
 % irregular at a fast rate; neither ([]) in between
 corr = v.cluster_corr;
 if numel(corr) ~= nb
     corr = zeros(1, nb);
 end
-if mean(dom) >= opts.chaotic_dominant_share && median(corr(dom)) >= opts.chaotic_min_corr
+% the shape shares and correlations are taken over the complete beats (an incomplete beat, label 0, has no shape
+% cluster and no correlation); the RR intervals and the rate are those of all the beats
+cmp = labels >= 1;
+if any(cmp) && mean(dom(cmp)) >= opts.chaotic_dominant_share && median(corr(dom)) >= opts.chaotic_min_corr
     det.chaotic_ventricular_activity = false;
     det.chaotic_deflections = false;
-elseif rhythm12_chaotic(labels, corr, rr, hr, p)
+elseif rhythm12_chaotic(labels(cmp), corr(cmp), rr, hr, p)
     det.chaotic_ventricular_activity = true;
     det.chaotic_deflections = true;
 end
 
 % Paroxysmal onset / termination
 % Emory PSVT: 'the beginning or end of the PSVT must be seen': a run at psvt_rate_bpm or faster whose
-% neighbouring RR intervals are all psvt_abrupt_ratio times longer (an abrupt, not a gradual, rate change)
+% neighboring RR intervals are all psvt_abrupt_ratio times longer (an abrupt, not a gradual, rate change)
 fast = [false, rr <= MS_PER_MIN / opts.psvt_rate_bpm];
 [rs, rn] = rhythm_runs(fast);
 found = false;

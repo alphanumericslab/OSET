@@ -53,7 +53,7 @@ def avg_beat_calculator(x, peaks, wlen, offset_method=None):
         Mean beat, shape ``(2*wlen,)``, in the units of ``x``.
     ECGsd : ndarray
         Sample-wise standard deviation of the beats, shape ``(2*wlen,)``, in the units of ``x``,
-        normalised by the number of beats N (not N - 1).
+        normalized by the number of beats N (not N - 1).
 
     Examples
     --------
@@ -78,5 +78,5 @@ def avg_beat_calculator(x, peaks, wlen, offset_method=None):
         seg = x[k - wlen + 1:k + wlen + 1]
         off = 0.0 if offset_method == "none" else np.mean(seg) if offset_method == "mean" else x[k]
         ecg[i] = seg - off
-    # Ensemble mean and SD over the beats (SD normalised by N)
+    # Ensemble mean and SD over the beats (SD normalized by N)
     return np.mean(ecg, axis=0), np.std(ecg, axis=0)

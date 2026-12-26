@@ -73,7 +73,7 @@ def disagreements(dets, tol):
 def plot_detector_rows(ax, t, x, dets, names, colors, markers):
     """Plot x against t with the detections of each detector of dets as a row of markers below it.
 
-    Row k (one per detector, top to bottom) has the marker markers[k] in colour colors[k] at the
+    Row k (one per detector, top to bottom) has the marker markers[k] in color colors[k] at the
     times t[dets[k]], with the legend entry names[k]; the rows are spaced by 15 % of the range of
     x, so that the detections of all the detectors can be compared beat by beat."""
     lo, hi = np.min(x), np.max(x)

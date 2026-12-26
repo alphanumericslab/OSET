@@ -5,7 +5,7 @@ original ecg-kit 1.0 wavedet, run in MATLAB, and NeuroKit2's `ecg_delineate`; an
 detectors (`ecg_peaks`), compared in the QRS-detection section (below). None is part of the oset package, none is in
 `python/pyproject.toml`, and none is shipped with OSET.
 
-| Key | Label | Source | Licence |
+| Key | Label | Source | License |
 |---|---|---|---|
 | `ecgkit_wavedet` | wavedet, ecg-kit 1.0 (original MATLAB code) | ecg-kit 1.0 (Demski and Llamedo Soria 2016), the user's own copy | GPL-2.0 |
 | `ecgkit_wavedet_baseline` | the same, median baseline removed first | the same | GPL-2.0 |
@@ -72,7 +72,7 @@ The MATLAB path holds only the ecg-kit files wavedet needs, after `restoredefaul
 They are copied once into `<stage>/ecgkit-<tree hash>/`, because wavedet writes its wavelet filter cache into its own
 folder for a sampling rate without a stored filter bank, and because ecg-kit's folders hold files that shadow MATLAB's
 (prtools' `kmeans.m`). `<stage>` is `$OSET_BENCH_EXTERNAL_CACHE`, else `~/.cache/oset-benchmarks`: outside the
-repository, since the copy holds ecg-kit's own files (licence headers, authors' e-mail addresses, .mat filter banks)
+repository, since the copy holds ecg-kit's own files (license headers, authors' e-mail addresses, .mat filter banks)
 and the repository's audit, which reads the whole working tree (git-ignored folders included), does not allow them
 under `public/`. The minimal set, from
 `matlab.codetools.requiredFilesAndProducts('wavedet_interface.m')` on ecg-kit 1.0:
@@ -174,13 +174,13 @@ wavedet_martinez check.
 
 ## Caching
 
-- ecg-kit's marks: `benchmarks/.cache/ecgkit-marks/<db>_<rec>_<method>_<r_source>_<key>.json`, the key a hash of the
+- ecg-kit's marks: `$OSET_BENCH_CACHE/ecgkit-marks/<db>_<rec>_<method>_<r_source>_<key>.json`, the key a hash of the
   ecg-kit tree (`ecgkit.tree_hash`: the copied files, by content), the driver (`ecgkit.driver_hash`:
   `ecgkit_wavedet_batch.m`, `ecgkit.py`, `marks.py`), the record digest (`common.data.fingerprint` and the span), the
   R peaks and the preprocessing.
 - the copy of ecg-kit: `<stage>/ecgkit-<tree hash>/` (`$OSET_BENCH_EXTERNAL_CACHE`, else `~/.cache/oset-benchmarks`),
   made once.
-- the pipeline's R peaks: `benchmarks/.cache/external_beats/` through `common.runner.cached` (keyed by the oset code,
+- the pipeline's R peaks: `$OSET_BENCH_CACHE/external_beats/` through `common.runner.cached` (keyed by the oset code,
   the benchmark code and the record's data files).
 - the benchmarks' own raw-output cache (`runner.cached`) applies to the outputs of `records`; its key covers the
   files in `common/runner.RAW_CODE`, which holds `records.py`, `marks.py`, `ecgkit.py`, `neurokit.py` and

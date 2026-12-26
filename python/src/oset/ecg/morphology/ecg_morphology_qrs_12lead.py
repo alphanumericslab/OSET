@@ -14,7 +14,8 @@ slow terminal S wave or a delta wave), or the lead's own points ("lead"):
   ``delta_confidence_step_pct``);
 - the QRS waves (oset.ecg.morphology.qrs_wave_segments) and their notches and slurs (wave_notches): broad_r (the
   largest positive wave lasts at least ``broad_r_ms``), broad_S (an S wave longer than the R wave or than
-  ``broad_s_ms``: 'S wave of greater duration than R wave or greater than 40 ms in leads I and V6', Surawicz et al. 2009),
+  ``broad_s_ms``: 'S wave of greater duration than R wave or greater than 40 ms in leads I and V6', Surawicz et al. 2009;
+  in a lead without an R wave, e.g. a QS complex, only ``broad_s_ms`` applies),
   monophasic_R (one positive wave, no negative wave of ``monophasic_neg_uv``), prominent_R (R taller than S is
   deep), qrs_m_or_w_shape (two or more positive peaks, or negative troughs), qrs_notch ("+" a notch or slur in a
   positive wave, "-" in a negative wave, "none"), qrs_notched (a notch in any wave, or an R' wave),
@@ -31,8 +32,11 @@ QRS passes the delta test in ``beat_delta_min_leads`` leads), QRS_equiphasic (ev
 ``equiphasic_tol``), qrs_transition (oset.ecg.morphology.precordial_transition), tall_biphasic_RS_several_leads (an
 equiphasic lead with R + |S| of at least ``tall_rs_uv``, the Katz-Wachtel voltage, in ``tall_rs_min_leads``
 leads), QRS_bizarre (the Brugada criteria of ventricular origin: no RS complex in V1-V6, or an RS interval above
-``bizarre_rs_interval_ms`` in a precordial lead with one; Brugada et al. 1991), QRS_terminal_axis_deg (the frontal
-axis of the mean level over the last ``terminal_ms`` of the QRS in I and aVF).
+``bizarre_rs_interval_ms`` in a precordial lead with one, i.e. the longest RS interval of V1-V6 is above it;
+Brugada et al. 1991; the RS complex and its interval are those of oset.ecg.morphology.rs_interval with
+``bizarre_rs_definition``: by default an R wave followed by an S wave only, so that QR, QRS, QS, monophasic R and
+rSR' complexes are not RS complexes, measured from the onset of the R wave to the nadir of the S wave),
+QRS_terminal_axis_deg (the frontal axis of the mean level over the last ``terminal_ms`` of the QRS in I and aVF).
 
 A lead without QRS points, or a test that cannot be applied, leaves the name missing (never guessed). The points
 read are the delineator's own (before the Bayesian fusion). Limits that no cited source prints
@@ -44,6 +48,13 @@ Revision History:
           beat_delta_pad_ms exposed as a parameter (default unchanged); empirical defaults marked as such
     2026: R_notched_or_slurred is a notched or slurred (or plateau-topped) R of any width; it was the same as
           R_broad_notched_slurred (broad R only), which is unchanged
+    2026 (v5.1.0): broad_S: the comparison with the R wave applies only when the lead has an R wave (every QS
+          complex and every S wave of a lead without R was broad, whatever its width); help: delta_wave_polarity
+          can be 0 (isoelectric)
+    2026 (v5.1.0): QRS_bizarre: the RS complex of Brugada et al. 1991 (rs_interval, rs_definition "brugada": no Q
+          wave before the R wave, no R' after the S wave; a qRS or rSR' complex was counted as an RS complex and
+          the interval of a qRS complex included its Q wave); bizarre_rs_definition "any_r_then_s" gives the 5.0.0
+          behavior
 
 Authors:
     Reza Sameni, 2026
@@ -56,7 +67,8 @@ References:
     V: electrocardiogram changes associated with cardiac chamber hypertrophy, J Am Coll Cardiol 2009;53:992-1002.
     doi:10.1016/j.jacc.2008.12.015 (p. 995: the LBBB definitions).
     P. Brugada, J. Brugada, L. Mont, J. Smeets, E. W. Andries, A new approach to the differential diagnosis of a
-    regular tachycardia with a wide QRS complex, Circulation 1991;83:1649-1659. doi:10.1161/01.CIR.83.5.1649.
+    regular tachycardia with a wide QRS complex, Circulation 1991;83(5):1649-1659. doi:10.1161/01.CIR.83.5.1649
+    (the RS complex, the RS interval and its 100 ms limit).
     P. W. Macfarlane et al., The early repolarization pattern: a consensus paper, J Am Coll Cardiol
     2015;66:470-477. doi:10.1016/j.jacc.2015.05.033.
     N. Owsianka et al., Electrocardiographic markers of hypertrophy in children: revisiting R/S overlap and the
@@ -159,16 +171,20 @@ def _bizarre(rsi, reading, rs_interval_ms):
     """QRS_bizarre: a QRS whose precordial shape is that of ventricular origin by the Brugada criteria.
 
     'absence of an RS complex in all precordial leads', or 'When an RS complex is present in one or more
-    precordial leads, an RS interval of more than 100 msec' (Brugada et al. 1991; ``rs_interval_ms``). ``rsi`` is
-    {lead: rs_interval result}. The QRS width of the statement is not part of this test. None with ``reading``
-    None or without all six precordial leads split into waves; ValueError for an unknown reading.
+    precordial leads, an RS interval of more than 100 msec' (Brugada et al. 1991; ``rs_interval_ms``): 'When an RS
+    complex was present in more than one precordial lead, the longest RS interval in any precordial lead was
+    measured', so the test is that of the longest RS interval of V1-V6. ``rsi`` is {lead: rs_interval result}
+    (which complexes are RS complexes is decided there). The QRS width of the statement is not part of this
+    test. None with ``reading`` None or without all six precordial leads split into waves; ValueError for an
+    unknown reading.
     """
     if reading is None or not all(lead in rsi for lead in PRECORDIAL):
         return None
     if reading != "brugada1991":
         raise ValueError(f"bizarre_reading: unknown reading {reading!r}")
-    with_rs = [rsi[lead] for lead in PRECORDIAL if rsi[lead]["rs"]]
-    return bool(not with_rs or any(r["interval_ms"] > rs_interval_ms for r in with_rs))
+    with_rs = [rsi[lead]["interval_ms"] for lead in PRECORDIAL if rsi[lead]["rs"]]
+    # No RS complex in any precordial lead, or the longest RS interval above the limit.
+    return bool(not with_rs or max(with_rs) > rs_interval_ms)
 
 
 def _terminal_axis(v, terminal_ms):
@@ -195,10 +211,11 @@ def ecg_morphology_qrs_12lead(delineation, fs, *, qrs_window="union", delta_para
                        beat_delta_min_leads=3, broad_r_ms=70.0, broad_s_ms=40.0, monophasic_neg_uv=50.0,
                        equiphasic_tol=0.2, transition_tol=0.1, terminal_ms=40.0, tall_rs_uv=5000.0,
                        tall_rs_min_leads=3, bizarre_reading="brugada1991", bizarre_rs_interval_ms=100.0,
-                       delta_confidence_step_pct=10.0, plateau_is_slur=True, beat_delta_pad_ms=50.0):
+                       delta_confidence_step_pct=10.0, plateau_is_slur=True, beat_delta_pad_ms=50.0,
+                       bizarre_rs_definition="brugada"):
     """QRS shape detections of the average beats of a delineated 12-lead ECG.
 
-    Method. Each lead's average beat is analysed in its QRS window (``qrs_window``) in four stages.
+    Method. Each lead's average beat is analyzed in its QRS window (``qrs_window``) in four stages.
     (1) Delta wave: the slurred initial upstroke of ventricular pre-excitation is tested from the global QRS
     onset, where the pre-excited activation starts (a lead's own onset can lie after its delta wave), by
     qrs_delta_wave (levels a fixed time after the onset against fractions of the peak level); the test is also
@@ -218,14 +235,17 @@ def ecg_morphology_qrs_12lead(delineation, fs, *, qrs_window="union", delta_para
     ----------
     delineation : dict
         The result of oset.ecg.delineation.ecg_delineate_12lead; its ECG must be in microvolts (uV): the
-        absolute thresholds (``*_uv``, ``*_uV``) are in uV.
+        absolute thresholds (``*_uv``, ``*_uV``) are in uV. A delineation built by hand must hold the
+        beats (``r_peaks`` and the beats' points in ``named_points``): the average beats and their points are read
+        only when it has beats.
     fs : float
         Sampling frequency (Hz).
     qrs_window : {"union", "lead"}, default "union"
         The QRS window of a lead: the union of its own and the global QRS points, or its own.
     delta_params, waves_params, notch_params, jwave_params, epsilon_params : dict, optional
         Overrides of the DEFAULTS of qrs_delta_wave, qrs_wave_segments, wave_notches, terminal_qrs_notch_slur and
-        epsilon_wave_detect (oset.ecg.morphology).
+        epsilon_wave_detect (e.g. ``from oset.ecg.morphology.qrs_delta_wave import DEFAULTS``;
+        ``oset.ecg.morphology.qrs_delta_wave`` itself is the function).
     delta_onset : {"global", "lead"}, default "global"
         QRS onset of the delta test: the global one (where the pre-excited activation starts) or the lead's.
     beat_delta_min_leads : int, default 3
@@ -254,7 +274,15 @@ def ecg_morphology_qrs_12lead(delineation, fs, *, qrs_window="union", delta_para
     bizarre_reading : {"brugada1991", None}, default "brugada1991"
         The reading of QRS_bizarre (None: not supplied).
     bizarre_rs_interval_ms : float, default 100.0
-        RS interval of ventricular origin (ms; Brugada et al. 1991).
+        RS interval of ventricular origin (ms; 'an RS interval of more than 100 msec in one precordial lead',
+        Brugada et al. 1991, doi:10.1161/01.CIR.83.5.1649).
+    bizarre_rs_definition : {"brugada", "any_r_then_s"}, default "brugada"
+        Which complex is an RS complex and where its interval starts (``rs_definition`` of
+        oset.ecg.morphology.rs_interval). "brugada" (Brugada et al. 1991, doi:10.1161/01.CIR.83.5.1649): an R wave
+        followed by an S wave and nothing else ('Complexes with QR, QRS, QS, monophasic R, or rSR morphology are
+        not considered RS complexes'), from the onset of the R wave to the nadir of the S wave. "any_r_then_s": the
+        behavior of OSET 5.0.0, any first positive wave followed by an S wave (qRS and rSR' counted), from the QRS
+        onset. ValueError for another value.
     delta_confidence_step_pct : float, default 10.0
         Rounding step of delta_wave_confidence_pct (%; a probability exported in steps of 10 %).
     plateau_is_slur : bool, default True
@@ -275,7 +303,8 @@ def ecg_morphology_qrs_12lead(delineation, fs, *, qrs_window="union", delta_para
             "+", "-" or "none".
         ``J_wave_kind`` : list of str or None
             "notch", "slur" or "none".
-        ``delta_wave_amp_uV`` (lead II only), ``delta_wave_polarity`` (+1 / -1, II, III and aVF only),
+        ``delta_wave_amp_uV`` (lead II only), ``delta_wave_polarity`` (+1, -1, or 0 for isoelectric initial
+        forces, within ``polarity_iso_uV`` of ``delta_params``; II, III and aVF only),
         ``delta_wave_confidence_pct``, ``r_notch_count``, ``Jp_amp_uV``, ``end_qrs_notch_amp_uV`` :
         1-D float array
         ``delta_wave_frontal_axis_deg``, ``QRS_terminal_axis_deg`` : float
@@ -307,6 +336,8 @@ def ecg_morphology_qrs_12lead(delineation, fs, *, qrs_window="union", delta_para
     # Only the two onset readings of the delta test exist; an unknown one is an error, not a silent default.
     if delta_onset not in ("global", "lead"):
         raise ValueError(f"delta_onset: {delta_onset!r} is not 'global' or 'lead'")
+    if bizarre_rs_definition not in ("brugada", "any_r_then_s"):
+        raise ValueError(f"bizarre_rs_definition: {bizarre_rs_definition!r} is not 'brugada' or 'any_r_then_s'")
     # The view of the delineation (average beats, their points, the record points) and the QRS window of each lead
     v = DelineationView(delineation, fs)
     leads = qrs_leads(v, qrs_window)
@@ -377,7 +408,7 @@ def ecg_morphology_qrs_12lead(delineation, fs, *, qrs_window="union", delta_para
         r_amp, s_amp = _r_s(waves)
         rs[lead] = (r_amp, s_amp)
         if lead in PRECORDIAL:
-            rsi[lead] = rs_interval(waves, on, v.fs)
+            rsi[lead] = rs_interval(waves, on, v.fs, bizarre_rs_definition)
         # equiphasic: R and abs(S) nearly equal, abs(R - abs(S)) <= equiphasic_tol * (R + abs(S)) (s_amp <= 0)
         tot = r_amp - s_amp
         eq[lead] = tot > 0 and abs(r_amp + s_amp) <= equiphasic_tol * tot
@@ -385,7 +416,9 @@ def ecg_morphology_qrs_12lead(delineation, fs, *, qrs_window="union", delta_para
         d["broad_r"] = bool(big_r is not None and big_r["dur_ms"] >= broad_r_ms)
         r_dur = big_r["dur_ms"] if big_r else 0.0
         s_waves = [w for w in neg if w["name"].startswith("S") or w["name"] == "QS"]
-        d["broad_S"] = any(w["dur_ms"] > r_dur or w["dur_ms"] > broad_s_ms for w in s_waves)
+        # (the comparison with the R wave applies only when the lead has an R wave: a QS complex, or an S wave
+        # without R, is broad only when longer than broad_s_ms)
+        d["broad_S"] = any((big_r is not None and w["dur_ms"] > r_dur) or w["dur_ms"] > broad_s_ms for w in s_waves)
         d["monophasic_R"] = len(pos) == 1 and not any(abs(w["amp_uV"]) >= monophasic_neg_uv for w in neg)
         d["prominent_R"] = bool(r_amp > 0 and r_amp > abs(s_amp))
         # notches and slurs: M (two positive peaks) or W shape; a positive-wave notch gives "+" before a negative one.

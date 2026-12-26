@@ -41,12 +41,14 @@ import example_notebooks
 INTRO = {
     "acoustic": "Acoustic and mechanical cardiac signals (phonocardiogram, seismocardiogram): "
                 "peak detection.",
+    "bp": "Blood pressure waveform processing: systolic, diastolic, mean and pulse pressure trends.",
     "bss": "Blind and semi-blind source separation: independent component analysis (JADE, "
            "EASI), periodic (PiCA, AMUSE), spectral (SCA) and nonstationary (NSCA) component "
            "analysis, and deflation by periodic component analysis and denoising.",
     "ecg": "Electrocardiogram processing: R-peak detection, heart rate and HRV, denoising, "
            "delineation (LSIM-Deli and sum-of-Gaussians models), ECG features, ECG phase and "
            "average beats, lead transformations, beat modeling and synthetic ECG/VCG generation.",
+    "eda": "Electrodermal activity (skin conductance) processing: rising and falling segment features.",
     "eeg": "Electroencephalogram processing: artifact removal, event-related potentials and "
            "functional connectivity (phase locking value, coherence).",
     "emg": "Electromyogram processing: movement onset detection and EMG quantification (the "
@@ -63,6 +65,8 @@ INTRO = {
           "matlab/README.md); a missing WFDB-x is reported by `require_wfdbx` (MATLAB; Python: the private oset._optional).",
     "plot": "Plotting: multichannel data and ECG strip viewers.",
     "ppg": "Photoplethysmogram processing: fiducial point detection and pulse timing features.",
+    "resp": "Respiration: breath detection and breath-to-breath period, respiration estimated from the ECG, "
+            "and fusion of the estimates of several channels.",
     "sqi": "Signal quality indexes (SQI) of single and multichannel signals.",
 }
 LANG_NOTE = ("Every function has the same name, argument order and outputs in MATLAB "
@@ -262,8 +266,9 @@ def domain_readme(dom: str, lang: str) -> str:
     subs = sorted({r["sub"] for r in rows if r["sub"]})
     first = next((r for r in rows if r["sub"] and r["py"]), rows[0])
     if lang == "matlab":
-        use = ("Run `setup_oset` (in `matlab/`) once per session to put the toolbox, with all its "
-               "subfolders, on the path; `help <function>` shows the documentation of each "
+        use = ("Run `setup_oset` (in `matlab/`) once to put the toolbox, with all its subfolders, on the path "
+               "(it saves the path; `setup_oset('nosave')` for the current session only, as the tests and "
+               "development sessions do); `help <function>` shows the documentation of each "
                "function. The subfolders mirror the Python subpackages.")
     elif subs:
         use = (f"```python\nfrom oset.{dom}.{first['sub']} import {first['name']}  # subpackage\n"
@@ -273,10 +278,17 @@ def domain_readme(dom: str, lang: str) -> str:
         use = (f"```python\nfrom oset.{dom} import {first['name']}\n"
                f"help({first['name']})  # numpydoc documentation\n```")
     match = ("**Match** is the agreement between the MATLAB and Python versions over the parity "
-             "tests (`tests/reference`): *exact* (bit-identical), *numerical (<= tol)* (largest "
-             "relative difference; *Python references*: the MATLAB port replays the stored calls of the Python "
-             "reference cases, `tests/reference/python_data*/`), *partial*, *MATLAB only*, *Python only* or *not "
-             "compared* (plots, file I/O, functions without a parity case). **Examples** links the first Python notebook "
+             "tests (`tests/reference`): *exact* (bit-identical outputs in every parity case), *numerical (<= tol)* "
+             "(largest relative difference, relative to the largest value of the output; *Python references*: the "
+             "MATLAB port replays the stored calls of the Python "
+             "reference cases, `tests/reference/python_data*/`), *via example <name>: <level>* (the function has no "
+             "parity case: the level is that of the variables compared in a paired example that calls it, which are "
+             "the results of the whole script; *exact* there means that every compared variable is bit-identical), "
+             "*partial*, *MATLAB only*, *Python only* or *not "
+             "compared* (plots, file I/O, functions without a parity case). The levels are measured in the reference "
+             "environment (the NumPy and SciPy versions named in `tests/reference/python_data/ORIGIN.md`); with "
+             "other versions the last digits, and so a level next to a boundary, can differ. "
+             "**Examples** links the first Python notebook "
              "(*nb*) and the first MATLAB example (*m*) that use the function; all of them are listed in the "
              f"[function gallery]({'../../../' if lang == 'matlab' else '../../../../'}docs/function-gallery.md). "
              "**Authors** are those of the Authors sections of the MATLAB "
@@ -336,9 +348,12 @@ def deprecated_readme() -> str:
            "new name in new code; `help <old name>` shows the replacement.\n"),
            ("The list is maintained in [deprecations.csv](../../../deprecations.csv); "
            "`devtools/sync_deprecations.py` installs a wrapper for every renamed function. These are "
-           "the names of OSET v4 and earlier, kept for compatibility. Python has no deprecated names: "
-           "OSET v5 is the first official Python release (the earlier oset 0.1 package was an "
-           "unannounced preview), so the Python package ships only the new names.\n"),
+           "the names of OSET v4 and earlier, kept for compatibility. OSET v5 is the first official "
+           "Python release (the earlier oset 0.1 package was an unannounced preview), so the Python "
+           "package ships the new names only, with one exception: `oset.ecg.heart_rate_fragmentation0` "
+           "(also in `oset.ecg.features`), the earlier heart rate fragmentation implementation, kept "
+           "with a `DeprecationWarning` so that earlier results can be reproduced (use `hrf`). Python "
+           "has no other deprecated names, aliases or former import paths.\n"),
            ("`ECGBeatFitter.fig` is the GUIDE figure of the legacy `ECGBeatFitter` interface, kept for "
            "reference: the deprecated name `ECGBeatFitter` now calls `ecg_beat_fitter_gmm_gui`, which "
            "builds its window in code and does not use this file.\n"),
@@ -417,13 +432,15 @@ def notebooks_readme() -> str:
             "example, many of them from the legacy MATLAB test scripts (the table below lists the legacy "
             "names), the others written so that every function is shown in a MATLAB "
             "example too. The paired MATLAB example (`../../matlab/examples/<domain>/example_<name>.m`) gives the "
-            "same results, and its text is the same. Random signals are the exception: the Python `randn` "
+            "same results on the variables that `../../tests/reference/examples/parity.json` lists for it (compared "
+            "by `../tests/test_examples.py`; every paired example is listed there), and tells the same story: its "
+            "narration is written in parallel with the Python one, not compared word for word. Random signals are the exception: the Python `randn` "
             "(`oset._compat.randn`) does not reproduce MATLAB's normal stream (only `rand` and `randi` do, "
             "from the same seed), so an example drawing normal noise gives results that agree statistically, "
             "not sample by sample; the parity test replays MATLAB's recorded draws, and the narration quotes "
             "no number that depends on them.\n"
             "- **Demo notebooks** (`<domain>/demos_<domain>.ipynb`): all the example notebooks of a domain in "
-            "one notebook; a domain whose demo would be too large (ECG) has one demo notebook per application instead "
+            "one notebook; a domain whose demo would be too large (ECG, generic) has one demo notebook per application instead "
             "(`<domain>/demos_<domain>_<application>.ipynb`), so that every demo notebook stays under "
             f"{example_notebooks.MAX_DEMO_BYTES / 1e6:g} MB, which GitHub's notebook viewer renders (the "
             "Demos table below).\n"),
@@ -439,8 +456,8 @@ def notebooks_readme() -> str:
            example_notebooks.demos_block("") + "\n",
            "## Running\n",
            ("```bash\n"
-            "python devtools/run_notebooks.py                 # run all notebooks in place (refreshes the outputs)\n"
-            "python devtools/run_notebooks.py <notebook> ...  # selected notebooks\n"
+            "python devtools/run_notebooks.py <notebook> ...  # run the given notebooks in place (refreshes the outputs)\n"
+            "python devtools/run_notebooks.py --all           # every notebook (long; never the default)\n"
             "pytest -m examples python/tests/test_notebooks.py        # check that they run\n"
             "```\n"),
            "## Tutorials (topic notebooks)\n",

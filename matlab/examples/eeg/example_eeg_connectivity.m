@@ -15,7 +15,7 @@
 %       twin: python/examples/eeg/example_eeg_connectivity.py
 %   2026: Moved from examples/emg to examples/eeg; eight trials and six
 %       channels for all the measures; coherence vs PLV of the channel pairs;
-%       chance level of the PLV from trial-shuffling surrogates; labelled
+%       chance level of the PLV from trial-shuffling surrogates; labeled
 %       figures
 %   2026: Renamed from test_eeg_connectivity (the test_ prefix is reserved for the unit tests).
 %
@@ -51,7 +51,7 @@
 % of unrelated signals (channels taken from different trials) is far from 0 in 1-s windows of a
 % narrowband signal (about 0.55 to 0.67 here). This chance level is the reference against which a PLV
 % must be judged: before the event, the PLV of channels 1 and 2 (0.70) is within the chance range;
-% after it, the PLV (0.87) exceeds the surrogates, but the artefact of trial 1 right after the event,
+% after it, the PLV (0.87) exceeds the surrogates, but the artifact of trial 1 right after the event,
 % common to all the channels, raises their phase locking, so this is no evidence of a neural coupling.
 % Try another band (e.g. [13, 30] Hz, beta), longer windows, or more
 % perturbations (`pertnum`).
@@ -72,7 +72,7 @@ clc
 % Six EEG channels are upsampled from 250 Hz to 2048 Hz (the sampling rate for which the default
 % windows of the functions were tuned) and eight 4-s trials are cut, with the pseudo event at 2 s.
 % The functions filter the raw trials in the band themselves. Trial 1 has a large deflection (an eye
-% blink or a movement artefact) just after its pseudo event.
+% blink or a movement artifact) just after its pseudo event.
 eeg = load('eeg_0003.mat');
 fs = 2048;
 up = resample(eeg.data(1:6, :)', 1024, 125)'; % 250 Hz -> 2048 Hz

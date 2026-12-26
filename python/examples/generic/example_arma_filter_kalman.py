@@ -126,7 +126,7 @@ plt.show()
 #
 # What to look for: with 12 poles at 1 kHz the model spectrum is a smooth lowpass that follows the overall
 # slope of the ECG spectrum; the details of the ECG spectrum (its harmonics of the heart rate) are not
-# modelled.
+# modeled.
 # %%
 w, h = freqz(b, a, 1024, fs=fs)
 pp, f = pwelch(x, 1024, 512, 1024, fs)

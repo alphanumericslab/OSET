@@ -6,6 +6,8 @@ Revision History:
     2023: Renamed from deprecated version BaseLine1().
     2026: An unknown approach is an error (it returned zeros).
     2026: Python version rewritten from the MATLAB code.
+    2026 (v5.1.0): A column vector (N, 1) is one channel, processed along its length and
+        returned as a column (it was read as N one-sample channels and returned unchanged).
 
 Authors:
     Reza Sameni, 2006-2026
@@ -32,8 +34,9 @@ def baseline_sliding_window(x, L, approach):
     Parameters
     ----------
     x : array_like
-        Noisy data, 1-D (one channel) or 2-D (channels x samples); any amplitude unit. A 2-D column (N, 1) is taken as
-        N one-sample channels (b = x), as in MATLAB.
+        Noisy data, a vector or a matrix (channels x samples); any amplitude unit. A vector in any
+        orientation (1-D, 1 x N or N x 1) is one channel, and the output has the shape of the
+        input.
     L : int
         Window length (samples); an even L is rounded up to the odd length 2*floor(L/2) + 1.
     approach : {'md', 'mn'}
@@ -53,7 +56,8 @@ def baseline_sliding_window(x, L, approach):
     >>> ecg_corrected = ecg - bl  # doctest: +SKIP
     """
     x = np.asarray(x, dtype=float)
-    xm = np.atleast_2d(x)  # channels x samples (a 1-D input is one channel)
+    # A vector in any orientation is one channel: an (N, 1) column is processed along its length
+    xm = x.T if x.ndim == 2 and x.shape[1] == 1 else np.atleast_2d(x)
     N = xm.shape[1]
     b = np.zeros(xm.shape)
     flen = int(np.floor(L / 2))  # half window: the window spans j - flen ... j + flen

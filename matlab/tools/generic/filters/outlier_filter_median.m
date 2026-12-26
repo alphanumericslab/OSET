@@ -3,10 +3,10 @@ function [data_out, data_out_smoothed] = outlier_filter_median(data_in, wlen, th
 %
 %   A conditional (switching) median filter: unlike a plain median filter,
 %   which replaces every sample, it replaces only the samples that deviate
-%   from the centred sliding-window median by more than an absolute
+%   from the centered sliding-window median by more than an absolute
 %   threshold, and the NaN samples, by that local median; the other samples
 %   are kept unchanged. The median ignores NaNs, so isolated spikes and gaps
-%   are filled from their neighbours. Samples whose whole window is NaN stay
+%   are filled from their neighbors. Samples whose whole window is NaN stay
 %   NaN in data_out; in the smoothed output they are replaced by the global
 %   median of data_out before a zero-phase lowpass filter
 %   (lp_filter_zero_phase) smooths the result. Typical uses are the
@@ -17,9 +17,10 @@ function [data_out, data_out_smoothed] = outlier_filter_median(data_in, wlen, th
 %   [data_out, data_out_smoothed] = outlier_filter_median(data_in, wlen, threshold, fc)
 %
 % Inputs:
-%   data_in: Input data (vector; any amplitude unit); may contain outliers and NaNs.
+%   data_in: Input data (vector in any orientation; any amplitude unit); may
+%       contain outliers and NaNs. The outputs have the size of data_in.
 %   wlen: Sliding window length (samples, odd; an even length is incremented
-%       with a warning). The window is centred and shrinks at the borders.
+%       with a warning). The window is centered and shrinks at the borders.
 %   threshold: Absolute deviation from the local median above which a sample
 %       is an outlier (units of data_in).
 %   fc: Cut-off frequency of the lowpass filter, normalized by the sampling
@@ -43,6 +44,9 @@ function [data_out, data_out_smoothed] = outlier_filter_median(data_in, wlen, th
 %   2024: First release
 %   2026: Renamed from conditional_median_filter (purpose-based names); conditional_median_filter
 %       remains as a deprecated wrapper
+%   2026 (v5.1.0): Help: the vector may have any orientation and the outputs
+%       have its size (no change here; the Python version raised an error for a
+%       column).
 %
 % Authors:
 %   Reza Sameni, 2024
@@ -50,7 +54,7 @@ function [data_out, data_out_smoothed] = outlier_filter_median(data_in, wlen, th
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
 
-% Step 1: Ensure the window length 'wlen' is odd (a centred window)
+% Step 1: Ensure the window length 'wlen' is odd (a centered window)
 
 if mod(wlen, 2) == 0
     wlen = wlen + 1;

@@ -163,6 +163,8 @@ save_input(out, 'ecg_mc_250_phase', ph_m);
 save_input(out, 'rr_ms_irregular', 800 + [0 30 -25 40 -35 5 2 60 -50 45 -40 10 -8 3 70 -65 1 0 20 -15]);
 % Synthetic beat series of the heart rate fragmentation tests
 make_hrf_inputs(out);
+% Synthetic beat series of the heart rate variability tests
+make_hrv_inputs(out);
 % Multichannel signals with and without clipping (saturation SQI)
 rng(41);
 sat = randn(4, 5000);
@@ -312,7 +314,7 @@ save_input(out, 'fecg_5ch_t0', T0);
 save_input(out, 'fecg_5ch_t1', T1);
 save_input(out, 'sqi_rankings_6x5', [2 1 3 4 5; 1 2 3 5 4; 3 1 2 4 5; 2 3 1 4 5; 1 2 4 3 5; 2 1 3 5 4]);
 
-% PiCA mode 2 (matlab_issues item 132): 4-channel mixture of two pulse trains (periods 200 and 137
+% PiCA mode 2: 4-channel mixture of two pulse trains (periods 200 and 137
 % samples) and two chirps; the lagged covariance at the second peak train is indefinite
 n = 4000; p1 = zeros(1, n); p2 = p1; p1(50 : 200 : n) = 1; p2(30 : 137 : n) = 1; t = 0 : n - 1;
 s = [conv(p1, hanning(31)', 'same'); conv(p2, hanning(21)', 'same'); sin(0.37*t.^1.1); cos(0.11*t.^1.2)];
@@ -339,6 +341,54 @@ rng(50);
 bt = sin(linspace(0, pi, 40)) + 0.1 * randn(8, 40);
 bt(2, [1:5 30]) = NaN; bt(5, 10:12) = NaN; bt(3, :) = NaN; bt(6, [1:20 22:40]) = NaN; bt(:, 40) = NaN;
 save_input(out, 'beats_nan_8x40', bt);
+
+% Blood pressure, EDA and respiration features: synthetic signals with uniform noise (rand)
+% bp_features: 60 s at 100 Hz, 72 beats/min between about 80 and 120 mmHg on a slow trend
+rng(61); t = (0 : 5999)/100;
+save_input(out, 'bp_synthetic_100', 100 + 10*sin(2*pi*0.03*t) ...
+    + (20 + 3*sin(2*pi*0.2*t)).*sin(2*pi*1.2*t + 0.5*sin(2*pi*0.1*t)) + 0.3*(rand(1, 6000) - 0.5));
+% eda_features: 60 s at 50 Hz, responses every 10 s (2 s rise, 8 s recovery) of varying amplitude, in uS
+rng(62); t = (0 : 2999)/50;
+save_input(out, 'eda_synthetic_50', 5 + interp1([0 2 10], [0 1 0], mod(t, 10)).*(1 + 0.3*sin(t/7)) ...
+    + 0.02*(rand(1, 3000) - 0.5));
+% resp_features: 60 s at 100 Hz, 18 breaths/min on a drift, with one spike
+rng(63); t = (0 : 5999)/100;
+x = sin(2*pi*0.3*t) + 0.02*t + 0.1*(rand(1, 6000) - 0.5); x(3000) = x(3000) + 10;
+save_input(out, 'resp_belt_100', x);
+% resp_est_ecg: lead 1 of the QTDB record ecg_0005 (250 Hz, mV), 60 s, baseline (1 s median) removed,
+% with its R-peaks
+d5 = load(fullfile(datadir, 'ecg_0005.mat'));
+x = d5.data(1, 1 : 15000); x = x - movmedian(x, 251);
+save_input(out, 'edr_ecg_250', x);
+save_input(out, 'edr_peaks_250', local_peaks(x, 1.2/250));
+% resp_fusion_pca: four noisy channels of a 0.25 Hz respiration at 10 Hz, one missing, one with a gap
+rng(64); t = (0 : 599)/10;
+x = [1; 2; -1; 1]*sin(2*pi*0.25*t) + 2*(rand(4, 600) - 0.5); x(4, :) = NaN; x(2, 101 : 130) = NaN;
+save_input(out, 'edr_channels_4x600', x);
+
+% ECG image functions: a 240 x 320 page (gray levels 0 to 255) with a fine grid of 8 x 11 pixels, a
+% coarse grid of 40 x 55 pixels, a trace two pixels thick, a shadow and noise
+rng(65); tt = 0 : 319;
+img = ones(240, 320); img(:, 1 : 8 : end) = 0.75; img(1 : 11 : end, :) = 0.75;
+img(:, 1 : 40 : end) = 0.55; img(1 : 55 : end, :) = 0.55;
+y = 120 - round(60*exp(-(mod(tt, 130) - 60).^2/18) + 12*exp(-(mod(tt, 130) - 95).^2/90));
+img(sub2ind(size(img), y, tt + 1)) = 0.05; img(sub2ind(size(img), y + 1, tt + 1)) = 0.05;
+img = min(max(img.*(0.6 + 0.4*tt/320) + 0.04*(rand(240, 320) - 0.5), 0), 1);
+save_input(out, 'ecg_page_240x320', round(255*img));
+% ecg_image_to_sequence: a sinusoidal trace one pixel thick on a noisy background
+rng(66); tt = 0 : 399;
+img = 255*ones(101, 400); img(sub2ind(size(img), 101 - round(50 + 30*sin(tt/25)), tt + 1)) = 0;
+save_input(out, 'trace_image_101x400', min(max(img + round(60*(rand(101, 400) - 0.5)), 0), 255));
+% signal_offset_image_xcorr: an ECG-like reference (250 Hz) and a copy delayed by 190 samples and
+% shifted by 0.73, with noise and a missing segment
+rng(67); t = (0 : 899)/250; x = zeros(1, 900);
+for c = [0.4 1.25 2.2 3.1]
+    x = x + exp(-(t - c).^2/(2*0.012^2)) + 0.15*exp(-(t - c + 0.17).^2/(2*0.03^2)) ...
+        + 0.3*exp(-(t - c - 0.28).^2/(2*0.05^2));
+end
+save_input(out, 'offset_ref_700', x(101 : 800));
+x = [nan(1, 190), x(101 : 800)] + 0.73 + 0.02*(rand(1, 890) - 0.5); x(301 : 380) = NaN;
+save_input(out, 'offset_x_890', x);
 
 end
 

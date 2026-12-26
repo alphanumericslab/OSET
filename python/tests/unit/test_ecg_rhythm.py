@@ -166,7 +166,7 @@ def test_atrial_peak_detect_finds_independent_p_waves():
 def test_atrial_activity_spectrum_regular_vs_irregular():
     flutter_hz = 5.0                # Hz, a flutter wave rate (300 per minute)
     df_tol_hz = 0.1                 # Hz, accepted error of the dominant frequency
-    oi_regular_min = 0.9            # unitless, organisation index of a regular atrial activity
+    oi_regular_min = 0.9            # unitless, organization index of a regular atrial activity
     n = int(DUR_S * FS)
     t = np.arange(n) / FS
     flutter = np.vstack([np.sin(2 * np.pi * flutter_hz * t), 0.5 * np.sin(2 * np.pi * flutter_hz * t + 1)])

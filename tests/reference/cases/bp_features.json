@@ -1,0 +1,79 @@
+{
+  "function": "bp_features",
+  "domain": "bp",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "bp_synthetic_100"
+        },
+        100,
+        1.2
+      ],
+      "outputs": [
+        {
+          "name": "features",
+          "compare": "close",
+          "fields": {
+            "sbp_indexes": "index",
+            "dbp_indexes": "index",
+            "*": "close"
+          },
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "trend_and_range",
+      "args": [
+        {
+          "input": "bp_synthetic_100"
+        },
+        100,
+        1.2,
+        0.1,
+        [
+          85,
+          118
+        ]
+      ],
+      "outputs": [
+        {
+          "name": "features",
+          "compare": "close",
+          "fields": {
+            "sbp_indexes": "index",
+            "dbp_indexes": "index",
+            "*": "close"
+          },
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "f_pulse_too_high",
+      "args": [
+        {
+          "input": "bp_synthetic_100"
+        },
+        100,
+        60
+      ],
+      "outputs": [
+        {
+          "name": "features",
+          "compare": "close",
+          "fields": {
+            "sbp_indexes": "index",
+            "dbp_indexes": "index",
+            "*": "close"
+          },
+          "rtol": 1e-09
+        }
+      ],
+      "expect_error": true,
+      "error_match": "f_pulse must be between 0 and fs/2"
+    }
+  ]
+}

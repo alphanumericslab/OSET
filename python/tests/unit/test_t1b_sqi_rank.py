@@ -1,4 +1,4 @@
-"""sqi_rank_*: NaN channels ranked last; fewer than two R peaks give NaN (tracker items 203, 204)."""
+"""sqi_rank_*: NaN channels ranked last; fewer than two R peaks give NaN."""
 
 import warnings
 

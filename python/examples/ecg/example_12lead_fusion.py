@@ -49,7 +49,7 @@ from oset.generic.random import rng
 # The default chain (fusion against the 12SL reference). `own_points` are OSET's points (the per-beat median),
 # `global_points` the points after the fusion; the intervals are in ms. The figure shows the median beat of lead II
 # with both sets of points: the fusion moves each point by a few ms at most (here the P onset by 6 ms, the QRS points
-# hardly), towards the conventions of the 12SL reference.
+# hardly), toward the conventions of the 12SL reference.
 # %%
 rec = load_sample("ecg_0006")
 fs = rec["fs"]

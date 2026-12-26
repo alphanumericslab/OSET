@@ -24,7 +24,7 @@ tc.verifyEqual(ecg_gen_from_phase([d.alpha d.b d.theta], t), x, 'AbsTol', 1e-3);
 end
 
 function test_ecg_gen_from_phase_continuous_at_phase_wrap(tc)
-% A wide kernel centred near +pi continues across the beat boundary (mod phase distance):
+% A wide kernel centered near +pi continues across the beat boundary (mod phase distance):
 % the model is 2*pi-periodic, so the values just before +pi and just after -pi are close
 params = struct('alpha', [1 0.03], 'b', [0.1 0.5], 'theta', [0 2.9]);
 e = 1e-3;
@@ -97,7 +97,7 @@ end
 end
 
 function test_synthesis_any_vector_orientation(tc)
-% column or row parameter vectors give the same result; the outputs are rows (item 86)
+% column or row parameter vectors give the same result; the outputs are rows
 d = tc.TestData;
 t = linspace(-pi, pi, 501);
 [e1, p1] = ecg_gen_gmm(t, 0.3, d.alpha, d.b, d.theta);
@@ -115,7 +115,7 @@ end
 end
 
 function test_noise_non_integer_fs(tc)
-% fs need not be an integer (item 114): the rate ratio is approximated by rat
+% fs need not be an integer: the rate ratio is approximated by rat
 for m = 2 : 4
     n = biosignal_noise_gen(m, 1, 0, 3000, 250.5);
     tc.verifySize(n, [3000 1]); tc.verifyEqual(mean(n.^2), 1, 'RelTol', 1e-10);
@@ -126,7 +126,7 @@ tc.verifyEqual(biosignal_noise_gen(2, 1, 0, 500, 250), biosignal_noise_gen(2, 1,
 end
 
 function test_noise_channel_settings(tc)
-% item 114: mode 2 uses row 1 (MA_ROW) of the muscle artifact record; the mixture uses the other
+% mode 2 uses row 1 (MA_ROW) of the muscle artifact record; the mixture uses the other
 % MA channel (MIX_MA_ROW = 2) for diversity
 rec = load('noise_0003.mat'); ma = rec.data(1, 1:500)';
 tc.verifyEqual(biosignal_noise_gen(2, 1, 0, 500, 360), (ma - mean(ma)) / std(ma, 1), 'AbsTol', 1e-12);

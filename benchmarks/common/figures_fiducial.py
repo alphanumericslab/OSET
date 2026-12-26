@@ -33,8 +33,10 @@ DBS = ("ludb", "qtdb", "ptbxl")  # human annotations first, then GE 12SL
 SCORES = {}
 IOBS = D.Rows(what="QTDB q2c − q1c")
 HASH, COMMIT = D.Rows(what="shipped calibration"), ""
-USE = {"ludb": "val. (seen)", "ludb_lead": "val. (seen)", "qtdb": "val. (seen)", "ptbxl": "val. (not used for calibration)",
-       "crossfit": "cross-fitted"}
+#: the Data use cell of a PTB-XL block, by the list the run scored (bind sets USE["ptbxl"] and USE["unig"])
+USE_OF_LIST = {"validation": "val. (not used for calibration)", "test": "test (pre-registered; not used for calibration)"}
+USE = {"ludb": "val. (seen)", "ludb_lead": "val. (seen)", "qtdb": "val. (seen)", "ptbxl": USE_OF_LIST["validation"],
+       "unig": USE_OF_LIST["validation"], "crossfit": "cross-fitted"}
 
 WAVEDET_SENTENCE = ("OSET wavedet is a reimplementation for OSET inspired by the ecg-kit code and the authors' "
                     "published papers; it is not a standard or reference implementation of wavedet.")
@@ -102,7 +104,7 @@ def short(key):
 def vs(db, k, p, against=REF):
     """The row of method `k` at point `p` of block `db` with its paired columns as k − `against`: the suite's own
     comparison (k's row when its reference row is `against`, or `against`'s row compared with k, the signs reversed
-    and the interval swapped; the Holm p is that of the stored comparison). NotAvailable otherwise."""
+    and the interval swapped). NotAvailable otherwise."""
     rows = SCORES[db]
     rk, ra = rows.get((k, p)), rows.get((against, p))
     if rk is not None and row_ref(rk) == against:
@@ -111,8 +113,7 @@ def vs(db, k, p, against=REF):
         out = dict(rk)
         for d, lo, hi in PAIR_COLS:
             out[d], out[lo], out[hi] = -ra[d], -ra[hi], -ra[lo]
-        for c in ("p", "p_holm", "d_rms_p", "d_rms_p_holm", "d_sd_p", "d_sd_p_holm", "d_rbias_p", "d_rbias_p_holm",
-                  "d_rsd_p", "d_rsd_p_holm"):
+        for c in ("p", "d_rms_p", "d_sd_p", "d_rbias_p", "d_rsd_p"):
             if c in ra:
                 out[c] = ra[c]
         out["reference_row"] = against
@@ -130,9 +131,12 @@ def vs_any(db, k, p):
         return r, row_ref(r)
 
 
-def name_of(key, crossfit_mark=True, db=None):
+def name_of(key, db, crossfit_mark=True):
+    """The display name of method `key` in a table of database block `db`: "(ref.)" marks the reference row of that
+    block's paired columns (ref_key(db): the fusion on PTB-XL in a run of the current protocol), † the cross-fitted
+    fusion, and the calibration tag follows. `db` is required, so that no table marks another block's row."""
     m = M[key]
-    return (m.short + (" (ref.)" if key == (ref_key(db) if db else REF) else "") + (" †" if crossfit_mark and key.endswith("crossfit") else "")
+    return (m.short + (" (ref.)" if key == ref_key(db) else "") + (" †" if crossfit_mark and key.endswith("crossfit") else "")
             + cal_tag(key))
 
 
@@ -150,36 +154,53 @@ def lt(r, key):
     return D.finite(r.get(key, math.nan)) and r[key] < 0
 
 
-def gain(r, d, hi):
-    """The bold rule: the paired 95 % CI lies below 0; for the ΔRMS (the only Δ with a stored Holm p) also the
-    Holm-adjusted p < 0.05 within the table. No minimal difference: the reader judges relevance."""
-    if not lt(r, hi):
-        return False
-    if d == "d_rms_vs_default" and D.finite(r.get("p_holm", math.nan)):
-        return r["p_holm"] < 0.05
-    return True
+def gain(r, stem):
+    """The bold rule of every Δ (D.marked): the 95 % interval of the paired difference `stem` (d_rms, d_sd, d_rbias,
+    d_rsd) against the reference row lies wholly below 0. The same rule for every statistic, not adjusted for the
+    number of comparisons, and no minimal difference: the reader judges relevance."""
+    return D.marked(r, stem)
 
 
-def holm_family(db):
-    """The number of paired ΔRMS tests in a database's table (the Holm family)."""
-    return sum(1 for r in SCORES[db].values() if D.finite(r.get("p_holm", math.nan)))
-
-
-def fdb(db):
-    return "ludb" if db in ("crossfit", "ludb_lead") else db
+def comparisons(db):
+    """The number of paired ΔRMS comparisons in a database's table (the rows with a paired interval)."""
+    return sum(1 for r in SCORES[db].values() if D.paired_side(r, "d_rms") is not None)
 
 
 def rms_gain(r, db=None, p=None):
-    return gain(r, "d_rms_vs_default", "d_rms_high")
+    return gain(r, "d_rms")
+
+
+def rms_side(r):
+    """-1 / +1 / 0 / None: the paired ΔRMS interval of a row below 0, above 0, including 0, or absent (one rule for
+    both directions: D.paired_side)."""
+    return D.paired_side(r, "d_rms")
 
 
 def se_gain(r):
-    return D.finite(r.get("d_se_cse_low", math.nan)) and r["d_se_cse_low"] > 0
+    """The bold rule of the Se within the CSE tolerance: the paired interval of ΔSe lies wholly above 0."""
+    return D.marked(r, "d_se_cse", higher=True)
 
 
 QTDB_NO_CAL = ("not available: no human-annotation calibration for 2-lead records (the one distributed with OSET is 12-lead, "
                f"{D.calibration('cardiologists')['fs_hz']:g} Hz)")
+QTDB_CAL_APPLIED = ("OSET fusion (human annotations) on QTDB is the calibration distributed with OSET (fitted on 12-lead "
+                    f"records at {D.calibration('cardiologists')['fs_hz']:g} Hz) applied to these 2-lead, 250 Hz records")
+
+
+def qtdb_fusion_scored():
+    """True when the run scored the fusion calibrated to the human annotations on QTDB (a row of the QTDB block)."""
+    return any(k == "bayes_cardiologists" for k, _ in block("qtdb"))
+
+
+def qtdb_fusion_note():
+    """The sentence about OSET fusion (human annotations) on QTDB: what its row is when the run scored it, else that
+    it is not available (never both)."""
+    return (QTDB_CAL_APPLIED if qtdb_fusion_scored() else f"OSET fusion (human annotations): {QTDB_NO_CAL}") + "."
 PBM200 = "OSET per-beat median, the cross-fitted records (ref. of †)"
+#: what the three horizontal lines of a Bland–Altman panel are (one wording for the README, the leaderboard, the
+#: appendix and HOW-TO-READ)
+AGREE_LINES = ("the lines give the bias and the 95 % limits of agreement of the scored records (those of the points "
+               "outside the axes included)")
 # the convention of each comparison: L a lead's mark, X the earliest onset / latest end across leads, G a method's
 # global (multilead) point
 CONV = {"ludb": "G against the X of the human annotations", "crossfit": "G against the X of the human annotations",
@@ -212,9 +233,9 @@ def _cell(r, db, p, n_row=None):
         return "–"
     nr = r.get("err_records", math.nan)
     tail = f"<br>n {int(nr)}" if n_row and D.finite(nr) and str(int(nr)) != n_row else ""
-    sd = bold(f1(r["err_sd"]), gain(r, "d_sd", "d_sd_high"))
-    rsd = bold(f1(r["err_robust_sd"]), gain(r, "d_rsd", "d_rsd_high"))
-    rms = bold(f1(r["err_rms"]), gain(r, "d_rms_vs_default", "d_rms_high"))
+    sd = bold(f1(r["err_sd"]), gain(r, "d_sd"))
+    rsd = bold(f1(r["err_robust_sd"]), gain(r, "d_rsd"))
+    rms = bold(f1(r["err_rms"]), gain(r, "d_rms"))
     return f"{f1(r['err_mean'], 1, True)} ± {sd}<br>{f1(r['err_robust_bias'], 1, True)} / {rsd}<br>{rms}{tail}"
 
 
@@ -243,15 +264,13 @@ def table_main(db):
             cf = SCORES["crossfit"]
             lines.append(f"| {PBM200} | {USE['crossfit']} | {n_records(cf, REF)} | "
                          + " | ".join(_cell(cf.get((REF, p)), db, p, n_records(cf, REF)) for p in measures) + " |")
-    if db == "qtdb":
+    if db == "qtdb" and not qtdb_fusion_scored():
         lines.append(f"| OSET fusion (human annotations) | – | – | {QTDB_NO_CAL} |" + " |" * (len(measures) - 1))
     if db == "qtdb":
         lines.append("| *q2c−q1c SD (ms), context* | | | " + " | ".join(floor_text(db, p) for p in measures) + " |")
+        if qtdb_fusion_scored():
+            lines += ["", f"*{qtdb_fusion_note()}*"]
     return "\n".join(lines)
-
-
-def table_mean_sd():
-    return "\n\n".join(table_main(db) for db in DBS)
 
 
 def table_se_found():
@@ -274,19 +293,21 @@ def table_se_found():
         for m in methods_in(rows):
             cf = m.key.endswith("crossfit")
             src = SCORES["crossfit"] if cf else rows
-            lines.append(f"| {name_of(m.key)} | {use_of(db, m.key)} | {n_records(src, m.key)} | "
+            lines.append(f"| {name_of(m.key, db)} | {use_of(db, m.key)} | {n_records(src, m.key)} | "
                          + " | ".join(cell(rows.get((m.key, p))) for p in POINTS5) + " |")
             if cf:
                 c = SCORES["crossfit"]
                 lines.append(f"| {PBM200} | {USE['crossfit']} | {n_records(c, REF)} | "
                              + " | ".join(cell(c.get((REF, p))) for p in POINTS5) + " |")
-        if db == "qtdb":
+        if db == "qtdb" and not qtdb_fusion_scored():
             lines.append(f"| OSET fusion (human annotations) | – | – | {QTDB_NO_CAL} |" + " |" * 4)
     return "\n".join(lines)
 
 
 def table_within_between(db):
-    """SD over beats, within-record SD and between-record SD (the run's spread analysis) of the headline methods."""
+    """The SD at the block's level (SD_LEVEL: over beats; over records on PTB-XL, where a record has one value and
+    so no within-record SD), the within-record SD and the between-record SD (the run's spread analysis) of the
+    headline methods."""
     rows = block(db)
     keys = [k for k in ("bayes_cardiologists_crossfit", REF, "bayes", "wavedet", "ecgkit_wavedet") if
             any((k, p) in rows for p in STORY_PLANE)]
@@ -303,14 +324,8 @@ def table_within_between(db):
             w = r.get("err_mean_within_sd", math.nan)
             b = spread_row(db, k, p).get("between_sd", math.nan)
             cells.append(f"{f1(r['err_sd'])} / {f1(w) if D.finite(w) else '–'} / {f1(b)}")
-        lines.append(f"| {name_of(k)} | {n_records(src, k)} | " + " | ".join(cells) + " |")
+        lines.append(f"| {name_of(k, db)} | {n_records(src, k)} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
-
-
-def table_detail(db, p):
-    """Table 3: every statistic of one measure on one database (the leaderboard layout)."""
-    rows = block(db)
-    return detail_rows(db, p, rows, [k for k in M if (k, p) in rows and (k in PAGE_METHODS or db != "ludb")])
 
 
 DETAIL_HEAD = ("| Method | Data use | Found (%) | Se within CSE (%) [95 % CI] | Mean (ms) [95 % CI] | SD (ms) [95 % CI] | "
@@ -326,12 +341,12 @@ def detail_rows(db, p, rows, keys):
         r = rows[(k, p)]
         same = next((j for j in done if D.same_outputs(rows[(j, p)], r)), None)
         if same is not None:
-            out.append(f"| {name_of(k)} | {use_of(db, k)} | identical outputs to {M[same].short} (merged) |"
+            out.append(f"| {name_of(k, db)} | {use_of(db, k)} | identical outputs to {M[same].short} (merged) |"
                        + " |" * 13)
             continue
         done.append(k)
         if not D.finite(r["err_mean"]):
-            out.append(f"| {name_of(k)} | {use_of(db, k)} | not scored |" + " |" * 13)
+            out.append(f"| {name_of(k, db)} | {use_of(db, k)} | not scored |" + " |" * 13)
             continue
         be, bs = rms_gain(r, db, p), se_gain(r)
         se = ("–" if D.FP_INTERVAL[p] or not D.finite(r.get("se_cse", math.nan)) else
@@ -344,9 +359,9 @@ def detail_rows(db, p, rows, keys):
         within = ci("err_mean_within_sd", "ci_mean_within_sd_low", "ci_mean_within_sd_high") \
             if D.finite(r.get("err_mean_within_sd", math.nan)) else "– (one value per record)"
         out.append(
-            f"| {name_of(k)} | {use_of(db, k)} | {f1(found(r))} | {se} | "
+            f"| {name_of(k, db)} | {use_of(db, k)} | {f1(found(r))} | {se} | "
             f"{ci('err_mean', 'ci_mean_low', 'ci_mean_high', True)} | "
-            + bold(f1(r["err_sd"]), gain(r, "d_sd", "d_sd_high"))
+            + bold(f1(r["err_sd"]), gain(r, "d_sd"))
             + f" [{f1(r['ci_sd_low'])}, {f1(r['ci_sd_high'])}] | "
             f"{within} | {between_cell(db, k, p)} | "
             f"{ci('err_robust_bias', 'ci_robust_bias_low', 'ci_robust_bias_high', True)} | "
@@ -486,29 +501,12 @@ def calibration_summary(refs=("cardiologists", "12sl")):
 
 
 # ---------------------------------------------------------------------------------------------------- figures
-def _plane_pts(rows, keys, hollow=False):
-    pts = {}
-    for k in keys:
-        r = rows.get(k)
-        if r is not None and D.finite(r.get("err_mean", math.nan)):
-            pts[k] = (r["err_mean"], r["ci_mean_low"], r["ci_mean_high"], r["err_sd"], r["ci_sd_low"],
-                      r["ci_sd_high"], hollow)
-    return pts
-
-
-BULK = ["wavedet", "lsim", "per_beat_median", "average", "bayes", "bayes_refit_v2", "bayes_cardiologists_crossfit",
-        "ecgkit_wavedet", "pbm200"]
-
-
-def plane_keys(db, p):
-    """The headline methods of a plane panel: the reference row, the fusion(s) of that reference, the best external
-    and the best single OSET component (by the RMS over beats)."""
-    rows = block(db)
-    keys = [REF] + (["bayes_cardiologists_crossfit", "bayes"] if db == "ludb" else ["bayes"])
-    keys.append(best(db, p, ["ecgkit_wavedet", "ecgdeli", "neurokit_dwt", "neurokit_cwt", "neurokit_peak"]))
-    comp = best(db, p, [k for k in ("wavedet", "lsim", "average") if (k, p) in rows])
-    keys.append(comp)
-    return [k for k in dict.fromkeys(keys) if (k, p) in rows]
+def bulk_keys():
+    """The methods whose points set the axis limits of a bias-SD plane: every OSET method of the registry (the
+    groups "comp" and "fusion", so a fusion added to the registry is inside the plane without a list to update),
+    ecg-kit wavedet and the per-beat median on the cross-fitted records. The other external methods can lie beyond
+    the axes and are then named in the caption."""
+    return [k for k, m in M.items() if m.group in ("comp", "fusion")] + ["ecgkit_wavedet", "pbm200"]
 
 
 PLANE_MEASURES = ["qrs_onset", "qrs_offset", "t_offset", "QT"]
@@ -695,7 +693,9 @@ def record_columns(db, p, keys):
     """[(Method, suffix, reference values, method values, (bias, SD))] of the agreement figure: per record the median
     reference and method values of the run's per-record table (an interval: the record's interval), the bias and SD
     of the differences of these records (their limits of agreement are the records'; the repeated-measures limits
-    over beats are in the caption); the cross-fitted fusion from its own benchmark, on its own records."""
+    over beats are in the caption); the cross-fitted fusion from its own benchmark, on its own records. The records
+    are the scored ones (D.record_values: a record whose only pair lies beyond the matching tolerance is a miss and
+    is neither drawn nor counted), so on PTB-XL the bias and SD are err_mean and err_sd of scores.csv."""
     cols = []
     for k, suffix in keys:
         src = "crossfit" if k.endswith("crossfit") else db
@@ -754,35 +754,22 @@ def appendix_agreement(fg, rel):
                 out.append(D.NOT_IN_RUN.format(what=f"{D.FP_NAME[p]} on {D.FP_DB[db]['label']}") + "\n")
                 continue
             if db == "qtdb":
-                out.append(f"OSET fusion (human annotations): {QTDB_NO_CAL}.\n")
+                out.append(f"{qtdb_fusion_note()}\n")
             for i in range(0, len(keys), 4):
                 chunk = [(k, " †" if k.endswith("crossfit") else "") for k in keys[i:i + 4]]
                 f = fg / f"appendix_{db}_{p}_{i // 4 + 1}.png"
                 try:
-                    n = fig_agreement(f, db, p, keys=chunk)[2]
+                    ns = fig_agreement(f, db, p, keys=chunk)[3]
                 except D.NotAvailable as e:
                     out.append(D.NOT_IN_RUN.format(what=str(e)) + "\n")
                     continue
                 cf = ("; † cross-fitted, on its own records" if any(k.endswith("crossfit") for k, _ in chunk) else "")
                 out.append(f"![Agreement, {D.FP_DB[db]['label']}, {D.FP_NAME[p]}]({rel(f)})\n\n"
-                           f"*{', '.join(M[k].short for k, _ in chunk)}{cf}. One point per record (the record's "
-                           f"median value), n = {n} records; per method the scatter against the reference "
-                           "(top) and the Bland–Altman plot (bottom), on shared axes; the lines give the scored bias "
-                           f"and limits of agreement, each labelled with its value. {S.agree_note(f)}.*\n")
+                           f"*{', '.join(f'{M[k].short} (n {n})' for (k, _), n in zip(chunk, ns))}{cf}. One point "
+                           "per scored record (the record's median value; n: the records of each method); per "
+                           "method the scatter against the reference (top) and the Bland–Altman plot (bottom), on "
+                           f"shared axes; {AGREE_LINES}, each labeled with its value. {S.agree_note(f)}.*\n")
     return "\n".join(out)
-
-
-def crossfit_sd_pairs():
-    """Every paired SD result of the cross-fitted fusion against the per-beat median on the same records:
-    [(point, d_sd, low, high, verdict)], verdict 'smaller', 'larger' or 'no detectable difference'."""
-    out = []
-    for p, name, _ in D.FP_MEASURES:
-        r = SCORES["crossfit"].get(("bayes_cardiologists_crossfit", p))
-        if r is None or not D.finite(r.get("d_sd", math.nan)):
-            continue
-        v = "smaller" if r["d_sd_high"] < 0 else "larger" if r["d_sd_low"] > 0 else "no detectable difference"
-        out.append((p, r["d_sd"], r["d_sd_low"], r["d_sd_high"], v))
-    return out
 
 
 def degenerate_inputs():
@@ -854,7 +841,7 @@ CAL_SCENARIO = {"cardiologists": "crossfit", "12sl": "ptbxl", "unig": "unig"}
 
 
 def calibrated_row(ref, key, p):
-    """The run's calibrated baseline of method `key` on point p against reference `ref` (archive_analyses,
+    """The run's bias-corrected baseline of method `key` on point p against reference `ref` (archive_analyses,
     calibrated: every error minus the per-point robust bias fitted on the other folds); {} when absent."""
     sid = D.scenario_id(CAL_SCENARIO[ref])
     return next((r for r in D.analyses_table("calibrated") if r["scenario_id"] == sid and r["method"] == key
@@ -862,7 +849,7 @@ def calibrated_row(ref, key, p):
 
 
 def _calibrated(ref, key, p, label):
-    """The calibrated single method (cross-fitted offset; the run's analyses): mean and SD of the calibrated errors
+    """The bias-corrected single method (cross-fitted offset; the run's analyses): mean and SD of the bias-corrected errors
     and the 95 % CI of the mean."""
     c = calibrated_row(ref, key, p)
     if not D.finite(c.get("cal_mean", math.nan)):
@@ -873,7 +860,7 @@ def _calibrated(ref, key, p, label):
 
 def forest_rows(ref, p, nk):
     """The rows of one error-interval panel, top to bottom: the fusion of this reference, OSET per-beat median and
-    OSET wavedet as measured and calibrated (cross-fitted offsets of the run's analyses), then the external
+    OSET wavedet as measured and bias-corrected (cross-fitted offsets of the run's analyses), then the external
     methods (those the run scored)."""
     db = DB_OF[ref]
     rows = block(db)
@@ -888,7 +875,7 @@ def forest_rows(ref, p, nk):
     out.append(_row(M[REF], "OSET per-beat median", g(REF)))
     if g("wavedet") is not None:
         out.append(_row(M["wavedet"], "OSET wavedet", g("wavedet")))
-    for k, lab in ((REF, "OSET per-beat median, calibrated"), ("wavedet", "OSET wavedet, calibrated")):
+    for k, lab in ((REF, "OSET per-beat median, bias-corrected"), ("wavedet", "OSET wavedet, bias-corrected")):
         c = _calibrated(ref, k, p, lab)
         if c is not None:
             out.append(c)
@@ -921,6 +908,12 @@ BAND_LABEL = {"cardiologists": "two human annotators, QTDB: 0 ± SD of q1c − q
 def bind():
     """Read the bound run (pagedata.bind) into the module's tables (SCORES, IOBS, HASH, UNIG, UNIG_VS_12SL)."""
     global IOBS, HASH, COMMIT, UNIG
+    # The PTB-XL list the run scored (its scenario parameters) selects the rows and the data-use label of the two
+    # PTB-XL blocks: a run of the test list renders its "test" rows, labeled as such.
+    for db in ("ptbxl", "unig"):
+        lst = D.scored_list_of(db)
+        D.FP_DB[db]["part"] = lst
+        USE[db] = USE_OF_LIST[lst]
     SCORES.clear()
     SCORES.update({db: D.fp_scores(db) for db in D.FP_DB})
     IOBS = D.qtdb_interobserver()
@@ -950,7 +943,9 @@ def forest_claim(ref, nk):
                  f"{mx:.1f} ms of the per-beat median's")
         lower = [p for p, r in dsd.items() if r["d_sd_high"] < 0]
         higher = [p for p, r in dsd.items() if r["d_sd_low"] > 0]
-        fmt = lambda p: f"{D.FP_NAME[p]} by {abs(dsd[p]['d_sd']):.1f} ms [{dsd[p]['d_sd_low']:+.1f}, {dsd[p]['d_sd_high']:+.1f}]"
+        ends = lambda p: sorted((abs(dsd[p]["d_sd_low"]), abs(dsd[p]["d_sd_high"])))
+        fmt = lambda p: (f"{D.FP_NAME[p]} by {abs(dsd[p]['d_sd']):.1f} ms (95 % CI {ends(p)[0]:.1f} to "
+                         f"{ends(p)[1]:.1f} ms)")
         cap = (f"Mean error, OSET per-beat median → OSET fusion (human annotations) on the same {nrec_of('crossfit')} "
                "cross-fitted records: "
                + "; ".join(f"{D.FP_NAME[p]} {cf[(REF, p)]['err_mean']:+.1f} → {cf[(FUS[ref], p)]['err_mean']:+.1f} ms"
@@ -975,8 +970,8 @@ def forest_claim(ref, nk):
         f"{D.FP_NAME[p]} {_rms(rows, FUS[ref], p):.2f} and {_rms(rows, runner[p], p):.2f} ms ({M[runner[p]].short}, "
         f"n {n(runner[p], p)} against {n(FUS[ref], p)})" for p in ps)
         + (". No paired test between the fusion and an external method is stored; the paired tests are against "
-           f"{short(ref_key(db))}, the reference row (LEADERBOARD.md)" if ref_key(db) != FUS[ref] else
-           ". The fusion is the reference row of the paired tests (LEADERBOARD.md)"))
+           f"{short(ref_key(db))}, the reference row" if ref_key(db) != FUS[ref] else
+           ". The fusion is the reference row of the paired tests"))
     return title, cap
 
 
@@ -1028,7 +1023,7 @@ def fig_overview(path, nk):
 # ------------------------------------------------------------------------------------------------ slope chart
 def slope_series(ref):
     """{p: [(label, Method, [(x, |mean|, SD, hollow)], ls)]}: wavedet → per-beat median → fusion on the same records,
-    plus the calibrated single methods (cross-fitted offsets of the run's analyses) as dashed levels of |mean|."""
+    plus the bias-corrected single methods (cross-fitted offsets of the run's analyses) as dashed levels of |mean|."""
     db, ps = PLANE_OF[ref]
     rows = block(db)
     out = {}
@@ -1077,7 +1072,7 @@ def slope_claim(ref):
 
 def fig_slope(path, ref):
     """What each step adds: |mean error| (top row) and SD (bottom row) of wavedet → per-beat median → fusion, one
-    panel per measure and quantity, lines joining the same records; dashed: a calibrated single method (the run's
+    panel per measure and quantity, lines joining the same records; dashed: a bias-corrected single method (the run's
     analyses, cross-fitted offsets)."""
     db, ps = PLANE_OF[ref]
     ss = slope_series(ref)
@@ -1114,7 +1109,7 @@ def fig_slope(path, ref):
     if ref == "cardiologists":
         keys.append(S.handle(M[REF], half=True, label="PBM on the 200 cross-fitted records"))
     shown_cal = {k for p in ps for k in ss[p][1]}
-    keys += [Line2D([], [], color=M[k].color, lw=S.LW_DATA, ls=(0, (4, 2)), label=f"{M[k].short}, calibrated")
+    keys += [Line2D([], [], color=M[k].color, lw=S.LW_DATA, ls=(0, (4, 2)), label=f"{M[k].short}, bias-corrected")
              for k in (REF, "wavedet") if k in shown_cal]
     S.bottom_legend(fig, keys, ncol=3)
     S.save(fig, path, title)
@@ -1336,7 +1331,7 @@ def fig_q1_plane_all(path):
             keys = [k for k in PAGE_METHODS if (k, p) in rows]
             pts = _pts_of({k: rows.get((k, p)) for k in keys}, keys)
             arcs = [(IOBS[p][0], "")] if db == "qtdb" and p in IOBS else []
-            bulk = [m for m in pts if m.key in BULK]
+            bulk = [m for m in pts if m.key in bulk_keys()]
             nn = S.bias_spread(ax, pts, [], title=D.FP_NAME[p], arcs=arcs, bulk=bulk, letter=S.LETTERS[i],
                                rms_labels=False)
             ax.set_ylabel(f"SD {SD_LEVEL[db]} (ms)")
@@ -1375,7 +1370,8 @@ def fig_q3(path):
 
 
 def ladder_counts():
-    """{db: {key: (lower, higher, measures)}}: the paired ΔRMS CI below / above 0 (Holm-adjusted where stored)."""
+    """{db: {key: (lower, higher, measures)}}: the measures whose paired 95 % ΔRMS interval lies wholly below /
+    wholly above 0 (one rule for both directions: ``rms_side``; unadjusted for the number of comparisons)."""
     out = {}
     for db, (fus, ps) in ladder_rows().items():
         out[db] = {}
@@ -1384,8 +1380,8 @@ def ladder_counts():
             for p in ps:
                 # the fusion where it is the reference row: per-beat median − fusion, reversed (``vs``)
                 r = vs(db, fus, p) if k == fus and ladder_base(db) == fus else _ladder_row(db, fus, k, p)
-                b += rms_gain(r)
-                w += D.finite(r.get("d_rms_low", math.nan)) and r["d_rms_low"] > 0
+                b += rms_side(r) == -1
+                w += rms_side(r) == 1
             out[db][k] = (b, w, len(ps))
     return out
 
@@ -1417,7 +1413,7 @@ def fig_ladder(path):
             vals = {}
             for k in keys:
                 r = _ladder_row(db, fus, k, p)
-                sig = rms_gain(r) or (D.finite(r.get("d_rms_low", math.nan)) and r["d_rms_low"] > 0)
+                sig = rms_side(r) in (-1, 1)      # the drawn interval excludes 0, on either side
                 vals[(rung[k], k)] = (r["d_rms_vs_default"], r["d_rms_low"], r["d_rms_high"], sig)
             lo = min(min(v[1], v[0]) for v in vals.values())
             hi = max(max(v[2], v[0]) for v in vals.values())
@@ -1478,7 +1474,8 @@ def fig_robust(path):
 
 def fig_agreement(path, db, p, keys=None, title=None):
     """Scatter and Bland-Altman pairs of measure p on `db`, one column per method (the headline columns unless
-    `keys`), one point per record; returns (lowest-RMS external, lowest-RMS component, records of the first column)."""
+    `keys`), one point per scored record; returns (lowest-RMS external, lowest-RMS component, records of the first
+    column, [records of every column])."""
     if keys is None:
         keys, ext, comp = headline_columns(db, p)
     else:
@@ -1490,7 +1487,7 @@ def fig_agreement(path, db, p, keys=None, title=None):
         iob = (sd, f"±1.96 × q1c−q2c SD ({recs} records / {pairs} pairs)")
     cols = record_columns(db, p, keys)
     S.agreement_grid(path, name, ref_name, cols, interobserver=iob, title=title, level="over records")
-    return ext, comp, cols[0][2].size
+    return ext, comp, cols[0][2].size, [c[2].size for c in cols]
 
 
 def fig_timing(path):
@@ -1516,49 +1513,3 @@ def fig_timing(path):
     ax.grid(axis="y", color=S.GRID, lw=0.5)
     S.save(fig, path, None)
 
-
-def fig_measure(path, p):
-    """Report figure of one measure on LUDB across: mean ± SD and Se, one row a method (error-interval charts)."""
-    rows = block("ludb")
-    keys = [k for k in M if (k, p) in rows and D.finite(rows[(k, p)]["err_mean"])]
-    has_se = D.finite(rows[(REF, p)].get("se_cse", math.nan))  # peaks and intervals have no CSE tolerance
-    fig, axes = plt.subplots(1, 2 if has_se else 1, figsize=(S.DOUBLE_IN, 0.17 * len(keys) + 0.9), squeeze=False,
-                             width_ratios=[1.6, 1] if has_se else [1])
-    rr = [_row(M[k], name_of(k, False).split(" (cal.")[0], rows[(k, p)]) for k in keys]
-    S.error_interval(axes[0, 0], rr, xlabel=f"{D.FP_NAME[p]}, method − human annotations (ms)", title="Mean ± SD",
-                     letter="a")
-    if has_se:
-        cx = axes[0, 1]
-        tol = rows[(REF, p)]["cse_tolerance_ms"]
-        vals = {(k, k): (100 * rows[(k, p)]["se_cse"], 100 * rows[(k, p)]["se_cse_low"],
-                         100 * rows[(k, p)]["se_cse_high"], se_gain(rows[(k, p)]) or k == REF) for k in keys}
-        S.dodged_rows(cx, keys, [M[k] for k in keys], {(k, k): v for (k, _), v in vals.items()}, (0, 100),
-                      log=False, spread=0.0, show_labels=False, xlabel=f"within ±{tol:g} ms (CSE), % of beats",
-                      title="Se within the CSE tolerance", letter="b")
-    S.save(fig, path, None)
-
-
-def fig_se_stored(path):
-    """Stored Se within the CSE tolerance per point and method, with its CI (one panel per point, own scale)."""
-    keys = ["wavedet", "per_beat_median", "bayes", "bayes_cardiologists_crossfit", "ecgkit_wavedet", "neurokit_cwt"]
-    rows = block("ludb")
-    fig, axes = plt.subplots(1, 5, figsize=(S.DOUBLE_IN, 2.3))
-    for i, (ax, p) in enumerate(zip(axes, POINTS5)):
-        cse = rows[(REF, p)]["cse_tolerance_ms"]
-        for j, k in enumerate(keys):
-            r = rows[(k, p)]
-            x = j - (len(keys) - 1) / 2
-            ax.plot([x, x], [100 * r["se_cse_low"], 100 * r["se_cse_high"]], color=M[k].color, lw=S.LW_ERR)
-            ax.plot(x, 100 * r["se_cse"], ls="", **S.mstyle(M[k], faded=k != REF and not se_gain(r)))
-        ax.set_xticks([])
-        ax.set_xlim(-len(keys) / 2, len(keys) / 2)
-        S.panel_title(ax, f"{SHORT[p]} (±{cse:g} ms)", S.LETTERS[i])
-        ax.grid(axis="y", color=S.GRID, lw=0.5)
-        ax.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=4))
-        if i == 0:
-            ax.set_ylabel("Se within the CSE tolerance (%)")
-    handles = [S.handle(M[k]) for k in keys]
-    handles.append(Line2D([], [], ls="", marker="o", color=S.INK, mec="white", ms=S.MS, alpha=0.35,
-                          label="faded: the paired 95 % CI includes 0"))
-    S.bottom_legend(fig, handles, ncol=4)
-    S.save(fig, path, None)

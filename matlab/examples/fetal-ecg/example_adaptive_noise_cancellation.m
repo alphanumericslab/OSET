@@ -72,7 +72,7 @@ x2 = s2 + noise2; % Noisy speech signal f2 hum
 out1 = zeros(size(s1)); % Output vector 1
 out2 = zeros(size(s2)); % Output vector 2
 
-%   Noise cancelling channel 1
+%   Noise canceling channel 1
 r1 = cos(2*pi*f1*n/fs);
 r2 = sin(2*pi*f1*n/fs);
 w = [1; 1];
@@ -82,7 +82,7 @@ for k = 1:length(s1)
     w = w + mu1*out1(k)*[r1(k); r2(k)];
 end
 
-%   Noise cancelling channel 2
+%   Noise canceling channel 2
 r1 = cos(2*pi*f2*n/fs);
 r2 = sin(2*pi*f2*n/fs);
 w = [1; 0];

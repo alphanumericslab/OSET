@@ -57,7 +57,7 @@ LBBB_FIRST_R_S = 0.5                         # s: its first R peak
 LBBB_R_UV = 1200.0                           # uV: amplitude of its broad, plateau-topped R wave
 LBBB_R_HALF_S = 0.04                         # s: half-width of that R wave (a flat top of about 60 ms)
 LBBB_R_ORDER = 6                             # exponent of the flat-topped pulse exp(-|t / half|^order)
-#: (centre s from the R peak, width s, amplitude uV) of its Gaussian P wave and its discordant T wave
+#: (center s from the R peak, width s, amplitude uV) of its Gaussian P wave and its discordant T wave
 LBBB_WAVES = ((-0.2, 0.022, 100.0), (0.30, 0.05, -350.0))
 #: unitless: gain of each of the 12 leads (R positive in I, aVL, V5, V6; QS in V1-V3, as in LBBB)
 LBBB_GAINS = (1.0, 0.6, -0.4, -0.8, 0.9, 0.1, -0.9, -0.7, -0.3, 0.5, 1.0, 1.1)
@@ -144,7 +144,7 @@ _POINTS_WAVEDET = ("Pon", "P", "Pprima", "Poff", "QRSon", "Q", "R", "S", "Rprima
                    "Toff")
 # the sample points of a delineation (the output of ecg_delineate_12lead) and of the detector outputs that the later
 # detectors take (step 3b); a location is relative to the argument
-_DELINEATION_SAMPLES = ("r_peaks", "avg_center", *(f"{k}/*" for k in (
+_DELINEATION_SAMPLES = ("r_peaks", "incomplete_beats", "avg_center", *(f"{k}/*" for k in (
     "global_points", "own_points", "global_points_multilead", "global_points_extremes", "lead_points", "beat_points")),
     *(f"named_points/{k}/*" for k in ("global", "own", "multilead", "extremes")), "named_points/leads/*/*",
     "named_points/beats/*/*", "info/pace_spikes", "info/pace_spike_ends", "info/clusters/*/points/*")
@@ -279,6 +279,11 @@ INDEX_ARGS = {
     "ecg_features_12lead": _ix_features(),
 }
 
+#: the points of every beat before the per-beat median merges them (average-beat axis); beats: indexes of beats
+_PER_BEAT_POINTS = {
+    "per_beat_points/beats": "position",
+    **{f"per_beat_points/{k}": "sample" for k in ("global", "leads", "average/global/*", "average/global_extremes/*",
+                                                  "average/leads/*/*")}}
 _NOTCH_PATHS = ("notches/*/index", "notches/*/peaks/*")
 INDEX_OUTPUTS = {
     "peak_det_gap_search": {"0": "sample", "1": "sample"},
@@ -342,14 +347,17 @@ INDEX_OUTPUTS = {
     "sqi_stroke_count": {"1": "sample"},
     # every point dict of the 12-lead output holds samples (record axis for the beats, average-beat axis otherwise)
     "ecg_delineate_12lead": {
-        "r_peaks": "sample", "avg_center": "sample", "avg_beats_used": "position", "beat_labels": "position",
+        "r_peaks": "sample", "incomplete_beats": "sample", "avg_center": "sample", "avg_beats_used": "position",
+        "beat_labels": "position",
         **{f"{k}/*": "sample" for k in ("global_points", "own_points", "global_points_multilead",
                                         "global_points_extremes", "lead_points", "beat_points")},
         **{f"named_points/{k}/*": "sample" for k in ("global", "own", "multilead", "extremes")},
         "named_points/leads/*/*": "sample", "named_points/beats/*/*": "sample",
-        "info/pace_spikes": "sample", "info/pace_spike_ends": "sample", "info/clusters/*/points/*": "sample"},
+        "info/pace_spikes": "sample", "info/pace_spike_ends": "sample", "info/clusters/*/points/*": "sample",
+        "info/curves/t_search_end": "sample",
+        **{f"info/{k}": v for k, v in _PER_BEAT_POINTS.items()}},
     "ecg_delineate_per_beat_median": {"global/*": "sample", "global_extremes/*": "sample", "leads/*/*": "sample",
-                                      "curves/t_search_end": "sample"},
+                                      "curves/t_search_end": "sample", **_PER_BEAT_POINTS},
     "ecg_delineate_fusion_bayes": {},
     "ecg_delineate_fusion_bayes_fit": {},
     "fusion_blue": {}, "fusion_blue_fit": {}, "fusion_blue_load": {},
@@ -590,7 +598,7 @@ def no_v5_delineation():
 @_not_recorded
 def synthetic_mains(fs):
     """2 leads of Gaussian-pulse beats at fs (Hz) with 50 Hz mains and its second harmonic, noise and baseline
-    wander (uV); the line stands out of its neighbouring bins well above the 10 dB of automatic detection."""
+    wander (uV); the line stands out of its neighboring bins well above the 10 dB of automatic detection."""
     n = int(np.floor(10 * fs + 1e-9))  # 10 s
     t = np.arange(n) / fs
     rng = np.random.default_rng(11)
@@ -891,7 +899,7 @@ def cases():
         for method in ("lead_vectors", "kors", "inverse_dower", "quasi_orthogonal"):
             add("vcg_construction", f"{rec}_{method}", lambda rec=rec, method=method: fn("vcg_construction")(
                 chain(rec)["avg"], LEADS, method=method))
-        # the 2023 lead-vector method (item 68): its stored outputs are those of the pre-2026-12-22 default, bitwise
+        # the 2023 lead-vector method: its stored outputs are those of the pre-2026-12-22 default, bitwise
         add("vcg_construction", f"{rec}_lead_vectors_legacy", lambda rec=rec: fn("vcg_construction")(
             chain(rec)["avg"], LEADS, method="lead_vectors", legacy=True))
         for plane in ("frontal", "horizontal", "sagittal"):
@@ -1146,7 +1154,7 @@ def _features_prior():
 FEATURE_FS_250 = 250.0
 FEATURE_SHORT_SAMPLES = 1250
 FEATURE_PRIOR_SHIFT_UV = 60.0
-#: the synthetic ECG without P waves: RR (s), first R peak (s), (centre s from the R peak, width s, amplitude uV) of
+#: the synthetic ECG without P waves: RR (s), first R peak (s), (center s from the R peak, width s, amplitude uV) of
 #: its Q, R, S and T waves, the seed of its noise
 NO_P_RR_S, NO_P_FIRST_R_S = 0.75, 0.4
 NO_P_WAVES = ((-0.02, 0.008, -80.0), (0.0, 0.010, 1200.0), (0.03, 0.012, -250.0), (0.28, 0.045, 300.0))

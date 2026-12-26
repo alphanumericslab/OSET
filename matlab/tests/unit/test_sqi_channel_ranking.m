@@ -24,7 +24,7 @@ tc.verifySize(sqi_envelope_periodicity(x, 2.2, d.fs, 50, 2), [3 1]);
 end
 
 function test_fetal_band_filter_designed_at_1khz(tc)
-% matlab_issues item 206: the filter record documents its design rate (1 kHz, the rate of its
+% the filter record documents its design rate (1 kHz, the rate of its
 % legacy use); its -3 dB passband is 8.6 to 61.4 Hz. x is resampled from fs to 1 kHz, so the band
 % in Hz is the same at 500, 1000 and 2000 Hz; fs = 1000 on data at another rate is the legacy
 % filtering at the rate of x (the band in Hz scales with the rate)
@@ -66,9 +66,9 @@ z = (x - mean(x, 2)) ./ std(x, 0, 2);
 tc.verifyEqual(vz, v, 'RelTol', 1e-12, 'AbsTol', 1e-15);
 tc.verifyEqual(rz, r);
 tc.verifyNotEqual(sqi_rank_non_gaussianity(1000 * x, false), sqi_rank_non_gaussianity(x, false));
-% a constant channel gets the index 0 (ranked last)
+% a constant channel has no defined index: NaN, ranked last (v5.1.0; it was 0)
 [vc, rc] = sqi_rank_non_gaussianity([x; 3 * ones(1, size(x, 2))]);
-tc.verifyEqual(rc(end), 4); tc.verifyEqual(vc(end), 0);
+tc.verifyEqual(rc(end), 4); tc.verifyTrue(isnan(vc(end)));
 tc.verifyError(@() sqi_rank_non_gaussianity(x, 'yes'), 'sqi_rank_non_gaussianity:standardize');
 end
 
@@ -86,14 +86,14 @@ tc.verifyEqual(ranking(1), 1); tc.verifyTrue(all(diff(score) >= 0));
 end
 
 function test_envelope_periodicity_bins_of_the_harmonics(tc)
-% matlab_issues item 133: on an exactly periodic envelope with guard = 0, the harmonic bins
+% on an exactly periodic envelope with guard = 0, the harmonic bins
 % are hit (the bands were one bin low and DC dominated the mean: 4.76)
 x = zeros(1, 2500); x(1 : 250 : end) = 1;
 tc.verifyGreaterThan(sqi_envelope_periodicity(x, 1.0, 250.0, 25, 0), 20);
 end
 
 function test_matched_filter_rr_regularity_needs_two_intervals(tc)
-% matlab_issues item 136: six peaks leave one RR interval after excluding two at each end;
+% six peaks leave one RR interval after excluding two at each end;
 % its STD was 0, the best possible score
 x = zeros(1, 1500); x(101 : 250 : end) = 1;
 ind = sqi_matched_filter_rr_regularity(x, 1.0, 250.0);

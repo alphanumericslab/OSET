@@ -79,8 +79,8 @@ def ecg_gen_inv_t_wave(N, fs, params, phase_bins, warping_order=None, seed=None,
         - 'b': widths of the kernels (length L, STD in radians);
         - 'delta_b': beat-wise width deviation, as a fraction (factor uniform
           in 1 +/- delta_b/2, clipped at 0);
-        - 'theta': centres of the kernels (length L, radians; the R-wave at 0);
-        - 'delta_theta': beat-wise centre deviation, as a fraction (factor
+        - 'theta': centers of the kernels (length L, radians; the R-wave at 0);
+        - 'delta_theta': beat-wise center deviation, as a fraction (factor
           uniform in 1 +/- delta_theta/2);
         - 'T_onset': T-wave onset in seconds after the R-peak;
         - 'T_offset' (optional): T-wave offset in seconds after the R-peak; inf
@@ -111,7 +111,7 @@ def ecg_gen_inv_t_wave(N, fs, params, phase_bins, warping_order=None, seed=None,
 
     Notes
     -----
-    - The centre deviations are relative to theta_k, so a kernel at
+    - The center deviations are relative to theta_k, so a kernel at
       theta_k = 0 (the R-wave) is never shifted.
     - Random numbers come from the OSET generator (oset.generic.random.rng), which
       reproduces MATLAB's rand/randi stream; seed it for reproducible output.

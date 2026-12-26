@@ -33,3 +33,11 @@ def test_order_one_and_identification():
         assert np.allclose(P[:, :, 0], np.eye(p) / 0.01)
     with pytest.raises(ValueError):
         adaptive_filter_rls(np.ones(10), np.ones(10), 0, 0.99, 0.01)
+
+
+def test_record_shorter_than_the_order_has_one_slice_per_sample():
+    # audit 07-06 (v5.1.0): P is p x p x T also for T < p - 1 (MATLAB returned p - 1 slices)
+    y, e, P = adaptive_filter_rls([1.0, 2.0], [1.0, 2.0], 4, 0.99, 1e-2)
+    assert y.shape == e.shape == (2,) and P.shape == (4, 4, 2)
+    for k in range(2):
+        np.testing.assert_array_equal(P[:, :, k], np.eye(4) / 1e-2)

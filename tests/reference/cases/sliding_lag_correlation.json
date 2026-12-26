@@ -1,0 +1,114 @@
+{
+  "function": "sliding_lag_correlation",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "abdominal_channels",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "row": 1
+        },
+        {
+          "input": "ecg_mc_250",
+          "row": 2
+        },
+        251,
+        15
+      ],
+      "outputs": [
+        {
+          "name": "corr",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "lag",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "no_mean_removal_even_window",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "row": 3
+        },
+        {
+          "input": "ecg_mc_250",
+          "row": 5
+        },
+        100,
+        8,
+        false
+      ],
+      "outputs": [
+        {
+          "name": "corr",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "lag",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "delayed_ecg",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        {
+          "input": "ecg_1k",
+          "slice": [
+            26,
+            4025
+          ]
+        },
+        501,
+        40
+      ],
+      "outputs": [
+        {
+          "name": "corr",
+          "compare": "close",
+          "rtol": 1e-08
+        },
+        {
+          "name": "lag",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "bad_lag",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "row": 1
+        },
+        {
+          "input": "ecg_mc_250",
+          "row": 2
+        },
+        251,
+        2500
+      ],
+      "outputs": [
+        {
+          "name": "corr",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "max_lag must be a nonnegative integer smaller than the number of samples"
+    }
+  ]
+}

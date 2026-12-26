@@ -4,19 +4,18 @@
  "date": "2026-12-24",
  "oset_commit": "93b9d5c",
  "diff_sha256": null,
- "review": "the benchmark review of 2026-12-20 (OSET development records)",
  "protocol": {
-  "description": "The scoring protocol of the OSET benchmarks (benchmarks/PROTOCOL.md defines every term). The open decisions are named switches; the maintainer's answer changes only this file. Review: the benchmark review of 2026-12-20 (OSET development records), and the peer reviewers' protocol changes of 2026-12-23 (protocol_version 2).",
-  "protocol_version": 2,
-  "protocol_version_note": "2 (2026-12-23): robust bias and robust SD of the per-record median errors as the headline statistics, a record bootstrap of 4000 resamples, the bold rule (paired interval against the reference row excluding 0), Se within the CSE tolerance as the headline sensitivity, the data-use labels, the PTB-XL split by patient v2 with frozen lists, the LUDB cross-fitting; a stored run of version 1 keeps its report and its leaderboard entry withholds its headline until it is rerun",
+  "description": "The scoring protocol of the OSET benchmarks (benchmarks/PROTOCOL.md defines every term). Each scoring choice is a named switch, so that a change of choice changes only this file. Revised after the benchmark review of 2026-12-20 and the peer reviewers' protocol changes of 2026-12-23 (protocol_version 2), and after the audit of 2026-12-25 (protocol_version 3).",
+  "protocol_version": 3,
+  "protocol_version_note": "3 (2026-12-26, OSET 5.1.0): one rule for every order statistic and its bootstrap resamples (median, percentiles, trimmed SD, the median and MAD of the record medians: benchmarks/PROTOCOL.md, Order statistics), so an interval cannot exclude its own estimate; paired differences are reported with their unadjusted 95 % record-bootstrap intervals and a value is bold when that interval excludes 0 (no adjustment for the number of comparisons, no p column in the tables); the stored runs were re-scored from their archive, no method was run again. 2 (2026-12-23): robust bias and robust SD of the per-record median errors as the headline statistics, a record bootstrap of 4000 resamples, the bold rule (paired interval against the reference row excluding 0), Se within the CSE tolerance as the headline sensitivity, the data-use labels, the PTB-XL split by patient v2 with frozen lists, the LUDB cross-fitting; a stored run of version 1 keeps its report and its leaderboard entry withholds its headline until it is rerun",
   "test_set": "validation_disclosed",
   "test_set_options": {
-   "validation_disclosed": "score the record lists used during development (config/splits/<db>.json, list 'validation'), and print their history of use: they are validation numbers, not untouched test numbers (OSET pending decision 25; ecg-diagnosis RQ-947)",
-   "locked": "score the fresh list 'test' of each split; while its 'test_locked' flag is true the scores are computed but not printed (OSET pending decision 25; ecg-diagnosis RQ-947)"
+   "validation_disclosed": "score the record lists used during development (config/splits/<db>.json, list 'validation'), and print their history of use: they are validation numbers, not untouched test numbers",
+   "locked": "score the fresh list 'test' of each split; while its 'test_locked' flag is true the scores are computed but not printed"
   },
   "ptbxl_split": "by_patient_v2",
   "ptbxl_split_options": {
-   "by_patient_v2": "the split by patient of config/splits/ptbxl_patient_v2.json: strat_fold 10 the test pool (locked), 9 the validation pool, 1-8 the training pool, every patient of a previously used list left out, each list every eligible record of its pool (500 Hz record, 12SL global points); its lists are frozen (frozen_lists)"
+   "by_patient_v2": "the split by patient of config/splits/ptbxl_patient_v2.json: strat_fold 10 the test pool (scored once on 2026-12-25, spent), 9 the validation pool, 1-8 the training pool, every patient of a previously used list left out, each list every eligible record of its pool (500 Hz record, 12SL global points); its lists are frozen (frozen_lists)"
   },
   "ptbxl_split_withdrawn": {
    "legacy_lists": "withdrawn 2026-12-23: the ecg-diagnosis id lists (config/splits/ptbxl_legacy.json) are split by record, not by patient, were all used during development, and its test list is spent (scored by features_fusion while locked)",
@@ -139,7 +138,7 @@
    "ptbxl_12sl": "bayes",
    "ptbxl_unig": "bayes_unig"
   },
-  "reference_method_by_scenario_note": "the reference row of the paired comparisons of a benchmark (both its interval and its point scenarios), pre-registered for the locked PTB-XL test (benchmarks/PROTOCOL.md, The locked test): against GE 12SL the shipped 12SL-trained fusion, against Uni-G the fusion calibrated to Uni-G on the training pool. It is used by the suite's tables (scores.csv paired columns, Holm families, the bold rule) and by the patient-clustered bootstrap (archive_analyses, patient_bootstrap.csv), so both intervals share the row. A benchmark not named here uses reference_method. A table without the mapped row (e.g. a run without bayes_unig) falls back to reference_method, and the row used is written in the table (reference_row) and in the report",
+  "reference_method_by_scenario_note": "the reference row of the paired comparisons of a benchmark (both its interval and its point scenarios), pre-registered for the locked PTB-XL test (benchmarks/PROTOCOL.md, The locked test): against GE 12SL the shipped 12SL-trained fusion, against Uni-G the fusion calibrated to Uni-G on the training pool. It is used by the suite's tables (scores.csv paired columns, the bold rule) and by the patient-clustered bootstrap (archive_analyses, patient_bootstrap.csv), so both intervals share the row. A benchmark not named here uses reference_method. A table without the mapped row (e.g. a run without bayes_unig) falls back to reference_method, and the row used is written in the table (reference_row) and in the report",
   "iec_60601_2_25": {
    "tolerance_ms": {
     "Pdur": [
@@ -411,7 +410,8 @@
    "beat_min_corr": 0.6,
    "beat_lag_ms": null,
    "beat_p_min_corr_other": 0.8,
-   "p_sync_min": 0.5
+   "p_sync_min": 0.5,
+   "cluster_exclude_incomplete": false
   },
   "ecg_delineate_avg_beat_DEFAULTS": {
    "lp_qrs_hz": 40.0,
@@ -637,5 +637,5 @@
   ""
  ],
  "data_use": "validation (records seen during development)",
- "protocol_version": 2
+ "protocol_version": 3
 }

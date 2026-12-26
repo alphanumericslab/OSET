@@ -7,7 +7,7 @@ Data used by the examples, notebooks and tests. Not part of the pip package.
 | [sample-data](sample-data/) | Sample records (real recordings) in a unified format: MATLAB v4 files named `<modality>_<NNNN>.mat` with `data`, `fs` and `description`, used identically by MATLAB and Python. Inventory in its README. |
 | [predesigned](predesigned/) | Predesigned filter coefficients (in the same format) and filterDesigner sessions, used by some examples and research scripts (e.g. `bandpass_filter_1hz_to_20hz_at_512hz.mat`); it replaces the legacy `filter-designs/` folder. Table of the filters in its README. |
 | [ecg-parameters-dataset](ecg-parameters-dataset/) | Gaussian ECG model parameters (`params{k}.a/.b/.theta`) of normal and abnormal beats, used by the ECG generators. |
-| [tokarev-fetal-ecg-dataset](tokarev-fetal-ecg-dataset/) | Tokarev noninvasive fetal ECG dataset (collection 1 of the record names): records `fetal_ecg_1001` to `fetal_ecg_1026` (and the `_processed` versions of 1001 to 1020) in the `sample-data` record format (see its README for the source and licence). |
+| [tokarev-fetal-ecg-dataset](tokarev-fetal-ecg-dataset/) | Tokarev noninvasive fetal ECG dataset (collection 1 of the record names): records `fetal_ecg_1001` to `fetal_ecg_1026` (and the `_processed` versions of 1001 to 1020) in the `sample-data` record format (see its README for the source and license). |
 | [test-data](test-data/) | External and private recordings used by research scripts (not committed); read with `test_data_path(...)`. The README lists the expected files. |
 
 Record names are `<modality>_<NNNN>.mat`, globally unique across the repository; the leading digit is the

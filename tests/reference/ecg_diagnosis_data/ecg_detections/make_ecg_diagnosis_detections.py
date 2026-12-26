@@ -6,7 +6,7 @@ the delineation document of ecg_diagnosis.delineate.build (default parameters): 
 detections of the average beats, the beat classes and usable flags, the record fields p_waves, atrial_activity,
 atrial_cycle_ms, pace_spikes and lead_status, and the detectors that failed. The MEANS emulation (rhythm_means) of
 ecg-diagnosis is left out. The files are written to this folder, tests/reference/ecg_diagnosis_data/ecg_detections/
-(<case>.mat, format of python/tests/stored_reference.py), with a PROVENANCE.txt that names the ecg-diagnosis
+(<case>.mat, format of python/tests/stored_reference.py), with a ORIGIN.txt that names the ecg-diagnosis
 commit. The --ptbxl form writes one JSON file per PTB-XL record (read in place; nothing of PTB-XL is stored) for a
 comparison on PTB-XL.
 
@@ -102,7 +102,7 @@ def main_sample(new):
         sr.save(out_dir / f"{case}.mat", ref)
         print(case, len(ref["beat_class"]), "beats; failed:", ref["failed"])
     sha = ecg_diagnosis_commit()
-    (out_dir / "PROVENANCE.txt").write_text(
+    (out_dir / "ORIGIN.txt").write_text(
         f"Computed with ecg-diagnosis commit {sha} (ecg_diagnosis.delineate.build.delineate_with_report, default "
         "params): the detection part of the delineation document (detections, per-lead detections, beat class and "
         "usable, p_waves, atrial_activity, atrial_cycle_ms, pace_spikes, lead_status); the MEANS emulation "

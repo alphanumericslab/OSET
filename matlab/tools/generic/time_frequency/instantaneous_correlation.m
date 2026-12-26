@@ -4,7 +4,7 @@ function r = instantaneous_correlation(x, tau)
 %   r = instantaneous_correlation(x, tau) returns, for every sample t and every lag
 %   tau(i), the product
 %       r(t, i) = x(t - k_i) * x(t + k_i),   k_i = round(tau(i)/2),
-%   i.e. the instantaneous autocorrelation centred on t, which is the kernel of the
+%   i.e. the instantaneous autocorrelation centered on t, which is the kernel of the
 %   Wigner-Ville distribution (its Fourier transform over the lag gives the
 %   time-frequency distribution). Unlike the ordinary autocorrelation it is not averaged
 %   over time, so it follows the local correlation structure of non-stationary
@@ -52,7 +52,7 @@ xx = [zeros(1, M) x' zeros(1, M)];
 r = zeros(N, length(tau));
 t = 1 : N;
 for i = 1 : length(tau)
-    % Symmetric pair (t - k, t + k), k = round(tau(i)/2), centred on t; +M maps to the padded signal
+    % Symmetric pair (t - k, t + k), k = round(tau(i)/2), centered on t; +M maps to the padded signal
     tt1 = t - round(tau(i)/2);
     tt2 = t + round(tau(i)/2);
     r(:, i) = xx(tt1 + M) .* xx(tt2 + M);

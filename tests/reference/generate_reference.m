@@ -11,6 +11,9 @@ function generate_reference(varargin)
 %   Cases with a "random" seed are run after rng(seed) with the recording
 %   shims of rng_recorder/, and their rand/randn/randi draws are saved with
 %   the outputs (rng_rand, rng_randn, rng_randi) for replay in Python.
+%   For a case with "expect_error" the identifier and the message of the error
+%   are saved (error_identifier, error_message); an error without identifier is
+%   a failure of the generation (the MATLAB error needs an identifier).
 %
 %   Reza Sameni, 2026
 %   The Open-Source Electrophysiological Toolbox
@@ -37,9 +40,13 @@ for k = 1 : numel(cases)
         fprintf('ok   %s\n', c.id);
     catch err
         if c.expect_error
-            out = struct('error_identifier', err.identifier); %#ok<NASGU>
+            if isempty(err.identifier) % any error would then satisfy the case (matlab/tests/test_parity.m)
+                fprintf(2, 'FAIL %s: the expected error has no identifier (%s)\n', c.id, err.message); nfail = nfail + 1;
+                continue
+            end
+            out = struct('error_identifier', err.identifier, 'error_message', err.message); %#ok<NASGU>
             save(target, '-struct', 'out', '-v7');
-            fprintf('ok   %s (expected error: %s)\n', c.id, err.message);
+            fprintf('ok   %s (expected error %s: %s)\n', c.id, err.identifier, err.message);
         else
             fprintf(2, 'FAIL %s: %s\n', c.id, err.message); nfail = nfail + 1;
         end

@@ -6,6 +6,10 @@
 %   2026-12-24: A read consumed only the overlap at equal rates (it rewound by the rate-scaled
 %       block length after reading block + overlap samples); the read position now advances
 %       by the exact hop outBlockSize * inRate / outRate (see ring_buffer.h).
+%   2026 (v5.1.0): The constructor rejects a capacity with which the buffer can reach a state
+%       where neither a write nor a read can ever succeed (e.g. capacity 5, blocks of 4 in,
+%       frames of 4 with a hop of 3: 2 samples stored, 3 slots free); see the capacity rule
+%       in ring_buffer.h.
 %
 % Reza Sameni, 2023-2026 The Open-Source Electrophysiological Toolbox
 % https://github.com/alphanumericslab/OSET
@@ -14,6 +18,7 @@
 
 #include "ring_buffer.h"
 #include <algorithm>
+#include <numeric>
 #include <stdexcept>
 
 RingBuffer::RingBuffer(size_t capacity, size_t inRate, size_t outRate, size_t inBlockSize,
@@ -32,6 +37,23 @@ RingBuffer::RingBuffer(size_t capacity, size_t inRate, size_t outRate, size_t in
     if ((hopNum + this->outRate - 1) / this->outRate > capacity) {
         throw std::invalid_argument(
             "RingBuffer: the hop outBlockSize * inRate / outRate exceeds the capacity.");
+    }
+    // No dead state: whenever a write is refused (more than capacity - inBlockSize samples
+    // stored) a read must be possible (at least max(frame, largest hop) samples stored). The
+    // stored count is always a multiple of g = gcd(inBlockSize, hop) when the hop is an integer
+    // (g = 1 for a fractional hop, whose reads alternate between its floor and its ceiling).
+    const std::uint64_t maxHop = (hopNum + this->outRate - 1) / this->outRate;
+    const std::uint64_t need = std::max<std::uint64_t>(outBlockSize + outputOverlap, maxHop);
+    const std::uint64_t g = (hopNum % this->outRate == 0)
+                                ? std::gcd<std::uint64_t, std::uint64_t>(inBlockSize, hopNum / this->outRate)
+                                : 1;
+    const std::uint64_t firstBlockedCount = g * ((capacity - inBlockSize) / g + 1);
+    if (firstBlockedCount < need) {
+        throw std::invalid_argument(
+            "RingBuffer: the capacity is too small for writes and reads to alternate without a "
+            "permanent stall: it must be at least inBlockSize - g + max(outBlockSize + outputOverlap, "
+            "ceil(outBlockSize * inRate / outRate)) rounded up to a multiple of g, "
+            "g = gcd(inBlockSize, hop) for an integer hop and 1 otherwise.");
     }
     buffer.resize(capacity, 0.0f);
 }

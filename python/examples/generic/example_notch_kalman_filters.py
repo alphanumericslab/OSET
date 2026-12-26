@@ -148,13 +148,20 @@ plt.show()
 
 # %% [markdown]
 # ## Zooms: one QRS complex and the end of the record
-# What to look for: left, the outputs of the four filters around one QRS complex (the narrow trough near
-# 1.89 s; the QRS complexes of this lead are small) lie on the clean ECG: the narrow notches leave the
-# QRS intact; right, the residuals over the last 0.5 s, where the IIR
-# notch (run backward from the end) and the CLS notch have their transients, while the causal adaptive
-# filters do not.
+# What to look for: left, two beats of the clean ECG (the QRS complexes are the narrow troughs; the waves of
+# this lead are small); middle, the outputs of the four filters around the second QRS complex (shaded on the
+# left) lie on the clean ECG: the narrow notches leave the QRS intact; right, the residuals over the last
+# 0.5 s, where the IIR notch (run backward from the end) and the CLS notch have their transients, while the
+# causal adaptive filters do not.
 # %%
-fig, ax = plt.subplots(1, 2, figsize=(14, 4.8), layout="constrained")
+fig, (ax0, *ax) = plt.subplots(1, 3, figsize=(16, 4.8), layout="constrained")
+wb = (t >= 0.7) & (t < 2.5)  # two beats
+ax0.plot(t[wb], ecg[wb], "k", lw=1)
+ax0.axvspan(1.8, 2.0, color="tab:blue", alpha=0.1, lw=0)
+ax0.set_xlabel("time (s)")
+ax0.set_ylabel("ECG (a.u.)")
+ax0.set_title("Two beats of the clean ECG (shaded: the zoom)", fontsize=10)
+ax0.grid(True)
 wq = (t >= 1.8) & (t < 2.0)
 ax[0].plot(t[wq], ecg[wq], "k", lw=3, alpha=0.35, label="clean ECG")
 for k, (name, y) in enumerate(outputs.items()):
@@ -162,7 +169,6 @@ for k, (name, y) in enumerate(outputs.items()):
 ax[0].set_xlabel("time (s)")
 ax[0].set_ylabel("ECG (a.u.)")
 ax[0].set_title("One QRS complex: the outputs lie on the clean ECG", fontsize=10)
-ax[0].legend(loc="lower left", fontsize=8)
 ax[0].grid(True)
 we = t >= duration - 0.5
 for k, (name, y) in enumerate(outputs.items()):
@@ -170,7 +176,7 @@ for k, (name, y) in enumerate(outputs.items()):
 ax[1].set_xlabel("time (s)")
 ax[1].set_ylabel("residual (a.u.)")
 ax[1].set_title("Last 0.5 s: the IIR and CLS notches have end transients", fontsize=10)
-ax[1].legend(loc="upper left", fontsize=8)
+ax[1].legend(*ax[0].get_legend_handles_labels(), loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize=8)
 ax[1].grid(True)
 plt.show()
 
@@ -226,7 +232,8 @@ plt.show()
 # ## The three outputs on one QRS complex
 # Q/R = 0.1 (Q = 1e-3), near the best output SNR of the sweep.
 #
-# What to look for: one panel per method, each with the noisy and the clean ECG, over one QRS complex.
+# What to look for: top, two beats of the noisy and the clean ECG; below, the shaded QRS complex, one
+# panel per method, each with the noisy and the clean ECG.
 # The smoother removes the most noise; the causal filters (Kalman and H-infinity, nearly identical
 # here) keep more of it and lag slightly behind the fast slopes of the QRS.
 # %%
@@ -235,7 +242,20 @@ out = smoothness_prior_filter_kalman(noisy, R_sp, order, Q_sp, gamma_sp, True, w
 y1, y2, y3 = out[0], out[1], out[7]
 print(f"smoothness prior (Q/R = {Q_sp / R_sp:g}): SNR noisy {snr(noisy):.1f} dB, Kalman filter {snr(y1):.1f} dB, "
       f"smoother {snr(y2):.1f} dB, H-infinity {snr(y3):.1f} dB")
-fig, ax = plt.subplots(3, 1, figsize=(14, 8.4), sharex=True, sharey=True, layout="constrained")
+fig = plt.figure(figsize=(14, 11), layout="constrained")
+ax0 = fig.add_subplot(4, 1, 1)
+ax0.plot(t, noisy, color="0.75", lw=0.8, label="noisy ECG")
+ax0.plot(t, s, "k", lw=1.2, label="clean ECG")
+ax0.axvspan(1.8, 2.05, color="tab:blue", alpha=0.1, lw=0)
+ax0.set_xlim(0.7, 2.5)
+ax0.set_ylim(-3, 2.5)
+ax0.set_title("Two beats (shaded: the zoom of the panels below)", fontsize=10)
+ax0.set_xlabel("time (s)")
+ax0.set_ylabel("normalized amplitude")
+ax0.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize=8)
+ax0.grid(True)
+ax = [fig.add_subplot(4, 1, 2)]
+ax += [fig.add_subplot(4, 1, k, sharex=ax[0], sharey=ax[0]) for k in (3, 4)]
 for k, (lbl, y) in enumerate((("Kalman filter", y1), ("Kalman smoother", y2), ("H-infinity filter", y3))):
     ax[k].plot(t, noisy, color="0.75", lw=0.8, label="noisy ECG")
     ax[k].plot(t, s, "k", lw=1.5, label="clean ECG")

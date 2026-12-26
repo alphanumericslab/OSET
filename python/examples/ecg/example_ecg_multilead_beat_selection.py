@@ -18,7 +18,7 @@ The beats are found with the chain of the 12-lead tools: diagnostic prefilter
 (`ecg_delineate_avg_beat`).
 
 What to look for: the trimmed mean and the median beats are nearly identical on this regular
-record, and both resist a beat corrupted by an artefact that pulls the plain mean away; all beats
+record, and both resist a beat corrupted by an artifact that pulls the plain mean away; all beats
 but the last one (shifted by the edge transient of the high-pass filter at the end of the record)
 are similar in their ST-T segment; the T wave, and to a lesser degree the small P wave, are
 synchronous with the beats, while a window of the TP segment (no wave) is not. Try a smaller trim,
@@ -110,10 +110,11 @@ plt.tight_layout()
 # %% [markdown]
 # ## One corrupted beat: mean, median and trimmed mean
 # The robust averages earn their keep when a beat is corrupted. Here a copy of the record gets an
-# artefact on one beat (beat 5): a Gaussian bump of 1000 uV and 40 ms width (SD) at 150 ms after
+# artifact on one beat (beat 5): a Gaussian bump of 1000 uV and 40 ms width (SD) at 150 ms after
 # its R-peak, on every lead (as an electrode movement would add), and the three averages are
-# compared with the median beat of the clean record. What to look for in the figure (lead V2, the
-# ST-T segment): the mean beat carries one ninth of the bump (about 110 uV), the median and the
+# compared with the median beat of the clean record. What to look for in the figure (lead V2; left,
+# the whole beat with the zoom shaded; right, the zoom on the ST-T segment): the mean beat carries one ninth of
+# the bump (about 110 uV), the median and the
 # trimmed mean (which cuts the two extreme beats of nine at each end) do not move.
 # %%
 bad_beat = 4  # 0-based: beat 5
@@ -127,20 +128,25 @@ averages = {"mean": avg_beat_multilead(xc, use, pre, post, "mean")[0],
 for name, a in averages.items():
     err = np.sqrt(np.mean((a - avg) ** 2)) / np.sqrt(np.mean(avg ** 2))
     print(f"corrupted beat 5, {name}: relative RMS difference from the clean median beat {err:.3f}")
-plt.figure(figsize=(14, 4.5))
-plt.plot(tb, beat_matrix(xc[lead], [pos[bad_beat]])[0], color="r", lw=0.8, label="the corrupted beat")
-plt.plot(tb, avg[lead], color="0.6", lw=3, label="median beat of the clean record")
-for (name, a), st in zip(averages.items(), ("C0-", "k--", "C2:")):
-    plt.plot(tb, a[lead], st, lw=1.5, label=name)
-plt.xlim(-100, 600)
-plt.ylim(-300, 1300)
-plt.title("One corrupted beat of nine: the mean moves by a ninth of the artefact, the median and the trimmed "
-          "mean do not")
-plt.xlabel("time from the R-peak (ms)")
-plt.ylabel("V2 (uV)")
-plt.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0))
-plt.grid(True)
-plt.tight_layout()
+st_view = (30, 600)  # ms: the zoomed span, the ST-T segment
+fig, ax = plt.subplots(1, 2, figsize=(16, 4.8), gridspec_kw={"width_ratios": [1, 1.3]})
+for a_ in ax:
+    a_.plot(tb, beat_matrix(xc[lead], [pos[bad_beat]])[0], color="r", lw=0.8, label="the corrupted beat")
+    a_.plot(tb, avg[lead], color="0.6", lw=3, label="median beat of the clean record")
+    for (name, a), st in zip(averages.items(), ("C0-", "k--", "C2:")):
+        a_.plot(tb, a[lead], st, lw=1.5, label=name)
+    a_.set_xlabel("time from the R-peak (ms)")
+    a_.grid(True)
+ax[0].axvspan(*st_view, color="tab:blue", alpha=0.1, lw=0)
+ax[0].set_ylabel("V2 (uV)")
+ax[0].set_title("The whole beat of V2 (shaded: the zoom)")
+ax[1].set_xlim(st_view)
+ax[1].set_ylim(-300, 1300)
+ax[1].set_title("Zoom on the ST-T segment")
+ax[1].legend(loc="upper left", bbox_to_anchor=(1.01, 1.0))
+fig.suptitle("One corrupted beat of nine: the mean moves by a ninth of the artifact, the median and the trimmed "
+             "mean do not")
+fig.tight_layout()
 
 # %% [markdown]
 # ## Delineation of the median beat and selection of similar beats
@@ -208,9 +214,11 @@ print(f"V2 level 80-60 ms before the R-peak: last beat {lvl(x[lead], pos[last]):
 # before the next P wave, about as long as the P wave), where nothing is time-locked to the beats:
 # the beats' segments are noise and baseline residue, which the averaging cancels.
 #
-# What to look for in the figure (lead II, where the P wave is largest): the P-wave segments of the
-# beats (gray) follow the P wave of the median beat (the segment means removed, as in the index); in
-# the TP window the beats scatter around a flat average.
+# What to look for in the figure (lead II, where the P wave is largest; left, the whole median beat
+# with the two windows shaded; middle and right, the zooms on them): the P-wave segments of the beats
+# (gray) follow the P wave of the median beat (the segment means removed, as in the index); in
+# the TP window the beats scatter around a flat average. The low gray beat of the left panel is the last
+# one, shifted by the filter transient described above.
 # %%
 ctrl_ms = (500.0, 600.0)  # ms after the R-peak: the TP segment
 windows = {"P wave": (g["p_onset"], g["p_offset"]), "T wave": (g["t_onset"], g["t_offset"]),
@@ -222,21 +230,29 @@ for name, (w0, w1) in windows.items():
           f"({sync[name][2]} beats)")
 lead_ii = 1  # 0-based: lead II
 beats_ii = beat_matrix(x[lead_ii], pos[normal])
-fig, axs = plt.subplots(1, 2, figsize=(14, 4.5), sharey=True)
-for a, name in zip(axs, ("P wave", "TP window (control)")):
+fig, (ax_beat, *axs) = plt.subplots(1, 3, figsize=(16, 4.5), gridspec_kw={"width_ratios": [1.4, 1, 1]})
+ax_beat.plot(tb, beats_ii.T, color="0.7", lw=0.6)
+ax_beat.plot(tb, avg[lead_ii], "k", lw=1.5)
+ax_beat.set_title("Lead II, the whole beat (shaded: the zooms)")
+ax_beat.set_xlabel("time from the R-peak (ms)")
+ax_beat.set_ylabel("lead II (uV)")
+ax_beat.grid(True)
+for a, name, col in zip(axs, ("P wave", "TP window (control)"), ("C2", "C1")):
     w0, w1 = windows[name]
+    ax_beat.axvspan(tb[w0], tb[w1], color=col, alpha=0.2, lw=0, label=name)
     k = np.arange(w0, w1 + 1)
     seg = beats_ii[:, k][np.all(np.isfinite(beats_ii[:, k]), axis=1)]  # the beats with the segment in the record
     seg = seg - seg.mean(axis=1, keepdims=True)
     a.plot(tb[k], seg.T, color="0.7", lw=0.8)
     a.plot(tb[k], avg[lead_ii, k] - avg[lead_ii, k].mean(), "k", lw=2, label="median beat")
     a.plot([], [], color="0.7", label="beats")
-    a.set_title(f"{name}: correlation {sync[name][0]:.2f}, energy ratio {sync[name][1]:.2f}")
+    a.set_title(f"{name}: correlation {sync[name][0]:.2f}, energy ratio {sync[name][1]:.2f}", fontsize=10)
     a.set_xlabel("time from the R-peak (ms)")
     a.legend(loc="upper left", fontsize=8)
     a.grid(True)
+    a.set_ylim(-100, 110)
+ax_beat.legend(loc="upper right", fontsize=8)
 axs[0].set_ylabel("lead II, segment mean removed (uV)")
-axs[0].set_ylim(-100, 110)
 fig.suptitle("A time-locked wave survives the averaging; the TP-segment noise does not")
 fig.tight_layout()
 plt.show()

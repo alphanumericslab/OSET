@@ -17,6 +17,14 @@ function [data_quant, bias, gains, max_amp, snr, snr_med, num_quant_levs] = data
 %   quantization levels (a higher SNR for the bulk of the signal) at the
 %   cost of distorting the excursions beyond the saturation level.
 %
+%   Missing and infinite samples: a NaN sample is a missing sample. It is
+%   left out of the mean, the standard deviation, the gain and the SNRs of
+%   its channel, and it is written as the reserved missing-sample code
+%   -2^(quant_bits-1) (the WFDB convention), so one missing sample does not
+%   affect the other samples of the channel. A sample of +Inf or -Inf is
+%   left out of the same statistics and is written as the full-scale code
+%   +max_amp or -max_amp.
+%
 % Syntax:
 %   [data_quant, bias, gains, max_amp, snr, snr_med, num_quant_levs] = data_scaling_quantization(data, method, params)
 %
@@ -47,20 +55,23 @@ function [data_quant, bias, gains, max_amp, snr, snr_med, num_quant_levs] = data
 %   data_quant: Quantized data (channels x samples; a vector input gives one
 %       row, 1 x samples), of the smallest of the types int8, int16, int32 and
 %       int64 that holds quant_bits bits, every code within
-%       [-max_amp, max_amp]. Integer (ADC-like) units.
-%   bias: Channel means removed before quantization (1 x channels; zeros if
-%       remove_mean is false). Units of data.
+%       [-max_amp, max_amp], except the missing-sample code
+%       -2^(quant_bits-1) = -max_amp - 1 at the NaN samples. Integer
+%       (ADC-like) units.
+%   bias: Channel means (of the finite samples) removed before quantization
+%       (1 x channels; zeros if remove_mean is false). Units of data.
 %   gains: Channel gains (1 x channels), in integer units per data unit:
-%       data_quant = round(gains .* saturated data).
+%       data_quant = round(gains .* saturated data), from the largest
+%       finite absolute value of the saturated channel.
 %   max_amp: Maximum quantized amplitude, 2^(quant_bits-1) - 1 (WFDB
 %       reserves -2^(quant_bits-1) for missing samples). Integer units.
 %   snr: Quantization SNR of each channel (dB): power of the (mean-removed)
 %       data over the mean power of data - reconstructed data, which
-%       includes the saturation error.
+%       includes the saturation error; over the finite samples.
 %   snr_med: The same against the median error power (less sensitive to
 %       the few saturated samples).
-%   num_quant_levs: Number of distinct values of each channel of the input
-%       (e.g. to reveal the resolution of already digitized data).
+%   num_quant_levs: Number of distinct finite values of each channel of the
+%       input (e.g. to reveal the resolution of already digitized data).
 %
 % Notes:
 %   - The data are approximated from the quantized samples as
@@ -68,11 +79,16 @@ function [data_quant, bias, gains, max_amp, snr, snr_med, num_quant_levs] = data
 %     channels bias(:) + double(data_quant) ./ gains(:) (bias and gains are
 %     rows: broadcast them against the channels explicitly).
 %   - The codes are kept within [-max_amp, max_amp], so a finite sample never
-%     maps to the reserved missing-sample code -2^(quant_bits-1).
+%     maps to the reserved missing-sample code -2^(quant_bits-1); only a
+%     NaN sample does. A reader of the codes maps that code back to NaN
+%     before applying bias and gains.
 %     The saturation is not inverted: the samples beyond the saturation
 %     level stay compressed in the reconstruction.
 %   - An all-zero (or, with remove_mean, constant) channel is quantized to
 %     zeros, with an infinite gain (NaN with 'tanh_sat') and NaN SNRs.
+%   - A channel without any finite sample has a zero bias, a NaN gain, NaN
+%     SNRs and num_quant_levs = 0; its codes are the missing-sample code at
+%     the NaN samples and +/- max_amp at the infinite ones.
 %   - Undefined methods or plot modes and a quant_bits that is not an
 %     integer from 2 to 54 raise an error (data_scaling_quantization:quant_bits
 %     for the bits).
@@ -94,8 +110,12 @@ function [data_quant, bias, gains, max_amp, snr, snr_med, num_quant_levs] = data
 %       reach the reserved missing code, 1 bit leaves only the code 0; the
 %       codes are kept within [-max_amp, max_amp], so a finite sample never
 %       maps to -2^(quant_bits-1); a vector in any orientation (row or
-%       column) is one channel, returned as a 1 x samples row (pre-release
-%       review, item 16)
+%       column) is one channel, returned as a 1 x samples row
+%   2026 (v5.1.0): A NaN sample is written as the missing-sample code
+%       -2^(quant_bits-1) and left out of the bias, the limiter, the gain
+%       and the SNRs (one NaN made the gain NaN and set every code of the
+%       channel to 0); +/-Inf samples are written as +/- max_amp and left
+%       out of the same statistics; num_quant_levs counts the finite values.
 %
 % Authors:
 %   Reza Sameni, 2023-2026
@@ -127,16 +147,21 @@ else
 end
 
 % Number of distinct values of each input channel (its existing quantization levels)
+% Samples that take part in the statistics (finite) and missing samples (NaN)
+fin = isfinite(data);
+missing = isnan(data);
 num_quant_levs = zeros(1, num_ch);
 for ch = 1 : num_ch
-    num_quant_levs(ch) = length(find(diff(sort(data(ch, :))))) + 1;
+    num_quant_levs(ch) = numel(unique(data(ch, fin(ch, :))));
 end
 
 % Remove the channel means
 bias = zeros(1, num_ch);
 if params.remove_mean
     for ch = 1 : num_ch
-        bias(ch) = mean(data(ch, :));
+        if any(fin(ch, :)) % a channel without finite samples keeps a zero bias
+            bias(ch) = mean(data(ch, fin(ch, :)));
+        end
         data(ch, :) = data(ch, :) - bias(ch);
     end
 end
@@ -148,9 +173,9 @@ switch method
     case 'max_scale'
     case 'tanh_sat'
         for ch = 1 : num_ch
-            gamma = params.k_sigma_sat * std(data(ch, :));
+            gamma = params.k_sigma_sat * std(data(ch, fin(ch, :)));
             % Soft limiter: linear for |x| << gamma, tends to +/- gamma beyond
-            if gamma <= max(abs(data(ch, :))) % channels already below gamma are left as they are
+            if gamma <= max(abs(data(ch, fin(ch, :)))) % channels already below gamma are left as they are
                 data_sat(ch, :) = gamma * tanh(data(ch, :) / gamma);
             end
         end
@@ -165,13 +190,23 @@ gains = zeros(1, num_ch);
 % -2^(quant_bits-1) is left free (WFDB missing-sample code); integer arithmetic, exact in double up to max_bits
 max_amp = double(bitshift(int64(1), bits - 1) - 1);
 data_quant = zeros(size(data), quant_dtype);
+missing_code = -max_amp - 1; % the reserved code -2^(quant_bits-1)
 for ch = 1 : num_ch
-    gains(ch) = max_amp / max(abs(data_sat(ch, :)));
+    % Gain from the finite samples only, so that a missing or infinite sample does not change the scale
+    if any(fin(ch, :))
+        gains(ch) = max_amp / max(abs(data_sat(ch, fin(ch, :))));
+    else
+        gains(ch) = NaN; % no finite sample: undefined scale
+    end
     % the codes stay within [-max_amp, max_amp]: a rounding of gains * max|x| above max_amp never reaches the
     % reserved code
     r = round(gains(ch) * data_sat(ch, :));
-    r(r > max_amp) = max_amp;    % comparisons leave a NaN as it is (min/max would not)
+    r(r > max_amp) = max_amp;
     r(r < -max_amp) = -max_amp;
+    r(fin(ch, :) & isnan(r)) = 0;            % all-zero channel: infinite gain times zero
+    r(data(ch, :) == Inf) = max_amp;         % infinite samples: full scale
+    r(data(ch, :) == -Inf) = -max_amp;
+    r(missing(ch, :)) = missing_code;        % missing samples: the reserved code
     data_quant(ch, :) = cast(r, quant_dtype);
 end
 
@@ -182,9 +217,11 @@ snr_med = zeros(1, num_ch);
 data_approx = zeros(size(data));
 for ch = 1 : num_ch
     data_approx(ch, :) = double(data_quant(ch, :)) / gains(ch);
-    er = data(ch, :) - data_approx(ch, :);
-    snr(ch) = 10*log10(mean(data(ch, :).^2) / mean(er.^2));
-    snr_med(ch) = 10*log10(mean(data(ch, :).^2) / median(er.^2));
+    data_approx(ch, missing(ch, :)) = NaN; % the missing code is not an amplitude
+    f = fin(ch, :); % the SNRs are over the finite samples
+    er = data(ch, f) - data_approx(ch, f);
+    snr(ch) = 10*log10(mean(data(ch, f).^2) / mean(er.^2));
+    snr_med(ch) = 10*log10(mean(data(ch, f).^2) / median(er.^2));
 end
 
 switch params.plot_mode

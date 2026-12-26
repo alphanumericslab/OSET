@@ -7,7 +7,7 @@ function d = line_db(x, fs, f0)
 %   one-sided density.
 %
 %   The line power is the largest of the bin nearest f0 and its two
-%   neighbours (f0 may fall between bins); the background is the median of
+%   neighbors (f0 may fall between bins); the background is the median of
 %   the bins 2 to 6 Hz away on either side, which excludes the line's own
 %   leakage and is robust to other narrow peaks.
 %
@@ -20,7 +20,7 @@ function d = line_db(x, fs, f0)
 %   f0: The line frequency (Hz).
 %
 % Outputs:
-%   d: The line's prominence (dB), -Inf when no neighbouring bin exists or
+%   d: The line's prominence (dB), -Inf when no neighboring bin exists or
 %       the power at f0 is not positive.
 %
 % Revision History:
@@ -38,7 +38,7 @@ nper = floor(min(N, 4 * fs) + 1e-9);   % samples: at most 4 s
 [f, P] = scipy_welch(x, fs, nper);
 nf = numel(f);
 p = mean(P, 1);
-% The line's power: the largest of the bin nearest f0 and its two neighbours (f0 may fall between bins); the
+% The line's power: the largest of the bin nearest f0 and its two neighbors (f0 may fall between bins); the
 % background: the median of the bins 2 to 6 Hz away on either side.
 [~, k] = min(abs(f - f0));
 near = abs(f - f0) >= 2 & abs(f - f0) <= 6;

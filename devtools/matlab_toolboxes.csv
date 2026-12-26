@@ -122,7 +122,13 @@ ecg_strip_viewer_waterfall,Signal Processing Toolbox,required,,via peak_det_like
 ecg_strip_viewer_waterfall,Wavelet Toolbox,required,with the default filter_type of peak_det_likelihood,via peak_det_likelihood
 fiducial_det_ppg,Signal Processing Toolbox,required,,pwelch; via lp_filter_zero_phase
 sqi_envelope_periodicity,Signal Processing Toolbox,required,,filtfilt
-sqi_rank_spectral_energy,Signal Processing Toolbox,required,,"cheb2ord, cheby2, zp2sos, filtfilt"
 load_and_preprocess_ecg,WFDB-x,optional,"only for WFDB records (OSET MAT-file records are read without it); MATLAB package wfdbx, not a MathWorks toolbox, an optional package installed separately (see matlab/README.md): https://github.com/alphanumericslab/wfdb-x",wfdbx.read_record
 eeg_read_bdf,BDF reader (third_party),required,"MATLAB package oset_eeg_read_bdf (G. Tcheslavski), not a MathWorks toolbox, kept in third_party/eeg-read-bdf under its author's terms and added to the path by setup_oset (see matlab/README.md)",oset_eeg_read_bdf.eeg_read_bdf
 emg_trials_from_bdf,BDF reader (third_party),required,"MATLAB package oset_eeg_read_bdf (G. Tcheslavski), not a MathWorks toolbox, kept in third_party/eeg-read-bdf under its author's terms and added to the path by setup_oset (see matlab/README.md)",via eeg_read_bdf
+ppg_interval_features,Signal Processing Toolbox,required,,via fiducial_det_ppg
+sqi_fetal_band_energy,Signal Processing Toolbox,optional,only when fs is not 1000 Hz,resample
+sqi_rank_channels,Signal Processing Toolbox,optional,"only for the index sqi_fetal_band_energy at fs other than 1000 Hz",via sqi_fetal_band_energy
+modal_analysis_ar,Signal Processing Toolbox,optional,with the default method 'burg',arburg
+bp_features,Signal Processing Toolbox,required,,via lp_filter_zero_phase
+eda_features,Signal Processing Toolbox,required,,via lp_filter_zero_phase
+resp_features,Signal Processing Toolbox,required,,"via lp_filter_zero_phase, outlier_filter_median"

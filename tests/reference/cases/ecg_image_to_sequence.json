@@ -1,0 +1,149 @@
+{
+  "function": "ecg_image_to_sequence",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "max_finder",
+      "args": [
+        {
+          "input": "trace_image_101x400"
+        },
+        "max_finder"
+      ],
+      "outputs": [
+        {
+          "name": "data",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "moving_average",
+      "args": [
+        {
+          "input": "trace_image_101x400"
+        },
+        "moving_average"
+      ],
+      "outputs": [
+        {
+          "name": "data",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "hor_smoothing",
+      "args": [
+        {
+          "input": "trace_image_101x400"
+        },
+        "hor_smoothing"
+      ],
+      "outputs": [
+        {
+          "name": "data",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "all_left_right_neighbors",
+      "args": [
+        {
+          "input": "trace_image_101x400"
+        },
+        "all_left_right_neighbors"
+      ],
+      "outputs": [
+        {
+          "name": "data",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "combined_all_neighbors",
+      "args": [
+        {
+          "input": "trace_image_101x400"
+        },
+        "combined_all_neighbors"
+      ],
+      "outputs": [
+        {
+          "name": "data",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "window_5",
+      "args": [
+        {
+          "input": "trace_image_101x400"
+        },
+        "moving_average",
+        5
+      ],
+      "outputs": [
+        {
+          "name": "data",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "page_trace",
+      "args": [
+        {
+          "input": "ecg_page_240x320"
+        },
+        "hor_smoothing",
+        5,
+        true
+      ],
+      "outputs": [
+        {
+          "name": "data",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "even_window",
+      "args": [
+        {
+          "input": "trace_image_101x400"
+        },
+        "moving_average",
+        4
+      ],
+      "outputs": [
+        {
+          "name": "data",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "wlen must be a positive odd integer"
+    },
+    {
+      "name": "method",
+      "args": [
+        {
+          "input": "trace_image_101x400"
+        },
+        "median"
+      ],
+      "outputs": [
+        {
+          "name": "data",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "method must be one of"
+    }
+  ]
+}

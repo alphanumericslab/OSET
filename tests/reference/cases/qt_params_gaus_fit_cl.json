@@ -219,7 +219,9 @@
           "name": "qt_int",
           "compare": "close",
           "rtol": 0,
-          "atol": 0.002
+          "atol": 0.002,
+          "squeeze": true,
+          "note": "documented layout difference: MATLAB returns 1 x N x C, Python N x C (both helps say so)"
         }
       ]
     },

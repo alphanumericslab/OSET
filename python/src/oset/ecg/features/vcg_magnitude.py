@@ -11,6 +11,8 @@ in the amplitude unit of the input.
 Revision History:
     2026: First release (ecg-diagnosis project, in vcg_window_vectors); own module in OSET
     2026: Comments and help text
+    2026 (v5.1.0): One vector given as a 1 x 3 row returns its magnitude, as in MATLAB (it returned the three
+        absolute values, or raised IndexError with a plane); a 3 x 1 column stays a loop of one sample
 
 Authors:
     Reza Sameni, 2026
@@ -43,14 +45,16 @@ def vcg_magnitude(vcg, plane=None):
     Parameters
     ----------
     vcg : array_like
-        3 x n loop (rows X, Y, Z), or one vector (3,).
+        3 x n loop (rows X, Y, Z), or one vector (3 elements, any orientation: (3,) or a 1 x 3 row; a 3 x 1
+        column is a loop of one sample).
     plane : {None, "frontal", "horizontal", "sagittal"}, optional
         None (default): the spatial magnitude; otherwise the magnitude of the two components in the plane.
 
     Returns
     -------
     ndarray or float
-        n magnitudes (a float for a single vector), in the amplitude unit of `vcg`.
+        n magnitudes (a float for a single vector (3,) or 1 x 3; an array of one value for a 3 x 1 column, the
+        counterpart of MATLAB's scalar), in the amplitude unit of `vcg`.
 
     Examples
     --------
@@ -60,6 +64,10 @@ def vcg_magnitude(vcg, plane=None):
     >>> m2 = vcg_magnitude(vcg[:, qrs_on:qrs_off + 1], plane="frontal")  # doctest: +SKIP
     """
     vcg = np.asarray(vcg, dtype=float)
+    # A single vector given as a 1 x 3 row is read as (3,) (MATLAB: any orientation); a 3 x 1 column already is a
+    # loop of one sample.
+    if vcg.shape == (1, 3):
+        vcg = vcg.ravel()
     # Spatial magnitude: the Euclidean length of each column.
     if plane is None:
         return np.sqrt(np.sum(vcg ** 2, axis=0))

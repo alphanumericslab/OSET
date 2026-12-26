@@ -22,7 +22,7 @@ tc.verifyError(@() baseline_sliding_window_twice(ones(1, 20), 5, 5, 'xx'), ?MExc
 end
 
 function test_two_stage_half_window_is_floor(tc)
-% item 99: each stage of baseline_sliding_window_twice is baseline_sliding_window (half window
+% each stage of baseline_sliding_window_twice is baseline_sliding_window (half window
 % floor(L/2)): L samples for odd L (round gave L + 2), L + 1 for even L
 rng(2);
 x = randn(2, 200);

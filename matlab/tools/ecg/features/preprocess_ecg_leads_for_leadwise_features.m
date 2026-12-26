@@ -21,10 +21,12 @@ function data_filtered = preprocess_ecg_leads_for_leadwise_features(data, fs, f_
 %   data: Raw ECG (leads x samples; a single lead is a row vector; any
 %       amplitude unit).
 %   fs: Sampling frequency (Hz).
-%   f_notch: Powerline frequency (Hz).
+%   f_notch: Powerline frequency (Hz), below fs/2.
 %   Q_factor: Quality factor of the notch filter.
 %   low_pass_fre, high_pass_fre: Lower and upper band edges of the bandpass
-%       (Hz), i.e. its highpass and lowpass cut-off frequencies.
+%       (Hz), i.e. its highpass and lowpass cut-off frequencies; both below
+%       fs/2. A frequency at or above fs/2 is the error
+%       preprocess_ecg_leads_for_leadwise_features:nyquist.
 %   median_window_coff, mean_window_coff: Half-lengths (s) of the centered
 %       moving median and moving mean windows of the baseline estimate (each
 %       window spans 2*round(coff*fs) + 1 samples).
@@ -40,6 +42,10 @@ function data_filtered = preprocess_ecg_leads_for_leadwise_features(data, fs, f_
 %   2026: First release (ECG feature extraction)
 %   2026: Help corrected: NaN filling (median, not interpolation), window half-lengths and
 %       band edges
+%   2026 (v5.1.0): A notch frequency or band edge at or above the Nyquist
+%       frequency fs/2 is an error that names it (iirnotch stopped with its own
+%       message, and a band edge between fs/2 and fs ran with an aliased
+%       cut-off)
 %
 % Authors:
 %   Seyedeh Somayyeh Mousavi and Reza Sameni, 2026
@@ -49,6 +55,17 @@ function data_filtered = preprocess_ecg_leads_for_leadwise_features(data, fs, f_
 % https://github.com/alphanumericslab/OSET
 
     n_channels = size(data, 1);
+
+    % The notch frequency and the band edges must lie below the Nyquist frequency
+    names = {'f_notch', 'low_pass_fre', 'high_pass_fre'};
+    values = [f_notch, low_pass_fre, high_pass_fre];
+    for k = 1 : numel(values)
+        if ~(values(k) < fs/2)
+            error('preprocess_ecg_leads_for_leadwise_features:nyquist', ...
+                '%s = %g Hz must be below the Nyquist frequency fs/2 = %g Hz: give a lower %s for a record sampled at %g Hz', ...
+                names{k}, values(k), fs/2, names{k}, fs);
+        end
+    end
 
     % Notch at f_notch (normalized by the Nyquist frequency), -3 dB bandwidth f_notch/Q
     W0 = f_notch / (fs/2);

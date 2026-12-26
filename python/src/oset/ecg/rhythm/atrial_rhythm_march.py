@@ -16,8 +16,9 @@ reader does with calipers:
 2. For every cycle T and every event taken as the anchor, march forward and backward:
    the next P wave is expected one cycle after the previous one (the previous hit,
    or the previous expected position when it was missed, so that a slow drift of the
-   rate is followed); the nearest event within the tolerance (`tol_pct` of T, at
-   least `tol_min_ms`) is a hit, else the position is a miss, excused when it lies
+   rate is followed); the nearest event beyond the previous position within the
+   tolerance (`tol_pct` of T, at least `tol_min_ms`) is a hit (so that every step
+   advances, also for a tolerance at or above the cycle), else the position is a miss, excused when it lies
    in `hidden` (where a P wave can be hidden) or within `edge_ms` of the ends of the
    record (where the detector does not look).
 3. Score = hits - `excused_cost` x excused misses - `miss_cost` x unexcused misses
@@ -40,6 +41,10 @@ Revision History:
     2026: Candidate cycles below 2 samples (a cycle rounded to 0 at a very low fs) are dropped; the march never
         advanced with them and the call hung; in MATLAB, no candidate cycle gives no rhythm (the cycle loop ran once
         on an empty cycle and errored)
+    2026 (v5.1.0): A hit must lie beyond the previous position in the marching direction: with a tolerance at or
+        above the cycle (tol_pct >= 100, or tol_min_ms or the lower bound of pp_range_ms such that tol_min_ms >= a
+        candidate cycle) the nearest event could be the one the step started from and the call never returned;
+        results unchanged where the tolerance is below the cycle
 
 Authors:
     Reza Sameni, 2026
@@ -78,6 +83,9 @@ def _march(t, anchor, T, tol, n, hidden, edge):
             if e < 0 or e >= n:
                 break
             d = np.abs(t - e)
+            # Only an event beyond the previous position can be the next P wave: every step advances (with a
+            # tolerance at or above the cycle the nearest event could be the one the step started from).
+            d[direction * (t - prev) <= 0] = np.inf
             j = int(np.argmin(d))
             # A hit: the next step starts from the event itself, so a slow drift of the rate is followed.
             if d[j] <= tol:

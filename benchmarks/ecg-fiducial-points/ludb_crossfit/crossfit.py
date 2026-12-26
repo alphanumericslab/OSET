@@ -59,7 +59,7 @@ def subset(te, records):
 def fit_folds(te, fold_list, out_dir):
     """{fold: (calibration path, digest)}: per fold, the calibration fitted on the records of the other folds,
     written to out_dir/fold_<k>.json (with the fold's training records); the digest is the sha256 of the fitted
-    statistics alone (not of the provenance, which names the commit), the cache name of its delineations."""
+    statistics alone (not of the origin fields, which name the commit), the cache name of its delineations."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     source = shipped_source()

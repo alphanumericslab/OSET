@@ -25,3 +25,11 @@ for p = [3 4]
     tc.verifyEqual(P(:, :, 1), eye(p) / 0.01);
 end
 end
+
+function test_record_shorter_than_the_order_has_one_slice_per_sample(tc)
+% audit 07-06 (v5.1.0): P is p x p x T also for T < p - 1 (it grew to p - 1 slices)
+[y, e, P] = adaptive_filter_rls([1 2], [1 2], 4, 0.99, 1e-2);
+tc.verifySize(y, [1 2]); tc.verifySize(e, [1 2]);
+tc.verifySize(P, [4 4 2]);
+tc.verifyEqual(P, repmat(eye(4)/1e-2, 1, 1, 2));
+end

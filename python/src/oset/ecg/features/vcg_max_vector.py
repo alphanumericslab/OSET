@@ -77,7 +77,10 @@ def vcg_max_vector(vcg, start, stop, plane=None):
     if i1 < i0:
         raise ValueError(f"window {start}..{stop} holds no sample")
     # An all-NaN window has no maximum: NaN index and vector instead of the first NaN sample.
-    mag = vcg_magnitude(vcg[:, i0:i1 + 1], plane)
+    # The magnitude of each sample (column) of the window: a one-lead window is a row of samples, not one spatial
+    # vector (as in MATLAB).
+    w = vcg[:, i0:i1 + 1]
+    mag = np.sqrt(np.sum(w ** 2, axis=0)) if plane is None else vcg_magnitude(w, plane)
     if np.all(np.isnan(mag)):
         return float("nan"), np.full(vcg.shape[0], np.nan)
     # NaN samples are skipped; the index is returned in the sample base of the whole loop.

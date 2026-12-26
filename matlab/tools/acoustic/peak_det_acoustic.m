@@ -45,7 +45,7 @@ function [peak_indexes, hr, hr_smoothed, samples_sat, samples_sat_bp, samples_sa
 %     5. Heart rate: the beat-to-beat rate 60*fs/diff(peak_indexes) (bpm),
 %        smoothed by a conditional median filter that replaces the beats
 %        deviating by hr_max_jumps bpm or more from the median of the
-%        2*hr_smoothing_window + 1 neighbouring beats by that median.
+%        2*hr_smoothing_window + 1 neighboring beats by that median.
 %   Optionally, the sliding-window instantaneous amplitude, frequency and
 %   bandwidth of the input (instantaneous_signal_params) and its
 %   spectrogram are computed and plotted; they help design the filter for
@@ -95,7 +95,7 @@ function [peak_indexes, hr, hr_smoothed, samples_sat, samples_sat_bp, samples_sa
 %       matched_filter_template: beat template of the 'MATCHED' filter
 %           (vector, any orientation, not longer than the signal; required
 %           for 'MATCHED'). The filter delay is compensated: an event whose
-%           template sample floor(L/2) (0-based; the centre for an odd
+%           template sample floor(L/2) (0-based; the center for an odd
 %           template length L) is at sample n gives the matched filter
 %           peak at sample n (the last samples are zero-padded).
 %           Default: [].
@@ -217,7 +217,9 @@ function [peak_indexes, hr, hr_smoothed, samples_sat, samples_sat_bp, samples_sa
 %   2026: Help: the default 'WAVELET' band (about 2-8 Hz) is stated as the
 %       SCG/Doppler setting, with a recommended 'CUSTOM' band-pass of about
 %       25-150 Hz for PCG; the default example signal is an SCG (it was
-%       called a PCG). No change of behaviour.
+%       called a PCG). No change of behavior.
+%   2026 (v5.1.0): The error for a too narrow wavelet band has an identifier
+%       (peak_det_acoustic:narrowBand).
 %
 % Authors:
 %   Reza Sameni, 2024-2026
@@ -373,7 +375,7 @@ if ~isfield(params, 'wden_lower_level') || isempty(params.wden_lower_level)
     if params.verbose, disp(['params.wden_lower_level = ', num2str(params.wden_lower_level)]), end
 end
 if params.wden_upper_level > params.wden_lower_level
-    error('requested wavelet band too narrow, or sampling frequency is too low.')
+    error('peak_det_acoustic:narrowBand', 'requested wavelet band too narrow, or sampling frequency is too low.')
 end
 
 if ~isfield(params, 'plot_time_unit') || isempty(params.plot_time_unit)
@@ -395,7 +397,7 @@ switch params.plot_time_unit
         error('undefined plot time unit')
 end
 
-% instantaneous amplitude, frequency and bandwidth of the input over centred (non-causal)
+% instantaneous amplitude, frequency and bandwidth of the input over centered (non-causal)
 % rectangular windows (useful for designing custom filters)
 if params.plot_inst_freq || params.compute_inst_params
     noncausal = 1;
@@ -544,11 +546,11 @@ end
 function y = hr_conditional_median(x, max_jump, wlen)
 % hr_conditional_median - Conditional median smoothing of a heart rate series
 % (the legacy HRSmoother2, 'normal' mode). The median of each sample's
-% neighbourhood [n - wlen, n + wlen] (truncated at the ends) is computed;
+% neighborhood [n - wlen, n + wlen] (truncated at the ends) is computed;
 % samples deviating from it by max_jump or more are replaced by it, the
 % others are kept, so isolated detection errors are corrected without
 % smoothing genuine heart rate changes. NaN samples propagate to the
-% medians of their neighbourhood.
+% medians of their neighborhood.
 T = length(x);
 x_med = zeros(1, T);
 for j = 1 : T

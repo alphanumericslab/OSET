@@ -471,7 +471,8 @@ def test_replay_from_archive_alone(tmp_path):
     an = rd / "analyses"
     cal = archive.read_table(an / "calibrated.csv.gz")
     assert {c["scenario_id"].split("/")[-1] for c in cal} >= {"across_crossfit", "12sl", "unig"}
-    assert any(c.get("cal_vs_bayes_cardiologists_crossfit_d_rms_p_holm") for c in cal)
+    assert any(c.get("cal_vs_bayes_cardiologists_crossfit_d_rms_low") for c in cal)
+    assert not [k for c in cal for k in c if "adj" in k]      # unadjusted intervals only
     assert any(c.get("cal_vs_bayes_cardiologists_d_rms") for c in cal)
     assert archive.read_table(an / "spread.csv.gz") and archive.read_table(an / "best_vs_second.csv.gz")
     assert "Best against second" in (an / "report.md").read_text()
@@ -553,7 +554,7 @@ def _ptbxl_run(rd, n_pat=12, per=3):
 def test_patient_bootstrap_archive_round_trip(tmp_path):
     """archive_analyses writes patient_bootstrap.csv from a run folder alone (the unit stated in every row; the
     patients counted; the intervals those of stats with the patients as clusters; the paired ΔRMS against the
-    reference row with its Holm p), the pages read it back unchanged, and a sealed run also stores the patient
+    reference row with its unadjusted 95 % interval and the count of comparisons), the pages read it back unchanged, and a sealed run also stores the patient
     resample index arrays (the draws of stats.resample_indices) and refuses an output folder outside the run."""
     from benchmarks.common import pagedata as D
     from benchmarks.ecg_fiducial_points import archive_analyses as A
@@ -569,8 +570,9 @@ def test_patient_bootstrap_archive_round_trip(tmp_path):
     # no scores.csv in this run: the pre-registered row of ptbxl_12sl (config/protocol.json), the 12SL fusion
     assert {r["reference_row"] for r in rows} == {"bayes"}
     other = next(r for r in rows if r["method"] == ref and r["fiducial"] == "QT")
-    assert int(other["vs_ref_common_patients"]) == 12 and int(other["holm_family"]) == 1
-    assert other["vs_ref_d_rms_p_holm"] != "" and float(other["vs_ref_d_rms"]) > 0
+    assert int(other["vs_ref_common_patients"]) == 12 and int(other["comparisons"]) == 1
+    assert other["vs_ref_d_rms_low"] != "" and float(other["vs_ref_d_rms"]) > 0
+    assert float(other["vs_ref_d_rms_low"]) <= float(other["vs_ref_d_rms"]) <= float(other["vs_ref_d_rms_high"])
     nb, seed = config.protocol()["bootstrap"]["resamples"], config.protocol()["bootstrap"]["seed"]
     errs = A.load_errors(rd, "ptbxl_12sl", {sid})[sid][ref]
     qt = [v for k, v in errs.items() if k[3] == "QT"]
@@ -643,3 +645,18 @@ def test_pages_read_legacy_names_and_additions(tmp_path):
     rows = _merge_additions([{"detector": "pipeline", "se": "0.99"}],
                             [[{"detector": "pipeline", "se": "0.5"}, {"detector": "neurokit_peaks_neurokit", "se": "0.98"}]])
     assert [(r["detector"], r["se"]) for r in rows] == [("pipeline", "0.99"), ("neurokit_peaks_neurokit", "0.98")]
+
+
+def test_from_run_benchmarks_are_not_replayed(monkeypatch):
+    """At the end of ``run_all --from-archive`` the benchmarks computed from the run's tables (report.FROM_RUN) run
+    outside the replay: they are computed now, so their run record is this checkout's and the run holds no tape of
+    it (in replay mode metadata.oset_commit raised ArchiveMissing and the leaderboards were never written). The
+    mode is "off" inside the block and the replay's mode again after it."""
+    monkeypatch.setenv(archive.MODE_ENV, archive.REPLAY)
+    with archive.outside_replay():
+        assert archive.mode() == archive.OFF
+    assert archive.mode() == archive.REPLAY
+    monkeypatch.delenv(archive.MODE_ENV)
+    with archive.outside_replay():
+        assert archive.mode() == archive.OFF
+    assert archive.mode() == archive.RECORD

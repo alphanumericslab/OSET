@@ -28,7 +28,7 @@ def ecg_mean_phase_beat(data, r_peak_impulse_train, num_phase_beans,
     The cardiac phase is computed from the R-peaks (phase_calculator): it
     increases linearly by 2*pi over each RR interval and is wrapped to
     (-pi, pi], with the R-peaks at phase 0. The ECG samples are then grouped
-    into num_phase_beans equal-width phase bins centred at
+    into num_phase_beans equal-width phase bins centered at
     -pi + 2*pi*k/num_phase_beans (k = 0, 1, ...) and averaged bin by bin (avg_beat_calculator_phase_domain), which
     aligns beats of different RR intervals without time warping and removes
     the heart-rate dependence of the beat length. The mean beat, one value per
@@ -52,7 +52,7 @@ def ecg_mean_phase_beat(data, r_peak_impulse_train, num_phase_beans,
     -------
     feature_vec : ndarray
         Mean beat (num_phase_beans values, microvolts, rounded to 3 decimals;
-        bin 0 is centred at phase -pi, between two R-peaks, and the R-peak, at
+        bin 0 is centered at phase -pi, between two R-peaks, and the R-peak, at
         phase 0, is near the middle of the vector). Infinite values
         are set to NaN, and the whole vector is NaN if the mean beat cannot be
         computed (e.g. fewer than two R-peaks).

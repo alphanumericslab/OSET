@@ -101,7 +101,7 @@ title(tl, 'Figure 1. ECG with a 50 and 150 Hz interference of 0.05 mV each (1.5 
 
 %% Figure 2: the spectrum and the measured bands
 % The Welch spectrum of the smallest lead (Hamming windows of 2 s, 0.5 Hz resolution), with the
-% nominal bands $f_k \pm f_k/(2Q)$ shaded and labelled with their relative powers.
+% nominal bands $f_k \pm f_k/(2Q)$ shaded and labeled with their relative powers.
 % What to look for: the two added lines stand far above the ECG spectrum, and the narrow bands
 % capture them. The band at 100 Hz holds only the ECG spectrum, whose power there is a tiny
 % fraction of the total. The ECG power is concentrated below 40 Hz, which is why the line
@@ -185,7 +185,7 @@ grid on
 ax(2) = nexttile;
 semilogy(t_win, r_win, 'o-', 'MarkerSize', 3);
 ylabel('Relative power at 50 Hz (%)');
-xlabel('Time (s), window centre');
+xlabel('Time (s), window center');
 xline(8, 'k:');
 grid on
 linkaxes(ax, 'x');
@@ -256,7 +256,7 @@ end
 % window. With 0.5 s windows (2 Hz bins) the band holds a single bin for Q of 20 and more, which
 % holds only part of the line spread by the leakage of the window (10.6 %). With 2 s windows the
 % same happens from Q = 100 on (11.5 %). 8 s windows follow the notch estimate. The window must
-% resolve the band, and its leakage spreads a line over neighbouring bins.
+% resolve the band, and its leakage spreads a line over neighboring bins.
 figure('Units', 'inches', 'Position', [1 1 11 5.5]);
 semilogx(Q_sweep, r_notch, 'ko-', 'LineWidth', 2);
 hold on
@@ -275,7 +275,7 @@ title('Figure 6. The 50 Hz relative power measured by two estimators and several
 % band is. A large value can mean a strong component or a weak signal elsewhere, as for the small
 % leads above. For narrow line components, 0.1 % of the power is already a visible line, and a few
 % percent is a line that dominates the trace of a small lead. For the wide EEG bands, the shares
-% add to about 100 % only if the bands cover the analysed range without gaps or overlaps; this
+% add to about 100 % only if the bands cover the analyzed range without gaps or overlaps; this
 % function measures each band separately, and its bands may overlap. Pitfalls:
 %
 % - the mains and its harmonics fall in some bands (e.g. 50 Hz in the EEG gamma band) and should be

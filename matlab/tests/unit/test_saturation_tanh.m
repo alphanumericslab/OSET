@@ -1,7 +1,7 @@
 function tests = test_saturation_tanh
 % test_saturation_tanh - unit tests of saturation_tanh: the shape is kept and the output bounded, vectors stay
 %   vectors, the default mode is 'ksigma', the absolute mode validates its thresholds, and
-%   unknown modes are rejected; channels with a zero saturation level return zeros (item 25).
+%   unknown modes are rejected; channels with a zero saturation level return zeros.
 tests = functiontests(localfunctions);
 end
 
@@ -30,7 +30,7 @@ tc.verifyError(@() saturation_tanh(ones(1, 5), 1, 'bogus'), ?MException);
 end
 
 function test_zero_std_channel_returns_zeros(tc)
-% item 25: a channel with a zero saturation level (constant in 'ksigma' mode, or a zero
+% a channel with a zero saturation level (constant in 'ksigma' mode, or a zero
 % absolute threshold) returns zeros, the limit of alpha*tanh(x/alpha) as alpha -> 0+, instead
 % of NaN; the other channels are bitwise those computed without the zero channel
 rng(2);

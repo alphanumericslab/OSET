@@ -1,11 +1,11 @@
 """The publication style of the benchmark pages (benchmarks.common.pages) and their figure types.
 
-One place for the method short names, their order and group, markers and fills (the colours are those of the one
-colour table of the suite, benchmarks.common.style.METHOD_COLOR) and the figure types (error-interval chart,
+One place for the method short names, their order and group, markers and fills (the colors are those of the one
+color table of the suite, benchmarks.common.style.METHOD_COLOR) and the figure types (error-interval chart,
 bias-spread plane, scatter + Bland-Altman pairs, curves against SNR, dodged rows), so that every figure of every
 application looks the same; and the build checks every figure passes when it is saved (``save``): no two texts
 overlap or leave the canvas, no text crosses a line or a marker of its axes, the width is a column width, no two
-series of a panel share colour, marker and fill, at most eight coloured methods per panel. The problems are
+series of a panel share color, marker and fill, at most eight colored methods per panel. The problems are
 collected in PROBLEMS; the page generator fails the build when any is left.
 
 The Open-Source Electrophysiological Toolbox (OSET)
@@ -32,14 +32,14 @@ from benchmarks.common import style
 logging.getLogger("fontTools").setLevel(logging.ERROR)
 
 # ONE shared, publication-ready style for every figure (carried into the report code).
-# Colour = the individual METHOD: one fixed colour per method, the same on every page, from the validated 8-slot
+# Color = the individual METHOD: one fixed color per method, the same on every page, from the validated 8-slot
 # palette below (fixed order; adjacent-pair CVD check: worst dE 11.8, normal vision 20.5). The headline methods hold
-# the strongest-contrast slots (blue, orange, green, violet, red); methods beyond the eight are a neutral grey and are
+# the strongest-contrast slots (blue, orange, green, violet, red); methods beyond the eight are a neutral gray and are
 # told apart by marker. The family is shown by marker fill: OSET methods filled, external methods (ecg-kit, ECGDeli,
-# NeuroKit2) hollow with a thicker edge; a calibrated variant keeps its base colour (hollow marker, dashed bar).
+# NeuroKit2) hollow with a thicker edge; a bias-corrected variant keeps its base color (hollow marker, dashed bar).
 # Four slots fall below 3:1 contrast on white, so a method is always NAMED in text (axis label, direct label or
-# legend), never by colour alone; text is never in a series colour. At most eight coloured series per panel; no two
-# series of a panel share colour and marker (checked after every savefig).
+# legend), never by color alone; text is never in a series color. At most eight colored series per panel; no two
+# series of a panel share color and marker (checked after every savefig).
 PALETTE = style.PALETTE_SLOTS
 METHOD_GREY = style.GREY  # methods beyond the eight slots (never a reference line)
 OSET_BLUE = PALETTE["blue"]
@@ -49,7 +49,7 @@ BAND = "#d9d9d9"          # the reference-disagreement band (the only shading al
 BAND_LIGHT = "#efefef"
 GRID = "#e6e6e6"
 EXTERNAL = ("ext", "nk")  # the external families: hollow markers
-#: the one colour table (method key -> slot), shared with the per-run report figures
+#: the one color table (method key -> slot), shared with the per-run report figures
 METHOD_COLOR = style.METHOD_COLOR
 GROUP_COLOR = {"ref": INK}
 SINGLE_IN, DOUBLE_IN = 3.5, 7.2   # printed column widths (in); figures are built at these widths
@@ -75,10 +75,10 @@ plt.rcParams.update({
 
 
 def mstyle(m, hollow=False, big=None, half=False, faded=False):
-    """Marker keywords of a method: OSET filled with a white edge; external (or hollow=True: a calibrated variant)
-    hollow with a coloured edge, thicker for the external families; half=True: half-filled (the same method on
-    another record set); faded=True: drawn at 35 % opacity (the paired 95 % CI includes 0). The gid names the
-    series for the colour-and-marker check."""
+    """Marker keywords of a method: OSET filled with a white edge; external (or hollow=True: a bias-corrected variant)
+    hollow with a colored edge, thicker for the external families; half=True: half-filled (the same method on
+    another record set); faded=True: drawn at 35 % opacity (the paired 95 % CI includes 0, or no paired test). The gid names the
+    series for the color-and-marker check."""
     kw = _mstyle(m, hollow, big, half)
     if faded:
         kw["alpha"] = 0.35
@@ -120,7 +120,7 @@ def panel_title(ax, text, letter=None):
 
 
 def ref_line(ax, x=None, y=None):
-    """A reference line: 0.8 pt dashed grey."""
+    """A reference line: 0.8 pt dashed gray."""
     if x is not None:
         ax.axvline(x, color=MUTED, lw=LW_REF, ls="--", zorder=1)
     if y is not None:
@@ -173,8 +173,10 @@ DELIN = registry([
 ])
 DELIN_GROUPS = {"comp": "OSET components", "fusion": "OSET fusion", "ext": "Academic external", "nk": "NeuroKit2"}
 
-# QRS detection: every detector is OSET's (Pan-Tompkins is OSET's implementation of a published method), so every
-# one is in the OSET colour; the default pipeline has the largest marker.
+# R-peak detection: OSET's detectors (Pan-Tompkins is OSET's implementation of a published method), each with its
+# own color of the palette (at most eight colored series in a panel), the default pipeline with the largest
+# marker; then the external NeuroKit2 detectors, gray and hollow, told apart by marker shape (no two of one color
+# share a shape class: ``marker_shape``).
 QRS = registry([
     ("likelihood", "OSET likelihood ENV", "comp", "o"),
     ("likelihood_eig", "OSET likelihood EIG", "comp", "s"),
@@ -188,7 +190,7 @@ QRS = registry([
     ("neurokit_peaks_neurokit", "NeuroKit2 (neurokit)", "nk", "d"),
     ("neurokit_peaks_hamilton2002", "NeuroKit2 Hamilton 2002", "nk", "p"),
     ("neurokit_peaks_engzeemod2012", "NeuroKit2 Engelse-Zeelenberg", "nk", "H"),
-    ("neurokit_peaks_christov2004", "NeuroKit2 Christov 2004", "nk", "h"),
+    ("neurokit_peaks_christov2004", "NeuroKit2 Christov 2004", "nk", "v"),
     ("neurokit_peaks_elgendi2010", "NeuroKit2 Elgendi 2010", "nk", "X"),
     ("neurokit_peaks_kalidas2017", "NeuroKit2 Kalidas 2017", "nk", "*"),
 ])
@@ -209,19 +211,6 @@ ST = registry([
     ("bayes_st_edb", "OSET fusion (12SL)", "fusion", "P"),
 ])
 ST_GROUPS = {"comp": "OSET components", "fusion": "OSET fusion"}
-
-
-def group_legend(fig, groups, methods=None, loc="lower center", ncol=3, y=0.0, extra=()):
-    """Legend outside the data: the groups (colour) and, optionally, the methods (marker)."""
-    handles = []
-    if methods is None:
-        for g, name in groups.items():
-            handles.append(Line2D([], [], marker="o", ls="", color=GROUP_COLOR[g], ms=9, label=name))
-    else:
-        for m in methods:
-            handles.append(Line2D([], [], marker=m.marker, ls="", color=m.color, ms=9, label=m.short))
-    handles.extend(extra)
-    fig.legend(handles=handles, loc=loc, ncol=ncol, frameon=False, bbox_to_anchor=(0.5, y))
 
 
 def _finite(*v):
@@ -382,11 +371,20 @@ def check_figure(fig, name):
 
 
 COLOR_CHECKS = []   # [(png name, number of method series checked)]
+#: markers that print as the same shape (the two hexagons differ by a 30 degree turn, the two diamonds by width):
+#: marker -> its shape class; two series of one color and fill must differ in shape class
+SHAPE_CLASS = {"h": "H", "d": "D"}
+
+
+def marker_shape(marker):
+    """The shape class of a matplotlib marker: itself, except that "h" counts as "H" and "d" as "D"."""
+    return SHAPE_CLASS.get(marker, marker)
 
 
 def check_series(fig, name):
     """Fail-the-build check of the method series of every axes: no two series (gid 'method|variant', set by mstyle)
-    share colour, marker and fill, and at most eight methods carry a palette colour."""
+    share color, marker shape (``marker_shape``: "H" and "h", or "D" and "d", are one shape) and fill, and at most
+    eight methods carry a palette color."""
     pal = {matplotlib.colors.to_hex(c) for c in PALETTE.values()}
     n = 0
     for ax in fig.get_axes():
@@ -396,16 +394,16 @@ def check_series(fig, name):
             if "|" not in gid or len(ln.get_xdata()) == 0:
                 continue
             fill = {"filled": "filled", "half": "half"}.get(gid.split("|")[1], "white")
-            key = (matplotlib.colors.to_hex(ln.get_color()), ln.get_marker(), fill)
+            key = (matplotlib.colors.to_hex(ln.get_color()), marker_shape(ln.get_marker()), fill)
             seen.setdefault(key, set()).add(gid)
         series = set().union(*seen.values()) if seen else set()
         n += len(series)
         for key, gids in seen.items():
             if len(gids) > 1:
-                PROBLEMS.append(f"{name}: series {sorted(gids)} share colour {key[0]}, marker {key[1]!r} and fill")
-        coloured = {g.split("|")[0] for k, gs in seen.items() if k[0] in pal for g in gs}  # methods, any fill
-        if len(coloured) > 8:
-            PROBLEMS.append(f"{name}: {len(coloured)} coloured series in one panel (at most 8)")
+                PROBLEMS.append(f"{name}: series {sorted(gids)} share color {key[0]}, marker {key[1]!r} and fill")
+        colored = {g.split("|")[0] for k, gs in seen.items() if k[0] in pal for g in gs}  # methods, any fill
+        if len(colored) > 8:
+            PROBLEMS.append(f"{name}: {len(colored)} colored series in one panel (at most 8)")
     COLOR_CHECKS.append((name, n))
 
 
@@ -547,7 +545,7 @@ def error_interval(ax, rows, band=None, show_labels=True, xlabel="", title="", l
 
 
 def interval_keys(band_label=None, calibrated=True, hollow_label=None):
-    """Legend keys of the error-interval chart (in ink, never in a series colour)."""
+    """Legend keys of the error-interval chart (in ink, never in a series color)."""
     g = "#9a9a9a"
     out = [Line2D([], [], color=g, lw=4.2, alpha=0.6, label="mean ± 1 SD (thick bar)"),
            Line2D([], [], color=INK, lw=LW_ERR, marker="|", ms=6, mew=LW_ERR, label="95 % CI of the mean (caps)")]
@@ -555,7 +553,7 @@ def interval_keys(band_label=None, calibrated=True, hollow_label=None):
         out.append(Line2D([], [], ls="", marker="o", ms=MS, mfc="white", mec=INK, mew=1.0, label=hollow_label))
     if calibrated:
         out.append(Line2D([], [], color=g, lw=1.4, ls=(0, (3, 1.6)), marker="o", ms=MS, mfc="white", mec=INK,
-                          mew=1.0, label="single method, calibrated (cross-fitted offset)"))
+                          mew=1.0, label="single method, bias-corrected (cross-fitted)"))
     if band_label:
         out.append(matplotlib.patches.Patch(color=BAND, label=band_label))
     out.append(Line2D([], [], color=MUTED, lw=LW_REF, ls="--", label="zero error"))
@@ -627,7 +625,7 @@ def bias_spread(ax, pts, arrows, title="", unit="ms", arcs=(), labels=None, bulk
     ax.set_ylabel(f"SD of the error ({unit})")
     if title or letter:
         panel_title(ax, title, letter)
-    # iso-RMS contours (RMS^2 = mean^2 + SD^2): dotted half circles, labelled where a label finds free room
+    # iso-RMS contours (RMS^2 = mean^2 + SD^2): dotted half circles, labeled where a label finds free room
     rmax = math.hypot(max(abs(x0), abs(x1)), y1)
     step = _nice_step(rmax / 4)
     t = np.linspace(0, math.pi, 200)
@@ -668,33 +666,8 @@ def _nice_step(x):
     return min((m * e for m in (1, 2, 5, 10)), key=lambda v: abs(v - x))
 
 
-def _edge(values, lo, hi):
-    """Values clipped to [lo, hi] and the mask of those that were outside."""
-    v = np.asarray(values, float)
-    out = (v < lo) | (v > hi)
-    return np.clip(v, lo, hi), out
-
-
 EDGE_COLOR = "#8A8A8A"
 EDGE_DIR = {"right": (1, 0), "left": (-1, 0), "top": (0, 1), "bottom": (0, -1)}
-
-
-def _edge_marks(ax, x, y, xlo, xhi, ylo, yhi):
-    """Points beyond the axes: a short thin grey arrow on the edge, pointing outward (no method marker shape)."""
-    x, y = np.asarray(x, float), np.asarray(y, float)
-    n = 0
-    for xi, yi in zip(x, y):
-        side = ("right" if xi > xhi else "left" if xi < xlo else "top" if yi > yhi else "bottom" if yi < ylo
-                else "")
-        if not side:
-            continue
-        n += 1
-        dx, dy = EDGE_DIR[side]
-        ax.annotate("", xy=(min(max(xi, xlo), xhi), min(max(yi, ylo), yhi)), xytext=(-6 * dx, -6 * dy),
-                    textcoords="offset points", annotation_clip=False, zorder=8,
-                    arrowprops={"arrowstyle": "->", "color": EDGE_COLOR, "lw": 0.8, "shrinkA": 0, "shrinkB": 0,
-                                "mutation_scale": 6})
-    return n
 
 
 # ------------------------------------------------------------------------------- scatter and Bland-Altman grid
@@ -741,7 +714,7 @@ def agreement_grid(path, quantity, ref_name, columns, caption_note="", unit="ms"
     differences), padded by 5 % and rounded to step (50 units; 10 for a spread under 150). Points beyond it are not
     drawn; their count is noted in each panel ("n outside") and stored in AGREE_OUT for the caption. The bias and
     95 % limits of agreement (mean +- 1.96 SD of the points shown and those outside) are lines in the Bland-Altman
-    panel, each labelled with its value at its right end. The points are translucent dots in the method colour, smaller and more transparent for
+    panel, each labeled with its value at its right end. The points are translucent dots in the method color, smaller and more transparent for
     large n (point_style), so that dense regions read darker.
     """
     ncol = len(columns)
@@ -873,9 +846,11 @@ def dodged_rows(ax, row_labels, methods, values, xlim, log=True, ref_lines=(), x
                 show_labels=True, center_line=None, spread=0.32, letter=None):
     """One row per item, the methods as offset markers within it (fixed method order, top to bottom).
 
-    values = {(row, method key): (value, lo, hi, filled)}; a value beyond xlim is drawn on the edge (named in the
-    caption by the caller). filled False draws a faded marker (a paired CI that includes 0).
+    values = {(row, method key): (value, lo, hi, filled)}. filled False draws a faded marker (a paired CI that
+    includes 0, or no paired test). A value beyond xlim is drawn on the edge as an outward arrow in the method's
+    color; the clipped values are returned as [(row, method key, value)] for the caller to name in the caption.
     """
+    clipped = []
     n, k = len(row_labels), len(methods)
     offs = np.linspace(-spread, spread, k) if k > 1 else np.zeros(1)
     lo_x, hi_x = xlim
@@ -888,8 +863,10 @@ def dodged_rows(ax, row_labels, methods, values, xlim, log=True, ref_lines=(), x
             val, lo, hi, filled = v
             y = y0 - offs[j]
             if val > hi_x or val < lo_x:
-                edge = hi_x if val > hi_x else lo_x
-                ax.plot(edge, y, ls="", clip_on=False, zorder=6, **(mstyle(m, faded=not filled) | {"ms": MS - 1}))
+                right = val > hi_x
+                ax.plot(hi_x if right else lo_x, y, ls="", marker=">" if right else "<", ms=MS, color=m.color,
+                        mec="white", mew=0.8, alpha=1.0 if filled else 0.35, clip_on=False, zorder=6)
+                clipped.append((row, m.key, val))
                 continue
             if _finite(lo, hi):
                 ax.plot([max(lo, lo_x), min(hi, hi_x)], [y, y], color=m.color, lw=LW_ERR, zorder=4)
@@ -915,3 +892,4 @@ def dodged_rows(ax, row_labels, methods, values, xlim, log=True, ref_lines=(), x
     ax.set_xlabel(xlabel)
     if title or letter:
         panel_title(ax, title, letter)
+    return clipped

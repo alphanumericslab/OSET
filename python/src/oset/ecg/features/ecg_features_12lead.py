@@ -163,6 +163,11 @@ Revision History:
     2026: wavedet ("required", "exclude"): the delineation and the feature fusion can run without their
           wavedet-based methods (optional extra), with a WavedetExcludedWarning; a missing wavedet extra in the
           feature fusion now stops with the missing-dependency error (it was recorded as a failed method)
+    2026 (v5.1.0): T_amp_uV, T_depth_uV and T_neg_depth_uV are 0 for an absent T wave (the size of an absent wave;
+          they were NaN), NaN only when the T wave was not delineated; the convention of P_terminal_force_uVms for
+          an entirely negative P wave is stated in the help (value unchanged)
+    2026 (v5.1.0): ptf_monophasic ("whole_p" default, the value of 5.0.0, or "zero"): the P terminal force,
+          depth and duration in V1 of an entirely negative P wave
     2026: The 12SL measurement-matrix keys (ST_RR16_uV, ST_RR8_uV, QRS_lead_dur_ms, QRS_area_uVms, Sp_dur_ms,
           P_onset_amp_uV, P_signed_amp_uV, P_area_uVms, Pp_amp_uV, Pp_dur_ms, Pp_area_uVms, T_area_uVms, Tp_amp_uV,
           Tp_dur_ms, T_axis_deg); every earlier key unchanged
@@ -487,8 +492,12 @@ def _repolarization(f, lead, x, fs, p, tp_start):
     f[f"STJ_PR_depression_uV[{lead}]"] = _depth(_value(x, fs, j, pq)) if np.isfinite(pq) else NAN
     f[f"PTa_shift_uV[{lead}]"] = pq - tp if np.isfinite(pq) and np.isfinite(tp) else NAN
     # T amplitude at the T peak; without one, the extreme farthest from the level between T onset (or the J point)
-    # and T end.
-    if _has(p["T"]):
+    # and T end. An absent T wave (the delineation marks neither a T peak nor a T end) has size 0: the missing-value
+    # rule of the module, as for the P and U waves; NaN only for a T wave that was not delineated.
+    t_absent = _absent(p["T"]) and _absent(p["Toff"])
+    if t_absent:
+        t_amp = 0.0
+    elif _has(p["T"]):
         t_amp = _value(x, fs, p["T"], ref)
     else:
         start = p["Ton"] if _has(p["Ton"]) else j
@@ -498,7 +507,7 @@ def _repolarization(f, lead, x, fs, p, tp_start):
     f[f"T_depth_uV[{lead}]"] = _depth(t_amp)
     low = (ecg_wave_amplitude(x, fs, j, p["Toff"], kind="extreme", ref=ref, extreme="min")
            if _has(j) and _has(p["Toff"]) and np.isfinite(ref) else NAN)
-    f[f"T_neg_depth_uV[{lead}]"] = _depth(low)
+    f[f"T_neg_depth_uV[{lead}]"] = 0.0 if t_absent else _depth(low)
     # U amplitude at the U peak; 0 when the delineation marks no U wave.
     f[f"U_amp_uV[{lead}]"] = 0.0 if _absent(p["U"]) else _value(x, fs, p["U"], ref)
 
@@ -782,7 +791,7 @@ def ecg_features_12lead(ecg, fs, lead_names, *, delineation=None, delineate_para
                         pta_transient_change_uv=None, p_configuration_amp_change_uv=None,
                         p_configuration_dur_change_ms=None, fuse_features=False, reference="12sl",
                         feature_calibration=None, gate_ms=40.0, fused_method="ours", wavedet="required",
-                        return_info=False):
+                        return_info=False, ptf_monophasic="whole_p"):
     """The diagnostic measurement set of a 12-lead ECG as a flat dict of named features.
 
     Parameters
@@ -852,7 +861,7 @@ def ecg_features_12lead(ecg, fs, lead_names, *, delineation=None, delineate_para
         Fuse PR, P duration, QRS duration and QT across the delineators of the feature calibration with
         fusion_blue (module help); needs `ecg`.
     reference : {"12sl", "cardiologists"}, default "12sl"
-        The ground truth of the point fusion of the delineation run here and of the feature fusion.
+        The calibration reference of the point fusion of the delineation run here and of the feature fusion.
     feature_calibration : dict or str, optional
         A feature calibration (dict or JSON path; layout in the module help); default the shipped calibration
         of `reference`.
@@ -876,6 +885,13 @@ def ecg_features_12lead(ecg, fs, lead_names, *, delineation=None, delineate_para
         issued, and the results differ from those of the full fusions (module help).
     return_info : bool, default False
         Also return the info dict.
+    ptf_monophasic : {"whole_p", "zero"}, default "whole_p"
+        P_terminal_force_uVms (µV x ms), P_terminal_neg_amp_uV (µV) and P_terminal_neg_dur_ms (ms) of an entirely
+        negative (monophasic inverted) P wave in V1. "whole_p": the whole wave is its terminal negative component
+        (force = P depth x P duration: the negative portion that ends the wave). "zero": the three are 0, because no positive part precedes the negative one
+        (the convention of the programs that report a terminal force for biphasic +/- P waves only, e.g. the
+        Glasgow P_Term_V1 of PTB-XL+). A biphasic P wave is measured alike with both. Any other value raises
+        ValueError.
 
     Returns
     -------
@@ -888,7 +904,11 @@ def ecg_features_12lead(ecg, fs, lead_names, *, delineation=None, delineate_para
         PP_sd_ms, PP_cv_ratio, PP_range_ms, PP_variation_pct, atrial_per_RR_{mean, mode, min, max}_count,
         atrial_events_count, R_peaks_count, PR_interval_ms, P_dur_ms, QRS_dur_ms, QT_interval_ms,
         QTc_{bazett, fridericia, framingham, hodges}_ms, QRS_axis_deg, P_axis_deg, T_axis_deg, P_terminal_force_uVms,
-        P_terminal_neg_amp_uV, P_terminal_neg_dur_ms (the terminal negative P component in V1), and the eight
+        P_terminal_neg_amp_uV, P_terminal_neg_dur_ms (the terminal negative P component in V1: the last component
+        of the P wave split at its onset level, when it is negative. Convention: for an entirely negative
+        (monophasic inverted) P wave that component is the whole wave, so the force is the P depth x the P
+        duration, not 0; some programs report a terminal force for biphasic +/- P waves only, which is
+        ``ptf_monophasic="zero"``), and the eight
         VCG_QRS_* features. Per lead: Q, R, Rp (R'), S, Sp (S'), QS amplitudes (_amp_uV) and Q, R, S, Rp, QS
         durations (_dur_ms); R_peak_time_ms, R_initial_peak_time_ms, R1_peak_time_ms; QRS_net_uV, QRS_pp_uV;
         QS_complex, qR_pattern, rS_pattern, rsR_pattern; P_amp_uV, P_initial_pos_uV, P_lead_dur_ms; STJ_uV,
@@ -925,6 +945,8 @@ def ecg_features_12lead(ecg, fs, lead_names, *, delineation=None, delineate_para
         raise ValueError(f"fs: {fs!r} is not a finite positive number")
     if wavedet not in ("required", "exclude"):
         raise ValueError(f"wavedet: {wavedet!r} is not 'required' or 'exclude'")
+    if ptf_monophasic not in ("whole_p", "zero"):
+        raise ValueError(f"ptf_monophasic: {ptf_monophasic!r} is not 'whole_p' or 'zero'")
     if fuse_features and ecg is None:
         raise ValueError("fuse_features needs the ECG (every method of the calibration is run on it)")
     if delineation is None and ecg is None:
@@ -1005,7 +1027,7 @@ def ecg_features_12lead(ecg, fs, lead_names, *, delineation=None, delineate_para
     f["P_axis_deg"] = _axis(splits, 1)
     f["T_axis_deg"] = _axis(splits, 2)
     # The terminal negative P component in V1: depth x duration, depth, duration; 0 when the P wave ends positive.
-    _p_terminal(f, splits.get("V1"))
+    _p_terminal(f, splits.get("V1"), ptf_monophasic)
     # VCG of the QRS loop between the global QRS onset and end.
     _vcg(f, avg, leads, fs, qon, qoff)
     # The detectors' features; the beats, their classes and the atrial events; earlier ECGs.
@@ -1078,10 +1100,12 @@ def _axis(splits, which):
     return float(ecg_frontal_axis(a, b))
 
 
-def _p_terminal(f, split):
+def _p_terminal(f, split, monophasic="whole_p"):
     """Terminal negative P component of one lead (V1): its depth x duration (P terminal force), depth and duration
     from the last wave of the P split; 0 when the P wave ends positive or is absent (the size of an absent wave),
-    NaN when the P wave was not measured (not delineated, outside the beat, or no V1)."""
+    NaN when the P wave was not measured (not delineated, outside the beat, or no V1). Convention: the last wave of
+    an entirely negative (monophasic) P wave is the whole wave, so its force is the P depth x the P duration
+    (`monophasic` "whole_p"); with "zero" the three are 0 for such a wave (no positive part before the negative one)."""
     keys = ("P_terminal_force_uVms", "P_terminal_neg_amp_uV", "P_terminal_neg_dur_ms")
     st, w = split[1] if split is not None else ("nm", None)
     # Missing-value rule of the module: an absent P wave has no terminal component (0), a P wave not measured is NaN.
@@ -1090,7 +1114,7 @@ def _p_terminal(f, split):
             f[k] = 0.0 if st == "absent" else NAN
         return
     last = _pick(w, "last")
-    if last is None or w["sign"][last] > 0:
+    if last is None or w["sign"][last] > 0 or (monophasic == "zero" and not np.any(np.asarray(w["sign"]) > 0)):
         for k in keys:
             f[k] = 0.0
         return

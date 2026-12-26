@@ -5,8 +5,8 @@ function out = wavedet_qrswavef(w, time, fs, p)
 %   scale 2^2 has a pair of modulus maxima of opposite sign, the steepest slopes
 %   before and after the main wave. Further significant maxima beyond them
 %   (thresholds relative to the largest |WT| near the R peak) reveal the
-%   neighbouring waves, whose peaks are the zero crossings of the WT at scale
-%   2^1 between consecutive maxima. The waves are labelled Q, R, S, R' from the
+%   neighboring waves, whose peaks are the zero crossings of the WT at scale
+%   2^1 between consecutive maxima. The waves are labeled Q, R, S, R' from the
 %   polarity of the main wave and the waves found. The QRS onset (end) is
 %   searched before the outer maximum of the first wave (after that of the last
 %   wave) with the threshold factor of that wave. Time limits from the onset to
@@ -35,9 +35,9 @@ function out = wavedet_qrswavef(w, time, fs, p)
 %         found): QRSon, Q, R, S, Rprima, QRSoff, and piconset, the WT maximum
 %         the onset was searched from. Errors (identifier wavedet:matlab) where
 %         the original raises (an index outside the excerpt, an impossible
-%         labelling).
+%         labeling).
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

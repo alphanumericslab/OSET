@@ -28,10 +28,18 @@ The C++ API (`trimmed_filter.h`), the command-line tool and the MEX gateway chec
 - in `trmean` and `wmedian` modes, `alpha` is a non-negative integer (a count of samples) with 2*alpha < wlen (the other modes ignore it);
 - in `wmedian` mode, the weights are required: a real vector of wlen values (weights[alpha .. wlen-alpha-1] are used, so at least wlen-alpha values; the C++ API takes their number `hlen`).
 
+### NaN samples
+
+A NaN sample sorts last (after every number), as in the MATLAB and NumPy `sort` used by the MATLAB and
+Python `trimmed_filter`. For every window that holds a NaN, `max` is therefore NaN, `min` is the smallest
+number, `median` is taken on the sorted window with the NaN at its upper end, and `trmean`/`wmedian` are
+NaN unless `alpha` trims the NaN away. `mean` is NaN for every window that holds a NaN. The three
+implementations give the same values and the same NaN positions.
+
 ### Syntax:
 
 ```bash
-./trimmed_filter -mode [filtering_mode] -wlen [window_length] [-alpha alpha] [-i input_file] [-o output_file] [-weights weights_file]
+./trimmed_filter -mode [filtering_mode] -wlen [window_length] [-alpha alpha] -i input_file -o output_file [-weights weights_file]
 ```
 
 ### Arguments:
@@ -42,11 +50,13 @@ The C++ API (`trimmed_filter.h`), the command-line tool and the MEX gateway chec
 
 - `[alpha]`: The number of sorted samples excluded at each end of the window (a non-negative integer with 2*alpha < wlen; default 0). Used by the 'trmean' and 'wmedian' modes.
 
-- `[input_file]`: The CSV file containing the input signal. Specify this argument if you want to read the input from a file.
+- `input_file` (required): The text/CSV file containing the input signal: numbers only (no header), one value per line or values separated by spaces, tabs, commas or semicolons (any number per line). A token that is not a number stops the tool with an error naming the file, the line and the token (exit status 1, no output file).
 
-- `[output_file]`: The CSV file to store the filtered output.
+- `output_file` (required): The file to store the filtered output, one value per line, each written with the fewest digits (15 to 17 significant) that read back as the same double, so the file holds exactly the values of the C++ API.
 
-- `[weights_file]`: The CSV file containing the weights of the sorted window samples (wlen values), required in 'wmedian' mode.
+- `[weights_file]`: The file containing the weights of the sorted window samples (wlen values, same format as the input file), required in 'wmedian' mode.
+
+The index modes `max_index` and `min_index` are not available from the command-line tool (use `trimmed_filter_max_min_indexes` or the MEX gateway).
 
 ## Compiling with g++
 
@@ -164,6 +174,13 @@ Remember to include the required steps to compile the MEX function as mentioned 
   pointer, and the command-line tool through a dangling one. The MEX output has the orientation of the input.
   `trimmed_filter_test.cpp` compares valid `trmean`, `wmedian`, `median`, `max` and `min` examples with values computed
   by the Python `trimmed_filter` and checks the rejections; `cpp/run_tests.sh` runs it.
+- 2026 (v5.1.0): NaN samples sort last, as in MATLAB and Python (formerly a NaN was never moved in the sorted
+  list, and every window containing it returned a wrong order statistic, e.g. the minimum as the "median").
+  The command-line tool writes every sample with the digits needed to read back the same double (formerly 6
+  significant digits), reads comma-, semicolon-, space- or line-separated values, and stops with an error on a
+  token that is not a number (formerly it silently filtered the values before that token only). The
+  unknown-mode message says which modes belong to `trimmed_filter` and which to
+  `trimmed_filter_max_min_indexes`.
 
 ## Further reading
 Gonzalo R. Arce (2004). Nonlinear Signal Processing: A Statistical Approach. John Wiley & Sons Inc.

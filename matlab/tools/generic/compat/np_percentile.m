@@ -56,11 +56,11 @@ if any(isnan(s))
 end
 % Each percentile: linear interpolation between the order statistics
 % around the virtual index, with numpy's two-sided formula (the sum is
-% anchored on the nearer neighbour, which changes the rounding).
+% anchored on the nearer neighbor, which changes the rounding).
 for i = 1 : numel(q)
     vi = (n - 1) * (double(q(i)) / 100);       % 0-based virtual index
     lo = min(max(floor(vi), 0), n - 1);
-    hi = min(lo + 1, n - 1);                 % q = 100 has no upper neighbour
+    hi = min(lo + 1, n - 1);                 % q = 100 has no upper neighbor
     g = vi - floor(vi);
     a = s(lo + 1);
     b = s(hi + 1);

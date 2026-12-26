@@ -9,7 +9,7 @@ Revision History:
           exactly one, the STD was 0, the best possible score)
     2026: Python port (Reza Sameni; 0-based channel)
     2026: The matched-filter outputs are shifted back by the full filter delay, so the peaks fall
-          on the QRS centres (they were one sample late)
+          on the QRS centers (they were one sample late)
 
 Authors:
     Reza Sameni, 2010
@@ -81,8 +81,8 @@ def sqi_matched_filter_rr_regularity(x, f, fs, num_peak_det_itr=None):
     ppeaks = np.zeros((6, L, N))
     for i in range(L):
         # Matched filtering: the time-reversed template normalized to unit energy, the output shifted
-        # back by half the template length (the filter delay of a template of 2w+1 samples centred on
-        # its middle sample), so that a peak falls on the QRS centre; rows 2m and 2m+1 hold a template
+        # back by half the template length (the filter delay of a template of 2w+1 samples centered on
+        # its middle sample), so that a peak falls on the QRS center; rows 2m and 2m+1 hold a template
         # and its negative
         r = np.zeros((6, N))
         for m, tpl in enumerate(templates):

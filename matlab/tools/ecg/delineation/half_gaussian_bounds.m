@@ -3,15 +3,15 @@ function out = half_gaussian_bounds(x, fs, peak, a, b, params, opts)
 %   half-Gaussians fitted by least squares, one on either side of the wave's
 %   peak.
 %
-%   Each side of the wave is modelled as d + A exp(-(t - c)^2 / (2 s^2)) with
-%   its centre c fixed at the wave's peak and its own amplitude A, width s and
+%   Each side of the wave is modeled as d + A exp(-(t - c)^2 / (2 s^2)) with
+%   its center c fixed at the wave's peak and its own amplitude A, width s and
 %   baseline d (so a wave whose preceding and following levels differ, e.g. a
 %   P wave over a PR segment that is not at the TP level, keeps both levels).
 %   For each candidate width s the model is linear in A and d, which are
 %   solved exactly by least squares; s is chosen by the smallest residual over
 %   a grid of widths. The onset is c - k s_left and the offset c + k s_right
 %   (Fattahi and Sameni 2022, p. 7: onsets and offsets at the Gaussian model's
-%   centre minus and plus beta times its width, beta = 3, where the Gaussian
+%   center minus and plus beta times its width, beta = 3, where the Gaussian
 %   has fallen to 1.1 % of its peak). Waves are often asymmetric, so the two
 %   sides have their own widths.
 %
@@ -20,7 +20,7 @@ function out = half_gaussian_bounds(x, fs, peak, a, b, params, opts)
 %   the wave reaches its level, so no multiplier is needed; and the partial
 %   sigmoid, whose inflection point is free and whose tangent there meets the
 %   fitted level at t0 +/- 2 tau. params.fit = 'nls' refines the grid fit of
-%   the half-Gaussian by bounded nonlinear least squares over the centre,
+%   the half-Gaussian by bounded nonlinear least squares over the center,
 %   width, amplitude and level. Sample indices are 1-based (fractional for
 %   the boundaries); a boundary that is not found is NaN, and so is a fit
 %   field that is not fitted.
@@ -34,20 +34,20 @@ function out = half_gaussian_bounds(x, fs, peak, a, b, params, opts)
 %   x: One curve (a lead in uV, or the RMS curve over leads) on the
 %       average-beat axis, vector (any orientation).
 %   fs: Sampling frequency (Hz).
-%   peak: Sample of the wave's peak (1-based), the centre of both halves.
+%   peak: Sample of the wave's peak (1-based), the center of both halves.
 %   a, b: The search range (1-based samples, clipped into the curve): the
 %       left half is fitted on [a, peak], the right half on [peak, b].
 %   params (optional): Struct of overrides of the defaults ([] for none),
 %       all its options:
-%       fit: 'grid' (default: centre at the given peak, width on a grid,
-%           amplitude and level by linear least squares) or 'nls' (centre,
+%       fit: 'grid' (default: center at the given peak, width on a grid,
+%           amplitude and level by linear least squares) or 'nls' (center,
 %           width, amplitude and level by bounded nonlinear least squares,
 %           started from the grid fit; half-Gaussian of the wave's polarity
 %           only).
 %       segment: 'range' (default: each half fitted over the whole given
 %           range) or 'to_minimum' (the right half ends at the curve's
 %           minimum after the peak, the left half starts at the minimum
-%           before it, where the wave's descent ends and the neighbouring
+%           before it, where the wave's descent ends and the neighboring
 %           wave or baseline begins).
 %       s_min_ms, s_max_ms: The width grid, from 2 ms to 200 ms (a half-wave
 %           of 3 x 200 = 600 ms covers any T wave).
@@ -67,7 +67,7 @@ function out = half_gaussian_bounds(x, fs, peak, a, b, params, opts)
 %           Default 4.
 %       sigmoid_steps: Count of the geometric grid of tau of the 'sigmoid'
 %           shape (s_min_ms / 2 to s_max_ms / 2). Default 40.
-%       nls_centre_frac: The 'nls' fit's centre stays within +/- this
+%       nls_centre_frac: The 'nls' fit's center stays within +/- this
 %           fraction of the side's length (unitless). Default 0.25.
 %   Name-Value options:
 %   pol: The wave's polarity, +1 (an upward wave or an RMS curve, default)
@@ -82,7 +82,7 @@ function out = half_gaussian_bounds(x, fs, peak, a, b, params, opts)
 %       onset, offset: The boundaries (1-based fractional sample indexes),
 %           or NaN.
 %       shape: The model used.
-%       c_left, c_right: The centres (1-based samples).
+%       c_left, c_right: The centers (1-based samples).
 %       s_left, s_right: The widths (samples); s_left_ms, s_right_ms (ms).
 %       amp_left, amp_right, level_left, level_right: Amplitudes and levels
 %           (units of x, with the wave's polarity).
@@ -104,6 +104,8 @@ function out = half_gaussian_bounds(x, fs, peak, a, b, params, opts)
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project), kept in
 %         sync with it (fixes, help text and comments)
+%   2026 (v5.1.0): the integer part of sigmoid_steps is used, as for s_steps
+%         (the Python argument order now follows this function's)
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -168,7 +170,7 @@ for i = 1 : 2
         lo = peak; hi = b;
     end
     % 'to_minimum': the half ends at the curve's minimum on its side, where the wave's descent ends and the
-    % neighbouring wave or baseline begins.
+    % neighboring wave or baseline begins.
     if strcmp(p.segment, 'to_minimum') && hi - lo + 1 >= p.min_side_samples
         [~, j] = min(x(lo : hi));
         if i == 2
@@ -181,12 +183,12 @@ for i = 1 : 2
     if hi - lo + 1 < p.min_side_samples
         continue
     end
-    % Time from the peak (samples), the model's centre.
+    % Time from the peak (samples), the model's center.
     t = (lo : hi) - peak;
     seg = x(lo : hi);
     % Partial sigmoid: tau on its own geometric grid, half the range of the widths.
     if strcmp(shape, 'sigmoid')
-        sgs = np_geomspace(p.s_min_ms / 2.0, p.s_max_ms / 2.0, p.sigmoid_steps) * fs / 1000.0;
+        sgs = np_geomspace(p.s_min_ms / 2.0, p.s_max_ms / 2.0, fix(p.sigmoid_steps)) * fs / 1000.0;
         best = fit_sigmoid(t, seg, sgs, side);
         t0 = best(1); tau = best(2); amp = best(3); lev = best(4); e = best(5);
         out.(['c_' side]) = peak + t0; out.(['s_' side]) = tau; out.(['s_' side '_ms']) = tau * 1000.0 / fs;
@@ -201,7 +203,7 @@ for i = 1 : 2
         end
         continue
     end
-    % Grid fit with the centre at the peak; the 'nls' option refines it from there (half-Gaussian of the wave's
+    % Grid fit with the center at the peak; the 'nls' option refines it from there (half-Gaussian of the wave's
     % polarity only).
     [s, amp, lev, e] = fit_half(t, seg, s_grid, shape);
     c_shift = 0.0;
@@ -211,7 +213,7 @@ for i = 1 : 2
         else
             sgn = -1.0;
         end
-        % Bounds: the centre within +/- nls_centre_frac of the side's length from the peak, the width within the
+        % Bounds: the center within +/- nls_centre_frac of the side's length from the peak, the width within the
         % grid, a non-negative amplitude (the wave's polarity), a free level; the start is moved just inside them
         % (the trust-region solver needs a start strictly inside the bounds; 1e-9 in the parameters' units,
         % samples or uV, changes no fit).
@@ -259,7 +261,7 @@ for i = 1 : 2
         kk = sqrt(2.0 * log(amp / rm));
         out.(['k_' side]) = kk;
     end
-    % The boundary is kk widths from the (possibly refined) centre.
+    % The boundary is kk widths from the (possibly refined) center.
     if i == 1
         out.onset = peak + c_shift - kk * s;
     else

@@ -7,9 +7,11 @@ Revision History:
     2026: Python port. Rank-deficient covariance (e.g. N <= L): eigenvalues below the rank tolerance
         are set to 0 and the criteria are computed on the non-zero ones (they were NaN). Plots: the
         threshold line is drawn at noisevar*ENSTh (the detection threshold; it was at
-        ENSTh + noisevar) and the natural-log axis is no longer labelled dB.
+        ENSTh + noisevar) and the natural-log axis is no longer labeled dB.
         ens_rule option: 'mp' uses the Marchenko-Pastur edge (1 + sqrt(L/N))^2 as ENS threshold;
         'bbp' (default) keeps 1 + sqrt(L/N). The threshold plot label follows the rule.
+    2026 (v5.1.0): A single channel (a 1-D vector or a 1 x N matrix) returns its variance as the
+        only eigenvalue, with AIC = MDL = 0, as in MATLAB (it raised LinAlgError).
 
 Authors:
     Reza Sameni, 2013-2026
@@ -71,7 +73,8 @@ def dimension_estimation(x, noisevar, flagplot=None, ens_rule=None):
     Parameters
     ----------
     x : array_like
-        Data matrix (L channels x N samples). Any amplitude unit.
+        Data matrix (L channels x N samples); a 1-D vector is one channel (L = 1), for which
+        the only eigenvalue is the variance of x and AIC = MDL = 0. Any amplitude unit.
     noisevar : float
         Noise variance (per channel, in the squared units of x); used for ENS
         only.
@@ -165,7 +168,7 @@ def dimension_estimation(x, noisevar, flagplot=None, ens_rule=None):
     x = np.atleast_2d(np.asarray(x, dtype=float))
     L, N = x.shape
     # Eigenvalues of the sample covariance (normalized by N)
-    lam = np.sort(np.linalg.eigvalsh(np.cov(x, bias=True)))[::-1].copy()
+    lam = np.sort(np.linalg.eigvalsh(np.atleast_2d(np.cov(x, bias=True))))[::-1].copy()  # 2-D for L = 1
     # Numerically zero eigenvalues (rank tolerance as MATLAB's rank(); rounding makes some slightly
     # negative)
     lam[lam <= max(L, N) * np.spacing(max(lam[0], 0.0))] = 0.0

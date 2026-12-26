@@ -42,7 +42,7 @@ def phase_est_zppp(x, fs, WS=None, max_f=None, ndft=None, pertnum=None, pert_siz
     """Instantaneous phase, frequency and amplitude at 1, 2, ..., max_f Hz by Z-PPP.
 
     The phase of a narrowband EEG component depends on the filter used to isolate it, and phase
-    jumps at low envelope are often artefacts of that filter rather than brain responses. Z-PPP
+    jumps at low envelope are often artifacts of that filter rather than brain responses. Z-PPP
     [1] makes the estimate robust to the filter design by Monte Carlo averaging: the estimates
     are averaged over pertnum + 1 filters, the designed one and pertnum versions with randomly
     perturbed zeros and poles.
@@ -174,7 +174,7 @@ def phase_est_zppp(x, fs, WS=None, max_f=None, ndft=None, pertnum=None, pert_siz
             else:  # a real pole: along the real axis
                 new_p[ii] = p[ii] + r * np.sign(rand() - 0.5)
                 ii += 1
-        # Zeros: rotate each conjugate pair towards or away from the passband edge (stays outside
+        # Zeros: rotate each conjugate pair toward or away from the passband edge (stays outside
         # the passband)
         new_z = z.copy()
         ii = 0

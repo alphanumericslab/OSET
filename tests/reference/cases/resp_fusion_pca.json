@@ -1,0 +1,126 @@
+{
+  "function": "resp_fusion_pca",
+  "domain": "resp",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "edr_channels_4x600"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "pc1",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "explained",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "channels",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "reference_channel",
+      "args": [
+        {
+          "input": "edr_channels_4x600"
+        },
+        {
+          "value": 3,
+          "as_index": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "pc1",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "explained",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "channels",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "min_valid",
+      "args": [
+        {
+          "input": "edr_channels_4x600"
+        },
+        {
+          "value": 1,
+          "as_index": true
+        },
+        0.99
+      ],
+      "outputs": [
+        {
+          "name": "pc1",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "explained",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "channels",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "one_channel",
+      "args": [
+        {
+          "value": [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ]
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "pc1",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "explained",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "channels",
+          "compare": "index"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "at least two valid channels"
+    }
+  ]
+}

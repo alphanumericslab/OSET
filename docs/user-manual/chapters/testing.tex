@@ -7,7 +7,7 @@ Every function of \oset{} is tested, in each language, and the two languages are
 each other on shared reference cases. These cases check the agreement for the inputs and options
 they cover, not for every input: the match level of each function (\cref{sec:parity}), its two
 signatures and the language gaps (\file{docs/language\_gaps.csv}) state where the two languages
-differ, and the migration guide (\cref{chap:migration}) lists the changes of behaviour from
+differ, and the migration guide (\cref{chap:migration}) lists the changes of behavior from
 version~4. The tests are in the repository: \file{python/tests/} (pytest), \file{matlab/tests/}
 (the MATLAB suite) and \file{tests/reference/} (the data shared by both).
 
@@ -31,7 +31,10 @@ extras and once without them checks both setups.
 
 \paragraph{Parity.} Each parity case (\file{tests/reference/cases/<function>.json}) gives the
 inputs of a call and how each output is compared: exactly, within a tolerance, up to a sign, or
-as 0-based against 1-based indexes. MATLAB computes the reference outputs once (with the reference
+as 0-based against 1-based indexes. The size of an output is compared with its values (a column
+is not a row), as are the number of cells of a cell array and the fields of a structure; an
+output that is not compared carries its reason in the case file, and a case that expects an
+error names the message, and in MATLAB the identifier, of that error. MATLAB computes the reference outputs once (with the reference
 generator \file{tests/reference/generate\_reference.m}, \cref{sec:testing-generate}), and they
 are stored in \file{tests/reference/data/}. The Python suite compares the Python outputs with them, and the
 MATLAB suite runs MATLAB again against them (a regression test). Functions that draw random
@@ -46,11 +49,15 @@ format of the sample records.
 \paragraph{Examples and notebooks.} The paired examples (\file{matlab/examples/},
 \file{python/examples/}) are run in both languages, and their results are compared with stored
 MATLAB references (\file{tests/reference/examples/}); the notebooks of \file{python/notebooks/},
-which together use every public Python function, are run by the suite. The names tell them apart: a paired
+which together use every public Python function, are run by the suite when the packages of the
+extra \code{dev} are installed (they are skipped with that reason otherwise; with the environment
+variable \code{OSET\_REQUIRE\_NOTEBOOKS=1} their absence is a failure). Every paired example is
+compared, or is listed in \file{tests/reference/examples/parity.json} with the reason why it is
+not. The names tell them apart: a paired
 example is \file{example\_<name>.m} and \file{example\_<name>.py}, and its notebook
 \file{python/notebooks/<domain>/example\_<name>.ipynb}; the hand-written topic notebooks are
 \file{python/notebooks/<domain>/tutorial\_<topic>.ipynb} and the demo notebooks
-\file{python/notebooks/<domain>/demos\_<domain>.ipynb}, or, for a domain whose demo would be too large (ECG), one
+\file{python/notebooks/<domain>/demos\_<domain>.ipynb}, or, for a domain whose demo would be too large (ECG, generic), one
 demo notebook per application, \file{demos\_<domain>\_<application>.ipynb}, so that each stays
 under 16~MB, which GitHub's notebook viewer renders (the Demos table of
 \file{python/notebooks/README.md} lists them). The prefix \code{test\_} is reserved for the
@@ -60,7 +67,7 @@ automated tests.
 project: every shipped MATLAB function and public Python function has a test, is used in a
 notebook, exists in both languages (or its absence in one language is listed, with its reason),
 and has documentation; every renamed function keeps a deprecated wrapper; and every relative link of the
-Markdown files, the notebooks and this manual leads to an existing file (\file{tools/check\_links.py}).
+Markdown files, the notebooks and this manual leads to an existing file (\file{devtools/check\_links.py}).
 
 \paragraph{The benchmarks} have a smoke test (\file{python/tests/test\_benchmarks\_smoke.py})
 that checks their shared code on synthetic data with known answers, and, with the benchmark

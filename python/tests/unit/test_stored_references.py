@@ -2,14 +2,14 @@
 
 Every case of ecg_reference_cases.py (deterministic inputs: sample records, signals derived from them and synthetic
 signals) is run and its output compared with tests/reference/python_data/<function>/<case>.mat, written by
-tests/reference/make_python_reference.py (where the args and outputs come from: python_data/PROVENANCE.md). Every
+tests/reference/make_python_reference.py (where the args and outputs come from: python_data/ORIGIN.md). Every
 stored call is also repeated from the file alone (its args and kwargs), which proves that the stored inputs are
 complete, as the MATLAB harness needs.
 Integers, booleans, strings and the structure of the outputs must match exactly. Floating-point values of the cases
 match within RTOL (relative) and ATOL (absolute, in the unit of the output), because the chain that builds the inputs
 rounds differently between NumPy/SciPy versions. The stored calls start from the same inputs, so their outputs
 match within CALL_RTOL of the largest |expected| of each array; they are bitwise equal in the reference environment
-(tests/reference/python_data/PROVENANCE.md).
+(tests/reference/python_data/ORIGIN.md).
 
 The Open-Source Electrophysiological Toolbox
 https://github.com/alphanumericslab/OSET

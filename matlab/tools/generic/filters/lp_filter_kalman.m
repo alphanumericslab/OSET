@@ -33,7 +33,9 @@ function [y_smoothed, a, y_hat, y_bar] = lp_filter_kalman(y, fc, r_adapt_wlen, i
 %   [y_smoothed, a, y_hat, y_bar] = lp_filter_kalman(y, fc, r_adapt_wlen, innov_wlen, gamma, X0, P0, q_mode)
 %
 % Inputs:
-%   y: Input data, vector or matrix (channels x samples), in any units.
+%   y: Input data, vector or matrix (channels x samples), in any units. A
+%       vector in any orientation is one channel, and the outputs have the
+%       orientation of the input.
 %   fc: -3 dB cut-off frequency of the zero-phase first-order prototype,
 %       normalized by the sampling frequency (cut-off in Hz divided by the
 %       sampling frequency in Hz). It is the design cut-off of the model, not
@@ -132,12 +134,20 @@ function [y_smoothed, a, y_hat, y_bar] = lp_filter_kalman(y, fc, r_adapt_wlen, i
 %       'lowpass-variance', Q = var(bw), unchanged). Help: fc is the design
 %       cut-off of the prototype; the effective response of the smoother
 %       (passband gain and cut-off) is stated in the Notes.
+%   2026 (v5.1.0): A column vector is one channel, processed along its
+%       length and returned as a column (it stopped with a filtfilt length
+%       error).
 %
 % Authors:
 %   Reza Sameni, 2006-2026
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
+
+% A vector in any orientation is one channel: a column is processed along its length and returned
+% as a column
+col_in = iscolumn(y) && ~isscalar(y);
+if col_in, y = y.'; end
 
 % Parse the input arguments
 if nargin < 3 || isempty(r_adapt_wlen)
@@ -276,4 +286,8 @@ for i = 1 : size(y, 1)
     y_hat(i, :) = Xhat + ymean;
     y_bar(i, :) = Xbar + ymean;
 end
+if col_in, y_smoothed = y_smoothed.'; end
+if col_in, a = a.'; end
+if col_in, y_hat = y_hat.'; end
+if col_in, y_bar = y_bar.'; end
 

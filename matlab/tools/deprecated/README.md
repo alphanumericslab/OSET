@@ -2,7 +2,7 @@
 
 Functions of earlier OSET versions that were renamed or replaced. They are kept so that existing code keeps working: each one prints a deprecation warning and calls its replacement (or, when there is no replacement, explains why). Please use the new name in new code; `help <old name>` shows the replacement.
 
-The list is maintained in [deprecations.csv](../../../deprecations.csv); `devtools/sync_deprecations.py` installs a wrapper for every renamed function. These are the names of OSET v4 and earlier, kept for compatibility. Python has no deprecated names: OSET v5 is the first official Python release (the earlier oset 0.1 package was an unannounced preview), so the Python package ships only the new names.
+The list is maintained in [deprecations.csv](../../../deprecations.csv); `devtools/sync_deprecations.py` installs a wrapper for every renamed function. These are the names of OSET v4 and earlier, kept for compatibility. OSET v5 is the first official Python release (the earlier oset 0.1 package was an unannounced preview), so the Python package ships the new names only, with one exception: `oset.ecg.heart_rate_fragmentation0` (also in `oset.ecg.features`), the earlier heart rate fragmentation implementation, kept with a `DeprecationWarning` so that earlier results can be reproduced (use `hrf`). Python has no other deprecated names, aliases or former import paths.
 
 `ECGBeatFitter.fig` is the GUIDE figure of the legacy `ECGBeatFitter` interface, kept for reference: the deprecated name `ECGBeatFitter` now calls `ecg_beat_fitter_gmm_gui`, which builds its window in code and does not use this file.
 
@@ -58,6 +58,7 @@ The list is maintained in [deprecations.csv](../../../deprecations.csv); `devtoo
 | `DipoleGeneratorStochastic` | `vcg_gen_stochastic` |  |
 | `drift_reject` | `baseline_sliding_window_twice` | sig = x - baseline_sliding_window_twice(x, L1, L2, approach) |
 | `EASI` | `easi` |  |
+| `easi_source_separation` | `easi` | renamed 2026 (short name; same arguments and outputs) |
 | `ECGBeatFitter` | `ecg_beat_fitter_gmm_gui` |  |
 | `ECGBeatFitterAuto` | `ecg_beat_fitter_gmm_auto` |  |
 | `ECGBeatFitterAuto0` | `ecg_beat_fitter_gmm_auto_segments` |  |
@@ -129,7 +130,7 @@ The list is maintained in [deprecations.csv](../../../deprecations.csv); `devtoo
 | `MultiLeadECGPlotterStandardSize` | `ecg_strip_viewer_standard_grid` |  |
 | `NoiseGenerator` | `biosignal_noise_gen` |  |
 | `NoiseGeneratorSimple` | `biosignal_noise_gen` |  |
-| `NSCA` | `nsca` | calls nsca with legacy = true (2026, matlab_issues item 132) |
+| `NSCA` | `nsca` | calls nsca with legacy = true (2026: the implementation before 2026, eig without regularization of the second covariance matrix) |
 | `OptimalSmoothnessFactor` | `optimal_smoothness_factor` |  |
 | `PeakDetection` | `peak_det_local_search` |  |
 | `PeakDetection2` | `peak_det_modified_pan_tompkins` | Argument order changed (ksigma before flag); the wrapper inserts ksigma = [] (default 12) |
@@ -152,9 +153,9 @@ The list is maintained in [deprecations.csv](../../../deprecations.csv); `devtoo
 | `PhaseCalculation2` | - | deprecated without replacement (incomplete; see phase_calculator); kept in matlab/tools/deprecated |
 | `PhaseDomainECGFeatures` | `ecg_features_phase_domain` |  |
 | `PhaseShifting` | `phase_shifter` |  |
-| `PiCA` | `pica` | calls pica with legacy = true (2026, matlab_issues item 132) |
-| `PiCAMatrixes` | `pica_matrices_double_peaks` | calls pica_matrices_double_peaks with legacy = true (2026, matlab_issues item 212) |
-| `PiCAMatrixes1` | `pica_matrices` | calls pica_matrices with legacy = true (2026, matlab_issues item 212) |
+| `PiCA` | `pica` | calls pica with legacy = true (2026: the implementation before 2026; in mode 2 eig without regularization, and matrices summed, not averaged, over the reference samples) |
+| `PiCAMatrixes` | `pica_matrices_double_peaks` | calls pica_matrices_double_peaks with legacy = true (2026: the matrices are the sums over the reference samples, as before 2026; the new function returns their averages) |
+| `PiCAMatrixes1` | `pica_matrices` | calls pica_matrices with legacy = true (2026: the matrices are the sums over the reference samples, as before 2026; the new function returns their averages) |
 | `PlotECG` | `plot_multichannel_data` |  |
 | `PLV_PhaseSeq` | `plv_phase_seq` | EMG toolbox (E. Seraj, K. Mahalingam), included in OSET in 2026 |
 | `PLV_RawSig` | `plv_raw_sig` |  |
@@ -169,7 +170,7 @@ The list is maintained in [deprecations.csv](../../../deprecations.csv); `devtoo
 | `qtParamsGausFit` | `qt_params_gaus_fit` | ECG is now channels x samples (the wrapper transposes) |
 | `qtParamsGausFit_cl` | `qt_params_gaus_fit_cl` | ECG is now channels x samples (the wrapper transposes) |
 | `RandomMatrices` | `random_mat_max_col_space_ang` |  |
-| `read_samp` | - | replaced by WFDB-x (wfdbx.read_record; https://wfdb-x.org): the wrapper warns and reads with WFDB-x (needs the MATLAB package wfdbx |
+| `read_samp` | - | replaced by WFDB-x (wfdbx.read_record; https://wfdb-x.org): the wrapper warns and reads with WFDB-x (needs the MATLAB package wfdbx, an optional package installed separately), which also reads the gain fields (e.g. 100/m2) and the headers without a number of samples that the former OSET reader misread |
 | `ReadBinaryFile` | `read_binary_signal` |  |
 | `RelativeSpectralPower` | `relative_spectral_power` |  |
 | `RemoveChannels` | - | deprecated without replacement; kept in matlab/tools/deprecated |
@@ -178,7 +179,9 @@ The list is maintained in [deprecations.csv](../../../deprecations.csv); `devtoo
 | `RWAverage` | `robust_weighted_average` |  |
 | `SCA` | `sca_dft` |  |
 | `SCA2` | `sca_ma` |  |
+| `sca_notch_filter` | `notch_filter_sca` | renamed 2026 (moved to generic/filters; same arguments and outputs) |
 | `SCA_NSCA` | `sca_nsca` |  |
+| `sca_nsca_component_analysis` | `sca_nsca` | renamed 2026 (short name; same arguments and outputs) |
 | `SCAmodified` | `sca_bp` |  |
 | `SingleChannelECGGenerator` | `ecg_gen_gmm` |  |
 | `SingleChannelECGGeneratorStochastic` | `ecg_gen_stochastic` |  |
@@ -208,7 +211,7 @@ The list is maintained in [deprecations.csv](../../../deprecations.csv); `devtoo
 | `tvar_kalman_sys_identify` | `tvar_identify_kalman_adaptive` | renamed 2026 (purpose-based names) |
 | `TwoStageSMFPeakDetectorRuleBasedCorrecction` | `peak_det_two_stage_matched_filter` |  |
 | `VotingSQIs` | `sqi_rank_voting` |  |
-| `wfdb_desc` | - | replaced by WFDB-x (wfdbx.read_header; https://wfdb-x.org): the wrapper warns and reads with WFDB-x (needs the MATLAB package wfdbx |
+| `wfdb_desc` | - | replaced by WFDB-x (wfdbx.read_header; https://wfdb-x.org): the wrapper warns and reads with WFDB-x (needs the MATLAB package wfdbx, an optional package installed separately), which also reads the gain fields (e.g. 100/m2) and the headers without a number of samples that the former OSET reader misread |
 
 ## obsolete/
 

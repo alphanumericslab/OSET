@@ -56,6 +56,24 @@
      "compare": "close",
      "rtol": 1e-06,
      "atol": 1e-12
+    },
+    {
+     "name": "Phat",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    {
+     "name": "PSmoothed",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    {
+     "name": "Kgain",
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
     }
    ]
   },

@@ -18,8 +18,10 @@ function out = atrial_rhythm_march(times, fs, n_samples, opts)
 %      and backward: the next P wave is expected one cycle after the previous
 %      one (the previous hit, or the previous expected position when it was
 %      missed, so that a slow drift of the rate is followed); the nearest
-%      event within the tolerance (tol_pct of T, at least tol_min_ms) is a
-%      hit, else the position is a miss, excused when it lies in hidden
+%      event beyond the previous position within the tolerance (tol_pct of
+%      T, at least tol_min_ms) is a hit (so that every step advances, also
+%      for a tolerance at or above the cycle), else the position is a miss,
+%      excused when it lies in hidden
 %      (where a P wave can be hidden) or within edge_ms of the ends of the
 %      record (where the detector does not look).
 %   3. Score = hits - excused_cost x excused misses - miss_cost x unexcused
@@ -34,7 +36,7 @@ function out = atrial_rhythm_march(times, fs, n_samples, opts)
 %      rhythm, 'varies by < 0.16sec or < 10%', Emory report, p. 60).
 %
 %   Typical use: the P onsets found by an atrial peak detector on the QRS-T
-%   cancelled residual of a 12-lead ECG, with hidden marking the QRS-T
+%   canceled residual of a 12-lead ECG, with hidden marking the QRS-T
 %   samples; an accepted rhythm faster than the ventricles points to
 %   non-conducted P waves (second-degree or complete AV block) and gives
 %   the positions of the P waves that the detector could not see.
@@ -115,11 +117,19 @@ function out = atrial_rhythm_march(times, fs, n_samples, opts)
 %   2026: MATLAB port of the Python version (ecg-diagnosis project, R90),
 %       kept in sync with it
 %   2026: hidden must have n_samples samples (an error; a shorter mask was
-%       indexed out of range or clipped silently) (OSET review, RQ-942)
+%       indexed out of range or clipped silently)
 %   2026: Candidate cycles below 2 samples (a cycle rounded to 0 at a very
 %       low fs) are dropped; the march never advanced with them and the
 %       call hung; in MATLAB, no candidate cycle gives no rhythm (the cycle
 %       loop ran once on an empty cycle and errored)
+%   2026 (v5.1.0): A hit must lie beyond the previous position in the
+%       marching direction: with a tolerance at or above the cycle
+%       (tol_pct >= 100, or tol_min_ms at or above a candidate cycle) the
+%       nearest event could be the one the step started from and the call
+%       never returned; results unchanged where the tolerance is below the
+%       cycle
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -264,7 +274,11 @@ for direction = [1 -1]
         if e < 0 || e >= n
             break
         end
-        [dmin, j] = min(abs(t - e));
+        d = abs(t - e);
+        % Only an event beyond the previous position can be the next P wave: every step advances (with a
+        % tolerance at or above the cycle the nearest event could be the one the step started from).
+        d(direction*(t - prev) <= 0) = Inf;
+        [dmin, j] = min(d);
         % A hit: the next step starts from the event itself, so a slow drift of the rate is followed.
         if dmin <= tol
             pos(end + 1) = t(j); ev(end + 1) = j - 1; exc(end + 1) = false; %#ok<AGROW>

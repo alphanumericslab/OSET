@@ -18,6 +18,9 @@ Revision History:
     2026: time_vec is (1:trigger_time+post)/fs, common to all trials, with the onsets at
         trigger_time_sec (was the sample numbers of the last trial / fs: it depended on the trial
         order and was offset from trigger_time_sec)
+    2026 (v5.1.0): A trial that ends before its onset + duration raises ValueError naming the
+        trial (the trial was cut short without a message, so the ensemble had fewer samples than
+        time_vec, or np.vstack failed), as the MATLAB error trigger_synch:shortTrial
 
 Authors:
     Esmaeil Seraj, Karthiga Mahalingam, 2018
@@ -38,12 +41,21 @@ import numpy as np
 from oset._compat import mround
 
 
-def _synch(trials, onset, trigger, post):
+def _synch(trials, onset, trigger, post, kind):
     """Cut every trial with an onset (a NaN onset, from emg_onset, is skipped): the 0-based
     samples onset - trigger to onset + post - 1, i.e. the MATLAB samples onset - trigger + 1 to
-    onset + post, so that every onset falls on the same sample."""
-    return [np.ravel(np.asarray(x, dtype=float), order="F")[int(o - trigger):int(o) + post]
-            for x, o in zip(trials, onset) if not np.isnan(o)]
+    onset + post, so that every onset falls on the same sample. A trial that ends before
+    onset + post raises ValueError (a slice would shorten it silently)."""
+    out = []
+    for i, (x, o) in enumerate(zip(trials, onset)):
+        if np.isnan(o):
+            continue
+        x = np.ravel(np.asarray(x, dtype=float), order="F")
+        if int(o) + post > x.size:
+            raise ValueError(f"{kind} trial {i + 1} has {x.size} samples: {int(o) + post} are needed "
+                             f"({post} samples after its onset at sample {int(o)}).")
+        out.append(x[int(o - trigger):int(o) + post])
+    return out
 
 
 def trigger_synch(eeg, fs, onset_time, duration=None, emg=None):
@@ -94,11 +106,14 @@ def trigger_synch(eeg, fs, onset_time, duration=None, emg=None):
     TypeError
         If eeg or emg is not a list or tuple.
     ValueError
-        For non-scalar fs or duration, or when no trial has an onset.
+        For non-scalar fs or duration, when no trial has an onset, or when an EEG or EMG trial
+        with an onset has fewer than round(onset_time * fs) + round(duration * fs) samples (the
+        message names the trial, numbered from 1, its length and the samples needed).
 
     Notes
     -----
-    Every trial must contain round(duration * fs) samples after its onset.
+    Every trial must contain round(duration * fs) samples after its onset; a shorter trial is an
+    error (it is not cut short or padded).
 
     Examples
     --------
@@ -129,11 +144,11 @@ def trigger_synch(eeg, fs, onset_time, duration=None, emg=None):
     # every onset falls on sample trigger (the earliest onset)
     trigger = onset[~np.isnan(onset)].min()
     post = int(mround(duration * fs))
-    synch_eeg = _synch(eeg, onset, trigger, post)
+    synch_eeg = _synch(eeg, onset, trigger, post, "EEG")
     # onsets at time_vec[trigger - 1] = trigger_time_sec (MATLAB time_vec(trigger_time))
     time_vec = np.arange(1, trigger + post + 1) / fs
     ensemble = np.vstack(synch_eeg)
     out = (ensemble, synch_eeg, trigger / fs, time_vec)
     if emg:
-        out += (_synch(emg, onset, trigger, post),)
+        out += (_synch(emg, onset, trigger, post, "EMG"),)
     return out

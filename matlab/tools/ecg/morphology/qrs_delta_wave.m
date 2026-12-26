@@ -25,7 +25,7 @@ function res = qrs_delta_wave(x, fs, qrs_onset, qrs_offset, params)
 %
 %   Typical use: on each lead of the average beat of a 12-lead ECG, from the earliest (global) QRS
 %   onset, to screen for ventricular pre-excitation (Wolff-Parkinson-White pattern); the delta
-%   amplitude in II and the polarities in II, III and aVF feed the localisation rules of
+%   amplitude in II and the polarities in II, III and aVF feed the localization rules of
 %   Fitzpatrick et al. 1994 (see ecg_morphology_qrs_12lead).
 %
 % Syntax:
@@ -50,7 +50,11 @@ function res = qrs_delta_wave(x, fs, qrs_onset, qrs_offset, params)
 %
 % Outputs:
 %   res: struct with the fixed fields
-%       present: logical, or [] when the test cannot be applied (first wave too small, too short)
+%       present: true (the criteria are met), false (the test ran and its criteria were unmet)
+%           or [] (the test could not be applied: the QRS bounds are missing, no wave of the QRS
+%           reaches min_peak_uV, no start crossing was found because the wave is already above
+%           start_level_uV at the QRS onset, or the second test time, Start + t2, falls outside
+%           the QRS or the beat)
 %       start: index (1-based) of 'Start' (NaN when not found)
 %       peak, peak_uV: the first wave's peak index (1-based) and signed level (uV; NaN when not
 %           found)
@@ -76,6 +80,8 @@ function res = qrs_delta_wave(x, fs, qrs_onset, qrs_offset, params)
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project); a beat with a NaN sample raises
 %         qrs_delta_wave:nan; fixed field set (NaN for a missing number or point)
+%   2026 (v5.1.0): Help: the three values of present (met, unmet, test not applicable) and the cases
+%       of the third are stated.
 %
 % Authors:
 %   Reza Sameni, 2026

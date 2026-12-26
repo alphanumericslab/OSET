@@ -1,5 +1,5 @@
 % example_erp_analysis - Basic ERP analysis of a P300 recording: epochs,
-%   artefact rejection, target and non-target averages with their SEM, the
+%   artifact rejection, target and non-target averages with their SEM, the
 %   difference wave, the P300 peak amplitude and latency, the convergence of
 %   the average with the number of trials, and the band power (ERD/ERS)
 %   around the stimulus (trigger_avg_erp, trigger_avg_tf_erp,
@@ -24,7 +24,7 @@
 % The Open-Source Electrophysiological Toolbox
 % https://github.com/alphanumericslab/OSET
 
-%% Basic ERP analysis of a P300 recording: epochs, artefact rejection, averages, difference wave, P300 peak measures, convergence with the number of trials, and the band power (ERD/ERS) around the stimulus.
+%% Basic ERP analysis of a P300 recording: epochs, artifact rejection, averages, difference wave, P300 peak measures, convergence with the number of trials, and the band power (ERD/ERS) around the stimulus.
 % An event-related potential (ERP) is the part of the EEG that is time-locked to a stimulus. It is
 % much weaker than the ongoing EEG, so it is estimated by averaging many epochs (trials) cut around
 % the stimuli: the activity that is phase-locked to the stimulus adds up, the rest averages out, and
@@ -112,7 +112,7 @@ t_ms = (-pre : post-1)/fs*1000;            % time re stimulus (ms)
 E_t = erp_epochs(x, stim, 33285, pre, post);
 E_n = erp_epochs(x, stim, 33286, pre, post);
 
-%% Artefact rejection
+%% Artifact rejection
 % An epoch is rejected when its largest peak-to-peak amplitude over the channels exceeds
 % `reject_factor` times the median of this measure over all the epochs: a relative threshold, which
 % needs no assumption on the amplitude units. The factor 3 rejects the epochs with blinks or

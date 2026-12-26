@@ -206,7 +206,7 @@ fprintf('input SNR = %d dB, EKFsnr = %.2f dB, EKSsnr = %.2f dB\n', SNR, EKFsnr, 
 fprintf('RMS error of the EKS / mean envelope sigma = %.2f\n', sqrt(mean((data1 - Xeks).^2))/sqrt(mean(PSmoothed)));
 
 % What to look for: (a) the EKF improves the SNR by about 8 dB and the EKS by about 10 dB; (b) the
-% coverage is above the 68/95/99.7% of a calibrated Gaussian error: the envelopes are conservative
+% coverage is above the 68/95/99.7% of a nominal Gaussian error: the envelopes are conservative
 % (the estimated error variance is larger than the actual one, as the printed RMS error over the
 % mean envelope shows), partly because `Q` is scaled up by `q_scale`.
 figure('Position', [50 50 1200 450]);
@@ -227,7 +227,7 @@ for j = 1 : 3
 end
 set(gca, 'XTickLabel', {'1 sigma', '2 sigma', '3 sigma'});
 ylabel('samples within the envelope (%)'); ylim([50 112]); grid on;
-legend('calibrated Gaussian', 'EKF', 'EKS', 'Location', 'northwest', 'Orientation', 'horizontal');
+legend('nominal Gaussian', 'EKF', 'EKS', 'Location', 'northwest', 'Orientation', 'horizontal');
 title('(b) Envelope coverage');
 
 %% Effect of scaling Q

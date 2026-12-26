@@ -36,6 +36,15 @@ from oset.ecg import peak_det_likelihood                  # the same function, d
 from oset.generic.filters import notch_filter_kalman      # every filter is in generic.filters
 ```
 
+After `import oset`, every domain is an attribute of the package (`oset.acoustic`, `oset.bp`, `oset.bss`, `oset.ecg`,
+`oset.eda`, `oset.eeg`, `oset.emg`, `oset.generic`, `oset.io`, `oset.plot`, `oset.ppg`, `oset.resp`, `oset.sqi`); `bss`, `ecg`, `generic` and
+`io` are loaded with the package, the others at their first use:
+
+```python
+import oset
+phase = oset.eeg.phase_est            # no separate "import oset.eeg" is needed
+```
+
 ### Optional dependencies
 
 OSET installs and runs without its optional dependencies. A function that needs one imports it
@@ -44,12 +53,12 @@ whose message names the function and the install command. OSET never falls back 
 another implementation. The optional dependencies are declared as extras in
 `python/pyproject.toml`:
 
-| Extra | Package (licence) | Needed by |
+| Extra | Package (license) | Needed by |
 |---|---|---|
 | `wfdb-x` | `wfdb-x` (LGPL-2.1-or-later), installed by pip | the functions that read WFDB (PhysioNet) records, such as `load_and_preprocess_ecg` |
 | `wavedet` | `oset-wavedet` (GPL-2.0), from `third_party/wavedet/python` | `ecg_delineate_wavedet`, and the default 12-lead delineation and features |
 | `bdf` | `oset-eeg-read-bdf` (the author's copyleft terms), from `third_party/eeg-read-bdf/python` | `eeg_read_bdf` and `emg_trials_from_bdf` |
-| `dev` | all of the above, with pytest, nbmake and ruff | the tests, the notebooks and the linter |
+| `dev` | all of the above, with pytest, nbformat, nbclient, ipykernel and ruff | the tests, the notebooks and the linter |
 
 The extra `wfdb-x` installs [WFDB-x](https://wfdb-x.org) with pip:
 
@@ -76,8 +85,9 @@ The extra `dev` names the two third-party packages, so install them first, as ab
 > the option `wavedet='exclude'`. That option runs the fusion on the other methods only, with a
 > warning that the results differ.
 
-The JADE port `jade_r` (BSD-like licence) is part of the package, in
-`python/src/oset/_third_party/jade/` with its licence file, and needs no extra.
+The JADE port `jade_r` (BSD-like license) and the SOBI implementation `sobi` (BSD-3-Clause) are
+part of the package, in `python/src/oset/_third_party/jade/` and
+`python/src/oset/_third_party/sobi/` with their license files, and need no extra.
 
 ## MATLAB
 
@@ -100,7 +110,8 @@ help peak_det_likelihood       % the help of any function
 - the datasets: `datasets/`;
 - the MATLAB folders of the third-party tools: every `third_party/<tool>/matlab` (and
   `third_party/<tool>/<part>/matlab`) folder, that is the wavedet port, the JADE port
-  (`third_party/jade/oset-port/matlab`) and the BDF reader.
+  (`third_party/jade/oset-port/matlab`), the SOBI implementation
+  (`third_party/sobi/oset-port/matlab`) and the BDF reader.
 
 When the path cannot be saved, it explains how to add OSET in `startup.m` instead. It warns about
 OSET functions shadowed by other folders on the path, such as an older OSET installation.
@@ -148,4 +159,7 @@ matlab -batch "run('matlab/tests/run_matlab_tests.m')"    # MATLAB
 ```
 
 Python tests that need a missing optional dependency are skipped. MATLAB tests that read WFDB
-records are skipped when `wfdbx` is not on the path. See [tests/](../tests/README.md).
+records are skipped when `wfdbx` is not on the path. By default, the notebook tests are also
+skipped when their prerequisites (the `dev` extra) are missing. Set `OSET_REQUIRE_NOTEBOOKS=1` for
+release testing, so that missing packages, a missing kernel or missing data cause a failure. See
+[tests/](../tests/README.md).

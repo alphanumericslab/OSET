@@ -18,8 +18,8 @@ builds, from the examples:
 The hand-written topic notebooks of the same folders (python/notebooks/<domain>/tutorial_<topic>.ipynb) are
 not generated and are left untouched.
 
-The notebooks are generated: edit the example, then rerun this script and devtools/run_notebooks.py
-(which stores the outputs); when only the markdown text changed, the markdown cells are updated in place and
+The notebooks are generated: edit the example, then rerun this script and devtools/run_notebooks.py on the
+notebooks it wrote (which stores the outputs); when only the markdown text changed, the markdown cells are updated in place and
 the stored outputs are kept (also when only the generated __file__ line of a code cell changed: it only
 feeds the sys.path insertions of the example, which the setup cell already makes). A demo notebook built anew
 (a new part, or examples moved between parts) takes the stored outputs of the code cells that the demo
@@ -64,7 +64,7 @@ TITLES = {
     "sqi": "Signal quality indexes",
 }
 
-# GitHub's notebook viewer gives up on large notebooks: the 15.8 MB demo of the generic examples is the largest
+# GitHub's notebook viewer gives up on large notebooks: a 15.8 MB demo (all the generic examples) is the largest
 # checked to render, the 34 MB demo of the ECG examples does not. A demo notebook larger than this is split by
 # application (DEMO_PARTS).
 MAX_DEMO_BYTES = 16_000_000
@@ -75,11 +75,13 @@ MAX_DEMO_BYTES = 16_000_000
 DEMO_PARTS: dict[str, list[tuple[str, str, str, list[str]]]] = {
     "ecg": [
         ("peaks_rhythm", "R-peaks, heart rate and rhythm",
-         ("R-peak detectors, heart rate, multilead peaks and pacing spikes, atrial activity, rhythm measures, PPG "
-          "fiducials and acoustic beat detection"),
+         ("R-peak detectors, heart rate, heart rate fragmentation and variability, multilead peaks and pacing "
+          "spikes, atrial activity, rhythm measures, PPG fiducials, acoustic beat detection and ECG-derived "
+          "respiration"),
          ["peak_det_likelihood", "peak_det_two_stage_matched_filter", "peak_detectors",
-          "peak_det_matched_filter_pwr_env", "peak_detection", "heart_rate", "multilead_peaks_and_pacing",
-          "atrial_activity", "rhythm_measures", "rhythm_12lead", "ppg_fiducials", "acoustic_peak_detection"]),
+          "peak_det_matched_filter_pwr_env", "peak_detection", "heart_rate", "heart_rate_variability",
+          "multilead_peaks_and_pacing", "atrial_activity", "rhythm_measures", "rhythm_12lead", "ppg_fiducials", "acoustic_peak_detection",
+          "ecg_derived_respiration"]),
         ("filtering", "Baseline removal, denoising and filtering",
          ("Baseline wander removal, smoothness-prior, Kalman (EKF) and beat-model denoising, the Kalman notch "
           "filter, the LMS adaptive filter and the ECG spectrum"),
@@ -91,32 +93,59 @@ DEMO_PARTS: dict[str, list[tuple[str, str, str, list[str]]]] = {
           "Gaussian beat models, beat selection, morphology and feature sets"),
          ["ecg_phase_wrapping", "ecg_phase_and_mean_beat", "ecg_phase_and_events", "avg_beat_wave_bounds",
           "ecg_delineation", "ecg_delineation_12lead_methods", "12lead_fusion", "lsim_building_blocks",
-          "qt_interval_gaussian_fit", "qt_gaussian_kernels", "ecg_beat_fitter_gmm", "ecg_beat_fitter_gmm_auto",
-          "ecg_multilead_beat_selection", "ecg_morphology", "ecg_feature_sets", "ecg_wave_measurements",
-          "ecg_axis_features", "ecg_features_12lead", "script_extract_features"]),
+          "qt_interval_gaussian_fit", "qt_gaussian_kernels", "gaus_fit_log_poly", "ecg_beat_fitter_gmm",
+          "ecg_beat_fitter_gmm_auto", "ecg_multilead_beat_selection", "ecg_morphology", "ecg_feature_sets",
+          "ecg_wave_measurements", "ecg_axis_features", "ecg_features_12lead", "script_extract_features"]),
         ("multichannel", "Multichannel ECG and VCG",
-         ("ICA, PCA and PiCA components, VCG construction, loop alignment and features, multi-lead viewers, "
-          "Laplacian eigenmaps and the correlation dimension"),
+         ("ICA, PCA and PiCA components, VCG construction, loop alignment and features, the electrode-to-lead "
+          "matrix and exchanged electrodes, multi-lead viewers, Laplacian eigenmaps and the correlation dimension"),
          ["ecg_ica_pca_pica_components", "ecg_ica_vcg", "vcg_construction", "vcg_loop_alignment", "vcg_features",
-          "multi_lead_ecg_viewers", "laplacian_eigenmap", "correlation_dimension"]),
+          "ecg_electrode_swap", "multi_lead_ecg_viewers", "laplacian_eigenmap", "correlation_dimension"]),
+        ("images", "ECG images",
+         "Grid size of an ECG image, extraction of the trace and its alignment with the original signal",
+         ["ecg_image_digitization"]),
+    ],
+    "generic": [
+        ("filters", "Filters and filter design",
+         ("Band-pass, baseline and outlier filters, Kalman notch and ARMA filters, the common-mode noise canceller, "
+          "equalizer and innovations filter design, and the extended Kalman filter and smoother"),
+         ["arma_filter_kalman", "bandpass_filters", "baseline_outlier_filters", "common_mode_noise_canceller",
+          "equalizer_filter_design", "linear_phase_equalizer_design", "notch_filter_kalman",
+          "notch_filter_kalman_stability", "notch_kalman_filters", "spatio_temp_innovs_flt_designer",
+          "state_space_filter_ekf"]),
+        ("signals", "Signal statistics, tracking and models",
+         ("Signal statistics, scaling and quantization, instantaneous and sliding lag correlations, frequency "
+          "tracking, spectral power, splines and time warping, noise and process models, AR modal analysis, "
+          "estimator fusion, binary signal files, blood pressure and electrodermal activity features, "
+          "state-space model identification, sliding exponential fits, alignment of two recordings and median "
+          "resampling of irregular series"),
+         ["signal_statistics", "data_scaling_quantization", "binary_signal_io", "instantaneous_correlation",
+          "sliding_lag_correlation", "ifm_correlator", "relative_spectral_power", "periodic_splines",
+          "warping_transform", "noise_markov_generators", "modified_van_der_pol", "modal_analysis_ar",
+          "fusion_blue", "bp_features", "eda_features", "state_space_identify_em", "exponential_fit_sliding",
+          "signal_align_xcorr", "resample_sliding_median"]),
+        ("linear_algebra", "Linear algebra",
+         "Householder triangularization, Jacobi diagonalization, generalized SVD, orthogonal Procrustes and "
+         "subspace mapping",
+         ["linear_algebra", "householder_triangularization_01", "householder_triangularization_02",
+          "householder_triangularization_03", "jacobi_diagonalization_01", "jacobi_diagonalization_02",
+          "generalized_svd", "orthogonal_procrustes", "subspace_mapping"]),
     ],
 }
 
 # What the demo notebook of each domain that is not split covers (the Demos table)
 DEMO_COVERS = {
-    "bss": "ICA (JADE) of simulated and real mixtures, periodic and spectral component analysis, dimension "
-           "reduction and permutation correction",
+    "bss": "ICA (JADE) of simulated and real mixtures, periodic and spectral component analysis, second-order "
+           "blind identification (SOBI), dimension reduction, permutation correction, component similarity and "
+           "one-to-one component matching",
     "eeg": "ECG and EOG artifact removal, event-related potentials, synthetic EEG, EEG phase estimation and "
            "features, phase locking values and connectivity",
     "emg": "BioSemi BDF trial files, EMG trends, amplitude, onset, contraction and spectral measures",
     "fetal-ecg": "Preprocessing, maternal ECG cancellation, fetal ECG extraction (EKF, PCA, ICA, PiCA), denoising, "
                  "periodicity and fetal heart rate series",
-    "generic": "Filtering and filter design, Kalman notch filters, signal statistics, scaling and quantization, "
-               "correlation and frequency tracking, spectral power, splines, noise and process models, estimator "
-               "fusion, binary signal files and matrix decompositions",
     "io": "MATLAB v4 MAT-files and HTML reports, WFDB (PhysioNet) records",
     "modeling": "Gaussian-kernel beat models, single-channel and dipole (VCG) ECG generators, T-wave alternans, "
-                "noise models and synthetic maternal-fetal ECG mixtures",
+                "noise models, synthetic maternal-fetal ECG mixtures and a continuous-wave Doppler ultrasound signal",
     "sqi": "Signal quality indexes of ECG and fetal ECG channels, and the channel rankings they give",
 }
 
@@ -441,7 +470,7 @@ def main() -> None:
     for path in tables:
         path.write_text(with_demos_block(path.read_text(), DEMO_READMES[path]))
         print(f"wrote the Demos table of {path.relative_to(NEW).as_posix()}")
-    print(f"wrote {len(stale)} notebook(s) (run devtools/run_notebooks.py to store their outputs)")
+    print(f"wrote {len(stale)} notebook(s) (run devtools/run_notebooks.py on them to store their outputs)")
     for s in stale:
         print(f"  {s}")
     for s in extra:

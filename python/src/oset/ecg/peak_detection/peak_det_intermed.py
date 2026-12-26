@@ -10,6 +10,9 @@ Revision History:
         deprecated wrapper). Intervals (method 0) or windows (method 2) with fewer
         than n_peaks local peaks report the peaks they have (they raised
         IndexError, as in MATLAB)
+    2026 (v5.1.0): The half window of the local peak search is floor(wlen/2) for every wlen, as
+        documented (it was one sample short for about 3 % of the lengths, e.g. 186; see
+        peak_det_simple).
 
 Authors:
     Reza Sameni, 2021-2026

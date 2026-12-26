@@ -20,14 +20,16 @@ function [baseline, bl1, bl2, bl3] = baseline_filter(x_raw, baseline_removal_met
 %     'TIKHONOV'        Smoothness-prior (Tikhonov-regularized) least-squares
 %                       smoother of difference order DiffOrder and weight lambda
 %                       (smoothness_prior_filter_tikhonov).
-%   The sliding windows are centred and truncated at the borders (see
+%   The sliding windows are centered and truncated at the borders (see
 %   baseline_sliding_window); their lengths are in samples.
 %
 % Syntax:
 %   [baseline, bl1, bl2, bl3] = baseline_filter(x_raw, baseline_removal_method, params)
 %
 % Inputs:
-%   x_raw: Raw input signal (channels x time; any amplitude unit).
+%   x_raw: Raw input signal (channels x samples; any amplitude unit). A vector in any
+%       orientation is one channel, and the outputs have the orientation of
+%       the input.
 %   baseline_removal_method: Method for baseline removal (one of the names
 %       above; any other name is an error).
 %   params: Struct of the parameters of the selected method:
@@ -55,6 +57,8 @@ function [baseline, bl1, bl2, bl3] = baseline_filter(x_raw, baseline_removal_met
 % Revision History:
 %   2021: First release
 %   2023: Renamed from deprecated version BaselineEstimator()
+%   2026 (v5.1.0): A column vector is one channel with every method and the
+%       outputs are columns (the sliding-window methods returned it unchanged).
 %
 % Authors:
 %   Reza Sameni, 2020-2023

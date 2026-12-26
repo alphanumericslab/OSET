@@ -91,7 +91,7 @@ function fiducials = qt_estimator_sum_of_gaussians(ecg, fs, varargin)
 %
 % Notes:
 %   The fits of steps 3 and 4 are unbounded (automatic initialization of
-%   qt_params_gaus_fit_cl; matlab_issues item 52, kept as in the original):
+%   qt_params_gaus_fit_cl; kept as in the original):
 %   a fitted width can be negative (about one beat-lead in three on QTDB and
 %   LUDB), which swaps the onset and offset of that wave and shortens the
 %   QT. Step 5 removes the QTs outside [shortest_qt, widest_qt] but not the
@@ -128,7 +128,12 @@ function fiducials = qt_estimator_sum_of_gaussians(ecg, fs, varargin)
 %       parameter legacy (default false) keeps the previous behavior.
 %   2026: Help: the unbounded automatic Gaussian fits are documented
 %       (negative widths swap the wave boundaries, which step 5 does not
-%       remove); matlab_issues item 52, kept unbounded
+%       remove); kept unbounded
+%   2026 (v5.1.0): a channel with one detected R-peak gives one value per
+%       output (the R-peak was read as a heart rate and the detector was run
+%       again); a channel without R-peaks gives empty outputs without a
+%       second detection; with fewer than two beats with an ML fit there is
+%       no prior, and the Bayesian outputs are NaN (it stopped with an error)
 %
 % Authors:
 %   Davood Fattahi and Reza Sameni, 2023
@@ -291,7 +296,9 @@ for ch = 1 : num_ch
     options = struct('SpecifyObjectiveGradient', true);
 
     % ML approach
-    [mlGaussParams, ~, soi_ML, waveParams_ML, qtInt_ML] = qt_params_gaus_fit_cl(ecg(ch, :), fs, r_peak_indexes, p0, soi_initial, lb, ub, beta, options);
+    % (the level-corrected fits of qt_params_gaus_fit_cl, on the R-peaks detected here whatever their number)
+    [mlGaussParams, ~, soi_ML, waveParams_ML, qtInt_ML] = qt_params_gaus_fit_engine(true, ecg(ch, :), fs, ...
+        {r_peak_indexes, p0, soi_initial, lb, ub, beta, options}, true);
 
     % Store ML results in the fiducials structure
     fiducials.QT_ML{ch} = qtInt_ML;
@@ -311,7 +318,16 @@ for ch = 1 : num_ch
     PrCov.t = cov(mlGaussParams.t(:, :)', "omitrows");
 
     if BayesianEstimation
-        [bysGaussParams, ~, soi_BYS, waveParams_BYS, qtInt_BYS] = qt_params_gaus_fit_cl(ecg(ch, :), fs, r_peak_indexes, p0, soi_ML, lb, ub, beta, PrMu, PrCov, varNoise);
+        if min(sum(~any(isnan(mlGaussParams.q(:, :)), 1)), sum(~any(isnan(mlGaussParams.t(:, :)), 1))) < 2
+            % Fewer than two beats with an ML fit: the prior covariance is not defined, so there is no Bayesian fit.
+            bysGaussParams = struct('q', nan(size(mlGaussParams.q)), 't', nan(size(mlGaussParams.t)));
+            soi_BYS = soi_ML;
+            waveParams_BYS = struct('q', nan(size(waveParams_ML.q)), 't', nan(size(waveParams_ML.t)));
+            qtInt_BYS = nan(size(qtInt_ML));
+        else
+            [bysGaussParams, ~, soi_BYS, waveParams_BYS, qtInt_BYS] = qt_params_gaus_fit_engine(true, ecg(ch, :), fs, ...
+                {r_peak_indexes, p0, soi_ML, lb, ub, beta, PrMu, PrCov, varNoise}, true);
+        end
 
         % Store Bayesian results in the fiducials structure
         fiducials.QT_BYS{ch} = qtInt_BYS;

@@ -52,7 +52,7 @@ function test_strip_viewers(tc)
 L = tc.TestData.leads;
 ecg_strip_viewer_multichannel(L, 250, {'I', 'II', 'III'}, 2, 0, 3, 0, 10, 'demo');
 tc.verifyEqual(numel(findall(gcf, 'type', 'axes')), 6);
-% open item 33: any number of leads, panels inside the figure and not overlapping
+% any number of leads, panels inside the figure and not overlapping
 for n = [1 2 5 16]
     M = repmat(L, ceil(n / size(L, 1)), 1);
     close all

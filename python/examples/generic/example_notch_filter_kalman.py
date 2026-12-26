@@ -235,15 +235,15 @@ for q, out in iir.items():
 
 # %% [markdown]
 # ### Figure 4: the ECG, the Kalman notch and a fixed IIR notch
-# What to look for: on 0.6 s near the maximum of the modulation (top), the outputs fall on the clean
-# ECG. The errors (bottom, magnified) differ. The Kalman smoother with $\gamma$ = 1e-4 (blue) leaves
-# the smallest error, 31 dB below the interference. The causal Kalman filter (orange) lags the
-# amplitude changes and gains only 21 dB. The IIR notch with q = 50 (red), which is narrower,
-# leaves a residual interference: it gains 25 dB against 32 dB at q = 30. A notch that is too
-# narrow cannot follow the sidebands of the modulation.
+# What to look for: on one full beat (P, QRS and T waves) near the maximum of the modulation (top), the
+# outputs fall on the clean ECG. The errors (bottom, magnified) differ. The Kalman smoother with $\gamma$ =
+# 1e-4 (blue) leaves the smallest error, 31 dB below the interference. The causal Kalman filter (orange)
+# lags the amplitude changes and gains only 21 dB. The IIR notch with q = 50 (red), which is narrower,
+# leaves a residual interference: it gains 25 dB against 32 dB at q = 30. A notch that is too narrow cannot
+# follow the sidebands of the modulation.
 # %%
 g_show = 1e-4
-zoom = (t >= 6.4) & (t < 7.0)
+zoom = (t >= 6.4) & (t < 7.3)
 fig, ax = plt.subplots(2, 1, sharex=True, figsize=(14, 8), layout="constrained")
 ax[0].plot(t[zoom], y[zoom], color="0.7", linewidth=1, label="ECG + interference")
 ax[0].plot(t[zoom], ecg[zoom], "k", linewidth=2, label="clean ECG")
@@ -258,7 +258,7 @@ ax[1].set_xlabel("Time (s)")
 ax[1].legend(loc="upper left", bbox_to_anchor=(1.01, 1))
 for v in ax:
     v.grid(True)
-fig.suptitle("Figure 4. ECG with an amplitude-modulated 60 Hz interference (0.6 s): outputs (top) and their errors (bottom)")
+fig.suptitle("Figure 4. ECG with an amplitude-modulated 60 Hz interference (one beat): outputs (top) and their errors (bottom)")
 
 # %% [markdown]
 # ### Figure 5: the Kalman gain converges
@@ -361,7 +361,7 @@ f_w = pwelch(ecg, np.hamming(nw), nw // 2, nw, fs_e)[1]
 
 # %% [markdown]
 # ### Figure 7: the spectra before and after the cascade
-# What to look for: the three lines (grey) are removed down to the level of the clean ECG spectrum
+# What to look for: the three lines (gray) are removed down to the level of the clean ECG spectrum
 # (black); the cascade output (blue) lies on the clean spectrum everywhere else, apart from a narrow
 # dip at each harmonic where the ECG's own power is removed as well. The record's own 50, 150 and
 # 250 Hz lines are kept: the notches do not target them.
@@ -397,12 +397,12 @@ i60 = np.argmin(np.abs(f_g - 60))
 neigh = (np.abs(f_g - 60) > 2) & (np.abs(f_g - 60) < 6)
 for name, Sv in (("before", S_g), ("after", S_gc)):
     print(f"EEG, {name}: 60 Hz line {10 * np.log10(Sv[i60] / np.median(Sv[neigh])):.1f} dB above the "
-          "neighbouring spectrum (2-6 Hz away)")
+          "neighboring spectrum (2-6 Hz away)")
 
 # %% [markdown]
 # ### Figure 8: the EEG before and after
 # What to look for: in 1 s of the EEG (top), the 60 Hz oscillation that hides the EEG is gone after
-# the notch; in the spectrum (bottom), the line drops to the level of the neighbouring EEG spectrum
+# the notch; in the spectrum (bottom), the line drops to the level of the neighboring EEG spectrum
 # and the rest of the spectrum is unchanged.
 # %%
 zoom_g = (t_g >= 10) & (t_g < 11)

@@ -7,10 +7,13 @@ Revision History:
     2026: Python implementation (the dead code and debugging remnants of the MATLAB version left out;
         fuzzy c-means from OSET's fuzzy_c_means, identical results from the same random state)
     2026: Per-beat T-wave minimum: the second minimum is kept only when it has a positive
-        prominence (an unconditional assignment overrode the test), as for the maximum
-        (matlab_issues item 76); results can change for beats of 'Umin' clusters
+        prominence (an unconditional assignment overrode the test), as for the maximum;
+        results can change for beats of 'Umin' clusters
     2026: The P-wave blocks of a noisy cluster are averaged across its beats only; a one-beat
-          cluster is no longer smoothed along its samples (matlab_issues item 78 (b))
+          cluster is no longer smoothed along its samples
+    2026 (v5.1.0): A strip with too few beats for the beat clustering (4 R-peaks, or more with a larger
+        max_clusters) and a constant record without R-peaks return EXITFLAG status 'failed' with NaN
+        positions instead of raising; results unchanged otherwise. The TODO items refer to docs/TODO.md.
 
 Authors:
     Sajjad Karimi, Reza Sameni, 2024
@@ -81,6 +84,13 @@ def ecg_delineate_lsim_long(data, fs, ecg_rpeaks_index=None, flag_post_processin
     EXITFLAG : dict
         status ('succeeded' or 'failed') and message (the exception of the failed stage; the
         points found before the failure are returned).
+        With fewer than 4 R-peaks the function returns before the beat clustering: status is
+        'succeeded' and every point except R is NaN. A record that reaches the clustering needs
+        more beats: the number of R-peaks minus 2 must exceed max(2, max_clusters), so 4 R-peaks
+        fail with the default max_clusters of a record of up to 30 s, and a later stage can
+        still fail (5 and 6 R-peaks do). A constant record without given R-peaks fails in the
+        R-peak detection. A failed run returns status 'failed' with NaN points. Check status,
+        message and the points you need before using the result.
 
     Notes
     -----
@@ -92,26 +102,26 @@ def ecg_delineate_lsim_long(data, fs, ecg_rpeaks_index=None, flag_post_processin
     ----
     - P-wave amplitude score: the polarity sign multiplies (P_amp - P_thr), so small inverted P
       waves always score 1; candidate: exp(3*(sign_amp*P_amp - P_thr)/P_thr) or a polarity-free
-      (RMS/power-envelope) measure. Kept for reproducibility (matlab_issues item 73).
+      (RMS/power-envelope) measure. Kept for reproducibility (docs/TODO.md, T02).
     - Noisy-P flag: the P-extremum jitter is measured over all beats, not the cluster's
-      (matlab_issues item 78 (a)); the per-cluster variant was benchmarked with no accuracy
+      (docs/TODO.md, T06); the per-cluster variant was benchmarked with no accuracy
       difference. Kept.
     - Edge beats: the first and last R-peaks get quality 0 and are dropped (all points NaN);
-      the next beats copy their neighbours' R-relative offsets with quality 0, so 4 beats per
+      the next beats copy their neighbors' R-relative offsets with quality 0, so 4 beats per
       record are not delineated (large on 10-s records); positions["R"] returns the input
       R-peaks while the other points use the re-located ones. Candidate: exempt the edge beats
-      from the low-quality removal (matlab_issues item 74). Kept.
+      from the low-quality removal (docs/TODO.md, T03). Kept.
     - QRS-onset guard: if any(this_qrson_index<1) indexes the features with the invalid
       samples (error) and assigns the same cell twice instead of skipping the beat; unreachable
-      through the public interface (matlab_issues item 75). Kept.
+      through the public interface (docs/TODO.md, T07). Kept.
     - Failed LSIM decoding: a NaN from lsim_fit_detect becomes the last sample of the search
-      block (min(length(this_index), NaN)), with no flag (matlab_issues item 77). Kept.
+      block (min(length(this_index), NaN)), with no flag (docs/TODO.md, T01). Kept.
     - With flag_post_processing = 1, the context keeps the QRS onsets from before
-      regularize_interval while the offsets are read after it (matlab_issues item 79). Kept.
+      regularize_interval while the offsets are read after it (docs/TODO.md, T04). Kept.
     - Random state: the fuzzy c-means initialization draws from the global random stream
       (oset._compat), so the delineation depends on what ran earlier in the process; call
       oset.generic.random.rng(seed) before LSIM for reproducible results. Candidate: a local seeded
-      stream (matlab_issues item 139). Kept.
+      stream (docs/TODO.md, T05). Kept.
     """
     # The shared LSIM engine works on 1-based sample numbers (as the MATLAB version): the given R-peaks are
     # shifted in and every returned position is shifted back to 0-based. long=True selects the QT/RR-prior

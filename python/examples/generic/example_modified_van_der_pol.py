@@ -170,7 +170,7 @@ plt.show()
 # %% [markdown]
 # ## The first and last 30 time units from y(0) = 2
 # What to look for: the oscillation is nearly sinusoidal (period $2\pi$); its amplitude drops from 2 to
-# about 1.2 within the first 30 time units, then creeps towards 0.97.
+# about 1.2 within the first 30 time units, then creeps toward 0.97.
 # %%
 fig, ax = plt.subplots(1, 2, figsize=(14, 4.2), sharey=True, layout="constrained")
 for a_, (t0, t1) in zip(ax, ((0, 30), (t[-1] - 30, t[-1]))):

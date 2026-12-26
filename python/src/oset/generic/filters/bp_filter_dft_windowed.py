@@ -6,6 +6,8 @@ Revision History:
     2023: Debugged and renamed from deprecated version BPFilter3()
     2026: Python implementation, with the band bins corrected as in MATLAB (bin k indexed as its
         bin number, mirrored only for 1 <= k < N/2, bins kept from DC to Nyquist)
+    2026 (v5.1.0): A column vector (N, 1) is one channel, processed along its length and
+        returned as a column (it was read as N one-sample channels and returned unchanged).
 
 Authors:
     Reza Sameni, 2010-2026
@@ -36,7 +38,9 @@ def bp_filter_dft_windowed(x, fc, bw, wname):
     Parameters
     ----------
     x : array_like
-        Input data, a vector (one channel) or a matrix (channels x samples). Any amplitude unit.
+        Input data, a vector or a matrix (channels x samples). A vector in any orientation (1-D,
+        1 x N or N x 1) is one channel, and the output has the shape of the input. Any amplitude
+        unit.
     fc : float
         Center frequency, normalized by the sampling frequency.
     bw : float
@@ -57,7 +61,8 @@ def bp_filter_dft_windowed(x, fc, bw, wname):
     >>> y = bp_filter_dft_windowed(eeg, 10 / 250, 4 / 250, "hann")  # doctest: +SKIP
     """
     x = np.asarray(x, dtype=float)
-    x2 = np.atleast_2d(x)
+    # A vector in any orientation is one channel: an (N, 1) column is processed along its length
+    x2 = x.T if x.ndim == 2 and x.shape[1] == 1 else np.atleast_2d(x)
     N = x2.shape[1]  # number of samples (DFT length)
     S = np.fft.fft(x2, N, axis=1)
     k = np.arange(int(np.floor((fc - bw / 2) * N)), int(np.ceil((fc + bw / 2) * N)) + 1)

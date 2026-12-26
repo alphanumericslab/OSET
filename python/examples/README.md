@@ -71,7 +71,7 @@ maps every legacy MATLAB test script to its notebook):
 - `notebooks/<domain>/example_<name>.ipynb`: one notebook per paired example (the notebook version of
   each legacy MATLAB test script);
 - `notebooks/<domain>/demos_<domain>.ipynb`: all the examples of a domain in one notebook, or, for a
-  domain whose demo would be too large (ECG), `notebooks/<domain>/demos_<domain>_<application>.ipynb`: one demo notebook per
+  domain whose demo would be too large (ECG, generic), `notebooks/<domain>/demos_<domain>_<application>.ipynb`: one demo notebook per
   application, each under 16 MB (GitHub's notebook viewer; the Demos table of `notebooks/README.md`);
 - `notebooks/<domain>/tutorial_<topic>.ipynb`: topic notebooks (tutorials), written by hand (one per topic,
   including the notebooks of the legacy Python package, rewritten for the unified `oset` API).

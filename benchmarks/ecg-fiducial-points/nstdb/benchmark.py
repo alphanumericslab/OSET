@@ -14,8 +14,8 @@ Protocol:
   one to one within peak_match_ms (benchmarks.common.matching.match): Se and PPV, and the R timing error (method -
   annotation, ms) with the robust bias (median of the window medians), robust SD (1.4826 × MAD of the window
   medians), pooled mean, SD and RMS; on the clean windows and per SNR. The paired comparison with the reference row
-  (Per-beat median (OSET)) resamples the same windows; bold only when its interval excludes 0 after Holm
-  adjustment within the table (lower error, or higher Se or PPV).
+  (Per-beat median (OSET)) resamples the same windows; bold only when its 95 % interval excludes 0 (lower
+  error, or higher Se or PPV; not adjusted for the number of comparisons).
   The beat labels mark the beat, not the R peak: the timing bias states the convention difference and is not an
   error of either.
 - Self-consistency (secondary, never bold): the method's own global points on the clean window as its reference
@@ -163,16 +163,14 @@ def r_evaluate(per_method, n_boot, seed):
                 d[f"d_{name}"], d[f"d_{name}_ci"], d[f"d_{name}_p"] = pr["d"], pr["ci"], pr["p"]
             r["cmp"] = d
         out[m] = r
-    # Holm within the condition's table (the methods compared with the reference row, one statistic at a time).
-    stats.holm_family([r["cmp"] for r in out.values()])
     return out
 
 
 def r_cells(m, r, label_suffix=""):
     """One row of the R table: label, Se, PPV, robust bias, robust SD, RMS, windows / beats; bold by the highlight
-    rule (stats.highlight: Holm within the condition's table)."""
+    rule (stats.highlight: the paired 95 % interval excludes 0)."""
     d = r["cmp"] or {}
-    b = lambda k, higher=False: stats.highlight(d.get(f"{k}_ci"), d.get(f"{k}_p_holm"), higher)
+    b = lambda k, higher=False: stats.highlight(d.get(f"{k}_ci"), higher)
     e, c = r["err"], r["ci"]
     return [M.label(m) + label_suffix,
             report.bold(framework.pct_ci(r["det"]["se"], r["se_ci"]), b("d_se", True)),
@@ -271,8 +269,8 @@ def main(argv=None):
                         f"each window, paired within {prot['peak_match_ms']:g} ms; the R timing error (method − "
                         "annotation, ms): robust bias and robust SD over the window medians, RMS pooled. Δ against "
                         f"{M.label(M.DEFAULT)} on the same resampled windows; bold only when its 95 % interval "
-                        "excludes 0 after Holm adjustment within the table (the methods compared, one statistic at "
-                        "a time), on the side of a lower error or a higher Se or PPV."
+                        "excludes 0 on the side of a lower error or a higher Se or PPV (unadjusted for the number "
+                        "of comparisons)."
                         + (" The external methods are given the pipeline's R peaks, so they are not in these tables "
                            "(their R peaks are OSET's); they are scored in the self-consistency below."
                            if len(r_methods) < len(methods) else "")), ""]
@@ -316,7 +314,7 @@ def main(argv=None):
            "", "## Methods", "", framework.methods_table(methods, folder), "", "## Protocol", "", framework.metrics_text(), "",
            "## Results", "", ("Two parts: the R peaks against the beat labels (accuracy, the headline), then the "
            "self-consistency of the global points (the reference of each method is its own output on the clean "
-           "window; RMS (pooled) of noisy − clean (ms) / Se (%) of the clean points kept within tolerance)."),
+           f"window; each cell: {framework.OVERVIEW_TITLE}, of noisy − clean)."),
            ""] + res
     md += ["## Limitations", "", LIMITS, "", "## References", ""] + report.references(("nstdb", "mitdb")) + [""]
     md += ["## How to reproduce", ""] + report.reproduce(MODULE, sys.argv[1:], framework.elapsed(),

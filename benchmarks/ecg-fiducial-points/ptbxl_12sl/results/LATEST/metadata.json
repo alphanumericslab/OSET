@@ -4,19 +4,18 @@
  "date": "2026-12-24",
  "oset_commit": "93b9d5c",
  "diff_sha256": null,
- "review": "the benchmark review of 2026-12-20 (OSET development records)",
  "protocol": {
-  "description": "The scoring protocol of the OSET benchmarks (benchmarks/PROTOCOL.md defines every term). The open decisions are named switches; the maintainer's answer changes only this file. Review: the benchmark review of 2026-12-20 (OSET development records), and the peer reviewers' protocol changes of 2026-12-23 (protocol_version 2).",
-  "protocol_version": 2,
-  "protocol_version_note": "2 (2026-12-23): robust bias and robust SD of the per-record median errors as the headline statistics, a record bootstrap of 4000 resamples, the bold rule (paired interval against the reference row excluding 0), Se within the CSE tolerance as the headline sensitivity, the data-use labels, the PTB-XL split by patient v2 with frozen lists, the LUDB cross-fitting; a stored run of version 1 keeps its report and its leaderboard entry withholds its headline until it is rerun",
+  "description": "The scoring protocol of the OSET benchmarks (benchmarks/PROTOCOL.md defines every term). Each scoring choice is a named switch, so that a change of choice changes only this file. Revised after the benchmark review of 2026-12-20 and the peer reviewers' protocol changes of 2026-12-23 (protocol_version 2), and after the audit of 2026-12-25 (protocol_version 3).",
+  "protocol_version": 3,
+  "protocol_version_note": "3 (2026-12-26, OSET 5.1.0): one rule for every order statistic and its bootstrap resamples (median, percentiles, trimmed SD, the median and MAD of the record medians: benchmarks/PROTOCOL.md, Order statistics), so an interval cannot exclude its own estimate; paired differences are reported with their unadjusted 95 % record-bootstrap intervals and a value is bold when that interval excludes 0 (no adjustment for the number of comparisons, no p column in the tables); the stored runs were re-scored from their archive, no method was run again. 2 (2026-12-23): robust bias and robust SD of the per-record median errors as the headline statistics, a record bootstrap of 4000 resamples, the bold rule (paired interval against the reference row excluding 0), Se within the CSE tolerance as the headline sensitivity, the data-use labels, the PTB-XL split by patient v2 with frozen lists, the LUDB cross-fitting; a stored run of version 1 keeps its report and its leaderboard entry withholds its headline until it is rerun",
   "test_set": "validation_disclosed",
   "test_set_options": {
-   "validation_disclosed": "score the record lists used during development (config/splits/<db>.json, list 'validation'), and print their history of use: they are validation numbers, not untouched test numbers (OSET pending decision 25; ecg-diagnosis RQ-947)",
-   "locked": "score the fresh list 'test' of each split; while its 'test_locked' flag is true the scores are computed but not printed (OSET pending decision 25; ecg-diagnosis RQ-947)"
+   "validation_disclosed": "score the record lists used during development (config/splits/<db>.json, list 'validation'), and print their history of use: they are validation numbers, not untouched test numbers",
+   "locked": "score the fresh list 'test' of each split; while its 'test_locked' flag is true the scores are computed but not printed"
   },
   "ptbxl_split": "by_patient_v2",
   "ptbxl_split_options": {
-   "by_patient_v2": "the split by patient of config/splits/ptbxl_patient_v2.json: strat_fold 10 the test pool (locked), 9 the validation pool, 1-8 the training pool, every patient of a previously used list left out, each list every eligible record of its pool (500 Hz record, 12SL global points); its lists are frozen (frozen_lists)"
+   "by_patient_v2": "the split by patient of config/splits/ptbxl_patient_v2.json: strat_fold 10 the test pool (scored once on 2026-12-25, spent), 9 the validation pool, 1-8 the training pool, every patient of a previously used list left out, each list every eligible record of its pool (500 Hz record, 12SL global points); its lists are frozen (frozen_lists)"
   },
   "ptbxl_split_withdrawn": {
    "legacy_lists": "withdrawn 2026-12-23: the ecg-diagnosis id lists (config/splits/ptbxl_legacy.json) are split by record, not by patient, were all used during development, and its test list is spent (scored by features_fusion while locked)",
@@ -139,7 +138,7 @@
    "ptbxl_12sl": "bayes",
    "ptbxl_unig": "bayes_unig"
   },
-  "reference_method_by_scenario_note": "the reference row of the paired comparisons of a benchmark (both its interval and its point scenarios), pre-registered for the locked PTB-XL test (benchmarks/PROTOCOL.md, The locked test): against GE 12SL the shipped 12SL-trained fusion, against Uni-G the fusion calibrated to Uni-G on the training pool. It is used by the suite's tables (scores.csv paired columns, Holm families, the bold rule) and by the patient-clustered bootstrap (archive_analyses, patient_bootstrap.csv), so both intervals share the row. A benchmark not named here uses reference_method. A table without the mapped row (e.g. a run without bayes_unig) falls back to reference_method, and the row used is written in the table (reference_row) and in the report",
+  "reference_method_by_scenario_note": "the reference row of the paired comparisons of a benchmark (both its interval and its point scenarios), pre-registered for the locked PTB-XL test (benchmarks/PROTOCOL.md, The locked test): against GE 12SL the shipped 12SL-trained fusion, against Uni-G the fusion calibrated to Uni-G on the training pool. It is used by the suite's tables (scores.csv paired columns, the bold rule) and by the patient-clustered bootstrap (archive_analyses, patient_bootstrap.csv), so both intervals share the row. A benchmark not named here uses reference_method. A table without the mapped row (e.g. a run without bayes_unig) falls back to reference_method, and the row used is written in the table (reference_row) and in the report",
   "iec_60601_2_25": {
    "tolerance_ms": {
     "Pdur": [
@@ -1881,7 +1880,8 @@
    "beat_min_corr": 0.6,
    "beat_lag_ms": null,
    "beat_p_min_corr_other": 0.8,
-   "p_sync_min": 0.5
+   "p_sync_min": 0.5,
+   "cluster_exclude_incomplete": false
   },
   "ecg_delineate_avg_beat_DEFAULTS": {
    "lp_qrs_hz": 40.0,
@@ -2069,7 +2069,7 @@
   "",
   "**QRS duration** (12SL; validation (records not seen during development; fold 9)).",
   "",
-  "| Method | RMS (pooled) (ms) [95 % CI] | Robust bias (ms) [95 % CI] | Robust SD (ms) | Se within CSE (no CSE tolerance) | Records / reference beats |\n|---|---|---|---|---|---|\n| Bayesian fusion, 12SL-trained (OSET) (reference row) | 7.8 [6.9, 8.7] | +0.0 [+0.0, +0.0] | 5.9 | \u2013 | 1420 / 1420 |\n| Per-beat median (OSET) | 9.0 [7.6, 10.5] | +0.0 [+0.0, +2.0] | 5.9 | \u2013 | 1420 / 1420 |\n| Average beat (OSET) | 7.7 [6.9, 8.6] | +0.0 [+0.0, +0.0] | 5.9 | \u2013 | 1420 / 1420 |\n| wavedet reimplementation (OSET) | 18.7 [18.2, 19.1] | +18.0 [+16.0, +18.0] | 5.9 | \u2013 | 1420 / 1420 |\n| LSIM (OSET) | 10.1 [9.1, 11.1] | +2.0 [+2.0, +4.0] | 5.9 | \u2013 | 1420 / 1420 |\n| wavedet, ecg-kit 1.0 (original MATLAB code) | 19.5 [18.9, 20.2] | +18.0 [+18.0, +18.0] | 5.9 | \u2013 | 1419 / 1420 |\n| wavedet, ecg-kit 1.0 (original MATLAB code), median baseline removed | 19.1 [18.5, 19.8] | +18.0 [+16.0, +18.0] | 5.9 | \u2013 | 1418 / 1420 |\n| NeuroKit2 0.3.0 ecg_delineate, dwt | 75.6 [74.1, 77.1] | +72.0 [+68.0, +74.0] | 32.6 | \u2013 | 1404 / 1420 |\n| NeuroKit2 0.3.0 ecg_delineate, cwt | 25.4 [24.2, 26.5] | -6.0 [-6.0, -4.0] | 20.8 | \u2013 | 1420 / 1420 |\n| Bayesian fusion, 12SL-trained, refit on the PTB-XL v2 training pool (OSET) | 7.8 [7.0, 8.6] | -2.0 [-2.0, +0.0] | 5.9 | \u2013 | 1420 / 1420 |\n| ECGDeli, precomputed by PTB-XL+ (Pilia et al.) | 32.1 [31.4, 32.7] | +28.0 [+28.0, +30.0] | 11.9 | \u2013 | 1420 / 1420 |\n| Bayesian fusion, cardiologist-trained (OSET) | 23.9 [23.5, 24.3] | +24.0 [+22.0, +24.0] | 5.9 | \u2013 | 1420 / 1420 |\n| Bayesian fusion, Uni-G-trained, fitted on the PTB-XL v2 training pool (OSET) | 8.0 [7.2, 8.8] | +2.0 [+2.0, +4.0] | 5.9 | \u2013 | 1420 / 1420 |",
+  "| Method | RMS (pooled) (ms) [95 % CI] | Robust bias (ms) [95 % CI] | Robust SD (ms) | Se within CSE (no CSE tolerance) | Records / reference beats |\n|---|---|---|---|---|---|\n| Bayesian fusion, 12SL-trained (OSET) (reference row) | 7.8 [6.9, 8.7] | +0.0 [+0.0, +0.0] | 5.9 | \u2013 | 1420 / 1420 |\n| Per-beat median (OSET) | 9.0 [7.6, 10.5] | +0.0 [+0.0, +2.0] | 5.9 | \u2013 | 1420 / 1420 |\n| Average beat (OSET) | 7.7 [6.9, 8.6] | +0.0 [+0.0, +0.0] | 5.9 | \u2013 | 1420 / 1420 |\n| wavedet reimplementation (OSET) | 18.7 [18.2, 19.1] | +18.0 [+16.0, +18.0] | 5.9 | \u2013 | 1420 / 1420 |\n| LSIM (OSET) | 10.1 [9.1, 11.1] | +2.0 [+2.0, +4.0] | 5.9 | \u2013 | 1420 / 1420 |\n| wavedet, ecg-kit 1.0 (original MATLAB code) | 19.5 [18.9, 20.2] | +18.0 [+18.0, +18.0] | 5.9 | \u2013 | 1419 / 1420 |\n| wavedet, ecg-kit 1.0 (original MATLAB code), median baseline removed | 19.1 [18.5, 19.8] | +18.0 [+16.0, +18.0] | 5.9 | \u2013 | 1418 / 1420 |\n| NeuroKit2 0.3.0 ecg_delineate, dwt | 75.6 [74.1, 77.1] | +72.0 [+69.0, +74.0] | 32.6 | \u2013 | 1404 / 1420 |\n| NeuroKit2 0.3.0 ecg_delineate, cwt | 25.4 [24.2, 26.5] | -6.0 [-6.0, -4.0] | 20.8 | \u2013 | 1420 / 1420 |\n| Bayesian fusion, 12SL-trained, refit on the PTB-XL v2 training pool (OSET) | 7.8 [7.0, 8.6] | -2.0 [-2.0, +0.0] | 5.9 | \u2013 | 1420 / 1420 |\n| ECGDeli, precomputed by PTB-XL+ (Pilia et al.) | 32.1 [31.4, 32.7] | +28.0 [+28.0, +30.0] | 11.9 | \u2013 | 1420 / 1420 |\n| Bayesian fusion, cardiologist-trained (OSET) | 23.9 [23.5, 24.3] | +24.0 [+22.0, +24.0] | 5.9 | \u2013 | 1420 / 1420 |\n| Bayesian fusion, Uni-G-trained, fitted on the PTB-XL v2 training pool (OSET) | 8.0 [7.2, 8.8] | +2.0 [+2.0, +4.0] | 5.9 | \u2013 | 1420 / 1420 |",
   "",
   "**QT interval** (12SL; validation (records not seen during development; fold 9)).",
   "",
@@ -2077,5 +2077,5 @@
   ""
  ],
  "data_use": "validation (records not seen during development; fold 9)",
- "protocol_version": 2
+ "protocol_version": 3
 }

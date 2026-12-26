@@ -51,6 +51,13 @@ function [x_filtered, x_filtered1] = ecg_den_seg_wise_smoother(x, varargin)
 % Notes:
 %   - Segments should be longer than DiffOrder. At the signal borders the
 %     guard samples are clipped to the first or last sample.
+%   - Zero-energy segments with adapt: the adaptive lambda of an all-zero
+%     segment (a blanked or lead-off interval, zero padding) is infinite;
+%     the segment is then given the limit of the solution as lambda -> Inf,
+%     the minimum-norm least-squares solution of D y = -(D_l l + D_u u),
+%     i.e. the smoothest segment that joins the first-round guard samples.
+%     For an all-zero channel (0/0) the ratio is taken as 1 (the fixed
+%     lambda) and the channel is returned as zeros.
 %   - This is the fixed-lambda (optionally RMS-adapted) piece-wise smoother
 %     of the reference; see ecg_den_seg_wise_smoother_adaptive for the
 %     variant with a data-driven lambda per segment.
@@ -75,6 +82,10 @@ function [x_filtered, x_filtered1] = ecg_den_seg_wise_smoother(x, varargin)
 %       change for DiffOrder >= 2. The default-lambda warning shows the value.
 %   2026: The right guard samples are clipped to the number of samples (they
 %       were clipped to max(channels, samples))
+%   2026 (v5.1.0): adapt = true with an all-zero segment or channel returned
+%       NaN (an infinite or 0/0 adaptive lambda): a zero segment now gets
+%       the limit solution for lambda -> Inf and a zero channel is returned
+%       as zeros.
 %
 % Authors:
 %   Reza Sameni, 2015-2026
@@ -205,10 +216,22 @@ for ch = 1:N % Loop through each channel
 
         % Adaptive lambda: lambda * RMS(x) / RMS(segment), less smoothing
         % on high-energy segments
-        if adapt
-            lambda_adaptive = (lambda / (sqrt(T / indexes_len) * norm(xx(indexes)) / norm(xx))); % Adaptive version
-        else
-            lambda_adaptive = lambda; % Fixed version
+        % (zero-energy convention: lambda for an all-zero channel, Inf for
+        % a zero segment)
+        lambda_adaptive = lambda; % Fixed version
+        if adapt && norm(xx) > 0
+            if norm(xx(indexes)) > 0
+                lambda_adaptive = (lambda / (sqrt(T / indexes_len) * norm(xx(indexes)) / norm(xx))); % Adaptive version
+            else
+                lambda_adaptive = Inf;
+            end
+        end
+        if isinf(lambda_adaptive)
+            % Limit for lambda -> Inf on a zero segment: the minimum-norm
+            % least-squares solution of D y = -(D_l l + D_u u)
+            b = D_l(:, 1:length(l)) * l + D_u(:, 1:length(u)) * u;
+            x_filtered(ch, indexes) = -pinv(full(D)) * b;
+            continue
         end
 
         % Minimize (x - y)' W (x - y) + lambda^2 ||D_l l + D y + D_u u||^2

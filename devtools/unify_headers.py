@@ -17,12 +17,12 @@ rewritten in one layout:
 
 Section names are normalized (Usage -> Syntax, Input -> Inputs, Reference -> References, ...),
 section bodies are indented by three spaces (relative indentation kept), the OSET reference is
-written once, and licence texts are removed: OSET code carries no per-file licence text (the
+written once, and license texts are removed: OSET code carries no per-file license text (the
 repository LICENSE applies), except the files from third-party code whose authors have not relicensed
 them (THIRD_PARTY, empty since the third-party tools moved to third_party/), which keep theirs. The functions adapted from other toolboxes (SOURCE_NOTES) get a
-Source section: provenance and the changes made in OSET, without licence wording. Python
+Source section: origin and the changes made in OSET, without license wording. Python
 (python/src/oset/**/*.py): the module docstrings get the same reference, Authors line and Source
-section, and their licence paragraphs are removed (same exception).
+section, and their license paragraphs are removed (same exception).
 
 With --log FILE, the lines removed from each file are listed in FILE (CSV), for review. A
 [Changes Made:] review block, if present, is kept at the top. Missing Authors lines are taken from
@@ -48,15 +48,15 @@ from pathlib import Path
 
 NEW = Path(__file__).resolve().parents[1]
 OSET = ["The Open-Source Electrophysiological Toolbox (OSET)", "https://github.com/alphanumericslab/OSET"]
-# OSET code carries no per-file licence text: the repository LICENSE (AGPL-3.0-or-later) applies (maintainer,
-# 2026-12-22). Exceptions, whose licence statements are kept as they are: functions of matlab/tools and
+# OSET code carries no per-file license text: the repository LICENSE (AGPL-3.0-or-later) applies (maintainer,
+# 2026-12-22). Exceptions, whose license statements are kept as they are: functions of matlab/tools and
 # python/src/oset imported from third-party code whose authors have not relicensed them.
 # None are left (2026-12-22): the third-party tools that OSET uses (the wavedet port, the JADE port jade_r and
-# eeg_read_bdf) are kept under their own licences in third_party/ (and python/src/oset/_third_party/), which this
-# script does not rewrite, and the chmm-lsim functions are under the OSET licence (LSIM_TOOLBOX below).
+# eeg_read_bdf) are kept under their own licenses in third_party/ (and python/src/oset/_third_party/), which this
+# script does not rewrite, and the chmm-lsim functions are under the OSET license (LSIM_TOOLBOX below).
 THIRD_PARTY: set[str] = set()
-# functions adapted from toolboxes whose authors included them in OSET under its licence: their header gets a
-# Source section (provenance and the changes made in OSET), rewritten on every run; no licence wording
+# functions adapted from toolboxes whose authors included them in OSET under its license: their header gets a
+# Source section (origin and the changes made in OSET), rewritten on every run; no license wording
 # the ERP_Connectivity_EMG_Analysis toolbox (Esmaeil Seraj and Karthiga Mahalingam, 2018; GPL-3 until the
 # authors' permission, confirmed 2026-12-22; tracker item 198). Legacy name (or None) and changes per function.
 ERP_TOOLBOX = ("Adapted from the ERP_Connectivity_EMG_Analysis toolbox (Esmaeil Seraj and Karthiga Mahalingam, "
@@ -114,7 +114,7 @@ ERP_TOOLBOX_CHANGES = {
 }
 SOURCE_NOTES = {n: ERP_TOOLBOX.format(f", where it was named {c[0]}" if c[0] else "", c[1])
                 for n, c in ERP_TOOLBOX_CHANGES.items()}
-# the Cerebral Signal Phase Analysis toolbox (Esmaeil Seraj and Reza Sameni): included in OSET under its licence
+# the Cerebral Signal Phase Analysis toolbox (Esmaeil Seraj and Reza Sameni): included in OSET under its license
 # with the authors' permission (maintainer, 2026-12-22; decision 10). Legacy name and changes per function.
 PHASE_TOOLBOX = ("Adapted from the Cerebral Signal Phase Analysis toolbox (Esmaeil Seraj and Reza Sameni, "
                  "2012-2017; user guide: E. Seraj, arXiv:1610.02249), where it was named {0}. Migrated into OSET "
@@ -149,13 +149,13 @@ PHASE_TOOLBOX_CHANGES = {
                    "legacy unit-variance noise is the mode 'unit-variance', used by Synth_EEG)")),
 }
 SOURCE_NOTES |= {n: PHASE_TOOLBOX.format(*c) for n, c in PHASE_TOOLBOX_CHANGES.items()}
-# the chmm-lsim-karimi-toolbox (Sajjad Karimi): the six functions used by the LSIM delineators are included in OSET
-# under its licence with the author's permission (maintainer, 2026-12-22; they were CC BY-NC-SA 4.0). LSIM code is
+# the chmm-lsim-matlab-toolbox (Sajjad Karimi): the six functions used by the LSIM delineators are included in OSET
+# under its license with the author's permission (maintainer, 2026-12-22; they were CC BY-NC-SA 4.0). LSIM code is
 # frozen: only the help changes. The rest of the toolbox stays in third_party/chmm-lsim-matlab-toolbox/ under its
-# own licence.
-LSIM_TOOLBOX = ("From the chmm-lsim-karimi-toolbox of Sajjad Karimi (a MATLAB toolbox for HMMs, CHMMs and LSIMs "
+# own license.
+LSIM_TOOLBOX = ("From the chmm-lsim-matlab-toolbox of Sajjad Karimi (a MATLAB toolbox for HMMs, CHMMs and LSIMs "
                 "in multichannel data processing, modeling and classification; "
-                "https://github.com/sajjadkarimi91/chmm-lsim-karimi-toolbox), file {0}; included in OSET with the "
+                "https://github.com/sajjadkarimi91/chmm-lsim-matlab-toolbox), file {0}; included in OSET with the "
                 "author's permission (confirmed 2026-12-22), with an OSET help header and a Python port. The rest "
                 "of the toolbox is kept in third_party/chmm-lsim-matlab-toolbox/. Details under Revision History.")
 LSIM_TOOLBOX_FILES = {"gmm_pdf": "common function/gmm_pdf.m", "gmm_pdf_fast": "common function/gmm_pdf_fast.m",
@@ -413,7 +413,7 @@ def matlab_header(path: Path, authors_db: dict) -> tuple[list[str], list[str]] |
     if desc:
         out.append("%")
         out += ["%   " + l if l else "%" for l in dedent(desc)]
-    if name in SOURCE_NOTES:  # provenance of a function adapted from another toolbox
+    if name in SOURCE_NOTES:  # origin of a function adapted from another toolbox
         merged["Source"] = textwrap.wrap(SOURCE_NOTES[name], 72, subsequent_indent="   ", break_on_hyphens=False)
         order.append("Source")
     seq = [s for s in FIRST if s in merged] + [s for s in order if s not in FIRST + LAST] + [s for s in LAST if s in merged]
@@ -471,7 +471,7 @@ def python_module(path: Path, authors_db: dict) -> tuple[str, list[str]] | None:
         cur.append(l)
     text = "\n".join(cur).rstrip()
     if name in SOURCE_NOTES:
-        # the provenance of a module adapted from another toolbox, after its summary paragraph
+        # the origin of a module adapted from another toolbox, after its summary paragraph
         src = "Source:\n" + "\n".join(textwrap.wrap(SOURCE_NOTES[name], 96, initial_indent="    ",
                                                      subsequent_indent="    ", break_on_hyphens=False))
         parts = re.split(r"\n\s*\n", text.strip("\n"), maxsplit=1)

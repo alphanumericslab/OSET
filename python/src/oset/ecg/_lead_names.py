@@ -16,7 +16,7 @@ Revision History:
     2026: First release in the ecg-diagnosis project (ecg_diagnosis/delineate/record.py).
     2026: Moved to OSET as its own private module, read by ecg_delineate_12lead and the 12-lead detectors.
     2026-12-24: A known lead with a leading minus ("-aVR", or with U+2212) raises a ValueError (inverted leads are
-          not supported) instead of silently becoming the uninverted lead (pre-release review, item 02).
+          not supported) instead of silently becoming the uninverted lead.
 
 Authors:
     Reza Sameni, 2026

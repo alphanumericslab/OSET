@@ -1,6 +1,6 @@
 """
 masked_lag_correlation - Self-similarity of a multilead signal at given lags, over
-the samples outside a mask: the normalised multilead correlation between the
+the samples outside a mask: the normalized multilead correlation between the
 signal and itself shifted by each lag (best lag within a tolerance), computed
 only where neither sample is masked.
 
@@ -13,7 +13,9 @@ TP segment, a low correlation). The QRS complexes are masked; the T waves are le
 in on purpose, since the waves hidden in them are what is sought.
 
 1. Every channel is band-passed (`band_hz`, zero-phase Butterworth of order 2).
-2. For every lag L (in samples) and every candidate lag l within `tol_pct` of L:
+2. For every lag L (in samples) and every candidate lag l within `tol_pct` of L (the integers
+   in [L (1 - tol_pct/100), L (1 + tol_pct/100)]; when this interval holds no integer, as for
+   short or fractional lags, the integer nearest to L):
    r(l) = sum_c sum_t a_c(t) b_c(t) / sqrt(sum a^2 sum b^2), with a_c(t) = y_c(t),
    b_c(t) = y_c(t + l) over the samples t where neither t nor t + l is masked,
    each channel's a and b with their mean removed; the result for L is the largest
@@ -27,6 +29,10 @@ Revision History:
     2026: A column vector (n, 1) is one channel, as in MATLAB (it was read as n one-sample channels)
     2026-12-24: A lag leaving exactly the minimum number of sample pairs is evaluated (the early
         exit rejected it, although the pair count test accepts equality)
+    2026 (v5.1.0): The candidate lags are the integers inside the tolerance interval (the bounds
+        were rounded outwards, so that e.g. the lags 2, 3 and 4 were searched for a lag of 3 at
+        8 % and the best lag could lie outside the tolerance); an interval without an integer
+        takes the integer nearest to the lag
 
 Authors:
     Reza Sameni, 2026
@@ -68,7 +74,9 @@ def masked_lag_correlation(x, fs, lags, mask=None, band_hz=(3.0, 15.0), tol_pct=
     band_hz : tuple of float, optional
         Band-pass before the correlation (Hz); None: no filter. Default (3, 15).
     tol_pct : float, optional
-        Every lag is searched within this percentage of its value. Default 8.
+        Every lag is searched within this percentage of its value: the candidates are the
+        integer lags in [L (1 - tol_pct/100), L (1 + tol_pct/100)], or the integer nearest to L
+        (half up) when there is none in that interval. Default 8.
     min_samples_ms : float, optional
         Fewest unmasked sample pairs (as a duration, ms) for a result. Default 500.
     nyquist_frac : float, optional
@@ -79,10 +87,11 @@ def masked_lag_correlation(x, fs, lags, mask=None, band_hz=(3.0, 15.0), tol_pct=
     Returns
     -------
     corr : ndarray
-        Per lag the best normalised multilead correlation (NaN when not enough unmasked
+        Per lag the best normalized multilead correlation (NaN when not enough unmasked
         samples or the lag exceeds the signal).
     best_lag : ndarray
-        Per lag the lag (samples) at which it was found (NaN as above).
+        Per lag the integer lag (samples) at which it was found (NaN as above): within
+        `tol_pct` of the requested lag, or the nearest integer when no integer is.
 
     Examples
     --------
@@ -110,9 +119,14 @@ def masked_lag_correlation(x, fs, lags, mask=None, band_hz=(3.0, 15.0), tol_pct=
         # A lag that is not finite or below one sample gives NaN.
         if not np.isfinite(L) or L < 1:
             continue
-        # Step 2: every integer lag within tol_pct of L (at least one sample).
-        lo = max(1, int(np.floor(L * (1.0 - tol_pct / 100.0))))
-        hi = int(np.ceil(L * (1.0 + tol_pct / 100.0)))
+        # Step 2: every integer lag within tol_pct of L (at least one sample): the lower bound
+        # rounded up and the upper bound down; the guard keeps a bound that is an integer up to
+        # round-off (e.g. 25 * 1.08 = 27.000000000000004).
+        guard = L * 1e-9
+        lo = max(1, int(np.ceil(L * (1.0 - tol_pct / 100.0) - guard)))
+        hi = int(np.floor(L * (1.0 + tol_pct / 100.0) + guard))
+        if hi < lo:  # no integer within the tolerance (short or fractional lag): the nearest one
+            lo = hi = max(1, int(np.floor(L + 0.5)))
         best, bl = -np.inf, np.nan
         for l in range(lo, hi + 1):
             # Longer lags leave fewer than nmin sample pairs (n - l pairs at lag l).

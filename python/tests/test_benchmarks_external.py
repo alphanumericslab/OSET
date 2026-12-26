@@ -171,7 +171,7 @@ def test_neurokit_cwt_edge_beat(sample_r):
     assert all(ld[p][0] is None for ld in m["leads"] for p in neurokit.POINTS)
 
 
-DITHER_UV = 1e-3                # uV: far below the sample's 1 uV quantisation step (module text of the test below)
+DITHER_UV = 1e-3                # uV: far below the sample's 1 uV quantization step (module text of the test below)
 WAVEDET_FIELDS = ("Pon", "P", "Poff", "QRSon", "R", "QRSoff", "Ton", "T", "Toff")
 
 
@@ -192,7 +192,7 @@ def _agreement(m, o):
 def test_ecgkit_matches_oset_faithful(sample_r, tmp_path):
     """ecg-kit 1.0 wavedet (MATLAB) and OSET's reimplementation in faithful mode give the same marks.
 
-    The sample is quantised to 1 uV: on an exactly flat stretch the wavelet transform is 0 +/- 1e-15 and a decision
+    The sample is quantized to 1 uV: on an exactly flat stretch the wavelet transform is 0 +/- 1e-15 and a decision
     taken there (a zero crossing, a threshold tie) depends on the rounding of MATLAB's and numpy's filters, so a few
     marks may differ (ecg-kit's own marks change there when the signal is only rescaled). A dither of 1e-3 uV breaks
     the flat stretches; then every mark must be identical."""

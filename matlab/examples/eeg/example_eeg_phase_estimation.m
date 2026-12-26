@@ -177,7 +177,7 @@ xlabel('Time (s)');
 
 %% Figure 3: the distribution of the phase errors
 % Histograms of the phase errors of the steady state (30 s, log scale), with their circular mean
-% and standard deviation. The conventional errors are centred on 0 rad, with tails from the LAAS
+% and standard deviation. The conventional errors are centered on 0 rad, with tails from the LAAS
 % epochs; the offsets of the averaged phases shift and widen their distributions.
 edges = linspace(-pi, pi, 73);       % 5-degree bins
 figure('Units', 'inches', 'Position', [1 1 14 3.8]);
@@ -243,7 +243,7 @@ end
 %% Figure 5: a real EEG and its alpha peak
 % Segment Z001 of the Bonn database (set Z: surface EEG of a healthy volunteer, eyes open, 23.6 s at
 % 173.61 Hz, in µV). Its power spectral density (Welch, 2.9-s windows) has an alpha peak around
-% 11 Hz, the band analysed below with the same three estimators (the 11 Hz band is the strongest of
+% 11 Hz, the band analyzed below with the same three estimators (the 11 Hz band is the strongest of
 % the 1-Hz bands between 8 and 13 Hz).
 rec = load('eeg_0002.mat');          % Bonn EEG database, set Z, segment Z001
 sig = rec.data(1, :);
@@ -258,7 +258,7 @@ plot(ff, 10*log10(P), 'k');
 xlim([0 40]); ylim([min(10*log10(P(ff <= 40))) - 3, max(10*log10(P)) + 3]);
 xlabel('Frequency (Hz)'); ylabel('PSD (dB re 1 \muV^2/Hz)');
 title('Bonn EEG Z001: power spectral density and its alpha peak');
-legend(sprintf('analysed band (%d \\pm 1 Hz)', f_eeg), 'Location', 'eastoutside'); grid on
+legend(sprintf('analyzed band (%d \\pm 1 Hz)', f_eeg), 'Location', 'eastoutside'); grid on
 
 %% Figure 6: the agreement of the estimators on the real EEG
 % There is no true phase here, so the estimators are compared with each other, in the 11 Hz band:

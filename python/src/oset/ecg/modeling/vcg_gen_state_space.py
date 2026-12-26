@@ -5,6 +5,8 @@ Revision History:
     2006: First release
     2023: Renamed from the deprecated version DipoleGenerator
     2026: Python port
+    2026 (v5.1.0): The first sample is the Gaussian sum at the initial phase also for N = 1 (it was
+        assigned inside the integration loop, which does not run for N = 1, and was returned as 0)
 
 Authors:
     Reza Sameni, 2006-2026
@@ -21,7 +23,7 @@ from oset.ecg.modeling._common import kernel_derivative_sum, kernel_sum, wrap, x
 def vcg_gen_state_space(N, fs, f, alpha, b, theta, theta0):
     """Synthetic cardiac dipole/VCG from the state-space form of the sum of Gaussian model.
 
-    The cardiac dipole (the vectorcardiogram, VCG) is modelled as in
+    The cardiac dipole (the vectorcardiogram, VCG) is modeled as in
     Sameni et al. (2007), the three-dimensional extension of the dynamical
     ECG model of McSharry et al. (2003): each coordinate c = x, y, z is a
     sum of Gaussian kernels in the cardiac phase,
@@ -59,7 +61,7 @@ def vcg_gen_state_space(N, fs, f, alpha, b, theta, theta0):
         Keys 'x', 'y', 'z': widths of the kernels (same lengths as alpha, STD
         in radians).
     theta : dict
-        Keys 'x', 'y', 'z': centres of the kernels (same lengths as alpha,
+        Keys 'x', 'y', 'z': centers of the kernels (same lengths as alpha,
         radians).
     theta0 : float
         Initial phase in radians.
@@ -75,7 +77,8 @@ def vcg_gen_state_space(N, fs, f, alpha, b, theta, theta0):
     Notes
     -----
     The integration has no baseline restoring term, so the Euler error is not
-    pulled back and can accumulate slowly over beats.
+    pulled back and can accumulate slowly over beats. The first sample is the
+    Gaussian sum at theta0 (also for N = 1).
 
     References
     ----------
@@ -95,16 +98,16 @@ def vcg_gen_state_space(N, fs, f, alpha, b, theta, theta0):
     phi = np.zeros(N)
     out = {k: np.zeros(N) for k in "xyz"}
     phi[0] = theta0
+    # Initial values: the Gaussian sums at the initial phase
+    for k in "xyz":
+        out[k][0] = kernel_sum(alpha[k], b[k], wrap(theta0 - theta[k]))
     # Forward-Euler integration of the phase and of the derivatives of the Gaussian sums
     for i in range(N - 1):
         # Constant-rate phase, wrapped to [-pi, pi)
         phi[i + 1] = wrap(phi[i] + w * dt)
         for k in "xyz":
-            # Wrapped phase distances to the kernel centres of this coordinate
+            # Wrapped phase distances to the kernel centers of this coordinate
             d = wrap(phi[i] - theta[k])
-            # Initial value: the Gaussian sum at the initial phase
-            if i == 0:
-                out[k][0] = kernel_sum(alpha[k], b[k], d)
             # dc/dt = -sum_k w alpha_k / b_k^2 d_k exp(-d_k^2 / (2 b_k^2))
             out[k][i + 1] = out[k][i] - dt * kernel_derivative_sum(w, alpha[k], b[k], d)
     return out, phi

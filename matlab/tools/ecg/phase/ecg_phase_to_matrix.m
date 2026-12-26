@@ -9,7 +9,7 @@ function [I, end_of_beat_indexes] = ecg_phase_to_matrix(phase, N)
 %
 %   The phase is mapped linearly from [min(phase), max(phase)] onto the bin
 %   numbers 1..N and rounded to the nearest bin. For a phase from
-%   phase_calculator (range close to (-pi, pi]) the bin centres are thus
+%   phase_calculator (range close to (-pi, pi]) the bin centers are thus
 %   about 2*pi/(N-1) apart from -pi to pi, the two end bins being half width;
 %   phases near -pi and +pi fall in separate bins (the bins are not circular). The end of each beat
 %   is detected as a phase jump larger than pi between consecutive samples

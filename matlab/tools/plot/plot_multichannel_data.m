@@ -4,7 +4,7 @@ function plot_multichannel_data(data, L, varargin)
 %   Plots each channel of a multichannel recording (e.g. multilead ECG,
 %   EEG or the outputs of a source separation) in its own panel, stacked
 %   vertically, L panels per figure; a new figure is opened every L
-%   channels. The panels are labelled with the channel numbers and share
+%   channels. The panels are labeled with the channel numbers and share
 %   the time axis, the title is shown above the first panel of each figure
 %   and the time label under the last panel of each figure. Each figure is
 %   14 in wide and 1.3 in tall per panel (plus 1 in for the title and the
@@ -47,7 +47,7 @@ function plot_multichannel_data(data, L, varargin)
 %   2018: Added title and sampling frequency inputs
 %   2023: Renamed from deprecated version PlotECG
 %   2026: fs is required (it defaulted to 1, a time axis in samples
-%       labelled 'index'); the time axis is always in seconds.
+%       labeled 'index'); the time axis is always in seconds.
 %   2026: Figures 14 in wide with 1.3 in per panel (they used the default
 %       figure size), panels share the time axis, optional time window
 %       time_window = [t1, t2] in seconds; the time label is on the last

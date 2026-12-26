@@ -54,7 +54,7 @@ def test_zppp_and_tfp_track_the_frequency():
 
 
 def test_zppp_rows_at_exact_frequencies():
-    # matlab_issues item 56: row k is the band at exactly k Hz with its amplitude (an 8 Hz tone at
+    # row k is the band at exactly k Hz with its amplitude (an 8 Hz tone at
     # fs = 1000 Hz was read from the 10 Hz bin of ndft = 100, with half its amplitude)
     fs = 1000.0
     t = np.arange(4000) / fs
@@ -96,7 +96,7 @@ def test_single_and_two_channel_features_and_plv():
 
 
 def test_phase_features_last_difference():
-    # matlab_issues item 122: the first difference is padded with its last value (a 0 pad gave a
+    # the first difference is padded with its last value (a 0 pad gave a
     # spurious phase shift event at sample N-1 whenever 2*pi*f/fs >= Th, and IF[N-1] = 0)
     IF, _PR, PS, _PL = phase_features(0.5 * np.arange(600), FS, 0.2)  # 0.5 rad per sample, no shift
     assert np.count_nonzero(PS) == 0 and IF[-1] == IF[-2]
@@ -106,7 +106,7 @@ def test_phase_features_last_difference():
 
 
 def test_phase_features_threshold_input():
-    # matlab_issues item 181: the event threshold Th (rad per sample) is an optional input after
+    # the event threshold Th (rad per sample) is an optional input after
     # pertnum; None keeps the method default (0.2 rad for 'Trad')
     x = np.cos(2 * np.pi * 6 * T + np.pi * (T >= 4))  # a phase jump of pi rad at 4 s
     y = np.cos(2 * np.pi * 6 * T)

@@ -90,7 +90,7 @@ def _check_windows(windows, n):
 
 
 def _plot_maps(maps, steps, fs, ylabel):
-    """Contour map (8 levels) of each step's channels x channels matrix in one figure, labelled
+    """Contour map (8 levels) of each step's channels x channels matrix in one figure, labeled
     with the step's time range around the onset: up to 9 steps in at most a 3 x 3 grid, more
     steps in a near-square grid (ceil(L / ceil(sqrt(L))) x ceil(sqrt(L)))."""
     import matplotlib.pyplot as plt

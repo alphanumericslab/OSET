@@ -107,7 +107,7 @@ def half_power_hz(lam_):
     return np.arccos(1 - np.sqrt((np.sqrt(2) - 1) / lam_) / 2) * fs / (2 * np.pi)
 
 
-lam_colors = plt.cm.viridis(np.linspace(0, 0.9, len(lam_list)))  # one colour per lambda, dark to light
+lam_colors = plt.cm.viridis(np.linspace(0, 0.9, len(lam_list)))  # one color per lambda, dark to light
 plt.figure(figsize=(11, 4.5))
 for lam_, c in zip(lam_list, lam_colors):
     h = 1 / (1 + lam_ * (2 - 2 * np.cos(w)) ** 2)
@@ -212,23 +212,33 @@ plt.tight_layout()
 # approximation trades a small error at the segment borders for a streaming implementation.
 #
 # ## Choosing lambda: its effect on the QRS complex
-# The LTI smoother is run for lambda from 1 to 100 000 (one per decade), and the figure zooms on one
-# QRS complex (200 ms). What to look for: a small lambda leaves the noise on the QRS; a large lambda
+# The LTI smoother is run for lambda from 1 to 100 000 (one per decade). The figure shows one whole beat
+# (left, the zoomed span shaded) and zooms on its QRS complex (right, 200 ms). What to look for: a small lambda
+# leaves the noise on the QRS; a large lambda
 # lowers and widens the R peak and fills the S wave.
 # %%
 qrs = (1.60, 1.80)  # s: one QRS complex, with its onset and the ST segment
-plt.figure(figsize=(14, 4.5))
-plt.plot(t, x, color="0.75", lw=0.8, label="noisy")
-plt.plot(t, s, "k", lw=2, label="original recording")
+beat_view = (1.40, 2.35)  # s: the whole beat, P wave to T wave
+fig, ax = plt.subplots(1, 2, figsize=(15, 4.8), sharey=True, gridspec_kw={"width_ratios": [1, 1.2]})
+for a in ax:
+    a.plot(t, x, color="0.75", lw=0.8, label="noisy")
+    a.plot(t, s, "k", lw=2, label="original recording")
 for lam_, c in zip(lam_list, lam_colors):
-    plt.plot(t, np.ravel(ecg_den_lti_smoother(x, diff_order, lam_, 0)), color=c, lw=1.2, label=f"lambda = {lam_:g}")
-plt.xlim(*qrs)
-plt.title("Too small a lambda keeps the noise; too large a lambda flattens and widens the R peak")
-plt.xlabel("time (s)")
-plt.ylabel("lead II (mV)")
-plt.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8)
-plt.grid(True)
-plt.tight_layout()
+    y_lam = np.ravel(ecg_den_lti_smoother(x, diff_order, lam_, 0))
+    for a in ax:
+        a.plot(t, y_lam, color=c, lw=1.2, label=f"lambda = {lam_:g}")
+ax[0].axvspan(*qrs, color="tab:blue", alpha=0.12, lw=0)
+ax[0].set_xlim(*beat_view)
+ax[0].set_title("The whole beat (shaded: the zoom)")
+ax[0].set_ylabel("lead II (mV)")
+ax[1].set_xlim(*qrs)
+ax[1].set_title("Zoom on the QRS complex")
+ax[1].legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8)
+for a in ax:
+    a.set_xlabel("time (s)")
+    a.grid(True)
+fig.suptitle("Too small a lambda keeps the noise; too large a lambda flattens and widens the R peak")
+fig.tight_layout()
 
 # %% [markdown]
 # lambda = 1 to 100 track the R peak; from lambda = 1000 on, the R peak loses a visible part of its
@@ -317,9 +327,10 @@ plt.tight_layout()
 # The figure: (left) the trade-off curve of the two costs for lambda from 0.01 to 10^7 (gray,
 # computed in closed form; lambda grows from left to right), the 40 points of the mode-7 sweep
 # (blue), the discrepancy factor (green, on the noise-variance line by construction) and the mode-7
-# choice (red); (right) the segment smoothed with both. What to look for: the curve bends near the
+# choice (red); (right) the whole beat, with the segment (shaded) smoothed with both. What to look for: the
+# curve bends near the
 # noise-variance line, the knee between fitting the noise (left branch, steep) and removing the ECG
-# (right branch); both factors lie in the knee, the mode-7 one slightly towards less smoothing.
+# (right branch); both factors lie in the knee, the mode-7 one slightly toward less smoothing.
 # %%
 i0, i1 = 1550, 1950  # samples: 1.55 to 1.95 s (0-based; 1551 to 1950 in MATLAB)
 seg = x[i0:i1]
@@ -356,11 +367,13 @@ ax[0].set_xlabel("fidelity cost per sample (mV^2)")
 ax[0].set_ylabel("smoothness cost ||D y||^2 (mV^2)")
 ax[0].legend(loc="lower left", fontsize=8)
 ax[0].grid(True, which="both", alpha=0.3)
-ax[1].plot(t[i0:i1], seg, color="0.7", label="noisy")
-ax[1].plot(t[i0:i1], s[i0:i1], "k", label="original recording")
+i_beat = slice(round(beat_view[0] * fs), round(beat_view[1] * fs))  # the whole beat around the segment
+ax[1].axvspan(t[i0], t[i1], color="tab:blue", alpha=0.1, lw=0, label="the segment")
+ax[1].plot(t[i_beat], x[i_beat], color="0.7", lw=0.8, label="noisy")
+ax[1].plot(t[i_beat], s[i_beat], "k", label="original recording")
 ax[1].plot(t[i0:i1], y_disc, "g", lw=1.5, label=f"mode 3, lambda = {lam_disc:.3g}")
 ax[1].plot(t[i0:i1], y_lc, "r", lw=1.5, label=f"mode 7, lambda = {lam_lc:.3g}")
-ax[1].set_title("The 400 ms segment smoothed with the two factors")
+ax[1].set_title("The 400 ms segment (shaded) in its beat, smoothed with the two factors")
 ax[1].set_xlabel("time (s)")
 ax[1].set_ylabel("lead II (mV)")
 ax[1].legend(loc="upper right", fontsize=8)

@@ -22,7 +22,9 @@ function [data, fs, base_name] = load_and_preprocess_ecg(file_entry, lead_list)
 %   accepted); all channels must share the same unit and gain, as expected
 %   for a standard 12-lead record. The channels are then reordered to the
 %   order of lead_list (lead names compared case-insensitively), so the
-%   feature extractors always see the leads in the same row order.
+%   feature extractors always see the leads in the same row order. Every
+%   requested lead must name exactly one channel of the record, and be
+%   requested once.
 %
 % Syntax:
 %   [data, fs, base_name] = load_and_preprocess_ecg(file_entry, lead_list)
@@ -33,7 +35,8 @@ function [data, fs, base_name] = load_and_preprocess_ecg(file_entry, lead_list)
 %       ecg_0006.mat of an OSET record), or the path of the file (char or
 %       string).
 %   lead_list: Expected lead names, in the output row order (cell array of
-%       char vectors or strings, or a string array; case-insensitive).
+%       char vectors or strings, or a string array; case-insensitive, each
+%       given once).
 %
 % Outputs:
 %   data: ECG (leads x samples, microvolts, in the order of lead_list).
@@ -56,7 +59,9 @@ function [data, fs, base_name] = load_and_preprocess_ecg(file_entry, lead_list)
 %   whose length is neither 1 nor the number of channels, a non-positive or
 %   non-finite fs); an error for an unknown unit (other than mV and uV),
 %   inconsistent units or gains, or a lead of lead_list missing from the
-%   record. WFDB-x refuses an uncalibrated signal (gain 0) in physical
+%   record; load_and_preprocess_ecg:leads for a lead given twice in
+%   lead_list or a requested lead that names more than one channel of the
+%   record (e.g. 'AVR' and 'aVR', equal case-insensitively). WFDB-x refuses an uncalibrated signal (gain 0) in physical
 %   units.
 %
 % Example:
@@ -85,7 +90,11 @@ function [data, fs, base_name] = load_and_preprocess_ecg(file_entry, lead_list)
 %       (finite, nonzero, one value or one per channel); adc_zero is optional
 %       (0 when absent) and finite; floating-point samples without adc_gain
 %       are physical values, kept as they are; fs is a finite positive
-%       scalar (pre-release review, item 03)
+%       scalar
+%   2026 (v5.1.0): A lead requested twice in lead_list, and a requested lead
+%       that names more than one channel of the record (names compared
+%       case-insensitively), raise an error (the first matching channel was
+%       taken, and a repeated name copied one channel twice)
 %
 % Authors:
 %   Seyedeh Somayyeh Mousavi and Reza Sameni, 2026
@@ -143,6 +152,20 @@ function [data, fs, base_name] = load_and_preprocess_ecg(file_entry, lead_list)
     end
     % Reorder the channels to lead_list (case-insensitive lead names)
     lead_names = cellstr(string(lead_list)); % cells of strings or of char vectors, or a string array
+    % Every requested lead once, and naming one channel only (never the first of several)
+    wanted = lower(lead_names(:)');
+    available = lower(cellstr(string(challenge_str)));
+    available = available(:)';
+    n_wanted = cellfun(@(w) sum(strcmp(w, wanted)), wanted);
+    if any(n_wanted > 1)
+        error('load_and_preprocess_ecg:leads', 'A lead is given twice in lead_list (%s): %s', ...
+            strjoin(unique(wanted(n_wanted > 1)), ', '), base_name);
+    end
+    n_available = cellfun(@(w) sum(strcmp(w, available)), wanted);
+    if any(n_available > 1)
+        error('load_and_preprocess_ecg:leads', 'More than one channel is named %s (case-insensitive) in: %s', ...
+            strjoin(unique(wanted(n_available > 1)), ', '), base_name);
+    end
     if ~isequal(lower(challenge_str), lower(lead_names))
             
         [~, new_order] = ismember(lower(lead_names), lower(challenge_str));

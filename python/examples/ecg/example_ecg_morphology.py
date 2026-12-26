@@ -74,8 +74,10 @@ print(len(d["r_peaks"]), "beats; median-beat points:", {k: g[k] for k in ("Pon",
 # %% [markdown]
 # ## QRS waves of every lead
 # qrs_wave_segments splits the QRS complex of each lead into waves (named by sign and order, amplitude in uV
-# against the level at the QRS onset); rs_interval is the time from the QRS onset to the nadir of the first
-# S wave (ms; NaN without an RS complex).
+# against the level at the QRS onset); rs_interval is the RS interval of Brugada et al. 1991
+# (doi:10.1161/01.CIR.83.5.1649): the time from the onset of the R wave to the nadir of the S wave (ms), of a
+# complex that begins with an R wave followed by an S wave only. A complex with a Q wave before the R wave (qRS),
+# a QS complex, a monophasic R or an rSR' complex is not an RS complex and has no RS interval (NaN).
 # %%
 waves = {}
 for i, name in enumerate(LEADS):
@@ -85,17 +87,24 @@ for i, name in enumerate(LEADS):
           f" RS interval {rs['interval_ms']:.0f} ms")
 
 # %% [markdown]
-# The figure zooms on the QRS complex of V1, V2 and V5, with every wave found by qrs_wave_segments labelled by its
+# The figure shows the whole median beat of V1, V2 and V5 (top, the zoomed span shaded) and the zoom on its QRS
+# complex (bottom), with every wave found by qrs_wave_segments labeled by its
 # name and its amplitude against the QRS-onset level (the dotted line). What to look for: V1 is a small r followed
 # by a deep S (rS), V2 a larger r and the deepest S of the record, V5 a single tall R: the R wave grows and the S
 # wave shrinks from V1 to V5.
 # %%
 c = d["avg_center"]  # sample of the R peak in the median beat
 ms = lambda k: (np.asarray(k, dtype=float) - c) * 1000.0 / fs  # sample of the median beat -> ms from the R peak
-fig, axs = plt.subplots(1, 3, figsize=(14, 4.2), sharey=True)
-for ax, name in zip(axs, ("V1", "V2", "V5")):
+k_beat = np.arange(max(int(g["Pon"]) - 40, 0), min(int(g["Toff"]) + 40, avg.shape[1]))  # P onset to T offset, +/- 80 ms
+fig, axs = plt.subplots(2, 3, figsize=(14, 7.5), sharey=True)
+for ax_beat, ax, name in zip(axs[0], axs[1], ("V1", "V2", "V5")):
     y = avg[LEADS.index(name)] / 1000.0  # mV
     k = np.arange(int(g["QRSon"]) - 25, int(g["QRSoff"]) + 26)  # 50 ms around the QRS
+    ax_beat.plot(ms(k_beat), y[k_beat], "k", lw=1.2)
+    ax_beat.axvspan(ms(k[0]), ms(k[-1]), color="tab:blue", alpha=0.12, lw=0)
+    ax_beat.set_title(f"{name}: the median beat (shaded: the zoom)")
+    ax_beat.set_xlabel("ms from the R peak")
+    ax_beat.grid(True, alpha=0.3)
     ax.plot(ms(k), y[k], "k", lw=1.2)
     ax.axhline(waves[name]["level"] / 1000.0, color="0.5", ls=":", lw=1)
     ax.axvline(ms(g["QRSon"]), color="tab:blue", ls="--", lw=1)
@@ -104,11 +113,13 @@ for ax, name in zip(axs, ("V1", "V2", "V5")):
         ax.plot(ms(w["peak"]), y[w["peak"]], "o", color="tab:red", ms=5)
         ax.annotate(f"{w['name']} {w['amp_uV']:.0f} uV", (ms(w["peak"]), y[w["peak"]]),
                     xytext=(6, 6 if w["sign"] > 0 else -14), textcoords="offset points", fontsize=9)
-    ax.margins(y=0.15)
+    for a in (ax_beat, ax):  # the shared amplitude axis: room for the labels
+        a.margins(y=0.15)
     ax.set_title(f"{name}: " + " ".join(w["name"] for w in waves[name]["waves"]))
     ax.set_xlabel("ms from the R peak")
     ax.grid(True, alpha=0.3)
-axs[0].set_ylabel("median beat (mV)")
+for ax in axs[:, 0]:
+    ax.set_ylabel("median beat (mV)")
 fig.suptitle("QRS waves of V1, V2 and V5: the R wave grows and the S wave shrinks across the chest leads "
              "(dashed: QRS onset and offset)")
 fig.tight_layout()
@@ -151,8 +162,9 @@ for name in ("II", "V2", "V5"):
 # * epsilon wave: an 80 uV bump 75 ms after the R peak, after the QRS offset and before the T wave
 #   (epsilon_wave_detect).
 #
-# What to look for: each detector returns False on the normal beat and True on its own abnormality, and the points
-# it reports (red) sit on the abnormality.
+# The top row shows the whole beats (P, QRS and T waves; the zoomed span shaded), the bottom row the zoom around the
+# QRS. What to look for: each detector returns False on the normal beat and True on its own abnormality, and the
+# points it reports (red) sit on the abnormality.
 # %%
 tb = np.arange(-150, 250) / fs  # s from the R peak (sample 150, 0-based, is the R peak)
 gw = lambda a, c0, w: a * np.exp(-(tb - c0) ** 2 / (2 * w ** 2))  # one Gaussian wave (uV)
@@ -169,8 +181,8 @@ synthetic = {
     "J wave": (base + gw(200, 0.025, 0.007) + gw(120, 0.04, 0.006), qrs_on_s),
     "epsilon wave": (base + gw(80, 0.075, 0.005), qrs_on_s),
 }
-fig, axs = plt.subplots(1, 5, figsize=(15, 3.8), sharey=True)
-for ax, (name, (y, qo)) in zip(axs, synthetic.items()):
+fig, axs = plt.subplots(2, 5, figsize=(15, 7), sharey=True)
+for ax_beat, ax, (name, (y, qo)) in zip(axs[0], axs[1], synthetic.items()):
     ws = qrs_wave_segments(y, fs, qo, qrs_off_s)
     w = max(ws["waves"], key=lambda v: abs(v["amp_uV"]))
     nt = wave_notches(y, fs, w["start"], w["end"], w["sign"], ws["level"])
@@ -180,6 +192,11 @@ for ax, (name, (y, qo)) in zip(axs, synthetic.items()):
     print(f"{name:12s}: notches {len(nt['notches'])}, delta {dw['present']}, terminal {jw['kind']}, "
           f"epsilon {ew['present']}")
     k = np.arange(i0 - round(0.1 * fs), i0 + round(0.15 * fs))
+    ax_beat.plot(1000 * tb, y / 1000, "k", lw=1.2)
+    ax_beat.axvspan(1000 * tb[k[0]], 1000 * tb[k[-1]], color="0.5", alpha=0.18, lw=0)
+    ax_beat.set_title(f"{name}: the beat\n(shaded: the zoom)", fontsize=10)
+    ax_beat.set_xlabel("ms from the R peak")
+    ax_beat.grid(True, alpha=0.3)
     ax.plot(1000 * tb[k], y[k] / 1000, "k", lw=1.2)
     ax.axvspan(1000 * tb[qo], 1000 * tb[qrs_off_s], color="tab:blue", alpha=0.12, lw=0)
     found = []
@@ -197,10 +214,11 @@ for ax, (name, (y, qo)) in zip(axs, synthetic.items()):
     if ew["present"]:
         ax.plot(1000 * tb[ew["index"]], y[ew["index"]] / 1000, "r^", ms=8)
         found.append("epsilon")
-    ax.set_title(f"{name}\nfound: {', '.join(found) or 'nothing'}", fontsize=10)
+    ax.set_title(f"zoom, found:\n{', '.join(found) or 'nothing'}", fontsize=10)
     ax.set_xlabel("ms from the R peak")
     ax.grid(True, alpha=0.3)
-axs[0].set_ylabel("synthetic beat (mV)")
+for ax in axs[:, 0]:
+    ax.set_ylabel("synthetic beat (mV)")
 fig.suptitle("Each detector fires on its own abnormality only (red: the points it reports; blue: the QRS)")
 fig.tight_layout()
 plt.show()
@@ -304,16 +322,22 @@ plt.show()
 
 # %% [markdown]
 # ## The candidates of the record
-# The last figure zooms on the three small findings of the record: the end-QRS notch of aVF and the slur of V6
+# The last figure shows the median beat of three leads (top, the zoomed span shaded) and zooms on the three small
+# findings of the record (bottom): the end-QRS notch of aVF and the slur of V6
 # (Jo and Jp of terminal_qrs_notch_slur, levels against the QRS onset) and the epsilon-wave candidate of lead II
 # (epsilon_wave_detect). What to look for: the Jp of aVF and V6 are 59 and 77 uV, below the 0.1 mV of early
 # repolarization; the notch of aVF sits on the ragged R wave of the smallest QRS of the record (133 uV), and the
 # lead II bump is 20 uV, the size of the ripples of the median beat around it.
 # %%
-fig, axs = plt.subplots(1, 3, figsize=(14, 3.8))
-for ax, name in zip(axs, ("aVF", "V6", "II")):
+fig, axs = plt.subplots(2, 3, figsize=(14, 7.2))
+for ax_beat, ax, name in zip(axs[0], axs[1], ("aVF", "V6", "II")):
     y = avg[LEADS.index(name)]
     k = np.arange(int(g["QRSon"]) - 10, int(g["Ton"]) + 10)
+    ax_beat.plot(ms(k_beat), y[k_beat], "k", lw=1.2)
+    ax_beat.axvspan(ms(k[0]), ms(k[-1]), color="0.5", alpha=0.18, lw=0)
+    ax_beat.set_title(f"{name}: the median beat (shaded: the zoom)", fontsize=10)
+    ax_beat.set_xlabel("ms from the R peak")
+    ax_beat.grid(True, alpha=0.3)
     ax.plot(ms(k), y[k], "k", lw=1.2)
     ax.axvspan(ms(g["QRSon"]), ms(g["QRSoff"]), color="tab:blue", alpha=0.12, lw=0)
     jt = terminal_qrs_notch_slur(y, fs, g["QRSon"], g["QRSoff"])
@@ -327,7 +351,8 @@ for ax, name in zip(axs, ("aVF", "V6", "II")):
     ax.set_title(f"{name}: {what}", fontsize=10)
     ax.set_xlabel("ms from the R peak")
     ax.grid(True, alpha=0.3)
-axs[0].set_ylabel("median beat (uV)")
+for ax in axs[:, 0]:
+    ax.set_ylabel("median beat (uV)")
 fig.suptitle("Small candidates of a normal ECG: J waves below the 0.1 mV of early repolarization, and a 20 uV "
              "bump (blue: QRS)")
 fig.tight_layout()

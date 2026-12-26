@@ -70,6 +70,8 @@ function y = lp_filter_zero_phase_2nd(x, fc)
 %       formulas that need tan(pi*fc), which put the -3 dB point near 2*fc.
 %       The zero-phase filter is now at -3 dB at fc, as lp_filter_zero_phase;
 %       0 < fc < 0.5 required.
+%   2026 (v5.1.0): The error for fc outside (0, 0.5) has an identifier
+%       (lp_filter_zero_phase_2nd:fc).
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -78,7 +80,7 @@ function y = lp_filter_zero_phase_2nd(x, fc)
 % https://github.com/alphanumericslab/OSET
 
 if fc <= 0 || fc >= 0.5
-    error('fc must be in the open interval (0, 0.5).');
+    error('lp_filter_zero_phase_2nd:fc', 'fc must be in the open interval (0, 0.5).');
 end
 
 % Pre-warped analog cut-off, scaled so that the forward-backward filter

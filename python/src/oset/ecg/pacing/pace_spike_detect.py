@@ -10,7 +10,7 @@ the residual of each channel after a short sliding median filter (a median over
 cardiac waves almost unchanged: on a QRS slope the residual is at most about one sample
 step) and marks the instants where the residual exceeds `amp_th` in at least
 `min_channels` channels at once (each channel's residual magnitude is taken as its
-largest over the sample and its two neighbours, since the recorder's anti-alias filter
+largest over the sample and its two neighbors, since the recorder's anti-alias filter
 smears a stimulus over one or two samples). Instants at most `merge_ms` apart are one
 stimulus; its sample is the candidate instant with the largest residual energy summed
 over the channels.
@@ -24,7 +24,7 @@ detected and displayed' at 500 samples/s; Jennings et al. 2009: 46 of 63 paced E
 correct at 500 samples/s, 62 of 63 at 32,000 samples/s). The two stimuli of a
 biventricular pacemaker, 2-11 ms apart (Fairweather et al. 2007), are resolved only
 when they are more than `merge_ms` apart. Signals recorded by machines that remove or
-replace the spikes before storing the samples cannot be analysed this way.
+replace the spikes before storing the samples cannot be analyzed this way.
 
 Revision History:
     2026: First release (ecg-diagnosis project); moved to OSET, with a MATLAB port kept
@@ -100,14 +100,14 @@ def pace_spike_detect(x, fs, amp_th=250.0, min_channels=3, median_ms=10.0, merge
     """
     x = np.atleast_2d(np.asarray(x, dtype=float))
     n_ch, n = x.shape
-    # Odd median length in samples (at least min_median_samples), so the window is centred on the sample.
+    # Odd median length in samples (at least min_median_samples), so the window is centered on the sample.
     w = max(min_median_samples, int(np.round(median_ms * fs / 1000.0)))
     if w % 2 == 0:
         w += 1
     # Residual after the sliding median: the narrow spikes stand out, the cardiac waves nearly vanish.
     residual = x - median_filter(x, size=(1, w), mode="nearest")
     a = np.abs(residual)
-    # Within one sample: the largest magnitude of the sample and its two neighbours (the recorder's anti-alias filter
+    # Within one sample: the largest magnitude of the sample and its two neighbors (the recorder's anti-alias filter
     # smears a spike over one or two samples, so the channels may peak one sample apart).
     a1 = a.copy()
     a1[:, 1:] = np.maximum(a1[:, 1:], a[:, :-1])

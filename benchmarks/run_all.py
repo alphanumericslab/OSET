@@ -49,6 +49,7 @@ import importlib
 import os
 import shlex
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -154,12 +155,23 @@ def main(argv=None):
             build_pages(rd, args.out)
 
 
-def build_pages(rd, out=""):
+def build_pages(rd, out="", rescored=None):
     """The benchmark pages of the run folder rd (benchmarks.common.pages) under out (default benchmarks/); a build
-    check that fails fails the command."""
+    check that fails fails the command. `rescored`: the benchmarks folder holding the reports of the run scored
+    again from its archive (--from-archive); the pages then read the score tables of those reports entirely, and
+    the run's post-hoc analyses computed again by the same protocol, in a temporary folder (the archive is only
+    read)."""
     from benchmarks.common import pages
     print(f"== pages (from the run {Path(rd).name})", flush=True)
-    if pages.build(rd, out or None):
+    if rescored is None:
+        problems = pages.build(rd, out or None)
+    else:
+        from benchmarks.ecg_fiducial_points import archive_analyses
+        with tempfile.TemporaryDirectory(prefix="oset-bench-analyses-") as tmp:
+            with archive.outside_replay():
+                archive_analyses.main(["--run", str(rd), "--out", tmp, "--rescored", str(rescored)])
+            problems = pages.build(rd, out or None, rescored=rescored, analyses=tmp)
+    if problems:
         raise SystemExit("the benchmark pages fail their build checks (above)")
 
 
@@ -201,13 +213,17 @@ def from_archive(run, only=(), out="", pages=True):
         print(f"== {name}: {time.perf_counter() - t0:.0f} s", flush=True)
     os.environ.pop(archive.ADD_ENV, None)
     if rd.parent.name != archive.SEALED:
-        run_from_run(rd, only, out)
+        # computed now from the run's tables, by this checkout: not a replay (no tape of their run record)
+        with archive.outside_replay():
+            run_from_run(rd, only, out)
     for msg in archive.replay_differences(rd):
         if msg.startswith("raw/"):
             print(f"--from-archive: note: {msg}", file=sys.stderr, flush=True)
     report.write_leaderboards(out or None)
     if pages and not only:
-        build_pages(rd, out)
+        # the reports just written are the run scored again by the current protocol: the pages read their score
+        # tables entirely (pagedata.rescored), so a page and its report print the same numbers and marks
+        build_pages(rd, out, rescored=out or Path(__file__).resolve().parent)
     return rd
 
 

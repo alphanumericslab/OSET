@@ -10,7 +10,7 @@ function [out, kept] = wavedet_slr(marks, fs, p)
 %   delta is 4 ms for the P onset and end, 12 ms for the QRS onset and the T
 %   onset and end, 10 ms for the QRS end (SLR.m). Beats seen in fewer than k+1
 %   leads (SLR.m:185) and beats closer than refrper to the previous one
-%   (SLR.m:200) are dropped. The beat synchronisation of SLR.m:184
+%   (SLR.m:200) are dropped. The beat synchronization of SLR.m:184
 %   (sincronizabeats.m) is the identity here, since all leads share the same R
 %   peaks.
 %
@@ -28,7 +28,7 @@ function [out, kept] = wavedet_slr(marks, fs, p)
 %         beat not kept)
 %   kept - n_beats x 1 logical, the beats kept
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

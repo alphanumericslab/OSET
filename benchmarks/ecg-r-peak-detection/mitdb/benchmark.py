@@ -4,7 +4,7 @@
                                               [--allow-dirty]
 
 Protocol:
-- Records: five groups (config/splits/mitdb.json; review 8538c64, items 76 and 133): DS1 of de Chazal et al. 2004
+- Records: five groups (config/splits/mitdb.json): DS1 of de Chazal et al. 2004
   (development), DS2 (test), the non-paced records (DS1 + DS2), all records and the paced records. A group that holds
   a DS2 record is locked while the DS2 test list is (test_locked): its scores are withheld, never printed in part.
   The record counts are taken from the data.
@@ -20,9 +20,9 @@ Protocol:
   with the EC57 learning period and without it.
 - Statistics: 95 % record-bootstrap intervals (records, not beats, are the unit: the beats of a record share its
   signal and its rhythm); paired bootstrap of each detector's Se and PPV against the pipeline (the reference row),
-  Holm within each group's table and Benjamini-Hochberg across the groups. A Se or PPV is bold only when its paired
-  interval excludes 0 above after Holm adjustment within the group's table (benchmarks/PROTOCOL.md). R timing: robust bias (median of the record
-  medians) and robust SD (1.4826 × MAD of the record medians) beside the pooled mean and SD.
+  the paired difference (percentage points) with its 95 % interval, not adjusted for the number of comparisons. A Se
+  or PPV is bold only when that interval excludes 0 above (benchmarks/PROTOCOL.md). R timing: robust bias (median
+  of the record medians) and robust SD (1.4826 × MAD of the record medians) beside the pooled mean and SD.
 
 Revision History:
     2026: protocol_version 2: the five groups with the DS2 lock, the paired PPV, the bold rule, robust R timing
@@ -106,9 +106,9 @@ def _ms(e, c, k, spec):
 
 
 def _bold(q, k):
-    """The highlight rule for the detection rate k ("se" or "ppv"): its paired interval excludes 0 above after Holm
-    adjustment within the group's table (stats.highlight)."""
-    return bool(q) and stats.highlight(q[k]["ci"], q[k].get("p_holm"), higher=True)
+    """The highlight rule for the detection rate k ("se" or "ppv"): its paired 95 % interval excludes 0 above
+    (stats.highlight)."""
+    return bool(q) and stats.highlight(q[k]["ci"], higher=True)
 
 
 def group_table(g):
@@ -120,9 +120,8 @@ def group_table(g):
         dt = r["det"]
         cell = "reference row" if d == REF_DET else (
             f"ΔSe {100 * q['se']['d']:+.2f} [{100 * q['se']['ci'][0]:+.2f}, {100 * q['se']['ci'][1]:+.2f}]; "
-            f"ΔPPV {100 * q['ppv']['d']:+.2f} [{100 * q['ppv']['ci'][0]:+.2f}, {100 * q['ppv']['ci'][1]:+.2f}]; "
-            f"p(ΔSe) {q['se']['p']:.4f}, Holm {q['se'].get('p_holm', float('nan')):.4f}, BH "
-            f"{q['se'].get('q_bh', float('nan')):.4f}" if q else "–")
+            f"ΔPPV {100 * q['ppv']['d']:+.2f} [{100 * q['ppv']['ci'][0]:+.2f}, {100 * q['ppv']['ci'][1]:+.2f}]"
+            if q else "–")
         cls = [f"{100 * t / n:.1f} [{100 * ci[0]:.1f}, {100 * ci[1]:.1f}] ({int(n)})" if n else "–"
                for t, n, ci in r["cls"].values()]
         rows.append([D.label(d), r["records"], dt["tp"] + dt["fn"], dt["tp"], dt["fn"], dt["fp"],
@@ -164,7 +163,7 @@ def literature(res, res_full, recs, dets, note, learning_s):
 
 def compare(res, recs, dets):
     """{detector: {"se": paired_ratio, "ppv": paired_ratio}} of each detector against the pipeline (the reference
-    row) on the records both score, with Holm-adjusted p of ΔSe and of ΔPPV within the group."""
+    row) on the records both score (the difference, its unadjusted 95 % interval and bootstrap p)."""
     p = config.protocol()
     nb, seed = p["bootstrap"]["resamples"], p["bootstrap"]["seed"]
     out = {}
@@ -180,11 +179,6 @@ def compare(res, recs, dets):
                                         [b[r]["tp"] for r in common], [b[r]["tp"] + b[r][x] for r in common], nb,
                                         seed)
                   for k, x in (("se", "fn"), ("ppv", "fp"))}
-    # Holm within the group's table, one rate at a time.
-    ds = list(out)
-    for k in ("se", "ppv"):
-        for d, h in zip(ds, stats.holm([out[d][k]["p"] for d in ds])):
-            out[d][k]["p_holm"] = float(h)
     return out
 
 
@@ -214,15 +208,14 @@ def _num(r, k):
 
 def headline(scores):
     """The leaderboard lines from the rows of scores.csv: per group whose scores are printed, a table of each
-    detector's Se and PPV with their intervals (bold only when the paired interval against the pipeline excludes 0
-    above after Holm adjustment within the group), its R robust bias with its interval and robust SD, and its records / beats."""
+    detector's Se and PPV with their intervals (bold only when the paired 95 % interval against the pipeline excludes
+    0 above), its R robust bias with its interval and robust SD, and its records / beats."""
     out = []
     for g in dict.fromkeys(r["group"] for r in scores):
         rows = [r for r in scores if r["group"] == g]
         cells = []
         for r in rows:
-            b = lambda k, r=r: stats.highlight((_num(r, f"d_{k}_low"), _num(r, f"d_{k}_high")),
-                                               _num(r, f"d_{k}_p_holm"), higher=True)
+            b = lambda k, r=r: stats.highlight((_num(r, f"d_{k}_low"), _num(r, f"d_{k}_high")), higher=True)
             cells.append([D.label(r["detector"]) + (" (reference row)" if r["detector"] == REF_DET else ""),
                           report.bold(_pct(_num(r, "se"), (_num(r, "se_low"), _num(r, "se_high"))), b("se")),
                           report.bold(_pct(_num(r, "ppv"), (_num(r, "ppv_low"), _num(r, "ppv_high"))), b("ppv")),
@@ -319,7 +312,7 @@ def main(argv=None):
         out = runner.pmap(_task, recs, (d, not args.no_cache), args.workers, f"mitdb {d}")
         res[d], res_full[d] = {}, {}
         for r, o in zip(recs, out):
-            # A failed record detects nothing: its beats are counted as misses, not left out (item 70).
+            # A failed record detects nothing: its beats are counted as misses, not left out.
             if "error" in o:
                 failed.setdefault(d, []).append(r)
                 fs, n = data.record_shape("mitdb", r)
@@ -343,7 +336,7 @@ def main(argv=None):
     note = " (DS2, the locked test list, left out)" if hidden else ""
     use = sp.get("data_use", {})
     ds1, ds2 = ([r for r in sp["lists"][k] if r in recs] for k in ("tune", "test"))
-    # DS1 and DS2 are reported apart: DS1 is development, DS2 the test set of de Chazal et al. (items 76, 133).
+    # DS1 and DS2 are reported apart: DS1 is development, DS2 the test set of de Chazal et al..
     groups = [(f"DS1 (development; {len(ds1)} records)", ds1, use.get("tune", "development (DS1)")),
               (f"DS2 (test; {len(ds2)} records)", ds2, use.get("test", "test")),
               (f"The non-paced records (DS1 + DS2; {len([r for r in recs if r not in paced])} records)",
@@ -352,11 +345,7 @@ def main(argv=None):
               (f"The paced records ({len([r for r in recs if r in paced])})", [r for r in recs if r in paced],
                use.get("paced", "paced records"))]
     groups = [(g, rs, u, bool(set(rs) & hidden)) for g, rs, u in groups]
-    # Holm within each group's table (in compare), BH across the groups.
     cmps = {g: compare(res, rs, dets) for g, rs, _, locked in groups if not locked and rs}
-    flat = [(g, d) for g in cmps for d in cmps[g]]
-    for (g, d), q in zip(flat, stats.bh([cmps[g][d]["se"]["p"] for g, d in flat])):
-        cmps[g][d]["se"]["q_bh"] = float(q)
     folder = report.run_dir("ecg-r-peak-detection", "mitdb", args.out or None)
     p = config.protocol()
     alpha = p["alpha"]
@@ -373,7 +362,9 @@ def main(argv=None):
         n_tests = len(cmps.get(g, {}))
         gr = group_rows(res, rs, dets, cmps.get(g, {}))
         res_md += [group_table(gr), "",
-                   f"{n_tests} tests; {alpha * n_tests:.2f} expected below α = {alpha:g} by chance alone.", ""]
+                   (f"{n_tests} detectors compared with the reference row; the intervals are not adjusted for "
+                    f"the number of comparisons: {alpha * n_tests:.2f} of the {n_tests} differences of one rate "
+                    "are expected to exclude 0 by chance alone when no detector differs."), ""]
         for d, r in gr.items():
             dt, e, c, q = r["det"], r["err"], r["ci"], r["cmp"]
             row = {"group": g, "data_use": u, "detector": d, "records": r["records"], "tp": dt["tp"], "fn": dt["fn"],
@@ -384,7 +375,7 @@ def main(argv=None):
                 row[f"r_{k}"], (row[f"r_{k}_low"], row[f"r_{k}_high"]) = e[k], c[k]
             for k in ("se", "ppv") if q else ():
                 row[f"d_{k}"], (row[f"d_{k}_low"], row[f"d_{k}_high"]) = q[k]["d"], q[k]["ci"]
-                row[f"d_{k}_p"], row[f"d_{k}_p_holm"] = q[k]["p"], q[k].get("p_holm")
+                row[f"d_{k}_p"] = q[k]["p"]
             scores.append(row)
     dom_md, dom_rows = dominant_tables(dom, groups)
     res_md += dom_md
@@ -398,11 +389,10 @@ def main(argv=None):
     n_beats = sum(len(D.reference_beats(r)) for r in recs)
     md = [f"# {TITLE}", "", (f"OSET commit {prov}, run {metadata.today()}. Generated by `python -m {MODULE}` "
           f"({' '.join(sys.argv[1:]) or 'default arguments'}). Protocol: config/protocol.json "
-          f"(ec57_learning_period_s = {p['ec57_learning_period_s']:g}, ec57_exclude_vf = {p['ec57_exclude_vf']}). "
-          f"Review: {config.REVIEW}."), "", f"> {sl['disclosure']}", "",
+          f"(ec57_learning_period_s = {p['ec57_learning_period_s']:g}, ec57_exclude_vf = {p['ec57_exclude_vf']})."), "", f"> {sl['disclosure']}", "",
           "## Summary", "", (f"{len(dets)} R-peak detectors scored beat by beat (ANSI/AAMI EC57) against the "
           f"cardiologists' beat labels. Bold: the paired 95 % interval against {D.label(REF_DET)} excludes 0 "
-          "above after Holm adjustment within the group's table."), ""] + report.headline_md(head) + ["",
+          "above (unadjusted for the number of comparisons)."), ""] + report.headline_md(head) + ["",
           "## Data", "",
           DATA.format(beats=n_beats, n1=len(sp["lists"]["tune"]), n2=len(sp["lists"]["test"]),
                       nrec=len(sp["lists"]["all"]), npaced=len(paced),
@@ -423,11 +413,10 @@ def main(argv=None):
           f"TP / (TP + FP), pooled over the group's beats. Every rate and error statistic has a 95 % "
           f"{stats.CI_METHOD} interval (B = {p['bootstrap']['resamples']}, seed {p['bootstrap']['seed']}; records, "
           "not beats, are resampled: the beats of a record share its signal and rhythm). ΔSe and ΔPPV: the paired "
-          "record bootstrap of each detector against the pipeline on the same records (bold only when the interval "
-          "excludes 0 above after Holm adjustment within the group's table, one rate at a time); R timing: robust bias and robust SD of the record medians, pooled mean and SD; "
-          "p = 2 min(P*(d <= 0), P*(d >= 0)) "
-          "over the resamples (uncentred, the inversion of the percentile interval), floored at 1 / B; Holm within "
-          "each group's table, BH across the groups (the null-expected count of p < α is printed per table)."), "",
+          "record bootstrap of each detector against the pipeline on the same records (the difference in percentage points with its 95 % "
+          "interval; bold only when the interval excludes 0 above); the intervals are not adjusted for the number "
+          "of comparisons, and the count of differences expected to exclude 0 by chance is printed per table. "
+          "R timing: robust bias and robust SD of the record medians, pooled mean and SD."), "",
           "## Results", ""] + res_md + ["## Limitations", "", LIMITS, "", "## References", ""]
     md += report.references(("mitdb",), (
         ("ANSI/AAMI EC57:2012. Testing and reporting performance results of cardiac rhythm and ST segment "

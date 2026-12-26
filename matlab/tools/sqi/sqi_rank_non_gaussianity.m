@@ -12,7 +12,10 @@ function [values, ranking] = sqi_rank_non_gaussianity(x, standardize)
 %   zero-mean, unit-variance channels, so by default every channel is
 %   standardized first (its mean removed and divided by its standard
 %   deviation): the index and the ranking then do not depend on the
-%   amplitude unit, the scale or the offset of each channel.
+%   amplitude unit, the scale or the offset of each channel. A channel
+%   whose index is undefined (a constant channel with standardize, an
+%   all-zero channel without it, or a channel containing a NaN sample) gets
+%   NaN and is ranked last.
 %
 % Syntax:
 %   [values, ranking] = sqi_rank_non_gaussianity(x)
@@ -23,13 +26,13 @@ function [values, ranking] = sqi_rank_non_gaussianity(x, standardize)
 %   standardize (optional): true (default) standardizes every channel to
 %       zero mean and unit variance (std with the N - 1 normalization)
 %       before the index; a constant channel (zero standard deviation) gets
-%       the index 0. false uses x as given (the behaviour before 2026, for
+%       the index NaN. false uses x as given (the behavior before 2026, for
 %       zero-mean, unit-variance channels such as the normalized components
 %       of an ICA; otherwise the index changes with the scale of x).
 %
 % Outputs:
-%   values: Index values (dimensionless) of the channels, sorted (best first;
-%       1 x channels).
+%   values: Index values (dimensionless) of the channels, sorted (best first,
+%       NaN last; 1 x channels).
 %   ranking: Channel numbers in the same order (1 x channels).
 %
 % References:
@@ -44,8 +47,12 @@ function [values, ranking] = sqi_rank_non_gaussianity(x, standardize)
 %   2026: Every channel is standardized (zero mean, unit variance) before
 %       the index, by default, so that the index and the ranking do not
 %       depend on the amplitude unit or the scale of x (they did); optional
-%       standardize (2nd input), false for the former behaviour (x used as
-%       given). SQI3 keeps the former behaviour.
+%       standardize (2nd input), false for the former behavior (x used as
+%       given). SQI3 keeps the former behavior.
+%   2026 (v5.1.0): A constant channel (e.g. all zeros) or a channel with a
+%       NaN sample gets the index NaN and is ranked last (the NaN index was
+%       ranked first; a constant channel had the index 0 with standardize,
+%       and an all-zero channel a large index without it)
 %
 % Authors:
 %   Fahimeh Jamshidian Tehrani, 2020
@@ -61,11 +68,12 @@ if ~isscalar(standardize) || ~(islogical(standardize) || (isnumeric(standardize)
     error('sqi_rank_non_gaussianity:standardize', 'standardize must be true or false');
 end
 [CH, ~] = size(x);
-flat = false(1, CH);
+% A channel without energy (all zeros) carries no information: its index is undefined
+flat = ~(sum(x.^2, 2) > 0)';
 if standardize
     % Zero mean and unit variance per channel: the approximation assumes them
     sd = std(x, 0, 2);
-    flat = (sd == 0)';
+    flat = flat | (sd == 0)';
     sd(sd == 0) = 1;
     x = (x - mean(x, 2)) ./ sd;
 end
@@ -78,8 +86,8 @@ for ch = 1 : CH
     term2 = k2 * (mean(exp(-(x(ch, :).^2)/2)) - sqrt(2)/2)^2;
     ind(ch) = abs(term1 + term2);
 end
-ind(flat) = 0; % a constant channel carries no information
+ind(flat) = NaN; % a constant channel carries no information
 
-% Ranking (descending)
-[values, ranking] = sort(ind, 'descend');
+% Ranking (descending; a NaN index is ranked last)
+[values, ranking] = sort(ind, 'descend', 'MissingPlacement', 'last');
 end

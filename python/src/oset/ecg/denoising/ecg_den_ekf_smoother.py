@@ -15,6 +15,7 @@ Revision History:
     2026: The phase distance to each kernel center is fully wrapped to [-pi, pi) (mod), as in
         ecg_gen_from_phase; the 2006 rem left it in (-2*pi, 2*pi), so a kernel near +-pi lost its
         part across the phase wrap in the state equation and its Jacobians.
+    2026 (v5.1.0): Phase distance of the amplitude update taken at theta(k), matching the paper.
 
 Authors:
     Reza Sameni, 2006-2026
@@ -32,7 +33,7 @@ from oset.generic.filters._kalman_common import warn_zero_noise
 def ecg_den_ekf_smoother(Y, X0, P0, Q, R, Wmean, Vmean, Inits, innov_wlen_s, tau, gamma, r_adapt_wlen_s, flag=0):
     """Extended Kalman filter and smoother of the phase-domain sum-of-Gaussians ECG model.
 
-    The ECG is modelled as a two-state nonlinear dynamical system. The state is [theta, z]: the
+    The ECG is modeled as a two-state nonlinear dynamical system. The state is [theta, z]: the
     cardiac phase theta (rad, in [-pi, pi]) and the ECG amplitude z. Between samples (dt = 1/fs)
     the phase rotates at the angular heart rate w, theta(k+1) = theta(k) + w*dt (wrapped to
     [-pi, pi]), and the amplitude follows the derivative of a sum of L Gaussian kernels in the
@@ -40,7 +41,7 @@ def ecg_den_ekf_smoother(Y, X0, P0, Q, R, Wmean, Vmean, Inits, innov_wlen_s, tau
 
         z(k+1) = z(k) - dt * sum_i w*alpha_i/b_i^2 * dtheta_i * exp(-dtheta_i^2/(2*b_i^2)) + eta,
 
-    with dtheta_i = mod(theta(k+1) - theta_i + pi, 2*pi) - pi (wrapped to [-pi, pi)) and kernel amplitudes alpha_i, widths b_i and
+    with dtheta_i = mod(theta(k) - theta_i + pi, 2*pi) - pi (wrapped to [-pi, pi)) and kernel amplitudes alpha_i, widths b_i and
     centers theta_i (e.g. from ecg_beat_fitter_gmm_gui or ecg_beat_fitter_gmm_auto). The kernel
     parameters, w and the additive amplitude term eta are the 3L+2 process noises (W, mean Wmean,
     covariance Q), so beat-to-beat morphology and rate variations are absorbed by the filter.
@@ -174,7 +175,9 @@ def ecg_den_ekf_smoother(Y, X0, P0, Q, R, Wmean, Vmean, Inits, innov_wlen_s, tau
         th = x[0] + w * dt
         if th > np.pi:
             th -= 2 * np.pi
-        d = wrap(th - tetai)  # phase distance to each kernel center, wrapped to [-pi, pi) (MATLAB mod)
+        # phase distance to each kernel center, wrapped to [-pi, pi) (MATLAB mod)
+        # d = wrap(th - tetai)  # v5.0.0
+        d = wrap(x[0] - tetai)  # v5.1.0: phase distance at theta(k), as in the paper (eq. 7)
         return np.array([th, x[1] - dt * np.sum(w * alphai / bi ** 2 * d * np.exp(-d ** 2 / (2 * bi ** 2)))])
 
     def linearize(x):

@@ -20,9 +20,9 @@ function x_filtered = outlier_filter(x_raw, method, half_wlen, percentile)
 %   x_filtered = outlier_filter(x_raw, method, half_wlen, percentile)
 %
 % Inputs:
-%   x_raw: Raw input signal (channels x samples; any amplitude unit). A column vector is taken
-%       as that many one-sample channels (returned unchanged); pass a row
-%       vector for a single channel.
+%   x_raw: Raw input signal, vector or matrix (channels x samples; any
+%       amplitude unit). A vector in any orientation is one channel, and
+%       the output has the orientation of the input.
 %   method: Local average used as reference and replacement: 'MEAN' or
 %       'MEDIAN' (required; any other value is an error).
 %   half_wlen: Half length of the sliding window (samples); the window
@@ -43,12 +43,20 @@ function x_filtered = outlier_filter(x_raw, method, half_wlen, percentile)
 %       variable).
 %   2026: Python fixed to return a one-sample record unchanged, as here;
 %       results unchanged here.
+%   2026 (v5.1.0): A column vector is one channel, processed along its
+%       length and returned as a column (it was read as one-sample channels and
+%       returned unchanged).
 %
 % Authors:
 %   Reza Sameni, 2023-2026
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
+
+% A vector in any orientation is one channel: a column is processed along its length and returned
+% as a column
+col_in = iscolumn(x_raw) && ~isscalar(x_raw);
+if col_in, x_raw = x_raw.'; end
 
 % Per-channel threshold: a percentile of the absolute first differences (sample-to-sample scale)
 df = diff(x_raw, 1, 2);
@@ -72,3 +80,4 @@ for t = 1 : T
     replace = er >= diff_threshold;
     x_filtered(replace, t) = avg(replace);
 end
+if col_in, x_filtered = x_filtered.'; end

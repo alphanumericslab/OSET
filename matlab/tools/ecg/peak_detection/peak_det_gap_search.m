@@ -16,7 +16,7 @@ function [peaks, added] = peak_det_gap_search(x, fs, peaks, opts)
 %      maxima of e and eb within +/- half_s of each peak.
 %   3. Every RR gap longer than gap_factor times the median RR interval (of
 %      the given peaks) is searched: the maximum of e at least refractory_ms
-%      away from both neighbouring peaks is accepted as a beat when it reaches
+%      away from both neighboring peaks is accepted as a beat when it reaches
 %      energy_frac of the QRS-band reference, or, as a second chance for wide
 %      and smooth ectopic beats that carry little QRS-band energy, when it
 %      reaches low_energy_frac of that reference and the maximum of eb within
@@ -42,7 +42,7 @@ function [peaks, added] = peak_det_gap_search(x, fs, peaks, opts)
 %   Name-Value options:
 %     'gap_factor': a gap longer than gap_factor times the median RR interval
 %         is searched (default 1.6).
-%     'refractory_ms': minimum distance of a new beat from both neighbouring
+%     'refractory_ms': minimum distance of a new beat from both neighboring
 %         peaks, in ms (default 250).
 %     'energy_frac': minimum QRS-band energy of a new beat, as a fraction of
 %         the QRS-band reference (default 0.2).
@@ -150,7 +150,7 @@ while changed
         if b - a <= o.gap_factor * rr
             continue
         end
-        % Candidate: the QRS-band energy maximum at least the refractory distance from both neighbours.
+        % Candidate: the QRS-band energy maximum at least the refractory distance from both neighbors.
         lo = a + gap; hi = b - gap;
         if hi <= lo % too short for a beat refractory_ms from both
             continue

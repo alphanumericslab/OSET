@@ -5,7 +5,7 @@ function x_filtered = freq_domain_equalizer(x, method, params, varargin)
 %   phase is kept; the inverse DFT gives the equalized signal. Narrow
 %   spectral peaks (e.g. power-line harmonics or other narrowband
 %   interference in an ECG, EEG or EMG recording) are thereby flattened to
-%   the level of their spectral neighbourhood, without designing a notch
+%   the level of their spectral neighborhood, without designing a notch
 %   for each peak (see Method).
 %
 % Syntax:
@@ -13,7 +13,9 @@ function x_filtered = freq_domain_equalizer(x, method, params, varargin)
 %   x_filtered = freq_domain_equalizer(x, method, params, plot_flag)
 %
 % Inputs:
-%   x: Input multichannel signal, channels x samples. Any amplitude unit.
+%   x: Input signal, vector or matrix (channels x samples). A vector in any
+%       orientation is one channel, and the output has the orientation of
+%       the input. Any amplitude unit.
 %   method: Equalization method: 'GLOBAL_EQ', 'MED_PERCENTILE', 'MED_MSE'
 %       or 'MEAN_MSE' (see Method); another value is an error.
 %   params: Structure of the parameters of the selected method:
@@ -48,7 +50,7 @@ function x_filtered = freq_domain_equalizer(x, method, params, varargin)
 %       and after equalization. Default: 0 (no plot).
 %
 % Outputs:
-%   x_filtered: Equalized signal, channels x samples (real). Units of x.
+%   x_filtered: Equalized signal (real), same size as x. Units of x.
 %
 % Method:
 %   - 'GLOBAL_EQ': the magnitude is smoothed at every frequency by
@@ -67,7 +69,7 @@ function x_filtered = freq_domain_equalizer(x, method, params, varargin)
 %   bins are kept). In all methods the magnitude is then made even (|X(k)|
 %   averaged with its mirror |X(T-k)|, T the number of samples, DC
 %   excluded) so that the output is real. The windows are cut
-%   at the ends of the spectrum (the spectrum is centred by fftshift, so DC
+%   at the ends of the spectrum (the spectrum is centered by fftshift, so DC
 %   is in the middle and the windows run across it).
 %
 % Example:
@@ -85,12 +87,20 @@ function x_filtered = freq_domain_equalizer(x, method, params, varargin)
 %       outlier_percentile ('MED_PERCENTILE') and outlier_rel_deviation
 %       ('MED_MSE', 'MEAN_MSE'); the old name is accepted with a
 %       deprecation warning. Results unchanged.
+%   2026 (v5.1.0): A column vector is one channel, processed along its
+%       length and returned as a column (it was read as one-sample channels and
+%       returned unchanged).
 %
 % Authors:
 %   Reza Sameni, 2023-2026
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
+
+% A vector in any orientation is one channel: a column is processed along its length and returned
+% as a column
+col_in = iscolumn(x) && ~isscalar(x);
+if col_in, x = x.'; end
 
 if nargin > 3 && ~isempty(varargin{1})
     plot_flag = varargin{1};
@@ -100,7 +110,7 @@ end
 
 N = size(x, 1);
 T = size(x, 2);
-% Magnitude spectrum, centred (DC in the middle) so that the sliding windows
+% Magnitude spectrum, centered (DC in the middle) so that the sliding windows
 % run continuously across DC
 X = fft(x, T, 2);
 
@@ -249,6 +259,7 @@ if plot_flag
         grid
     end
 end
+if col_in, x_filtered = x_filtered.'; end
 
 function v = outlier_param(params, name)
 % outlier_param - Outlier threshold of the method from params: the field

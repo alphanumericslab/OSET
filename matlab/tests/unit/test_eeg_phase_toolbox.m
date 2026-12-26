@@ -34,7 +34,7 @@ tc.verifyEqual(median(f(201 : end - 200)), 10, 'AbsTol', 0.1);
 end
 
 function test_zppp_rows_at_exact_frequencies(tc)
-% matlab_issues item 56: row k is the band at exactly k Hz with its amplitude (an 8 Hz tone at
+% row k is the band at exactly k Hz with its amplitude (an 8 Hz tone at
 % fs = 1000 Hz was read from the 10 Hz bin of ndft = 100, with half its amplitude)
 fs = 1000; t = (0 : 3999)/fs; x = 2*cos(2*pi*8*t + 0.4);
 rng(1); [ph, f, amp] = phase_est_zppp(x, fs, 4, 10, [], 2);
@@ -68,7 +68,7 @@ tc.verifyEqual(median(IF(201 : end - 200)), 6, 'AbsTol', 0.05);
 end
 
 function test_phase_features_last_difference(tc)
-% matlab_issues item 122: the first difference is padded with its last value (a 0 pad gave a
+% the first difference is padded with its last value (a 0 pad gave a
 % spurious phase shift event at sample N-1 whenever 2*pi*f/fs >= Th, and IF(N) = 0)
 d = tc.TestData;
 [IF, ~, PS] = phase_features(0.5 * (0 : 599), d.fs, 0.2); % 0.5 rad per sample, no phase shift
@@ -80,7 +80,7 @@ tc.verifyEqual(PS(end - 1), 0);
 end
 
 function test_phase_features_threshold_input(tc)
-% matlab_issues item 181: the event threshold Th (rad per sample) is an optional input after
+% the event threshold Th (rad per sample) is an optional input after
 % pertnum; [] keeps the method default (0.2 rad for 'Trad')
 d = tc.TestData;
 x = cos(2*pi*6*d.t + pi*(d.t >= 4)); % a phase jump of pi rad at 4 s

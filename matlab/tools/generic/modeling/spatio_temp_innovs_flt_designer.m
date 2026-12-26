@@ -20,9 +20,9 @@ function [h, A, S_mean, S_median, S_max, S_min, S_max_min_avg] = spatio_temp_inn
 %   4. Optional smoothing of the selected spectrum with a second-order
 %      smoothness-prior (Tikhonov) filter, clipped at zero and symmetrized.
 %   5. Linear-phase filter: the zero-phase impulse response is the inverse
-%      DFT of the square root of the spectrum, of which the central
-%      filter_len taps are kept; minimum-phase filter: the spectral factor
-%      of the autocorrelation of that response (firminphase).
+%      DFT of the square root of 2*pi times the spectrum (see Notes), of
+%      which the central filter_len taps are kept; minimum-phase filter: the
+%      spectral factor of the autocorrelation of that response (firminphase).
 %
 % Syntax:
 %   [h, A, S_mean, S_median, S_max, S_min, S_max_min_avg] = spatio_temp_innovs_flt_designer(template_records)
@@ -50,7 +50,7 @@ function [h, A, S_mean, S_median, S_max, S_min, S_max_min_avg] = spatio_temp_inn
 %           is filter_len = spectral_len (but this may result in long
 %           impulse responses). The filter is the central part of the
 %           zero-phase impulse response (the spectral_len-point inverse DFT
-%           of the square root of the spectrum), lags -K to K with
+%           of the square root of 2*pi times the spectrum), lags -K to K with
 %           K = floor((filter_len - 1)/2): truncated when
 %           filter_len < spectral_len, zero beyond the spectral_len-point
 %           response when longer (for an even spectral_len the lag
@@ -76,7 +76,9 @@ function [h, A, S_mean, S_median, S_max, S_min, S_max_min_avg] = spatio_temp_inn
 %   h: 1 x channels cell array of the innovations filters (row vectors of
 %       filter_len taps), in the units of the spatially filtered records
 %       (dimensionless when normalize_records is true), for unit-variance
-%       white innovations
+%       white innovations: |H(w)|^2 = 2*pi*S(w) and, for filter_len =
+%       spectral_len, sum(h{ch}.^2) is the variance of source ch (the mean
+%       of 2*pi*S over the bins)
 %   A: channels x channels mixing matrix of the spatial filter (identity,
 %       PCA eigenvectors or pinv of the JADE separating matrix, of the last
 %       record)
@@ -92,11 +94,17 @@ function [h, A, S_mean, S_median, S_max, S_min, S_max_min_avg] = spatio_temp_inn
 %   DSP System Toolbox, optional (firminphase): only for 'MIN_PHASE' filters
 %
 % Notes:
-%   - Synthesis: white noise filtered by h{ch} has the selected spectrum of
-%     source ch (of the normalized records when normalize_records is true);
-%     A mixes the synthetic sources back into channels.
+%   - Synthesis: unit-variance white noise filtered by h{ch} has the
+%     selected spectrum and the variance of source ch (of the normalized
+%     records, i.e. unit variance, when normalize_records is true); A mixes
+%     the synthetic sources back into channels.
+%   - Scale: the spectra are densities per rad/sample, so that their mean
+%     over the bins is the variance of the source divided by 2*pi, and
+%     unit-variance white noise has the density 1/(2*pi). The filter is
+%     therefore designed from 2*pi*S: |H(w)|^2/(2*pi) = S(w) is the density
+%     of the filtered unit-variance noise.
 %   - An error is raised for records with different numbers of channels or
-%     an unknown innovations filter type.
+%     an unknown spatial or innovations filter type.
 %
 % Example:
 %   See examples/generic/example_spatio_temp_innovs_flt_designer.m (EEG
@@ -111,17 +119,28 @@ function [h, A, S_mean, S_median, S_max, S_min, S_max_min_avg] = spatio_temp_inn
 %   2023: First release
 %   2026: ICA mode uses jade_r (JADE by J.-F. Cardoso, included in OSET)
 %   2026: The impulse response is the spectral_len-point inverse DFT,
-%       centred, of which the central filter_len taps are kept (the
+%       centered, of which the central filter_len taps are kept (the
 %       filter_len-point inverse DFT truncated or zero-padded the spectrum,
 %       not the impulse response); for an even filter_len the unpaired tap is
 %       zero (the flip-average paired lag l with -l - 1, multiplying the
-%       response by cos(w/2)) (matlab_issues items 103, 104); plot_results
-%       defaults to false (was true), as in equalizer_filter_design
-%       (matlab_issues item 111)
+%       response by cos(w/2)); plot_results defaults to false (was true), as
+%       in equalizer_filter_design
 %   2026: Python fixed to read a column vector as a single channel, as here;
 %       results unchanged here.
 %   2026: params.fs has no default (was 1): it is required with
 %       plot_results, the only use of fs (the design is unchanged).
+%   2026 (v5.1.0): The filters are designed from 2*pi times the spectra
+%       (densities per rad/sample), so that unit-variance white noise
+%       filtered by h{ch} has the variance and the spectrum of source ch, as
+%       documented (the taps were sqrt(2*pi) too small: the synthetic signal
+%       had 1/(2*pi) of the power, -8 dB); the returned spectra are
+%       unchanged. Plot of the spectra: one color and one legend entry per
+%       statistic for multichannel records (the channels were swapped by
+%       fftshift and the legend labeled the wrong lines); the filter plot
+%       shows |H|^2/(2*pi) against the spectrum. An unknown
+%       spatial_filter_type raises an explicit error.
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2023-2026
@@ -230,6 +249,8 @@ for k = 1:length(template_records)
             B = jade_r(x);
             x_decomposed = B * x;
             A = pinv(B);
+        otherwise
+            error('spatio_temp_innovs_flt_designer:spatialFilterType', 'Undefined spatial filter type %s', char(string(params.spatial_filter_type)));
     end
 
     % Optional normalization of every channel of the record
@@ -290,8 +311,9 @@ else
 end
 
 % Zero-phase impulse response at the spectral length (lag 0 first): inverse
-% DFT of the square root of the PSD, so that |H|^2 equals the PSD
-h0 = real(ifft(sqrt(abs(S_smoothed)), [], 2));
+% DFT of the square root of 2*pi times the PSD (per rad/sample), so that
+% |H|^2/(2*pi), the PSD of the filtered unit-variance white noise, equals the PSD
+h0 = real(ifft(sqrt(2 * pi * abs(S_smoothed)), [], 2));
 spec_len = size(h0, 2);
 % Central taps, lags -K..K (for an even spec_len, lag spec_len/2 is split in halves between +/-)
 K = floor((params.filter_len - 1) / 2);
@@ -331,18 +353,21 @@ if params.plot_results
     scale = 1;
     ref = 0;
 
-    lgnd = {};
+    % One color and one legend entry per statistic (the lines of the channels share them);
+    % fftshift along the frequency axis only
+    spectra = {S_max, S_min, S_mean, S_median, S_max_min_avg, S_smoothed};
+    lgnd = {'Max', 'Min', 'Mean', 'Median', 'Min-Max Avg.', ['Smoothed ' params.spectral_averaging_method]};
+    colours = lines(numel(spectra));
+    hl = gobjects(1, numel(spectra));
     figure
     hold on
-    plot(ff - params.fs/2, fftshift(10*log10(scale*S_max) - ref), 'linewidth', 3); lgnd = cat(1, lgnd, 'Max');
-    plot(ff - params.fs/2, fftshift(10*log10(scale*S_min) - ref), 'linewidth', 3); lgnd = cat(1, lgnd, 'Min');
-    plot(ff - params.fs/2, fftshift(10*log10(scale*S_mean) - ref), 'linewidth', 3); lgnd = cat(1, lgnd, 'Mean');
-    plot(ff - params.fs/2, fftshift(10*log10(scale*S_median) - ref), 'linewidth', 3); lgnd = cat(1, lgnd, 'Median');
-    plot(ff - params.fs/2, fftshift(10*log10(scale*S_max_min_avg) - ref), 'linewidth', 3); lgnd = cat(1, lgnd, 'Min-Max Avg.');
-    plot(ff - params.fs/2, fftshift(10*log10(scale*S_smoothed) - ref), 'linewidth', 3); lgnd = cat(1, lgnd, ['Smoothed ' params.spectral_averaging_method]);
+    for m = 1:numel(spectra)
+        hm = plot(ff - params.fs/2, fftshift(10*log10(scale*spectra{m}) - ref, 2)', 'linewidth', 3, 'color', colours(m, :));
+        hl(m) = hm(1);
+    end
     xlabel('Frequency (Hz)');
     ylabel('Magnitude response (dB)');
-    legend(lgnd);
+    legend(hl, lgnd);
     grid
     title('Estimated spectra using different methods');
     set(gca, 'fontsize', 18)
@@ -361,9 +386,9 @@ if params.plot_results
         subplot(212)
         plot(ff, 10*log10(S_smoothed(ch, :)));
         hold on
-        plot(params.fs * F/2/pi, 20*log10(abs(H)));
+        plot(params.fs * F/2/pi, 10*log10(abs(H).^2 / (2*pi))); % PSD of the filtered unit-variance white noise
         grid
-        legend('Data spectrum', 'Innovations filter''s squared magnitude response');
+        legend('Data spectrum', 'Innovations filter''s squared magnitude response / (2\pi)');
         xlabel('Frequency (Hz)');
         ylabel('Magnitude response (dB)');
         sgtitle(['Innovations filter''s impulse response in Channel ' num2str(ch)], 'fontsize', 18);

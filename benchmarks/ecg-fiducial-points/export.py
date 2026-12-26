@@ -309,7 +309,7 @@ def rr_context(r_all, r):
     ends or when r is not among them)."""
     i = int(np.searchsorted(r_all, r))
     if i >= len(r_all) or r_all[i] != r:
-        # a reference beat not in the beat track: its neighbours by position
+        # a reference beat not in the beat track: its neighbors by position
         prev = r - r_all[i - 1] if i > 0 else np.nan
         nxt = r_all[i] - r if i < len(r_all) else np.nan
         return prev, nxt
@@ -386,13 +386,12 @@ def ludb_record_info(recs, fs):
              if "qrs_onset" in x["across"] and "qrs_offset" in x["across"]]
         qrs = float(np.median(q)) if q else None
         dx = extras.ludb_diagnoses(str(r))
-        low = " ".join(dx).lower()
         rhythm = next((d.split(":", 1)[1].strip() for d in dx if d.lower().startswith("rhythm:")), None)
         archive.record_info("ludb", r, hr_bpm=hr, hr_band=_band(hr), ref_qrs_ms=qrs,
                             wide_qrs=None if qrs is None else qrs >= wide,
-                            paced=any(c in low for c in extras.LUDB_PACED),
-                            af_flutter=any(c in low for c in extras.LUDB_NO_P),
-                            lvh="left ventricular hypertrophy" in low, ludb_diagnoses=";".join(dx),
+                            paced=extras.ludb_has(dx, extras.LUDB_PACED),
+                            af_flutter=extras.ludb_has(dx, extras.LUDB_NO_P),
+                            lvh=extras.ludb_has(dx, ("left ventricular hypertrophy",)), ludb_diagnoses=";".join(dx),
                             ludb_rhythm=rhythm)
 
 
@@ -539,7 +538,7 @@ def unig_alignment(eid, avg, center, names, fs):
 
 def median_alignment(got, avg, center, names, fs):
     """(offset in ms, correlation) that aligns OSET's average beat `avg` (leads x samples, uV, R at sample `center`)
-    with a reference's median beat `got` (leads x samples, fs, names): the lag maximising the correlation summed over
+    with a reference's median beat `got` (leads x samples, fs, names): the lag maximizing the correlation summed over
     the common leads; the offset is the position of OSET's R on the median beat's axis, from its first sample (ms).
     (None, None) when either beat is missing, the rates differ or no lead is common."""
     if got is None or avg is None or not np.size(avg):

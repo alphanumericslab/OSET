@@ -10,12 +10,12 @@ function [y, B, conv] = easi(x, nsou, lambda, nlintype)
 %           + (g(y)*y' - y*g(y)') / (1 + lambda*|g(y)'*y|)
 %       B <- B - lambda * G * B
 %
-%   The symmetric term drives the output covariance towards the identity
+%   The symmetric term drives the output covariance toward the identity
 %   (whitening); the skew-symmetric term, built from a componentwise
 %   nonlinearity g, cancels the higher-order dependence between the outputs.
-%   The denominators normalize the step so that large outputs (e.g. artefacts
+%   The denominators normalize the step so that large outputs (e.g. artifacts
 %   or QRS spikes) cannot make the update diverge. Because the update is
-%   multiplied by B on the right, the algorithm is equivariant: its behaviour
+%   multiplied by B on the right, the algorithm is equivariant: its behavior
 %   does not depend on the mixing matrix, only on the source distributions.
 %
 %   The stability of each nonlinearity depends on the source distributions
@@ -50,10 +50,10 @@ function [y, B, conv] = easi(x, nsou, lambda, nlintype)
 %   y: separated sources, (nsou x T) matrix; y(:, t) is computed with the
 %       separation matrix available at sample t, so the first samples are
 %       not yet separated. Dimensionless: the algorithm drives their
-%       covariance towards the identity.
+%       covariance toward the identity.
 %   B: final separation matrix, (nsou x ncap; inverse units of x).
 %   conv: spectral norm of the update matrix G at each sample, (1 x T); it
-%       decays towards a noise floor as the algorithm converges.
+%       decays toward a noise floor as the algorithm converges.
 %
 % Notes:
 %   - B is initialized with randn, so results depend on the random generator
@@ -80,13 +80,19 @@ function [y, B, conv] = easi(x, nsou, lambda, nlintype)
 %   B. Laheld and J.-F. Cardoso, "Adaptive source separation without
 %   prewhitening," Proc. EUSIPCO'94, pp. 183-186, Edinburgh, Sep. 1994.
 %   This code has been adapted from a demo file obtained from:
-%   http://bsp.teithe.gr/members/downloads/easidemo/easi_demo.m
+%   http://bsp.teithe.gr/members/downloads/easidemo/easi_demo.m (no longer
+%   online).
 %
 % Revision History:
 %   2019: First release.
 %   2023: Added help and renamed from deprecated version EASI().
 %   2026: Renamed easi (was easi_source_separation; no alias); the deprecated
 %       EASI calls easi. Help expanded.
+%   2026 (v5.1.0): The former name easi_source_separation is kept
+%       as a deprecated wrapper (matlab/tools/deprecated; version 5.0.0
+%       had dropped it).
+%   2026 (v5.1.0): Help: the address of the demo file the code was adapted from
+%       is marked as no longer online.
 %
 % Authors:
 %   Reza Sameni, 2019-2026 (adapted from the EASI demo cited above)

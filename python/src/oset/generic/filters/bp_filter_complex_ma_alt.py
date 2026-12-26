@@ -7,6 +7,8 @@ Revision History:
     2010: First release
     2023: Speedup and renamed from deprecated version BPFilter4()
     2026: Python implementation
+    2026 (v5.1.0): A column vector (N, 1) is one channel, processed along its length and
+        returned as a column (it was read as N one-sample channels and gave wrong values).
 
 Authors:
     Reza Sameni, 2010-2026
@@ -43,7 +45,9 @@ def bp_filter_complex_ma_alt(x, fc, bw, order):
     Parameters
     ----------
     x : array_like
-        Vector or matrix of input data (channels x samples). Any amplitude unit.
+        Input data, a vector or a matrix (channels x samples). A vector in any orientation (1-D,
+        1 x N or N x 1) is one channel, and the output has the shape of the input. Any amplitude
+        unit.
     fc, bw : float
         Center frequency and bandwidth normalized by the sampling frequency (Hz / fs).
     order : int
@@ -62,7 +66,8 @@ def bp_filter_complex_ma_alt(x, fc, bw, order):
     (two at fc = 0).
     """
     x = np.asarray(x, dtype=float)
-    x2 = np.atleast_2d(x)  # a 1-D signal is one channel
+    # A vector in any orientation is one channel: an (N, 1) column is processed along its length
+    x2 = x.T if x.ndim == 2 and x.shape[1] == 1 else np.atleast_2d(x)
     N = x2.shape[1]
     L = mround(2 / bw)  # MA length (first null at 1/L ~ bw/2); MATLAB rounding
     # Cascaded-MA impulse response

@@ -95,23 +95,32 @@ function [pi_0_lsim , coupling_tetha_IM , transition_matrices_IM ,  gmm_para_lsi
 % TODO:
 %   - Full covariances (sigma_diag = 0): the covariance is repaired only when
 %     two or more eigenvalues are non-positive (sum(eig(sig_temp)<=0)>1;
-%     probably > 0), so a matrix with one is kept (matlab_issues item 107).
+%     probably > 0), so a matrix with one is kept.
 %     Kept.
 %   - The model stored as the best is the one after the M-step of the
 %     iteration whose log-likelihood was computed before it: the returned
 %     model is one M-step ahead of the iteration with the largest
-%     log-likelihood (matlab_issues item 107). Kept.
+%     log-likelihood. Kept.
 %   - extra.plot and extra.check_convergence are required (read without
 %     isfield); warning('off') ... warning('on') around fitgmdist turns all
-%     warnings on afterwards, whatever the caller's state; a dead debug line
+%     warnings on afterward, whatever the caller's state; a dead debug line
 %     (yu = 0) in the forward pass. Candidate: isfield defaults,
-%     ws = warning('off'); ...; warning(ws) (matlab_issues item 107). Kept.
+%     ws = warning('off'); ...; warning(ws). Kept.
+%   - AIC and BIC: the number of parameters counts D^2 entries for a full
+%     covariance (D(D+1)/2 are free) and does not count the estimated initial
+%     state probabilities (M_c - 1 per channel). Candidate: the independent
+%     covariance entries, the initial probabilities and the sum-to-one
+%     constraints; it changes the AIC and BIC values, so it is left for a
+%     major release (v5.1.0 audit, item X-08). Kept.
+%   - Missing values with one-dimensional channels: see the TODO of
+%     gmm_pdf_fast (the log-likelihood is lowered by 0.919 per missing sample,
+%     AIC and BIC are raised by 1.838). Kept.
 %
 % Source:
-%   From the chmm-lsim-karimi-toolbox of Sajjad Karimi (a MATLAB toolbox for
+%   From the chmm-lsim-matlab-toolbox of Sajjad Karimi (a MATLAB toolbox for
 %      HMMs, CHMMs and LSIMs in multichannel data processing, modeling and
 %      classification;
-%      https://github.com/sajjadkarimi91/chmm-lsim-karimi-toolbox), file
+%      https://github.com/sajjadkarimi91/chmm-lsim-matlab-toolbox), file
 %      lsim hmm/em_lsim.m; included in OSET with the author's permission
 %      (confirmed 2026-12-22), with an OSET help header and a Python port.
 %      The rest of the toolbox is kept in
@@ -129,6 +138,13 @@ function [pi_0_lsim , coupling_tetha_IM , transition_matrices_IM ,  gmm_para_lsi
 %
 % Revision History:
 %   2026: Included in OSET (code unchanged; OSET help and comments)
+%   2026 (v5.1.0): Help only (code unchanged): TODO notes on the parameter
+%       count of AIC and BIC and on the sign of the missing-sample bias
+%   2026 (v5.1.0): Help only (code unchanged): the source toolbox is cited under its present name
+%       and address, chmm-lsim-matlab-toolbox (the repository was renamed; the former address is
+%       dead)
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Sajjad Karimi
@@ -148,7 +164,7 @@ if ~isfield(extra,'left2right')
     extra.left2right = 0;
 end
 
-% TODO (matlab_issues item 107): see the help (extra.plot, extra.check_convergence required)
+% TODO: see the help (extra.plot, extra.check_convergence required)
 if(extra.plot==1)
     figure
     drawnow
@@ -271,7 +287,7 @@ else
 
         init_gmm_numbers = channel_num_states(zee)*num_gmm_component(zee);
         covariance_type = 'diagonal';
-        % TODO (matlab_issues item 107): see the help (warning state reset)
+        % TODO: see the help (warning state reset)
         warning('off')
         gmm_para  = fine_gmm_fitting( Y, init_gmm_numbers, max_itr, replicates_number, covariance_type);
         warning('on')
@@ -467,7 +483,7 @@ for itr = 1:max_itration
                     end
                     sig_temp = diag(0.001*var(all_observation(dim_zee,:),[],2,'omitnan')) + ((weight_update.*Recentering)*Recentering')/sum(weight_update(1,:));
                     sig_temp = (sig_temp+sig_temp')/2; % enforce symmetry
-                    % TODO (matlab_issues item 107): see the help (> 1 non-positive eigenvalues)
+                    % TODO: see the help (> 1 non-positive eigenvalues)
                     if sum(eig(sig_temp)<=0)>1
                         sig_temp = sig_temp + diag( -min(eig(sig_temp))+ 0.001*var(all_observation(dim_zee,:),[],2,'omitnan')) ;
                     end
@@ -526,7 +542,7 @@ for itr = 1:max_itration
     end
 
     % Keep the best model (largest log-likelihood), from the third iteration on.
-    % TODO (matlab_issues item 107): see the help (best model one M-step ahead)
+    % TODO: see the help (best model one M-step ahead)
     if(itr>2)
 
         if(max_AIC<log_likelyhood(end))
@@ -803,7 +819,7 @@ for t = (2:T)
     alpha(: , t) = sum( a_alpha_b_coupled , 2);
 
     P_ot_c_cond_past(: , t) = mat_mult_one'*(alpha(: , t).* P_observ_cond_to_state(:,t));
-    % TODO (matlab_issues item 107): see the help (dead debug line)
+    % TODO: see the help (dead debug line)
     if sum(P_ot_c_cond_past(: , t)==0)>0
         yu=0;
     end

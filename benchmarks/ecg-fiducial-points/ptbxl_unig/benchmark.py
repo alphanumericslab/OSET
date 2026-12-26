@@ -6,7 +6,7 @@ list.
                                                 [--no-cache] [--out DIR] [--allow-dirty]
 
 Protocol: that of benchmarks.ecg_fiducial_points.ptbxl_12sl (the same split, scored list, methods, raw outputs,
-matching, statistics, appendices and locked test list), with Uni-G in place of GE 12SL:
+matching, statistics, appendices and test list, scored once on 2026-12-25 and spent), with Uni-G in place of GE 12SL:
 - Reference: Uni-G's global intervals and points (features/unig_features.csv of PTB-XL+), at 500 Hz (records500).
   Uni-G and 12SL are two commercial programs, second in the reference order; their scores are reported apart
   (this benchmark and ptbxl_12sl), never pooled. A Uni-G value of 0 or an empty cell is "not measured"; Uni-G
@@ -14,7 +14,7 @@ matching, statistics, appendices and locked test list), with Uni-G in place of G
   duration, P onset and end) count only where it found one.
 - Global points: Uni-G's points lie on its own median beat (median_beats/unig, 500 Hz, 1.2 s, ms from its first
   sample). They are put on each method's axis by the median-beat alignment of the 12SL alignment of the archive
-  (export.median_alignment): the lag that maximises the correlation, summed over the common leads, of OSET's
+  (export.median_alignment): the lag that maximizes the correlation, summed over the common leads, of OSET's
   average beat (the reference method's, ``protocol.json`` reference_method, whose R is the pipeline's R peak) with
   Uni-G's median beat. The reference point is then (Uni-G point - the position of OSET's R on Uni-G's beat), the
   method's point (its global point - its R), both in ms. Every method's global points are R-relative on the same
@@ -56,7 +56,7 @@ from benchmarks.ecg_fiducial_points.scoring import (
 )
 
 MODULE = "benchmarks.ecg_fiducial_points.ptbxl_unig"
-TITLE = "Delineation: PTB-XL against Uni-G (University of Glasgow)"
+TITLE = "Delineation: PTB-XL against the University of Glasgow Program (Uni-G)"
 POINTS = tuple(REF_POINT_COLUMNS)
 PTBXL_FS = SL.PTBXL_FS
 CITATION = ("Macfarlane PW, Devine B, Clark E. The University of Glasgow (Uni-G) ECG analysis program. Computers in "

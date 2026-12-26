@@ -10,18 +10,21 @@ imports oset_wavedet when it is called (oset._optional.require_wavedet) and rais
 ModuleNotFoundError with the install command when the package is missing. The method, the parameters
 (oset_wavedet.DEFAULTS) and the fixes made to the original are documented in
 oset_wavedet.ecg_delineate_wavedet. The module attributes DEFAULTS, FIX_FLAGS and OUT_KEYS are those of
-oset_wavedet, read on first access (same error when it is missing).
+oset_wavedet, read on first access (same error when it is missing); read them with
+``from oset.ecg.delineation.ecg_delineate_wavedet import DEFAULTS`` (the name
+``oset.ecg.delineation.ecg_delineate_wavedet`` is the function, which has no such attributes).
 
 Not the reference design: the reference design and implementation of wavedet are those of its authors
 (Martinez et al. 2004) and of ecg-kit (https://github.com/marianux/ecg-kit). This code is a
 reimplementation for OSET inspired by the ecg-kit code and the authors' published papers, made for
 OSET's own comparisons (the 12-lead delineation fusion and the delineation benchmarks), with only the corrections those needed, each switchable (params["faithful"] = True
-restores ecg-kit's behaviour). It is not a standard or reference implementation of wavedet: results
+restores ecg-kit's behavior). It is not a standard or reference implementation of wavedet: results
 obtained with it are those of this reimplementation, not of wavedet.
 
 Revision History:
     2026: the wavedet port moved to third_party/wavedet/ (package oset_wavedet, optional extra
           wavedet); this module calls it
+    2026 (v5.1.0): help: how to read DEFAULTS, FIX_FLAGS and OUT_KEYS
 
 Authors:
     Reza Sameni, 2026
@@ -64,7 +67,7 @@ def ecg_delineate_wavedet(data, fs, ecg_rpeaks_index, params=None, leads=None):
         0-based R-peak samples (required), increasing.
     params : dict, optional
         Overrides of oset_wavedet.DEFAULTS. {'faithful': True} turns every fix off (the original's
-        behaviour).
+        behavior).
     leads : sequence of int, optional
         Row indexes of the leads to delineate (default all).
 

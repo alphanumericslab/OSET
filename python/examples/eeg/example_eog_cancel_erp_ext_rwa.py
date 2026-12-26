@@ -60,7 +60,7 @@ from oset.generic.quantization import mround
 # * a highpass at 0.1 Hz (the lowpass baseline at `f_highpass` subtracted): the electrode drifts
 #   would otherwise dominate the covariance matrices of the EOG cancellation;
 # * a notch at the power-line frequency `f_line` (50 Hz in Europe, Asia, Africa and Oceania, 60 Hz
-#   in the Americas); this record has a 50 Hz line, 8 to 30 dB above the neighbouring frequencies
+#   in the Americas); this record has a 50 Hz line, 8 to 30 dB above the neighboring frequencies
 #   in every channel, and nothing at 60 Hz;
 # * a lowpass at `f_lowpass` = 30 Hz (a fourth-order zero-phase Butterworth,
 #   `lp_filter_zero_phase_2nd`): the ERP components have their energy below about 20 Hz, and

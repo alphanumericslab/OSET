@@ -38,7 +38,7 @@ function [params, model, error_pct] = ecg_beat_fitter_gmm_gui(ecg_mean, ecg_sd, 
 %       [] for none).
 %   phase: Cardiac phase (rad, in [-pi, pi]) of each sample of the beat.
 %   export_name (optional): Name of the base-workspace variable that also
-%       receives the exported parameters (legacy behaviour; '' for none).
+%       receives the exported parameters (legacy behavior; '' for none).
 %       Default ([] or omitted): 'OptimumParams'. The model error
 %       percentage is also assigned to 'ModelErrorPercentage'.
 %   title (optional): Title of the plot. Default: 'Mean ECG beat'.
@@ -62,11 +62,11 @@ function [params, model, error_pct] = ecg_beat_fitter_gmm_gui(ecg_mean, ecg_sd, 
 % Outputs:
 %   params: Parameters [alpha_1..L, b_1..L, theta_1..L] (row vector): kernel
 %       amplitudes (units of ecg_mean), widths (rad) and centers (rad); [] if
-%       cancelled.
+%       canceled.
 %   model: Model of the beat, ecg_gen_from_phase(params, phase), in the
-%       sample order, orientation and units of ecg_mean; [] if cancelled.
+%       sample order, orientation and units of ecg_mean; [] if canceled.
 %   error_pct: Model error percentage (%), 100*mean((ecg_mean - model).^2)/mean(ecg_mean.^2);
-%       [] if cancelled.
+%       [] if canceled.
 %
 % Notes:
 %   - The samples are sorted by phase for display and fitting; the model is

@@ -20,7 +20,8 @@ function [residual, mask, windows] = qrst_cancel_template(x, fs, positions, opts
 %
 %   Sample indices are 1-based; durations are in ms and are converted to samples at fs
 %   (Hz). Missing points are NaN. A cluster without a member window inside the record is
-%   left uncancelled.
+%   left uncanceled, as is a beat whose window is shorter than 4 samples; an uncanceled
+%   beat is masked too (its QRS interval), since its whole QRS-T is still in the residual.
 %
 % Syntax:
 %   [residual, mask, windows] = qrst_cancel_template(x, fs, positions)
@@ -55,9 +56,9 @@ function [residual, mask, windows] = qrst_cancel_template(x, fs, positions, opts
 % Outputs:
 %   residual: channels x samples, the ECG with the QRS-T complexes subtracted.
 %   mask: 1 x samples logical, samples where the residual is not reliable (the QRS
-%       intervals).
+%       intervals of all beats, canceled or not).
 %   windows: beats x 2, per beat the [first last] 1-based sample of the subtracted
-%       window (inclusive; [p, p - 1], an empty range, for a beat not cancelled).
+%       window (inclusive; [p, p - 1], an empty range, for a beat not canceled).
 %
 % References:
 %   Slocum J, Sahakian A, Swiryn S. Diagnosis of atrial fibrillation from surface
@@ -71,6 +72,9 @@ function [residual, mask, windows] = qrst_cancel_template(x, fs, positions, opts
 %
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project); re-synced to the reviewed Python version
+%   2026 (v5.1.0): A beat that is not canceled (its cluster has no member window inside the
+%       record, or its own window is shorter than 4 samples) is masked over its QRS interval
+%       (it was left out of the mask although its QRS-T is still in the residual)
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -97,7 +101,7 @@ arguments
     opts.t_lag_ms (1,1) double = 40.0
 end
 o = opts;
-MIN_WINDOW_SAMPLES = 4; % count: a window (or a T part) shorter than this is not cancelled
+MIN_WINDOW_SAMPLES = 4; % count: a window (or a T part) shorter than this is not canceled
 
 x = double(x);
 if isvector(x)
@@ -142,6 +146,11 @@ for k = unique(lab)
     ok = pos(mem) + a >= 1 & pos(mem) + b - 1 <= n;
     pm = pos(mem(ok));
     if isempty(pm)
+        % No template: the cluster is left uncanceled; its beats are masked (the QRS is still in the residual).
+        for j = mem
+            [mon, moff] = qrs_interval(pos(j), on(j), off(j), d_on, d_off, g, ms(o.mask_post_ms));
+            mask(max(mon, 1) : min(moff, n + 1) - 1) = true;
+        end
         continue
     end
     segs = zeros(size(x, 1), b - a, numel(pm));
@@ -160,26 +169,18 @@ for k = unique(lab)
         if j < nb
             e = min(e, pos(j + 1) + a);
             if isfinite(nxp(j))
-                e = min(e, fix(nxp(j) - 1));    % exclusive end: the last sample cancelled is two before the P onset
+                e = min(e, fix(nxp(j) - 1));    % exclusive end: the last sample canceled is two before the P onset
             end
         end
         lo = max(s, 1); hi = min(e, n + 1);
+        % Mask from the beat's own QRS onset - guard_ms to its QRS offset + mask_post_ms (cluster medians when
+        % missing), whether or not the beat is canceled.
+        [mon, moff] = qrs_interval(pj, on(j), off(j), d_on, d_off, g, ms(o.mask_post_ms));
         if hi - lo < MIN_WINDOW_SAMPLES
+            mask(max(mon, 1) : min(moff, n + 1) - 1) = true; % too short a window: not canceled, masked
             continue
         end
         windows(j, :) = [lo, hi - 1];
-        % Mask from the beat's own QRS onset - guard_ms to its QRS offset + mask_post_ms (cluster medians when
-        % missing).
-        if isfinite(on(j))
-            mon = pj + np_round(on(j) - pj) - g;
-        else
-            mon = pj + np_round(d_on) - g;
-        end
-        if isfinite(off(j))
-            moff = pj + np_round(off(j) - pj) + ms(o.mask_post_ms);
-        else
-            moff = pj + np_round(d_off) + ms(o.mask_post_ms);
-        end
         J = pj + jj;
         % One part when the T lag is off or the junction lies within a taper of the window ends.
         if Lt <= 0 || J + tw >= hi || J - tw <= lo
@@ -211,6 +212,21 @@ for k = unique(lab)
         end
         mask(max(mon, 1) : min(moff, n + 1) - 1) = true;
     end
+end
+end
+
+function [mon, moff] = qrs_interval(pj, on_j, off_j, d_on, d_off, g, post)
+% qrs_interval - [mon, moff) of one beat: its own QRS onset - guard to its QRS offset + post (samples; the cluster
+% medians d_on, d_off from the R peak pj when the beat's own point is missing).
+if isfinite(on_j)
+    mon = pj + np_round(on_j - pj) - g;
+else
+    mon = pj + np_round(d_on) - g;
+end
+if isfinite(off_j)
+    moff = pj + np_round(off_j - pj) + post;
+else
+    moff = pj + np_round(d_off) + post;
 end
 end
 

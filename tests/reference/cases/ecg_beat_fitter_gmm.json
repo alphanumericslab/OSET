@@ -49,7 +49,8 @@
     },
     {
      "name": "info",
-     "compare": "skip"
+     "compare": "skip",
+     "reason": "diagnostic structure of the optimizer (iteration counts and messages of lsqnonlin / least_squares), not comparable between languages"
     }
    ]
   },

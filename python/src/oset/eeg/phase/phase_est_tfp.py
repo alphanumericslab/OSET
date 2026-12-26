@@ -46,7 +46,7 @@ def phase_est_tfp(x, fs, f0=None, bw_base=None, f0_dev=None, bw_base_dev=None, d
     instantaneous frequency (first difference of the phase times fs/(2*pi)) and amplitude
     (modulus) of the analytic signals (Hilbert transform) are averaged over the perturbations.
     The spread over the perturbations reflects how much the phase depends on the filter;
-    averaging removes phase jumps that are artefacts of a single filter. phase_est is the same
+    averaging removes phase jumps that are artifacts of a single filter. phase_est is the same
     method with the perturbation ranges and dither level fixed.
 
     Parameters

@@ -17,7 +17,7 @@ function t = wavedet_tr(x)
 % Outputs:
 %   t - logical scalar
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

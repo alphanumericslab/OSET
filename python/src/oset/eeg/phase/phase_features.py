@@ -16,6 +16,8 @@ Revision History:
     2026: One sequence: the first difference of the phase is padded with its last value instead
         of 0. The 0 pad gave a spurious phase shift event at sample N-1 whenever 2*pi*f/fs >= Th,
         and IF[N-1] = 0.
+    2026 (v5.1.0): A phase sequence given as a column, shape (N, 1), is one sequence (it was
+        rejected as a matrix of more than two channels)
 
 Authors:
     Esmaeil Seraj and Reza Sameni, 2012-2017
@@ -53,14 +55,14 @@ def phase_features(phase_sig1, fs, Th, phase_sig2=None):
     Parameters
     ----------
     phase_sig1 : array_like
-        Unwrapped phase sequence (rad), shape (N,) or (1, N); or two sequences as the rows of a
-        (2, N) array.
+        Unwrapped phase sequence (rad), a vector of N samples in any orientation ((N,), (1, N) or
+        (N, 1)); or two sequences as the rows of a (2, N) array.
     fs : float
         Sampling frequency (Hz).
     Th : float
         Threshold (rad per sample) of the phase variation that marks a phase shift event.
     phase_sig2 : array_like, optional
-        Second unwrapped phase sequence (rad), shape (N,) or (1, N).
+        Second unwrapped phase sequence (rad), a vector of N samples in any orientation.
 
     Returns
     -------
@@ -103,8 +105,12 @@ def phase_features(phase_sig1, fs, Th, phase_sig2=None):
     """
     # Inputs: two (1, N) sequences of the same length, or one sequence ((N,), (1, N) or (2, N))
     p1 = np.atleast_2d(np.asarray(phase_sig1, dtype=float))
+    if 1 in p1.shape:
+        p1 = p1.reshape(1, -1)  # a vector of any orientation is one sequence
     if phase_sig2 is not None:
         p2 = np.atleast_2d(np.asarray(phase_sig2, dtype=float))
+        if 1 in p2.shape:
+            p2 = p2.reshape(1, -1)
         if p1.shape[0] != 1 or p2.shape[0] != 1:
             raise ValueError("***Phase Sequences Must Contain Only One Channel of Information***")
         if p1.shape != p2.shape:

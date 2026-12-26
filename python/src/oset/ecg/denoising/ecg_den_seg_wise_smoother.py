@@ -11,6 +11,9 @@ Revision History:
         zero); DiffOrder = 1 is supported.
     2026: The right guard samples are clipped to the number of samples (they were clipped to
         max(channels, samples))
+    2026 (v5.1.0): adapt = True with an all-zero segment or channel returned NaN (an infinite or
+        0/0 adaptive lambda): a zero segment now gets the limit solution for lambda -> inf and a
+        zero channel is returned as zeros.
 
 Authors:
     Reza Sameni, 2015-2026
@@ -94,6 +97,12 @@ def ecg_den_seg_wise_smoother(x, DiffOrder=None, wlen=None, lambda_=None, guardl
     Segments should be longer than DiffOrder. At the signal borders the guard samples are clipped
     to the first or last sample.
 
+    Zero-energy segments with adapt: the adaptive lambda of an all-zero segment (a blanked or
+    lead-off interval, zero padding) is infinite; the segment is then given the limit of the
+    solution as lambda -> inf, the minimum-norm least-squares solution of D y = -(D_l l + D_u u),
+    i.e. the smoothest segment that joins the first-round guard samples. For an all-zero channel
+    (0/0) the ratio is taken as 1 (the fixed lambda) and the channel is returned as zeros.
+
     References
     ----------
     Sameni, R. (2017). Online filtering using piecewise smoothness priors: Application to normal
@@ -158,8 +167,18 @@ def ecg_den_seg_wise_smoother(x, DiffOrder=None, wlen=None, lambda_=None, guardl
             iu = np.minimum(np.arange(idx[-1] + 1, idx[-1] + gu + 1), T - 1)
             lv, uv = f1[ch, il], f1[ch, iu]
             # Adaptive lambda: lambda * RMS(x) / RMS(segment)
-            lam = (lambda_ / (np.sqrt(T / L) * np.linalg.norm(xx[idx]) / np.linalg.norm(xx))
-                   if adapt else lambda_)
+            # (zero-energy convention: lambda for an all-zero channel, inf for a zero segment)
+            lam = lambda_
+            if adapt and np.linalg.norm(xx) > 0:
+                seg_norm = np.linalg.norm(xx[idx])
+                lam = (lambda_ / (np.sqrt(T / L) * seg_norm / np.linalg.norm(xx))
+                       if seg_norm > 0 else np.inf)
+            if np.isinf(lam):
+                # Limit for lambda -> inf on a zero segment: the minimum-norm least-squares
+                # solution of D y = -(D_l l + D_u u)
+                b = D_l[:, :len(lv)] @ lv + D_u[:, :len(uv)] @ uv
+                f2[ch, idx] = -np.linalg.lstsq(D, b, rcond=None)[0]
+                continue
             W = np.diag(hamming(L)) if withwindow else np.eye(L)
             rhs = W @ xx[idx] - lam**2 * (D.T @ D_l[:, :len(lv)]) @ lv - lam**2 * (
                 D.T @ D_u[:, :len(uv)]) @ uv

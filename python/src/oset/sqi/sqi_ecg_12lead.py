@@ -34,6 +34,8 @@ Revision History:
           measured on the recorded ECG as given.
     2026: The flat time per window uses the same window length as sqi_flat_segments (round half to even, at least
           2 samples); it rounded half away from zero.
+    2026 (v5.1.0): ecg may be samples x leads, as ecg_delineate_12lead and the MATLAB version accept it (it raised
+        ValueError).
 
 Authors:
     Reza Sameni, 2026
@@ -72,7 +74,7 @@ def _grade(value, moderate, marked):
 def _technical_problem(present, partial, artifact, wander, leads, missing_th, marked_th):
     """Minnesota Code technical problems from the lead status: "interferes" (rule 4: at least ``missing_th`` missing
     leads other than aVR, or at least ``marked_th`` leads of marked artifact), "does_not_interfere" (rule 3: any
-    missing, partial, artifact or wander lead below those counts) or "none". Calibration and centring (rules 4c-d)
+    missing, partial, artifact or wander lead below those counts) or "none". Calibration and centering (rules 4c-d)
     cannot be judged from digital samples and are not tested."""
     missing = sum(1 for lead, ok in zip(leads, present) if lead != "aVR" and not ok)
     marked = sum(1 for a in artifact if a == "marked")
@@ -113,7 +115,9 @@ def sqi_ecg_12lead(ecg, fs, delineation, lead_names=None, *, pacing=None, stroke
     Parameters
     ----------
     ecg : array_like
-        The recorded ECG given to ecg_delineate_12lead (leads x samples, uV).
+        The recorded ECG given to ecg_delineate_12lead (leads x samples, uV; samples x leads is accepted when its
+        column count, and not its row count, is the number of lead names, or of delineated leads without
+        ``lead_names``).
     fs : float
         Sampling frequency (Hz).
     delineation : dict

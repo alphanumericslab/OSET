@@ -7,13 +7,14 @@ Revision History:
     2026: Python implementation ('DFT_FILTER' only)
     2026: Renamed sca_bp (spectral_component_analysis_bp remains as an alias). Generalized
         eigenvalue decomposition by the shared gevd_spd (C regularized when it is not positive
-        definite, matlab_issues item 132; results unchanged otherwise); new input legacy (the
+        definite; results unchanged otherwise); new input legacy (the
         previous eig(B, C, 'chol')).
     2026: Deterministic signs of the components (the entry of largest magnitude of each row of W
-        is positive, also with legacy=True), so that MATLAB and Python give identical results
-        (matlab_issues item 140).
+        is positive, also with legacy=True), so that MATLAB and Python give identical results.
     2026: The 'DESIGN_FILTER' error message names the Signal Processing Toolbox (was DSP System
         Toolbox)
+    2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
+        removed; the text states each change.
 
 Authors:
     Reza Sameni, 2009-2026

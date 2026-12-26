@@ -9,7 +9,7 @@ function r = vcg_rotation_index(vcg, start, stop, opts)
 %   turns clockwise, near 0 for a figure-of-eight with equal lobes. Its
 %   magnitude says how consistent the direction is. With clockwise_positive
 %   the sign is reversed. The area is taken about the origin, not about the
-%   loop's own centre: a straight segment that misses the origin turns one
+%   loop's own center: a straight segment that misses the origin turns one
 %   way throughout and gives +/-100, and a closed loop that does not enclose
 %   the origin gives less than 100 in magnitude. A loop whose swept area
 %   sum(|c_k|) is at most area_tol times its largest squared radius has no
@@ -49,7 +49,7 @@ function r = vcg_rotation_index(vcg, start, stop, opts)
 %
 % References:
 %   The signed area of a closed polygon (shoelace formula). The index and its
-%   normalisation are this function's own definition; no published rotation
+%   normalization are this function's own definition; no published rotation
 %   index is followed.
 %
 % Revision History:

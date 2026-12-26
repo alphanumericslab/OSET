@@ -69,7 +69,7 @@ end
 
 %% Figure 1: target and achieved magnitude
 % The responses are evaluated on a 0.05 Hz grid, finer than the 0.25 Hz bins of the design.
-% What to look for: each filter follows its target (grey). The error (bottom, achieved minus target,
+% What to look for: each filter follows its target (gray). The error (bottom, achieved minus target,
 % in linear magnitude) is largest in the transitions. It stays within +/-0.025 for the lowpass and
 % +/-0.008 for the boost. The 4001-tap highpass errs by up to 0.11 in its 0.3-0.67 Hz transition,
 % which its 4-s length resolves only coarsely, and is accurate above it.
@@ -169,8 +169,8 @@ for i = 1 : 2
 end
 
 %% Figure 3: lowpass filtering of the QRS complex
-% What to look for: on the QRS complex (zoom), the linear-phase lowpass (black) is centred on the
-% original R wave (grey) and is only smoothed. Its R-peak moves by at most 2 ms, its width at half
+% What to look for: on the QRS complex (zoom), the linear-phase lowpass (black) is centered on the
+% original R wave (gray) and is only smoothed. Its R-peak moves by at most 2 ms, its width at half
 % height by 1 ms, and its amplitude drops by 0.09-0.15 mV, as with any 40 Hz lowpass. The Butterworth
 % filter (red) delays the R-peak by 9-11 ms and widens the R wave by 7-9 ms (27 to 34 ms in lead II).
 % It also makes the complex asymmetric: a change of shape, not only of bandwidth.
@@ -214,7 +214,7 @@ end
 
 %% Figure 4: highpass filtering and the ST segment
 % What to look for: the linear-phase 0.67 Hz highpass (black) keeps the ST segment and the T wave of
-% the original beat (grey); the ST level at R + 80 ms changes by 4-19 uV. The causal Butterworth at
+% the original beat (gray); the ST level at R + 80 ms changes by 4-19 uV. The causal Butterworth at
 % the same cut-off (red) lowers the ST segment after the large R wave, by 111 uV in lead II and
 % 271 uV in V5. That is in the range of the clinical ST criteria, which are around 100 uV. At 0.05 Hz
 % (orange) the causal filter changes the ST level by only 1-24 uV, as the recommendations intend.

@@ -7,7 +7,7 @@ function [Q, P] = polar_decomposition(A, varargin)
 %       A = Q*P   (right mode, P = (A'*A)^(1/2))
 %       A = P*Q   (left mode,  P = (A*A')^(1/2))
 %
-%   the matrix analogue of z = exp(i*theta)*|z|. The factors are obtained
+%   the matrix analog of z = exp(i*theta)*|z|. The factors are obtained
 %   from the SVD A = U*S*V': Q = U*V' (the same in both modes) and
 %   P = V*S*V' (right) or P = U*S*U' (left). Q is the unitary (for real A,
 %   orthogonal) matrix nearest to A in the Frobenius norm, e.g. the pure

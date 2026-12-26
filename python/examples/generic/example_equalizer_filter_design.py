@@ -105,7 +105,7 @@ SA, SB = spectra(A), spectra(B)
 # %% [markdown]
 # ### Figure 2: the device fingerprint
 # What to look for: the average spectra of the 12 leads (top) differ below 0.5 Hz and above 40 Hz.
-# The ratio B/A (bottom) is almost the same for every lead (grey). It is the device responses, not
+# The ratio B/A (bottom) is almost the same for every lead (gray). It is the device responses, not
 # the ECG, and it flattens at about 150 Hz, where both spectra reach their noise floors.
 # %%
 fig, ax = plt.subplots(2, 1, sharex=True, figsize=(14, 8), layout="constrained")
@@ -122,7 +122,7 @@ ax[1].set_ylim(-25, 10)
 ax[1].legend(loc="upper left", bbox_to_anchor=(1.01, 1))
 for v in ax:
     v.grid(True, which="both")
-fig.suptitle("Figure 2. Average spectra of the two devices (top) and their ratio per lead (bottom, grey)")
+fig.suptitle("Figure 2. Average spectra of the two devices (top) and their ratio per lead (bottom, gray)")
 
 # %% [markdown]
 # ## The equalizer from device B to device A
@@ -355,7 +355,7 @@ fig.suptitle("Figure 7. Equalizers from the measured spectra and from the device
 # %% [markdown]
 # ## Can a feature still tell the devices apart?
 # A simple spectral feature is the power over 40-100 Hz relative to the power over 0.5-100 Hz, in
-# dB, per lead. A classifier could use it to recognise the device instead of the physiology.
+# dB, per lead. A classifier could use it to recognize the device instead of the physiology.
 # %%
 def hf_ratio_db(S):
     p_hf = S[:, (ff >= 40) & (ff <= 100)].sum(1)

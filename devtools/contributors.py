@@ -1,5 +1,5 @@
 """Write CONTRIBUTORS.md: the note of the author (docs/author-note.md, copied word for word; also written as the
-preface of the user's manual), the contributors and the parts each contributed, the acknowledgements, and the
+preface of the user's manual), the contributors and the parts each contributed, the acknowledgments, and the
 authors of the third-party code.
 
 Policy (maintainer, 2026-12-23): the contributors list counts only significant algorithmic contributions to
@@ -75,6 +75,7 @@ ALIASES = {
     "Karthiga Mahalingam": r"Karthiga\s+Mahalingam",
     "Juan Pablo Martinez": r"Juan\s+Pablo\s+Mart(?:i|í)nez",
     "Seyedeh Somayyeh Mousavi": r"Seyedeh\s+Somayyeh\s+Mousavi",
+    "Masoud Nateghi": r"Masoud\s+Nateghi",
     "Rute Almeida": r"Rute\s+Almeida",
     "Salvador Olmos": r"Salvador\s+Olmos",
     "Ana Paula Rocha": r"Ana\s+Paula\s+Rocha",
@@ -87,14 +88,16 @@ ALIAS_RE = {k: re.compile(v) for k, v in ALIASES.items()}
 
 # the contributors (significant algorithmic contributions; maintainer, 2026-12-23) and their descriptions
 CONTRIBUTORS = {
+    "Giulia Baldazzi": "one-to-one matching of source separation components",
     "Davood Fattahi": "Gaussian fitting and sum-of-Gaussians delineation",
     "Fahimeh Jamshidian Tehrani": "the channel-ranking SQIs and the two-stage matched filter",
     "Sajjad Karimi": "LSIM delineation and the chmm-lsim functions",
     "Seyedeh Somayyeh Mousavi": "ECG features",
+    "Masoud Nateghi": "ECG-derived respiration and its multichannel fusion",
     "Esmaeil Seraj": "the phase toolbox and the ERP_Connectivity_EMG_Analysis toolbox",
 }
 # acknowledged by name (maintainer, 2026-12-23), with one sentence for the group
-ACKNOWLEDGED = ["Giulia Baldazzi", "Mircea Dumitru", "Amulya Jain", "Karthiga Mahalingam", "David Williams"]
+ACKNOWLEDGED = ["Mircea Dumitru", "Amulya Jain", "Karthiga Mahalingam", "David Williams"]
 ACKNOWLEDGEMENT = "for their contributions to OSET and its earlier versions"
 # contributors without an Authors line in the code (maintainer, 2026-12-24), listed with the contributors
 COLLABORATORS = {
@@ -124,7 +127,7 @@ TOOLBOXES = {
     "ERP_Connectivity_EMG_Analysis toolbox": lambda stem, part: stem in ERP_TOOLBOX_CHANGES,
 }
 
-# upstream authors of the code kept in third_party/ under its own licence, by package (the OSET ports and edits
+# upstream authors of the code kept in third_party/ under its own license, by package (the OSET ports and edits
 # of the wavedet, JADE and BDF-reader packages are by Reza Sameni); each name must appear in the files of its
 # package
 THIRD_PARTY = {
@@ -224,7 +227,7 @@ def scan() -> tuple[dict, dict, list[str]]:
     spellings: dict = defaultdict(set)
     unknown = []
     for p, rel, texts in files:
-        if {"third_party", "_third_party"} & set(Path(rel).parts):  # kept under their own licences
+        if {"third_party", "_third_party"} & set(Path(rel).parts):  # kept under their own licenses
             continue
         part, lang = part_of(rel)
         for t in texts:

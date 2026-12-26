@@ -25,7 +25,7 @@ Protocol (config/protocol.json, crossfit):
   same 200 records, from the same raw outputs as ludb_lead and ludb_across (the delineation cache and the run
   archive are shared: no method runs again when those benchmarks ran first), so that the paired comparison of the
   cross-fitted fusion with each method exists: Δ = fusion − method on the keys both score, the same resampled
-  records, Holm within each point's table (the methods compared, one statistic at a time).
+  records, with its 95 % interval (not adjusted for the number of comparisons).
 - --limit N keeps the first N records of each fold (for the fit and the scoring).
 
 Data use: every LUDB record was seen during development; cross-fitting only keeps each scored record out of the
@@ -49,7 +49,7 @@ from benchmarks.common import archive, config, data, metadata, report, runner
 from benchmarks.ecg_fiducial_points import framework, ludb, raw
 from benchmarks.ecg_fiducial_points import methods as M
 from benchmarks.ecg_fiducial_points.ludb_crossfit import crossfit as CF
-from benchmarks.ecg_fiducial_points.scoring import KEYS, Rows, ludb_rows
+from benchmarks.ecg_fiducial_points.scoring import KEYS, LUDB_ACROSS_RULE, Rows, ludb_rows
 
 MODULE = "benchmarks.ecg_fiducial_points.ludb_crossfit"
 BENCH = "ludb_crossfit"
@@ -61,8 +61,9 @@ SPECS = {m["key"]: m for m in config.methods()["crossfit_methods"]}
 CROSSFIT = "bayes_cardiologists_crossfit"
 STAGE = "crossfit"              # the cache stage of the cross-fitted delineations
 SHA_CHARS = 12                  # characters of a fold calibration's digest in its cache name
-REFERENCE = """Reference: **the cardiologists, across leads**, as in ludb_across: per reference beat, the earliest
-onset and the latest end over the leads that mark the beat (peaks: the median over those leads)."""
+REFERENCE = ("""Reference: **the cardiologists, across leads**, as in ludb_across: per reference beat, the earliest
+onset and the latest end over the leads that mark the beat (peaks: the median over those leads). """
+             + LUDB_ACROSS_RULE + ".")
 LIMITS = """- Every LUDB record was seen during development: these are cross-fitted validation numbers, not test numbers.
 - The methods fused and the third method per wave were chosen on the LUDB tuning half before this benchmark; only the
   fusion's statistics (bias, SD, covariance, weights) are refitted per fold, the selection is not.
@@ -93,7 +94,7 @@ def unregister(keys):
 
 def fusion_comparisons(rows, methods, recs):
     """{point: {method: stats.paired of the cross-fitted fusion against the method}} (Δ = fusion − method on the keys
-    both score, the same resampled records), Holm within each point's table (stats.holm_family)."""
+    both score, the same resampled records; unadjusted 95 % intervals)."""
     from benchmarks.common import stats
     p = config.protocol()
     nb, seed = p["bootstrap"]["resamples"], p["bootstrap"]["seed"]
@@ -101,7 +102,6 @@ def fusion_comparisons(rows, methods, recs):
     for k in KEYS:
         f = framework.keyed(rows[CROSSFIT], k, recs)
         out[k] = {m: stats.paired(framework.keyed(rows[m], k, recs), f, nb, seed) for m in methods if m != CROSSFIT}
-        stats.holm_family(list(out[k].values()))
     return out
 
 
@@ -123,27 +123,28 @@ def fusion_vs_methods(rows, methods, recs):
     alpha = config.protocol()["alpha"]
     lines = [f"### The cross-fitted fusion against every method (paired, the same {len(set(recs))} records)", "",
              (f"Δ = {M.label(CROSSFIT)} − method on the keys both score (ms; the same resampled records; Δ abs. "
-              "robust bias compares the magnitudes). Holm within each point's table (the methods compared, one "
-              f"statistic at a time; α = {alpha:g}); the wording states the Holm-adjusted ΔRMS: 'lower by' means "
-              "a smaller fusion error. Every record was seen during development (validation numbers)."), ""]
+              "robust bias compares the magnitudes), each with its 95 % record-bootstrap interval. The wording states "
+              "the ΔRMS: 'lower by' means a smaller fusion error and is written when the interval excludes 0. The "
+              "intervals are not adjusted for the number of comparisons: in a table of n comparisons, "
+              f"{alpha:g} n are expected to exclude 0 by chance alone when no method differs. Every record was seen during development (validation numbers)."), ""]
     for k in KEYS:
         c = cmp[k]
         if not c:
             continue
         body = [[M.label(m), q["n"], q["records"], framework.ci(q["d_rms"], q["d_rms_ci"]),
                  framework.ci(q["d_rbias"], q["d_rbias_ci"]), framework.ci(q["d_rsd"], q["d_rsd_ci"]),
-                 stats.verdict(q["d_rms"], q["d_rms_ci"], q.get("d_rms_p_holm")), q["d_rms_p"], q.get("d_rms_p_holm")]
+                 stats.verdict(q["d_rms"], q["d_rms_ci"])]
                 for m, q in c.items()]
-        lines += [f"**{framework.LABELS[k]}** ({len(c)} comparisons per statistic in the Holm family).", "",
+        lines += [f"**{framework.LABELS[k]}** ({len(c)} comparisons per statistic).", "",
                   report.table(["Method", "Common pairs", "Records", "ΔRMS (ms) [95 % CI]",
                                 "Δ abs. robust bias (ms) [95 % CI]", "Δrobust SD (ms) [95 % CI]",
-                                "Fusion ΔRMS, Holm", "p (ΔRMS)", "p (Holm)"], body,
-                               [None, "d", "d", None, None, None, None, ".4f", ".4f"]), ""]
+                                "Fusion ΔRMS in words"], body,
+                               [None, "d", "d", None, None, None, None]), ""]
     return lines
 
 
 def fusion_vs_methods_rows(rows, methods, recs):
-    """scores.csv rows (part "fusion_vs_methods"): the paired differences with their raw and Holm-adjusted p."""
+    """scores.csv rows (part "fusion_vs_methods"): the paired differences with their intervals and unadjusted p."""
     out = []
     for k, c in _comparisons(rows, methods, recs).items():
         for m, q in c.items():
@@ -151,7 +152,7 @@ def fusion_vs_methods_rows(rows, methods, recs):
                    "records": q["records"]}
             for d in ("d_rms", "d_sd", "d_rbias", "d_rsd"):
                 row[d], (row[f"{d}_low"], row[f"{d}_high"]) = q[d], q[f"{d}_ci"]
-                row[f"{d}_p"], row[f"{d}_p_holm"] = q.get(f"{d}_p"), q.get(f"{d}_p_holm")
+                row[f"{d}_p"] = q.get(f"{d}_p")
             out.append(row)
     return out
 

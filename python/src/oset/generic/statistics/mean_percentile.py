@@ -3,7 +3,7 @@ mean_percentile - Column-wise mean of the samples within a percentile range (tri
 
 For every column, the lower and upper percentiles of its samples are found (MATLAB prctile semantics, NaN samples
 ignored) and the samples between them, bounds included, are averaged. Discarding the tails makes the mean robust to
-outliers and artefacts, e.g. the mean RR interval of a record with a few missed or false beat detections.
+outliers and artifacts, e.g. the mean RR interval of a record with a few missed or false beat detections.
 
 Revision History:
     2024: First release (MATLAB)

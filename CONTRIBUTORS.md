@@ -19,10 +19,13 @@ in the Authors lines of the code (MATLAB, Python, benchmarks and developer tools
 folders, as `<domain>/<package>` (the same for `matlab/tools/` and `python/src/oset/`), or the
 toolboxes included in OSET.
 
+- **Giulia Baldazzi**: one-to-one matching of source separation components
+  - `bss/similarity`: `component_matching_greedy` (MATLAB, Python)
+  - `sqi`: `sqi_negentropy` (MATLAB, Python)
 - **Gari D. Clifford**: long-standing collaborator; co-author of the methods behind the ECG dynamical model, the model-based ECG filtering, the artificial vector model and the signal quality indices
 - **Davood Fattahi**: Gaussian fitting and sum-of-Gaussians delineation
   - `ecg/delineation`: `ecg_waves_soi_crr`, `ecg_waves_soi_k`, `ecg_waves_soi_rr`, `ecg_waves_soi_rrt` and 7 more (MATLAB, Python)
-  - `ecg/modeling`: `findknots`, `gaus_fit`, `gaus_grad`, `gaus_val` (MATLAB, Python)
+  - `ecg/modeling`: `findknots`, `gaus_fit`, `gaus_fit_log_poly`, `gaus_grad` and 1 more (MATLAB, Python)
   - `ecg/peak_detection`: `peak_det_simple` (MATLAB, Python)
 - **Fahimeh Jamshidian Tehrani**: the channel-ranking SQIs and the two-stage matched filter
   - `ecg/peak_detection`: `peak_det_two_stage_matched_filter` (MATLAB, Python)
@@ -41,6 +44,8 @@ toolboxes included in OSET.
 - **Seyedeh Somayyeh Mousavi**: ECG features
   - `deprecated`: `heart_rate_fragmentation0` (MATLAB)
   - `ecg/features`: `ecg_amp_to_int_ratio_features`, `ecg_angle_features`, `ecg_angles`, `ecg_area_amp_features` and 14 more (MATLAB, Python)
+- **Masoud Nateghi**: ECG-derived respiration and its multichannel fusion
+  - `resp`: `resp_est_ecg`, `resp_fusion_pca` (MATLAB, Python)
 - **Esmaeil Seraj**: the phase toolbox and the ERP_Connectivity_EMG_Analysis toolbox
   - Cerebral Signal Phase Analysis toolbox: `eeg_gen_ar`, `phase_est_tfp`, `phase_est_trad`, `phase_est_zppp` and 5 more (MATLAB, Python)
   - ERP_Connectivity_EMG_Analysis toolbox: `emg_onset`, `emg_quantification`, `emg_trials_from_bdf`, `erp_quantification` and 10 more (MATLAB, Python)
@@ -50,7 +55,6 @@ toolboxes included in OSET.
 
 We thank the following people for their contributions to OSET and its earlier versions:
 
-- Giulia Baldazzi
 - Mircea Dumitru
 - Amulya Jain
 - Karthiga Mahalingam

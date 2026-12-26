@@ -200,6 +200,30 @@ def test_absent_and_not_delineated_waves():
     f = _features(delineation=_delineation(lead_points=lead), global_intervals="lead_extremes")
     assert math.isnan(f["R_amp_uV[V3]"]) and math.isnan(f["QS_complex[V3]"]) and f["R_amp_uV[V2]"] == 1000.0
     assert math.isnan(f["QRS_dur_ms"]) and not math.isnan(f["PR_interval_ms"])
+    # An absent T wave (None for its three points, e.g. a flat T below t_min_uv): sizes 0, as the P and U waves
+    # (v5.1.0, audit 02-02; they were NaN); the QT interval to the absent point is NaN.
+    pts = {**POINTS, "t_onset": None, "t_peak": None, "t_offset": None}
+    f = _features(delineation=_delineation(pts))
+    assert (f["T_amp_uV[I]"], f["T_depth_uV[I]"], f["T_neg_depth_uV[I]"]) == (0.0, 0.0, 0.0)
+    assert (f["T_area_uVms[I]"], f["Tp_amp_uV[I]"], f["U_amp_uV[I]"]) == (0.0, 0.0, 0.0)
+    assert math.isnan(f["QT_interval_ms"]) and f["STJ_uV[I]"] == 0.0
+    # A T wave not delineated (keys left out): not measured, NaN.
+    pts = {k: v for k, v in POINTS.items() if not k.startswith("t_")}
+    f = _features(delineation=_delineation(pts))
+    assert all(math.isnan(f[k]) for k in ("T_amp_uV[I]", "T_depth_uV[I]", "T_neg_depth_uV[I]"))
+
+
+def test_p_terminal_force_of_an_entirely_negative_p_wave():
+    # Convention stated in the help (ecg-diagnosis review F4): the terminal component of a monophasic inverted P
+    # wave in V1 is the whole wave, so the force is the P depth x the P duration (100 uV x 80 ms), not 0.
+    knots = tuple((t, -v if 130 <= t <= 170 else v) for t, v in KNOTS)
+    d = _delineation()
+    t, v = zip(*knots)
+    d["avg_beat"] = np.tile(np.interp(np.arange(N), t, v), (len(LEADS), 1))
+    f = _features(delineation=d)
+    assert (f["P_terminal_neg_amp_uV"], f["P_terminal_neg_dur_ms"]) == (100.0, 40 * MS)
+    assert f["P_terminal_force_uVms"] == 100.0 * 40 * MS
+    assert f["P_amp_uV[V1]"] == 0.0     # no upright component
 
 
 def test_global_intervals_from_points_or_lead_extremes():
@@ -455,7 +479,7 @@ def test_qrs_notched_needs_its_limit():
 
 
 def test_rhythm_tolerances_are_inputs():
-    # 2026 (review item 157): the R-R, P-P and PR tolerances, the longest pattern and the notch peaks are inputs;
+    # 2026: the R-R, P-P and PR tolerances, the longest pattern and the notch peaks are inputs;
     # their defaults (the former fixed values) give the same features as before.
     d = _beats_delineation()
     base = _features(delineation=d)

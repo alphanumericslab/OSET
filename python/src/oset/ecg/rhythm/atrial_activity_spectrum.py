@@ -1,11 +1,11 @@
 """
-atrial_activity_spectrum - Dominant frequency and organisation index of the atrial
+atrial_activity_spectrum - Dominant frequency and organization index of the atrial
 activity of a QRS-T-cancelled multilead ECG, per channel.
 
 The residual of every channel (masked QRS intervals linearly interpolated) is
 detrended, Hann-windowed and zero-padded to a resolution of `nfft_hz`; its power
 spectrum in `band_hz` gives the dominant frequency (DF, the frequency of the largest
-power) and the organisation index (OI): the power in bands of `peak_bw_hz` centred on
+power) and the organization index (OI): the power in bands of `peak_bw_hz` centered on
 the DF and its harmonics (up to `n_harmonics`, within the band) over the total power
 in the band. A regular atrial activity (flutter waves, a fast regular atrial
 tachycardia) concentrates its power at the DF and its harmonics (OI near 1);
@@ -34,7 +34,7 @@ References:
     Everett TH, Kok LC, Vaughn RH, Moorman JR, Haines DE. Frequency domain algorithm
     for quantifying atrial fibrillation organization to increase defibrillation
     efficacy. IEEE Trans Biomed Eng 2001;48(9):969-978. doi:10.1109/10.942586
-    (organisation index: DF and harmonic peak areas over the total area).
+    (organization index: DF and harmonic peak areas over the total area).
     Bollmann A, Husser D, Mainardi L, Lombardi F, Langley P, Murray A, Rieta JJ,
     Millet J, Olsson SB, Stridh M, Sornmo L. Analysis of surface electrocardiograms in
     atrial fibrillation: techniques, research, and clinical applications. Europace
@@ -50,12 +50,12 @@ import numpy as np
 
 def atrial_activity_spectrum(residual, fs, mask=None, band_hz=(3.0, 12.0), peak_bw_hz=1.0, n_harmonics=3,
                              nfft_hz=0.05, original=None):
-    """Dominant frequency and organisation index of the atrial activity per channel.
+    """Dominant frequency and organization index of the atrial activity per channel.
 
     Parameters
     ----------
     residual : array_like
-        Channels x samples, the ECG with the QRS-T complexes cancelled (a 1-D array is one channel).
+        Channels x samples, the ECG with the QRS-T complexes canceled (a 1-D array is one channel).
     fs : float
         Sampling frequency (Hz).
     mask : array_like of bool, optional
@@ -77,7 +77,7 @@ def atrial_activity_spectrum(residual, fs, mask=None, band_hz=(3.0, 12.0), peak_
     df_hz : ndarray
         Dominant frequency per channel (Hz), NaN when the channel has no power in the band.
     oi : ndarray
-        Organisation index per channel (0-1, unitless), NaN when the channel has no power in the band.
+        Organization index per channel (0-1, unitless), NaN when the channel has no power in the band.
     rel_power : ndarray
         Band power of the residual over that of `original` outside the mask (NaN
         without `original`).
@@ -124,7 +124,7 @@ def atrial_activity_spectrum(residual, fs, mask=None, band_hz=(3.0, 12.0), peak_
         # Dominant frequency: the in-band bin of largest power.
         k = np.flatnonzero(inb)[np.argmax(P[inb])]
         df[c] = f[k]
-        # Organisation index: in-band power within peak_bw_hz / 2 of the DF and its harmonics over the total band power;
+        # Organization index: in-band power within peak_bw_hz / 2 of the DF and its harmonics over the total band power;
         # harmonics whose band lies wholly above the analysis band are not counted.
         num = 0.0
         for h in range(1, n_harmonics + 1):

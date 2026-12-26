@@ -3,15 +3,18 @@ im_para_eqhmm - Equivalent hidden Markov model of a latent structure influence m
 CHMM to HMM).
 
 Source:
-    From the chmm-lsim-karimi-toolbox of Sajjad Karimi (a MATLAB toolbox for HMMs, CHMMs and
+    From the chmm-lsim-matlab-toolbox of Sajjad Karimi (a MATLAB toolbox for HMMs, CHMMs and
     LSIMs in multichannel data processing, modeling and classification;
-    https://github.com/sajjadkarimi91/chmm-lsim-karimi-toolbox), file common
+    https://github.com/sajjadkarimi91/chmm-lsim-matlab-toolbox), file common
     function/im_para_eqhmm.m; included in OSET with the author's permission (confirmed
     2026-12-22), with an OSET help header and a Python port. The rest of the toolbox is kept in
     third_party/chmm-lsim-matlab-toolbox/. Details under Revision History.
 
 Revision History:
     2026: Python port
+    2026 (v5.1.0): Help only (code unchanged): the source toolbox is cited under its present name
+        and address, chmm-lsim-matlab-toolbox (the repository was renamed; the former address is
+        dead)
 
 Authors:
     Sajjad Karimi

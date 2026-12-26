@@ -1,10 +1,10 @@
 function [q, fun] = nls_half_gauss(t, seg, sgn, q0, lb, ub)
-% nls_half_gauss - Bounded nonlinear least-squares fit of one half-Gaussian (centre, width, amplitude, level).
+% nls_half_gauss - Bounded nonlinear least-squares fit of one half-Gaussian (center, width, amplitude, level).
 %
 %   Refines the grid fit of one side of a wave in the 'nls' option of
-%   half_gaussian_bounds, letting the centre move away from the sampled peak.
+%   half_gaussian_bounds, letting the center move away from the sampled peak.
 %   The model is d + A exp(-u^2 / (2 s^2)), u = t - c on its own side of the
-%   centre (sgn (t - c) > 0) and 0 on the other side (flat at its peak). The
+%   center (sgn (t - c) > 0) and 0 on the other side (flat at its peak). The
 %   Python reference uses scipy.optimize.least_squares (trust-region
 %   reflective, 2-point Jacobian); this port uses a projected
 %   Levenberg-Marquardt iteration with the analytic Jacobian and an active
@@ -76,7 +76,7 @@ for it = 1 : 1000
     % Stop when the relative decrease of the cost or the relative step is at rounding level.
     step = max(abs(qn - q) ./ max(abs(q), 1));
     dc = (cost - cn) / max(cost, realmin);
-    % Accept the step and relax the damping towards Gauss-Newton.
+    % Accept the step and relax the damping toward Gauss-Newton.
     q = qn; r = rn; J = Jn; cost = cn;
     mu = max(mu / 3, 1e-12);
     if dc < 1e-15 || step < 1e-14
@@ -89,7 +89,7 @@ fun = r;
         % res_jac - Residuals of the model at p = [c, s, A, d] and their analytic
         % Jacobian (columns d/dc, d/ds, d/dA, d/dd; the derivatives in c and s
         % vanish on the flat side, where u = 0).
-        % The half-Gaussian on its own side of the centre; on the other side of the centre it is flat at its peak
+        % The half-Gaussian on its own side of the center; on the other side of the center it is flat at its peak
         % value (the model of one side only).
         c = p(1); ss = p(2); aa = p(3); dd = p(4);
         act = sgn * (t - c) > 0;

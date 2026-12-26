@@ -25,7 +25,7 @@ from oset.ecg.modeling.vcg_gen_direct_sum import _gmm_xyz
 def vcg_gen_var_hr(HR, fs, alpha, b, theta, theta0, method=None):
     """Synthetic cardiac dipole/VCG with a beat-by-beat variable heart rate.
 
-    The cardiac dipole (the vectorcardiogram, VCG) is modelled as in Sameni et
+    The cardiac dipole (the vectorcardiogram, VCG) is modeled as in Sameni et
     al. (2007), the three-dimensional extension of the dynamical ECG model of
     McSharry et al. (2003): each coordinate c = x, y, z is a sum of Gaussian
     kernels in the cardiac phase,
@@ -65,7 +65,7 @@ def vcg_gen_var_hr(HR, fs, alpha, b, theta, theta0, method=None):
         Keys 'x', 'y', 'z': widths of the kernels (same lengths as alpha, STD
         in radians).
     theta : dict
-        Keys 'x', 'y', 'z': centres of the kernels (same lengths as alpha,
+        Keys 'x', 'y', 'z': centers of the kernels (same lengths as alpha,
         radians).
     theta0 : float
         Initial phase in radians, in [-pi, pi].
@@ -118,7 +118,7 @@ def vcg_gen_var_hr(HR, fs, alpha, b, theta, theta0, method=None):
         while True:
             w = 2 * np.pi * HR[i] / 60  # angular frequency of beat i (rad/s)
             for k in "xyz":
-                # Wrapped phase distances to the kernel centres of this coordinate
+                # Wrapped phase distances to the kernel centers of this coordinate
                 d = wrap(phi[-1] - theta[k])
                 # Initial value: the Gaussian sum at theta0
                 if i == 0 and not out[k]:

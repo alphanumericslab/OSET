@@ -3,7 +3,7 @@ matlab/tests/unit/test_t1_rhythm_march.m:
 
 - 171: av_conduction_pattern gives NaN (not -1) in p_of_beat for a beat without a conducting P wave, as MATLAB and
   p_qrs_pairing.
-- 172: the evidence of atrial_activity_12lead keeps the spectrum's organisation index and relative power (NaN when
+- 172: the evidence of atrial_activity_12lead keeps the spectrum's organization index and relative power (NaN when
   missing); the 0 that replaces a missing value stays inside the flutter test.
 - 173: march_rr_stat ('median' default, or 'mean') is the RR statistic of the tests of a marched atrial rhythm
   faster than the ventricles (the event selection used the mean RR, the marched-P test of rhythm_analysis_12lead
@@ -57,21 +57,23 @@ def _stub_view():
 
 
 def _select(stat):
-    """The onsets that _select_p keeps with march_rr_stat ``stat``: the beats' own P waves and one candidate in the
+    """The onsets that _select_p keeps with march_select_rr_stat ``stat``: the beats' own P waves and one candidate in the
     pause that only the march can keep."""
     p = _default_params()
-    p.update(select_corr_min=0.9, select_fill=False, march_rr_stat=stat)
+    p.update(select_corr_min=0.9, select_fill=False, march_select_rr_stat=stat)
     own = [r - 200 for r in R_PEAKS]
     merged = sorted([(o, P_CORR, True) for o in own] + [(OFF_BEAT_P, OFF_BEAT_CORR, False)])
     a = {"march": {"accepted": True, "on_grid": np.ones(len(merged), bool), "cycle_ms": MARCH_CYCLE_MS},
          "core_p": [(i, o, o + 40) for i, o in enumerate(own)], "tpl": np.ones(10)}
-    out, _ = _select_p(_stub_view(), a, merged, p)
+    out, _, _ = _select_p(_stub_view(), a, merged, p)
     return [int(o) for o, _, _ in out]
 
 
 def test_select_p_march_rr_stat_flips_the_selection():
-    # 173: the median RR (default) rejects the march (700 >= 0.9 x 600); the mean RR (the former rule) accepts it
+    # 173: the median RR rejects the march (700 >= 0.9 x 600); the mean RR accepts it. Since 5.1.0 the selection
+    # has its own statistic, march_select_rr_stat, default 'mean'; march_rr_stat ('median') is the evidence test's
     assert _default_params()["march_rr_stat"] == "median"
+    assert _default_params()["march_select_rr_stat"] == "mean"
     own = [r - 200 for r in R_PEAKS]
     assert _select("median") == own
     assert _select("mean") == sorted(own + [OFF_BEAT_P])
@@ -92,12 +94,14 @@ def test_marched_p_march_rr_stat():
 def test_march_rr_stat_invalid_value_raises():
     with pytest.raises(ValueError, match="march_rr_stat"):
         atrial_activity_12lead(_empty_delineation(), FS_HZ, march_rr_stat="mode")
+    with pytest.raises(ValueError, match="march_select_rr_stat"):
+        atrial_activity_12lead(_empty_delineation(), FS_HZ, march_select_rr_stat="Mean")
     with pytest.raises(ValueError, match="march_rr_stat"):
         rhythm_analysis_12lead(_empty_delineation(), FS_HZ, atrial=None, beats=None, march_rr_stat="Median")
 
 
 def _classify_evidence(oi, rel_power):
-    """The evidence output of _classify on three beats without atrial events, the spectrum's organisation index and
+    """The evidence output of _classify on three beats without atrial events, the spectrum's organization index and
     relative power given (None: missing), the dominant frequency in the flutter band."""
     p = _default_params()
     p["march"] = False
@@ -110,14 +114,14 @@ def _classify_evidence(oi, rel_power):
 
 
 def test_classify_evidence_keeps_missing_spectrum_values():
-    # 172: a missing organisation index or relative power is NaN in the evidence (was 0)
+    # 172: a missing organization index or relative power is NaN in the evidence (was 0)
     _, ev = _classify_evidence(None, None)
     assert np.isnan(ev["oi"]) and np.isnan(ev["rel_power"])
     assert not ev["spec_flutter"]
     # a value is kept as it is; a zero stays zero
     _, ev = _classify_evidence(0.0, 0.3)
     assert ev["oi"] == 0.0 and ev["rel_power"] == 0.3
-    # the flutter test is unchanged: an organised residual with enough power in the band is flutter
+    # the flutter test is unchanged: an organized residual with enough power in the band is flutter
     activity, ev = _classify_evidence(0.9, 0.3)
     assert ev["spec_flutter"] and activity == "flutter"
     assert ev["oi"] == 0.9 and ev["rel_power"] == 0.3

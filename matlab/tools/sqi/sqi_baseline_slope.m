@@ -70,7 +70,7 @@ if isvector(x), x = x(:).'; end
 [n_ch, n] = size(x);
 % Baseline: cascaded sliding medians along time, each channel on its own. The first (200 ms) removes the P waves
 % and the QRS complexes, the second (600 ms) the T waves. Each length is rounded to an odd number of samples so
-% that the median is centred on its sample; the ends are padded with the edge value.
+% that the median is centered on its sample; the ends are padded with the edge value.
 b = x;
 for m = median_ms(:).'
     w = max(1, np_round(m * fs / 1000.0));

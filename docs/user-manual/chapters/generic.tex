@@ -28,18 +28,21 @@ the level of the domain, for example \code{oset.generic.notch\_filter\_kalman} a
   priors, outlier and saturation filters (\cref{sec:generic-filters}) \\
 \code{events} & stacking, averaging, cancellation and SNR of synchronous events
   (\cref{sec:generic-events}) \\
-\code{statistics} & robust statistics and the BLUE fusion of several estimates
-  (\cref{sec:generic-statistics}) \\
+\code{statistics} & robust statistics, lagged correlations and the BLUE fusion of several
+  estimates (\cref{sec:generic-statistics}) \\
 \code{time\_frequency} & instantaneous parameters, correlation and spectral power
   (\cref{sec:generic-time-frequency}) \\
-\code{modeling} & polynomial fits, time-variant AR models and innovations filters
+\code{modeling} & polynomial and exponential fits, time-variant AR models, sliding-window
+  linear dynamics and modal analysis, state-space identification and innovations filters
   (\cref{sec:generic-modeling}) \\
 \code{quantization} & scaling and quantization of data, rounding
   (\cref{sec:generic-quantization}) \\
 \code{machine\_learning} & clustering, Markov models and the latent structure influence
   models (\cref{sec:generic-machine-learning}) \\
 \code{linear\_algebra}, \code{resampling}, \code{noise} & subspaces and decompositions,
-  time warping and decimation, noise generators (\cref{sec:generic-other}) \\
+  time warping, decimation, resampling of irregular series, alignment and offsets of two
+  signals, noise generators
+  (\cref{sec:generic-other}) \\
 \code{random} & Python only: \code{rng}, the seed of the MATLAB-compatible random
   generator of the Python functions (\cref{sec:generic-random}) \\
 \code{compat} & MATLAB only: numpy and scipy functions reproduced in MATLAB for the
@@ -128,6 +131,8 @@ seconds, as the name of the argument says (\code{L}, \code{wlen} in samples;
 \code{sig\_trend} & Signal trend from the midpoints of successive local maxima and
   minima \\
 \multicolumn{2}{@{}l}{\textit{Kalman filters and smoothness priors}} \\
+\code{state\_space\_filter\_ekf} & Extended Kalman filter (EKF) and fixed-interval smoother
+  (EKS) of a general state-space model \cite{anderson1979optimal,rauch1965maximum} \\
 \code{smoothness\_prior\_filter\_kalman} & Kalman filter, Kalman smoother and H-infinity
   filter of a signal with a smoothness prior (a random walk of a given order) \cite{sameni2017online,simon2006optimal} \\
 \code{smoothness\_prior\_filter\_tikhonov} & Smoothing by Tikhonov regularization with a
@@ -247,7 +252,7 @@ b = baseline_sliding_window(x, L, approach)
 \begin{lstlisting}[language=Python,style=signature]
 baseline_sliding_window(x, L, approach)
 \end{lstlisting}
-Replaces every sample by the median (\code{'md'}) or the mean (\code{'mn'}) of a centred
+Replaces every sample by the median (\code{'md'}) or the mean (\code{'mn'}) of a centered
 window of $2\lfloor L/2\rfloor + 1$ samples, truncated at the record edges. For an ECG, a
 median window of about 0.6\,s follows the baseline under the QRS complexes:
 \code{baseline\_sliding\_window(ecg, round(0.6*fs), 'md')}. An unknown \code{approach} is an
@@ -267,8 +272,11 @@ frequency whose amplitude and phase drift slowly; the signal of interest plays t
 the observation noise. The other Kalman filters model the signal itself: a smoothness prior
 (\code{smoothness\_prior\_filter\_kalman}, also with an H-infinity filter), a transfer
 function (\code{tf\_filter\_kalman}), an ARMA model (\code{arma\_filter\_kalman}) or a
-first-order lowpass model (\code{lp\_filter\_kalman}). The Kalman identification of
-time-variant AR models is in \code{modeling} (\cref{sec:generic-modeling}).
+first-order lowpass model (\code{lp\_filter\_kalman}). \code{state\_space\_filter\_ekf} is
+the general filter: the extended Kalman filter and smoother of a state-space model given by
+the user, as functions or as matrices. The Kalman identification of
+time-variant AR models and the identification of a linear state-space model by
+expectation-maximization are in \code{modeling} (\cref{sec:generic-modeling}).
 
 \paragraph{Conventions of the Kalman filters.} The variances are stated in the units of the
 signal squared. The initial state \code{X0} and its covariance \code{P0} are inputs of the
@@ -343,11 +351,11 @@ those of \code{notch\_filter\_kalman}.
   H-infinity filter}
 \langlabel{MATLAB}
 \begin{lstlisting}[language=Matlab,style=signature]
-[y1, y2, Pbar, Phat, PSmoothed, Kgain, alpha, y3, PPhat, KKgain, margin] = smoothness_prior_filter_kalman(x, R, order, Q, gamma, Qadapt, q_adapt_wlen, X0, P0, y3_mode, defaults)
+[y1, y2, Pbar, Phat, PSmoothed, Kgain, alpha, y3, PPhat, KKgain, margin] = smoothness_prior_filter_kalman(x, R, order, Q, gamma, Qadapt, q_adapt_wlen, X0, P0, y3_mode, defaults, theta_rel)
 \end{lstlisting}
 \langlabel{Python}
 \begin{lstlisting}[language=Python,style=signature]
-smoothness_prior_filter_kalman(x, R, order, Q, gamma, Qadapt, q_adapt_wlen, hinf=True, *, X0=None, P0=None, y3_mode=None, defaults=None)
+smoothness_prior_filter_kalman(x, R, order, Q, gamma, Qadapt, q_adapt_wlen, X0=None, P0=None, y3_mode=None, defaults=None, theta_rel=None, *, hinf=True)
 \end{lstlisting}
 Models the signal as the output of $1/(1-z^{-1})^{\mathit{order}}$ driven by white noise of
 variance $Q$ (its \code{order}-th difference is white), observed in white noise of variance
@@ -368,12 +376,75 @@ innovations (near 1 when the model fits).
 \item[X0, P0] Initial state and covariance; by default the state of a constant signal equal
   to the first sample and the uninformative covariance $10^4 \max(\overline{x^2},
   \epsilon)\,I$.
-\item[defaults] The default of \code{Q}: \code{'scale-invariant'} (the default,
-  $Q = 10^{-4} R$) or \code{'legacy'} ($Q = 10^{-6}$, the former default).
+\item[y3\_mode] Output \code{y3}: \code{'a-posteriori'} (the default, aligned with
+  \code{x}) or \code{'one-step-prediction'} (the legacy output, one sample ahead).
+\item[defaults] The defaults of \code{Q} and of the H-infinity bound:
+  \code{'scale-invariant'} (the default, $Q = 10^{-4} R$ and $\theta = 0.01/R$) or
+  \code{'legacy'} ($Q = 10^{-6}$ and $\theta = 1$, the former absolute values, which depend
+  on the units of \code{x}).
+\item[theta\_rel] Performance bound of the H-infinity filter relative to the observation
+  noise (dimensionless; default 0.01): $\theta = \code{theta\_rel}/R$ at each sample, with
+  $R$ the current observation variance, so that \code{y3} scales with \code{x} as
+  \code{y1} and \code{y2} do. 0 gives the Kalman filter. The filter exists for any value
+  below 1; where its existence condition fails, the Kalman update is used for that sample
+  and one warning is given.
+\item[hinf] Python only (keyword): compute the H-infinity outputs (default true; in MATLAB
+  they are computed when at least eight outputs are requested).
 \end{params}
 \returns{The filter, smoother and H-infinity outputs ($1\times N$, units of \code{x}), the
 covariances, the gains and the whiteness monitor \code{alpha}.}
 \references{\cite{sameni2017online,simon2006optimal}}
+
+\apientry{state\_space\_filter\_ekf}{Extended Kalman filter and smoother of a general state-space model}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[Xhat, Xsmooth, Phat, Psmooth, innovations] = state_space_filter_ekf(y, f, h, jac_f, jac_h, X0, P0, Q, R, u, alpha, gamma, r_adapt_wlen, state_bounds)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+state_space_filter_ekf(y, f, h, jac_f, jac_h, X0, P0, Q, R, u=None, alpha=1.0, gamma=1.0, r_adapt_wlen=None, state_bounds=None)
+\end{lstlisting}
+Extended Kalman filter and Rauch-Tung-Striebel smoother of the model
+$X_{k+1} = f(X_k, u_k, k) + B_k w_k$, $y_k = h(X_k, u_k, k) + D_k v_k$, with white, zero-mean,
+mutually uncorrelated noises of covariances $Q$ and $R$. Channels with a NaN observation are
+left out of the correction of that sample, so gaps are bridged by the model.
+\begin{params}
+\item[y] Observations, $N$ channels $\times$ $T$ samples (any unit); NaN marks a missing
+  observation.
+\item[f, h] State and observation functions, called as \code{f(X, u, k)} and
+  \code{h(X, u, k)} with the state, the input of the sample and the sample index (1-based in
+  MATLAB, 0-based in Python); or the matrices $A$ ($M \times M$) and $C$ ($N \times M$) of a
+  linear model, for which the function is the standard Kalman filter and smoother.
+\item[jac\_f, jac\_h] Functions that return the derivatives of \code{f} with respect to the
+  state and to the process noise ($A$, $B$), and of \code{h} with respect to the state and to
+  the observation noise ($C$, $D$); empty (\code{None} in Python) when \code{f} or \code{h}
+  is a matrix.
+\item[X0, P0] Initial state and its covariance (a scalar times the identity, or a matrix):
+  required inputs. A large \code{P0} makes the prior uninformative.
+\item[Q, R] Process and observation noise covariances (scalars or matrices). A \code{Q} or
+  \code{R} of zero gives a warning.
+\item[u] Known inputs, one column per sample. Default: none.
+\item[alpha] Forgetting factor, $0 < \alpha \le 1$. Default 1 (the standard filter).
+\item[gamma] Adaptation rate of the observation noise covariance, $0 < \gamma \le 1$: below 1,
+  $R$ is updated from the mean outer product of the last \code{r\_adapt\_wlen} fully observed
+  innovations ($D$ must then be square and invertible). Default 1 (fixed $R$).
+\item[r\_adapt\_wlen] Number of innovations averaged for the adaptation of $R$ (samples);
+  required when \code{gamma} is below 1.
+\item[state\_bounds] Lower and upper bounds of the states ($M \times 2$), to which the
+  estimates are clipped. Default: no bounds.
+\end{params}
+\returns{The filtered and smoothed states ($M \times T$), their covariances
+($M \times M \times T$) and the innovations ($N \times T$, units of \code{y}; NaN where the
+observation is missing).}
+\references{\cite{anderson1979optimal,rauch1965maximum,sameni2022model}}
+\raises{If a size does not fit, a Jacobian is missing, \code{alpha} or \code{gamma} is outside
+$(0, 1]$, or \code{r\_adapt\_wlen} is missing when \code{gamma} is below 1.}
+
+The extended Kalman filter is a first-order approximation: it can diverge when the initial
+state is far from the truth. The example
+\file{matlab/examples/generic/example\_state\_space\_filter\_ekf.m} (and
+\file{python/examples/generic/example\_state\_space\_filter\_ekf.py}) tracks a sinusoid of
+drifting frequency across a gap of the observations.
 
 % ------------------------------------------------------------------------------------------
 \subsection{Adaptive filters and smoothness priors}
@@ -475,7 +546,8 @@ the ARMA Kalman filter.
 
 The subpackage \code{events} processes the synchronous events of a signal, such as the
 heart beats of an ECG or the stimuli of an evoked potential, given their sample indexes:
-it stacks the events, averages them robustly, subtracts a template and measures their SNR.
+it stacks the events, averages them with weights inversely proportional to the noise variance
+of each event (robust weighted averaging), subtracts a template and measures their SNR.
 The ECG beat tools (\cref{sec:ecg-beats}) and the ERP tools of the EEG toolbox
 (\cref{chap:eeg}) are built on them. The event indexes are 1-based in MATLAB and 0-based in
 Python (\cref{sec:parity}).
@@ -547,7 +619,7 @@ The subpackage \code{statistics} holds robust statistics and the fusion of sever
 estimates of one quantity. The fusion, \code{fusion\_blue}, gives the best linear unbiased
 estimate (BLUE) of a quantity from the bias-corrected estimates of several methods, with
 non-negative minimum-variance weights computed from their error covariance; the bias and
-the covariance are learnt on training errors by \code{fusion\_blue\_fit} and stored as a
+the covariance are learned on training errors by \code{fusion\_blue\_fit} and stored as a
 calibration (a struct in MATLAB, a dict in Python, saved as JSON), read and checked by
 \code{fusion\_blue\_load}. The 12-lead ECG delineation and features use it to fuse the
 fiducial points and the intervals of several delineators (\cref{sec:ecg-fiducial-points}).
@@ -572,6 +644,8 @@ fiducial points and the intervals of several delineators (\cref{sec:ecg-fiducial
   (trimmed mean) \\
 \code{skew} & Skewness, mean and standard deviation of each row (channel) of a data
   matrix \cite{joanes1998comparing} \\
+\code{sliding\_lag\_correlation} & Largest normalized cross-correlation of two signals, and
+  its lag, in a sliding window \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -588,14 +662,18 @@ fusion_blue(values, calibration, gate=None, gate_min_methods=3)
 For each observation (a row of \code{values}), the methods with a finite value, bias and
 variance are bias-corrected; an optional gate leaves out the methods farther than
 \code{gate} from the median of the corrected estimates (when at least
-\code{gate\_min\_methods} are present); the weights are the minimum-variance weights
-$w = S^{-1}\mathbf{1} / (\mathbf{1}^T S^{-1} \mathbf{1})$ of the subset of methods whose
-weights are all non-negative and whose fused variance is the smallest (at most 12 methods).
+\code{gate\_min\_methods} are present); the weights are the minimum-variance weights of the
+subset of methods whose weights are all non-negative and whose fused variance is the smallest
+(at most 12 methods). For a nonsingular covariance $S$ of the subset they are
+$w = S^{-1}\mathbf{1} / (\mathbf{1}^T S^{-1} \mathbf{1})$. A singular (positive semidefinite)
+$S$ is solved as the constrained problem $\min_w w^T S w$ subject to $\mathbf{1}^T w = 1$,
+through its bordered linear system and a pseudoinverse, and the fused variance is recomputed as
+$w^T S w$.
 The computation is deterministic, method by method, so that MATLAB and Python give the same
 results. In MATLAB, \code{gate} and \code{gate\_min\_methods} are name-value arguments.
 \begin{params}
 \item[values] Observations $\times$ methods matrix of the estimates, in the units of the
-  calibration (NaN where a method gives nothing), the columns in the order of the
+  calibration (NaN where a method has no estimate), the columns in the order of the
   calibration's \code{method\_names}.
 \item[calibration] A calibration of \code{fusion\_blue\_fit} or \code{fusion\_blue\_load}.
 \item[gate] Outlier gate, in the units of the values (default: none).
@@ -618,14 +696,49 @@ calibration = fusion_blue_fit(errors, method_names, opts)
 \begin{lstlisting}[language=Python,style=signature]
 fusion_blue_fit(errors, method_names, trim_sd=3.0, sd_floor=None, min_records_per_entry=10, *, quantity=None, units=None, reference=None, provenance=None)
 \end{lstlisting}
-Learns the robust bias and standard deviation of each method (median and scaled MAD) and the
-error covariance between the methods, from a records $\times$ methods matrix of errors
-against a reference (units of the quantity; NaN where a method gives nothing). Records with
-an error farther than \code{trim\_sd} robust SDs from the bias are left out of the
-covariance; with too few complete records the covariance is diagonal. \code{quantity},
-\code{units}, \code{reference} and \code{provenance} are stored in the calibration as text.
+Learns the bias and the standard deviation of each method with robust estimators (the bias is
+the median of the errors; the SD, called the robust SD below, is $1.4826 \times$ the median
+absolute deviation, MAD) and the error covariance between the methods, from a records $\times$
+methods matrix of errors against a reference (units of the quantity; NaN where a method has no
+estimate). Records with an error farther than \code{trim\_sd} robust SDs from the bias are left
+out of the covariance. For $m > 1$ methods, the full covariance matrix is estimated when at
+least $\max(m + 1,\ \code{min\_records\_per\_entry} \times m (m + 1) / 2)$ complete records
+remain after trimming: with five methods and the default of ten records per free entry, 150
+records. Otherwise the calibration holds the individual variances (the squared robust SDs) and
+all off-diagonal entries are zero (mode \code{'univariate'}). \code{quantity}, \code{units} and
+\code{reference} are stored in the calibration as text. The \code{provenance} field of the
+calibration has three entries, \code{dataset}, \code{split} and \code{oset\_commit}: in Python
+pass a dictionary with string values (omitted entries are \code{None}), in MATLAB a structure
+(omitted fields are \code{[]}).
 \returns{The calibration (struct or dict), of a fixed schema.}
 \references{\cite{aitken1936least,lyons1988combine,rousseeuw1993alternatives}}
+
+\apientry{sliding\_lag\_correlation}{Largest lagged correlation in a sliding window}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[corr, lag] = sliding_lag_correlation(x, y, wlen, max_lag, remove_mean)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+sliding_lag_correlation(x, y, wlen, max_lag, remove_mean=True)
+\end{lstlisting}
+Around every sample, the correlation coefficient of \code{x} and the lagged \code{y} in a
+centered window of \code{wlen} samples (an even value is increased by one; the window is
+truncated at the ends of the record), for the lags from \code{-max\_lag} to \code{max\_lag}
+(samples). Both segments are normalized by their own power, so the gains and units of the two
+signals have no effect. With \code{remove\_mean} false, the means of the segments are not
+removed (normalized inner product), for signals that are zero-mean in every window. The
+function follows a slowly varying delay between two signals, such as the delay between two
+sensors or the pulse transit time between an ECG and a pulse wave.
+\returns{The correlation of largest magnitude, per sample (in $[-1, 1]$; 0 where one of the
+two segments is constant), and its lag (samples), positive when \code{y} is delayed relative
+to \code{x}; among lags of equal magnitude, the first from \code{-max\_lag}.}
+\raises{If \code{x} and \code{y} differ in length, or \code{wlen} or \code{max\_lag} is not an
+integer in its range.}
+
+The example \file{matlab/examples/generic/example\_sliding\_lag\_correlation.m} (and
+\file{python/examples/generic/example\_sliding\_lag\_correlation.py}) tracks the drifting
+delay between the sample seismocardiogram \code{scg\_0001} and a simulated second sensor.
 
 \subsection{Example: fusion of three estimates}
 \label{sec:generic-example-fusion}
@@ -782,7 +895,11 @@ The subpackage \code{modeling} fits models to signals: polynomials over a segmen
 time-variant autoregressive (AR) models identified by a Kalman filter and smoother (with the
 conventions of \cref{sec:generic-kalman}: the initial state and covariance are inputs, a
 zero variance given by the user warns), and innovations filters designed from ensembles of
-multichannel random processes. The ECG models (sum of Gaussians, dynamical models) are in
+multichannel random processes (\code{spatio\_temp\_innovs\_flt\_designer}: unit-variance white
+noise filtered by the innovations filter of a channel has the spectrum and the variance of
+that channel of the records, or unit variance when the records are normalized). Two functions describe the local dynamics of a signal in a
+sliding window: \code{linear\_dynamics\_identify\_ls} for a multichannel signal and
+\code{modal\_analysis\_ar} for the damped oscillations of one channel. The ECG models (sum of Gaussians, dynamical models) are in
 \code{ecg.modeling} (\cref{chap:ecg}).
 
 \begin{table}[htbp]
@@ -801,6 +918,14 @@ multichannel random processes. The ECG models (sum of Gaussians, dynamical model
   time-varying AR model, with adaptive noise variances \cite{rauch1965maximum,haykin2002adaptive} \\
 \code{spatio\_temp\_innovs\_flt\_designer} & Designs an innovations filter from ensembles of
   multichannel random processes \cite{papoulis2002probability} \\
+\code{linear\_dynamics\_identify\_ls} & Time-varying linear dynamics of a multichannel
+  signal, by least squares in a sliding window \\
+\code{modal\_analysis\_ar} & Damped oscillatory modes of a signal, from AR models in a
+  sliding window \cite{marple1987digital,theiler1992testing} \\
+\code{state\_space\_identify\_em} & Observation matrix and noise covariances of a linear
+  state-space model with known dynamics, by expectation-maximization (EM) \cite{shumway1982approach} \\
+\code{exponential\_fit\_sliding} & Local exponential growth or decay rate of a positive
+  signal, by log-linear regression in a sliding window \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -839,13 +964,128 @@ sample (from the sampling frequency \code{fs}, in Hz), to a signal segment, by l
 \returns{The fitted segment \code{y} (units of \code{x}) and the coefficients \code{p} in
 increasing order of power ($p_{k+1}$ in units of \code{x} per $\mathrm{s}^k$).}
 
+\apientry{linear\_dynamics\_identify\_ls}{Sliding-window linear dynamics by least squares}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[A, eigenvalues, Q, last] = linear_dynamics_identify_ls(x, wlen, step)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+linear_dynamics_identify_ls(x, wlen, step=1)
+\end{lstlisting}
+Fits the first-order vector autoregressive model $x(n+1) = A(n)\,x(n) + w(n)$ to a zero-mean
+multichannel signal (channels $\times$ samples) in every window of \code{wlen} pairs of
+consecutive samples, shifted by \code{step} samples: $A = X_1 X_0^{+}$, with $X_0$ the samples
+of the window and $X_1$ their successors. An eigenvalue $r e^{ja}$ of $A$ is a local mode that
+oscillates at $a f_s/(2\pi)$\,Hz ($f_s$: the sampling frequency in Hz) and whose amplitude is
+multiplied by $r$ at each sample.
+\returns{The transition matrices (channels $\times$ channels $\times$ windows), their
+eigenvalues (channels $\times$ windows, by decreasing magnitude, the eigenvalue of positive
+angle first in a conjugate pair), the covariances of the residual $w$ (squared units of
+\code{x}) and the index of the last sample of each window (1-based in MATLAB, 0-based in
+Python).}
+\raises{If \code{wlen} is not an integer between the number of channels and the number of
+samples (both excluded), or \code{step} is not a positive integer.}
+
+\apientry{modal\_analysis\_ar}{Damped oscillatory modes from sliding AR models}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+modes = modal_analysis_ar(x, fs, order, wlen, step, method, n_surrogates, surrogate_percentile)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+modal_analysis_ar(x, fs, order=7, wlen=60, step=1, method='burg', n_surrogates=0, surrogate_percentile=99.0)
+\end{lstlisting}
+Fits an AR model of order \code{order} in every window (\code{wlen} predicted samples,
+shifted by \code{step} samples) of a zero-mean signal sampled at \code{fs} (Hz), by Burg's
+method (\code{'burg'}, the default) or by least squares (\code{'ls'}), and expands its
+transfer function in partial fractions: each pair of conjugate poles is a damped sinusoid and
+each real pole an exponential decay. An AR fit gives poles for any input, noise included, so
+the share of the strongest mode is compared with that of \code{n\_surrogates} copies of the
+signal with randomly permuted samples.
+\returns{\code{modes}, a structure (MATLAB) or dict (Python): per mode and window, the
+frequency \code{freq} (Hz), the decay time constant \code{tau} (s), the damping ratio
+\code{damping}, the amplitude \code{amp} (units of \code{x}) and the fraction \code{share} of
+the modal power; the \code{poles}; per window, the largest share \code{dominance}, the
+effective number of modes \code{n\_effective}, the frequency of the strongest mode
+\code{dominant\_freq} (Hz) and the index \code{last} of the last sample of the window; and
+\code{dominance\_threshold}, the \code{surrogate\_percentile}-th percentile of the dominance
+of the surrogates (NaN without surrogates).}
+\references{\cite{marple1987digital,theiler1992testing}}
+\raises{For an unknown method, an \code{order}, \code{wlen}, \code{step} or
+\code{n\_surrogates} that is not an integer in its range, or a signal shorter than one
+window.}
+
+In MATLAB, \code{'burg'} calls \code{arburg} of the Signal Processing Toolbox. The surrogates
+are drawn from the random number generator of the language (\cref{sec:generic-random}): seed
+it for a reproducible threshold. The example
+\file{matlab/examples/generic/example\_modal\_analysis\_ar.m} (and
+\file{python/examples/generic/example\_modal\_analysis\_ar.py}) applies both functions to a
+synthetic resonance and to the heart rate series of the sample record \code{ecg\_0005}.
+
+\apientry{state\_space\_identify\_em}{Observation model of a linear state-space system by EM}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[H, Q, R, s, loglik] = state_space_identify_em(x, A, H0, Q0, R0, n_iter, estimate_q, tol, X0, P0)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+state_space_identify_em(x, A, H0, Q0, R0, n_iter=100, estimate_q=False, tol=1e-07, X0=None, P0=None)
+\end{lstlisting}
+Maximum-likelihood estimates of the observation matrix $H$ and of the observation noise
+covariance $R$ (and, with \code{estimate\_q}, of the diagonal of $Q$) of the model
+$s_{k+1} = A s_k + w_k$, $x_k = H s_k + v_k$, with a known transition matrix $A$, from the
+zero-mean observations \code{x} (channels $\times$ samples, without NaN) and the initial values
+\code{H0}, \code{Q0} and \code{R0}. Each iteration runs a Kalman smoother and updates the
+parameters in closed form; the iterations stop after \code{n\_iter} iterations or when the
+log-likelihood increases by less than \code{tol} times its magnitude. \code{X0} and \code{P0}
+are the mean and covariance of the first state (defaults: zeros, and
+$10^4\,\mathrm{trace}(Q_0)/M$ times the identity, with $M$ the number of states). A zero
+\code{Q0} or \code{R0} gives a warning.
+\returns{The estimated $H$, the process noise covariance $Q$ (\code{Q0}, or the estimated
+diagonal matrix), the estimated $R$, the smoothed states \code{s} with the returned
+parameters, and \code{loglik}, the log-likelihood at the start of each iteration followed by
+that of the returned parameters; it never decreases.}
+\references{\cite{shumway1982approach,rauch1965maximum}}
+\raises{If a size does not fit, \code{x} has NaN or fewer than two samples, or \code{n\_iter}
+is not a positive integer.}
+
+The order and signs of the states, and their scales when $Q$ is estimated, follow the initial
+values. The example \file{matlab/examples/generic/example\_state\_space\_identify\_em.m} (and
+\file{python/examples/generic/example\_state\_space\_identify\_em.py}) identifies the mixing
+of two simulated autoregressive sources on four sensors of unequal noise.
+
+\apientry{exponential\_fit\_sliding}{Local exponential growth or decay rate}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[rate, fit] = exponential_fit_sliding(x, wlen, fs, causal)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+exponential_fit_sliding(x, wlen, fs=1.0, causal=True)
+\end{lstlisting}
+Fits $x(t) = a\,e^{g t}$ by a least-squares line to $\log x$ in a sliding window of
+\code{wlen} samples. The window ends at the sample (\code{causal}, the default: the rate
+lags a change by about half a window) or is centered on it (an even \code{wlen} is then
+increased by one). $1/|g|$ is the time constant and $\ln 2/|g|$ the half-life or doubling
+time. The signal must be strictly positive.
+\returns{The rate $g$ at every sample (1/s when \code{fs} is in Hz; per sample with the
+default \code{fs} of 1) and the value of the fitted exponential (units of \code{x}); NaN where
+the window is incomplete.}
+\raises{If \code{x} is not strictly positive and finite, \code{wlen} is not an integer from 2
+to the number of samples, or \code{fs} is not positive.}
+
+The example \file{matlab/examples/generic/example\_exponential\_fit\_sliding.m} (and
+\file{python/examples/generic/example\_exponential\_fit\_sliding.py}) applies it to a synthetic
+two-phase recovery curve.
+
 % ==========================================================================================
 \section{Quantization}
 \label{sec:generic-quantization}
 
 The subpackage \code{quantization} scales and quantizes data, for example before writing
 16-bit samples to a WFDB or EDF file (\cref{chap:io}), and holds rounding functions with
-defined behaviour at halves.
+defined behavior at halves.
 
 \begin{table}[htbp]
 \centering
@@ -876,12 +1116,17 @@ defined behaviour at halves.
 \begin{lstlisting}[language=Python,style=signature]
 data_scaling_quantization(data, method, params)
 \end{lstlisting}
-Centres each channel (optionally), saturates it (\code{'tanh\_sat'}: $\gamma\tanh(x/\gamma)$
+Centers each channel (optionally), saturates it (\code{'tanh\_sat'}: $\gamma\tanh(x/\gamma)$
 with $\gamma$ = \code{k\_sigma\_sat} standard deviations; \code{'clip'}: clipping at
 \code{clip\_level}, in the units of the data; \code{'max\_scale'}: no saturation) and scales
 it to the signed integer range of \code{quant\_bits} bits; the largest value is
 $2^{\mathit{quant\_bits}-1}-1$, since WFDB reserves $-2^{\mathit{quant\_bits}-1}$ for missing
-samples, and no finite sample is mapped to that code. The data are approximated from the
+samples, and no finite sample is mapped to that code. A NaN sample is a missing sample: it
+is written as that reserved code and is left out of the mean, the saturation level, the gain
+and the SNRs of its channel, so that the other samples of the channel are not affected; a
+sample of $\pm\infty$ is written as the full-scale code $\pm(2^{\mathit{quant\_bits}-1}-1)$
+and is left out of the same statistics. A channel without any finite sample has a zero bias
+and a NaN gain. The data are approximated from the
 integers channel by channel, \code{bias} and \code{gains} (one value per channel) broadcast
 against the rows explicitly: \code{bias(:) + double(data\_quant) ./ gains(:)} in MATLAB,
 \code{bias[:, None] + data\_quant.astype(float) / gains[:, None]} in Python.
@@ -899,7 +1144,7 @@ against the rows explicitly: \code{bias(:) + double(data\_quant) ./ gains(:)} in
 \returns{The integers (the smallest integer type that holds \code{quant\_bits} bits), the
 removed means (units of the data), the gains (integer units per data unit), the largest
 integer, the quantization SNR of each channel against the mean and the median error power
-(dB), and the number of distinct values of each input channel.}
+(dB, over the finite samples), and the number of distinct finite values of each input channel.}
 
 \subsection{Example: 16-bit quantization of a recording}
 \label{sec:generic-example-quantization}
@@ -939,10 +1184,8 @@ models used by the LSIM delineators of the ECG (\cref{sec:ecg-fiducial-points}):
 Markov models (CHMM) and latent structure influence models (LSIM) with Gaussian mixture
 emissions. The six functions \code{gmm\_pdf}, \code{gmm\_pdf\_fast}, \code{viterbi\_chmm},
 \code{em\_lsim}, \code{chmm\_cartesian\_product} and \code{im\_para\_eqhmm} come from the
-chmm-lsim-karimi-toolbox of S. Karimi \cite{karimi2023tractable} and are part of \oset{}, under the \oset{} licence,
-with the author's permission (\cref{sec:license}); each help names its source. The folder
-\file{docs/} also has a short note on the scripts that tune the parameters of \oset{} tools
-for machine learning applications (\file{docs/machine-learning.md}).
+chmm-lsim-matlab-toolbox of S. Karimi \cite{karimi2023tractable} and are part of \oset{}, under the \oset{} license,
+with the author's permission (\cref{sec:license}); each help names its source.
 
 \begin{table}[htbp]
 \centering
@@ -992,7 +1235,7 @@ Partitions the rows of \code{data} (one observation per row) into \code{num\_clu
 fuzzy clusters by Bezdek's alternating optimization \cite{bezdek1981pattern}, from random initial memberships (set
 the random state for reproducible results); defaults: exponent 2, 100 iterations, minimum
 improvement $10^{-5}$. It needs no MATLAB toolbox; the LSIM delineators use it.
-\returns{The cluster centres, the membership matrix and the value of the objective
+\returns{The cluster centers, the membership matrix and the value of the objective
 function at each iteration.}
 \references{\cite{bezdek1981pattern}}
 
@@ -1056,13 +1299,98 @@ model. The argument names are those of the original toolbox.
   (bilinear interpolation) to arbitrary lengths \\
 \code{polyphase\_decimate\_causal} & Causal polyphase FIR decimator with continuous block
   boundaries \cite{vaidyanathan1993multirate,crochiere1983multirate} \\
+\code{resample\_sliding\_median} & Resamples an irregularly sampled signal on a uniform
+  time grid, by the median of the samples in a sliding time window \\
+\code{signal\_align\_xcorr} & Aligns two signals on a common time axis, at the lag of their
+  largest correlation coefficient \\
+\code{signal\_offset\_image\_xcorr} & Time and amplitude offsets of a signal relative to a
+  reference, by matching waveform images \\
 \code{warping\_transform} & Matrix that time-warps a vector to another length through
   matching knot points \cite{sameni2008multichannel} \\
 \multicolumn{2}{@{}l}{\textit{Noise}} \\
+\code{bandlimited\_noise\_gen} & Generates band-limited Gaussian noise of unit variance \\
 \code{biosignal\_noise\_gen} & Generates white, colored or real (MIT-BIH noise stress test)
   biosignal noise at a given SNR \cite{sameni2007multichannel,moody1984noise} \\
 \code{colored\_noise\_gen} & Generates Gaussian noise with a $1/f^{\beta}$ power spectrum \cite{sameni2007multichannel,timmer1995generating} \\
 \end{xltabular}
+
+\apientry{signal\_offset\_image\_xcorr}{Time and amplitude offsets relative to a reference}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[time_offset, amp_offset, amp_offset_mean] = signal_offset_image_xcorr(x_ref, x, num_levels, sigma, amp_range)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+signal_offset_image_xcorr(x_ref, x, num_levels=512, sigma=0.5, amp_range=None)
+\end{lstlisting}
+Draws each signal as a binary image (amplitude level $\times$ sample, with \code{num\_levels}
+levels over \code{amp\_range}, by default the range of both signals), blurs it slightly
+(\code{sigma}, pixels) and takes the two offsets from the maximum of the two-dimensional
+cross-correlation of the images. Every sample votes for an offset, so missing segments (NaN)
+and outliers do not bias the estimate. The two signals are vectors at the same sampling
+frequency and in the same unit; their lengths may differ. It is used to compare a digitized
+or reconstructed signal with the original (\cref{sec:ecg-image}).
+\returns{The delay of \code{x} relative to \code{x\_ref} in samples, the amplitude of
+\code{x} minus that of \code{x\_ref} in the unit of the signals (a multiple of the level
+spacing), and the same offset as the mean difference of the overlapping samples after the
+time alignment (not quantized, but sensitive to outliers; NaN without overlap).}
+\raises{If an input is not a vector or has no valid sample, the amplitude range is empty, or
+an option is out of range.}
+
+\apientry{signal\_align\_xcorr}{Alignment of two recordings at their largest correlation}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[x_aligned, y_aligned, lag, corr] = signal_align_xcorr(x, y, max_lag, min_overlap, fill_value)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+signal_align_xcorr(x, y, max_lag, min_overlap=None, fill_value=np.nan)
+\end{lstlisting}
+For every lag from \code{-max\_lag} to \code{max\_lag} (samples), the correlation coefficient
+of the overlapping samples of $x(n)$ and $y(n + \mathrm{lag})$ is computed, and the lag of
+the largest coefficient is selected. The coefficient is normalized over the overlap, so it
+does not favor the small lags and does not depend on the gains and offsets of the signals
+(vectors of possibly different lengths, at the same sampling frequency, without NaN). Lags
+with fewer than \code{min\_overlap} overlapping samples (default: half the length of the
+shorter signal) are not considered. The coefficient is signed: a signal of opposite polarity
+is inverted first.
+\returns{The two signals on a common time axis and of equal lengths, padded with
+\code{fill\_value} (NaN by default); the delay of \code{y} relative to \code{x} in samples
+($x(n)$ matches $y(n + \mathrm{lag})$); and the correlation coefficient at this lag.}
+\raises{If a signal is empty or has NaN, \code{max\_lag} is not a nonnegative integer,
+\code{min\_overlap} is out of range, or no lag has enough overlap.}
+
+The lag is constant over the record; \code{sliding\_lag\_correlation}
+(\cref{sec:generic-statistics}) follows a lag that drifts. The example
+\file{matlab/examples/generic/example\_signal\_align\_xcorr.m} (and
+\file{python/examples/generic/example\_signal\_align\_xcorr.py}) aligns two simulated
+recordings of the sample record \code{ecg\_0005} that start at different instants.
+
+\apientry{resample\_sliding\_median}{Uniform resampling by the median in a sliding time window}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[y, ty, count] = resample_sliding_median(x, tx, dt, wlen)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+resample_sliding_median(x, tx, dt, wlen)
+\end{lstlisting}
+Each output sample is the median of the samples \code{x} whose times \code{tx} are within
+\code{wlen}/2 of the output time (\code{dt}, the interval of the output grid, and \code{wlen}
+in the unit of \code{tx}). The median rejects isolated outliers, and a gap longer than the
+window stays empty instead of being bridged. The sample times may be in any order; NaN samples
+are ignored. It suits slowly varying series sampled at irregular instants, such as the
+beat-to-beat heart rate.
+\returns{The resampled signal (units of \code{x}; NaN where the window holds no sample), the
+output times, from the first to the last sample time, and the number of samples in the window
+of each output sample.}
+\raises{If the lengths differ, \code{tx} has NaN, or \code{dt} or \code{wlen} is not
+positive.}
+
+The example \file{matlab/examples/generic/example\_resample\_sliding\_median.m} (and
+\file{python/examples/generic/example\_resample\_sliding\_median.py}) resamples the
+beat-to-beat heart rate of \code{ecg\_0005}, with a premature beat, missed detections and a
+loss of signal.
 
 \apientry{colored\_noise\_gen}{Gaussian noise with a $1/f^{\beta}$ spectrum}
 \langlabel{MATLAB}
@@ -1096,6 +1424,25 @@ real noise types use the baseline wander, electrode motion and muscle artifact r
 the MIT-BIH noise stress test, shipped with the package (\file{python/src/oset/data/} and
 \file{matlab/tools/generic/noise/data/}).
 \references{\cite{sameni2007multichannel,moody1984noise}}
+
+\apientry{bandlimited\_noise\_gen}{Band-limited Gaussian noise}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+y = bandlimited_noise_gen(num_samples, fs, f_low, f_high, order, transient_cycles)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+bandlimited_noise_gen(num_samples, fs, f_low, f_high, order=2, transient_cycles=3.0)
+\end{lstlisting}
+Generates \code{num\_samples} samples (a column vector) of white Gaussian noise filtered by a
+zero-phase Butterworth band-pass of order \code{order} between \code{f\_low} and
+\code{f\_high} (Hz, $0 < f_\mathrm{low} < f_\mathrm{high} < f_s/2$), with zero mean and unit
+sample standard deviation: multiply it by the wanted standard deviation, in the wanted unit.
+The filter transients are discarded (\code{transient\_cycles} periods of \code{f\_low} at each
+end). The draws come from the random number generator of the language
+(\cref{sec:generic-random}).
+\raises{If \code{num\_samples} is not an integer of at least 2, or the band is not inside
+$(0, f_s/2)$.}
 
 % ==========================================================================================
 \section{Random numbers}

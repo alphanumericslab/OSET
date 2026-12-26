@@ -109,9 +109,13 @@ end
 
 function test_beat_clustering_window_outside_record_and_order(tc)
 fs = 500; [x, pk] = synth(fs, 6, 2, 0);
-% a window wholly outside the record is all NaN (a zero vector): no shape error, a cluster of its own
-[labels, lags, corr] = beat_clustering_correlation(x, fs, [pk, size(x, 2) + 200]);
+% a window wholly outside the record: no shape error; since 5.1.0 the beat is incomplete (no cluster: label 0,
+% correlation NaN); with exclude_incomplete=false it is all NaN (a zero vector), a cluster of its own, as in 5.0.0
+[labels, lags, corr, inc] = beat_clustering_correlation(x, fs, [pk, size(x, 2) + 200]);
 tc.verifySize(labels, [1 numel(pk) + 1]);
+tc.verifyTrue(all(labels(1 : end - 1) == 1)); tc.verifyEqual(labels(end), 0);
+tc.verifyEqual(lags(end), 0); tc.verifyTrue(isnan(corr(end))); tc.verifyTrue(inc(end));
+[labels, lags, corr] = beat_clustering_correlation(x, fs, [pk, size(x, 2) + 200], exclude_incomplete=false);
 tc.verifyTrue(all(labels(1 : end - 1) == 1)); tc.verifyEqual(labels(end), 2);
 tc.verifyEqual(lags(end), 0); tc.verifyEqual(corr(end), 1);
 % peaks that are not increasing

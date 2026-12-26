@@ -96,7 +96,7 @@ S(halflen+2:len) = S(halflen+2:len) ./ f(halflen:-1:2).^(beta/2);
 % Back to the time domain (the shaped spectrum is Hermitian; real part kept against round-off)
 n = real(ifft(S, len, 1));
 
-% Keep Len samples centred in the realization
+% Keep Len samples centered in the realization
 n = n(halflen - ceil(Len / 2):halflen + floor(Len / 2) - 1);
 
 % Zero mean and standard deviation sd (removes the effect of fs and of the DFT scaling)

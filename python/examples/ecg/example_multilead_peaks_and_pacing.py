@@ -79,8 +79,8 @@ print("R-peaks:", one_based(r))
 # about 0.14). Then beats 3 and 6 are deleted; `peak_det_gap_search` searches the gaps longer than 1.6
 # times the median RR interval (its default: a missed beat doubles an interval).
 #
-# The figure shows the multilead energy (the sum over the leads of the squared ECG, normalised to its
-# maximum), on which these functions work: the false peaks (grey crosses) fall where the energy is low
+# The figure shows the multilead energy (the sum over the leads of the squared ECG, normalized to its
+# maximum), on which these functions work: the false peaks (gray crosses) fall where the energy is low
 # and are all rejected, the kept peaks sit on the energy maxima of the beats, and the two deleted beats
 # (red stars) are found again on their maxima.
 # %%
@@ -90,15 +90,15 @@ print(f"{len(false_peaks)} false peaks added, {len(removed)} removed; all the be
 deleted = [2, 5]  # beats 3 and 6 (0-based)
 found, added = peak_det_gap_search(x, fs, np.delete(r, deleted), gap_factor=1.6)
 print("deleted:", one_based(r[deleted]), " found again:", one_based(added))
-e = energy / energy.max()  # normalised multilead energy
+e = energy / energy.max()  # normalized multilead energy
 plt.figure(figsize=(12, 4.5))
-plt.plot(t, e, "b", lw=0.8, label="multilead energy (normalised)")
+plt.plot(t, e, "b", lw=0.8, label="multilead energy (normalized)")
 plt.plot(t[false_peaks], e[false_peaks], "x", color="0.4", ms=10, mew=1.5, label="false peaks (rejected)")
 plt.plot(t[kept], e[kept], "go", mfc="none", ms=10, label="kept by peak_det_reject_low_energy")
 plt.plot(t[added], e[added], "r*", ms=14, label="deleted beats found by peak_det_gap_search")
 plt.ylim(-0.05, 1.4)
 plt.xlabel("time (s)")
-plt.ylabel("energy (normalised)")
+plt.ylabel("energy (normalized)")
 plt.title("Correction of the R-peaks: false peaks rejected, missed beats found (ecg_0006)")
 plt.legend(loc="upper center", ncol=2, fontsize=9)
 plt.grid(True)
@@ -107,7 +107,7 @@ plt.show()
 
 # %% [markdown]
 # ## Pacemaker spikes
-# A spike of 3000 uV (3 mV, a typical unipolar pacing artefact on the surface ECG), one sample wide and
+# A spike of 3000 uV (3 mV, a typical unipolar pacing artifact on the surface ECG), one sample wide and
 # of alternating polarity over the leads, is added 40 ms before each R-peak. `pace_spike_detect` finds
 # them with its default thresholds; on the original record it finds none.
 # %%
@@ -127,8 +127,9 @@ print("spikes found in the original record:", pace_spike_detect(raw, fs)[0].size
 # `pace_spike_classify` calls a spike ventricular when it precedes an R-peak by at most 120 ms (no QRS
 # onsets are given here): every beat is ventricularly paced.
 #
-# The figure shows, above, lead II with the spikes and the detected spike positions; below, a zoom of
-# 160 ms around the second spike: after the removal the trace follows the original ECG again, except for
+# The figure shows, above, three beats of lead II with the spikes and the detected spike positions, at the
+# scale of the ECG (the 3 mV spikes run off it; the zoom is shaded); below, the zoom of 160 ms around the
+# second spike: after the removal the trace follows the original ECG again, except for
 # a small residual over the few samples of the spike.
 # %%
 clean = pace_spike_remove(paced, spikes, fs, extent=extent)
@@ -139,13 +140,14 @@ print("paced beats:", sum(b == "ventricular" for b in beat_paced), "of", len(r),
 zoom = 0.08  # s: half-width of the zoom around the second spike
 fig, ax = plt.subplots(2, 1, figsize=(12, 7))
 ax[0].plot(t, paced[1] / 1000, lw=0.8, label="lead II with spikes")
-ax[0].plot(t[spikes], paced[1, spikes] / 1000, "rv", ms=8, label="detected spikes (pace_spike_detect)")
+ax[0].plot(t[spikes], np.full(len(spikes), -0.42), "r^", ms=8, label="detected spikes (pace_spike_detect)")
+ax[0].axvspan(t[spikes[1]] - zoom, t[spikes[1]] + zoom, color="tab:blue", alpha=0.15, lw=0, label="the zoom")
 ax[0].set_xlim(0, 3)
-ax[0].set_ylim(-3.4, 1.2)  # mV: the spikes, with room for the legend above the ECG
+ax[0].set_ylim(-0.5, 1.0)  # mV: the ECG scale (the spikes go off it), with room for the legend
 ax[0].set_xlabel("time (s)")
 ax[0].set_ylabel("amplitude (mV)")
-ax[0].set_title("Pacemaker spikes added 40 ms before each R-peak, and their detection")
-ax[0].legend(loc="upper center", ncol=2, fontsize=9)
+ax[0].set_title("Pacemaker spikes added 40 ms before each R-peak (3 mV, off the scale), and their detection")
+ax[0].legend(loc="upper center", ncol=3, fontsize=9)
 ax[0].grid(True)
 ax[1].plot(t, paced[1] / 1000, lw=1, label="with spike")
 ax[1].plot(t, clean[1] / 1000, lw=2, label="spike removed (pace_spike_remove)")

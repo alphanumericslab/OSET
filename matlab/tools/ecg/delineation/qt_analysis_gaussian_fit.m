@@ -44,7 +44,7 @@ function [qt_ml, qt_bys] = qt_analysis_gaussian_fit(ecg, fs, varargin)
 %
 % Notes:
 %   The Gaussian fits are unbounded (automatic initialization of
-%   qt_params_gaus_fit_cl; matlab_issues item 52, kept as in the original):
+%   qt_params_gaus_fit_cl; kept as in the original):
 %   a fitted width can be negative (about one beat-lead in three on QTDB and
 %   LUDB), which swaps the onset and offset of that wave and shortens the
 %   QT, and the QTs are not range-checked: they can be negative or longer
@@ -74,7 +74,12 @@ function [qt_ml, qt_bys] = qt_analysis_gaussian_fit(ecg, fs, varargin)
 %       estimates.
 %   2026: Help: the unbounded automatic Gaussian fits are documented
 %       (negative widths swap the wave boundaries; the QTs are not
-%       range-checked); matlab_issues item 52, kept unbounded
+%       range-checked); kept unbounded
+%   2026 (v5.1.0): a channel with one detected R-peak gives one QT (the R-peak
+%       was read as a heart rate and the detector was run again); a channel
+%       without R-peaks gives empty QTs without a second detection; with
+%       fewer than two beats with an ML fit there is no prior, and the
+%       Bayesian QTs are NaN (it stopped with an error)
 %
 % Authors:
 %   Davood Fattahi, 2021
@@ -117,7 +122,9 @@ for ch = 1 : num_ch
     [~, rpeaks] = peak_det_amp_threshold(x, 70/60/fs, .6, 2, 'MEDIAN');
 
     % Maximum likelihood: one Gaussian kernel per Q and T segment of every beat
-    [ml_params, rpeaks, soi_ml, wave_ml, qt_ml{ch}] = qt_params_gaus_fit_cl(x, fs, rpeaks, [], soi, [], [], beta, options);
+    % (the level-corrected fits of qt_params_gaus_fit_cl, on the R-peaks detected here whatever their number)
+    [ml_params, rpeaks, soi_ml, wave_ml, qt_ml{ch}] = qt_params_gaus_fit_engine(true, x, fs, ...
+        {rpeaks, [], soi, [], [], beta, options}, true);
 
     % Bayesian (MAP), with a Gaussian prior on the kernel parameters: the mean and covariance of the ML estimates
     % of all beats, the beats without an ML fit (NaN) left out. The noise variance weighs the data against
@@ -131,7 +138,16 @@ for ch = 1 : num_ch
     else
         vn = var_noise;
     end
-    [bys_params, ~, soi_bys, wave_bys, qt_bys{ch}] = qt_params_gaus_fit_cl(x, fs, rpeaks, [], soi_ml, [], [], beta, pr_mu, pr_cov, vn);
+    if min(sum(~any(isnan(ml_params.q(:, :)), 1)), sum(~any(isnan(ml_params.t(:, :)), 1))) < 2
+        % Fewer than two beats with an ML fit: the prior covariance is not defined, so there is no Bayesian fit.
+        bys_params = struct('q', nan(size(ml_params.q)), 't', nan(size(ml_params.t)));
+        soi_bys = soi_ml;
+        wave_bys = struct('q', nan(size(wave_ml.q)), 't', nan(size(wave_ml.t)));
+        qt_bys{ch} = nan(size(qt_ml{ch}));
+    else
+        [bys_params, ~, soi_bys, wave_bys, qt_bys{ch}] = qt_params_gaus_fit_engine(true, x, fs, ...
+            {rpeaks, [], soi_ml, [], [], beta, pr_mu, pr_cov, vn}, true);
+    end
 
     if plot_results
         plot_fits(tst, x, fs, rpeaks, ml_params, soi_ml, wave_ml, sprintf('ML framework, channel %d', ch));

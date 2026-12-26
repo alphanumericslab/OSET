@@ -11,7 +11,7 @@ function best = detections_12lead_corr_at(a, onset, fs, lag_ms)
 %   mean-removed per lead (the residual baseline differs between leads), and
 %   one Pearson correlation is computed over all leads at once (the stacked
 %   segments), so the leads with a large P wave weigh most and the polarity
-%   pattern across leads counts. The correlation is maximised over the lags
+%   pattern across leads counts. The correlation is maximized over the lags
 %   within +-lag_ms of the onset, which absorbs the onset error of the event.
 %
 %   NaN without a template, or when the template window does not fit in the

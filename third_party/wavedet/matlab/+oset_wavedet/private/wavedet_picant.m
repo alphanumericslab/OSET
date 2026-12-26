@@ -17,7 +17,7 @@ function p = wavedet_picant(sig, time)
 %   p: Sample number of the peak nearest to time, or [] (also for fewer than
 %       3 samples)
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

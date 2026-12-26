@@ -10,7 +10,9 @@ Revision History:
     relative to its nearest center when the sum of dist^(-2/(exponent-1)) is zero, subnormal or
     not finite (all its terms underflowed after a change of units, e.g. the data in uV instead of
     mV, which made the memberships and centers NaN); the results no longer depend on the scale
-    of the data (pre-release review, item 17)
+    of the data
+    2026 (v5.1.0): max_iter below 1 raises a ValueError (it failed with an unbound variable; an
+    unassigned output in MATLAB). Results unchanged.
 
 Authors:
     Reza Sameni, 2026
@@ -48,7 +50,7 @@ def fuzzy_c_means(data, num_clusters, exponent=None, max_iter=None, min_improvem
     exponent : float, optional
         Fuzzy partition exponent m > 1 (default 2).
     max_iter : int, optional
-        Maximum number of iterations (default 100).
+        Maximum number of iterations, at least 1 (default 100).
     min_improvement : float, optional
         Stopping threshold on the change of the objective function between two iterations, in
         the units of the data squared (default 1e-5).
@@ -65,7 +67,7 @@ def fuzzy_c_means(data, num_clusters, exponent=None, max_iter=None, min_improvem
     Raises
     ------
     ValueError
-        If exponent <= 1 or there are more clusters than observations.
+        If exponent <= 1, there are more clusters than observations, or max_iter < 1.
 
     Notes
     -----
@@ -109,6 +111,8 @@ def fuzzy_c_means(data, num_clusters, exponent=None, max_iter=None, min_improvem
         raise ValueError("The exponent must be greater than 1.")
     if c > N:
         raise ValueError("More clusters than observations.")
+    if max_iter < 1:
+        raise ValueError("max_iter must be at least 1.")
     # Random initial memberships (MATLAB's rand stream), normalized per observation.
     U = np.reshape(rand(c, N), (c, N))
     U = U / U.sum(axis=0)

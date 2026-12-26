@@ -5,6 +5,8 @@ Revision History:
     2025: First release (Python)
     2026: Single exact vectorized implementation (replaces the loop version and the
           "optimized" variant of 2025) and MATLAB version
+    2026 (v5.1.0): Help: the two conditions of block-wise processing that matches one-pass
+        decimation are stated together.
 
 Authors:
     Reza Sameni, 2025
@@ -31,15 +33,16 @@ def polyphase_decimate_causal(in_sig, dec_filter_h, dec_rate, init_cond=None):
     decimator noble identity). This costs about L/M multiplications per input sample instead
     of L. The last L-1 input samples are returned as the state of the filter, so that a long
     recording streamed block by block (e.g. real-time ECG acquisition) is decimated exactly
-    as if it were processed in one piece.
+    as if it were processed in one piece, under the two conditions stated below.
 
     On the buffer ``x = [init_cond, in_sig]`` (0-based) the output samples are
     ``y[n] = sum_{k=0..L-1} h[k] * x[L-1 + n*M - k]``, n = 0, 1, ..., i.e. the full-rate
     causal convolution of the input with h, whose first output aligns with the first sample
     of ``in_sig``, kept at every M-th sample. With a zero initial state this equals
-    ``scipy.signal.lfilter(h, 1, in_sig)[::M]``. For seamless block-wise processing, use block
-    lengths that are multiples of ``dec_rate`` (every block then starts on the decimation
-    grid) and feed ``final_cond`` of each block as ``init_cond`` of the next.
+    ``scipy.signal.lfilter(h, 1, in_sig)[::M]``. To match one-pass decimation when a signal is
+    processed in blocks, use block lengths divisible by ``dec_rate`` (every block then starts on
+    the decimation grid) and pass the ``final_cond`` of each block as the ``init_cond`` of the
+    next block.
 
     Parameters
     ----------

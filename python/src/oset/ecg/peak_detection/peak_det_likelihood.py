@@ -30,6 +30,11 @@ Revision History:
         the synthesis (imodwt) does; it always used 'sym4' (default unchanged).
     2026: New HRV_INCR_CANDIDATE ('SNR', default and unchanged, or 'RR'): the
         beat tested by OMIT_BEAT_HRV_INCR_BEATS (help: measured effect).
+    2026 (v5.1.0): A record or segment that is constant on every channel returns no peaks, and a
+        constant channel of a multichannel record is no longer turned into NaN by the matched-filter
+        enhancement (both raised "Expected input signal to be finite."; a zero segment stopped
+        peak_det_likelihood_long_recs). PEAK_SIGN and envelope_to_peak_search_wlen given as None
+        (or empty) take their defaults, as the help says; so does an empty vote weight.
 
 Authors:
     Reza Sameni, 2009-2026
@@ -363,8 +368,9 @@ def _filter_energy_impacted(pre, post, peak_indexes, pp):
 def _signal_specific_matched_filter(data, peak_indexes):
     """Matched filter of every channel with its time-reversed robust average beat.
 
-    The output is aligned with the input and rescaled to the input STD; the envelope is the root
-    sum of squares over the channels.
+    The output is aligned with the input and rescaled to the input STD (a channel whose output is
+    constant, e.g. an all-zero channel, is left unchanged); the envelope is the root sum of
+    squares over the channels.
     """
     if len(peak_indexes) > 1:
         w = _width(peak_indexes)
@@ -375,7 +381,11 @@ def _signal_specific_matched_filter(data, peak_indexes):
             out = np.convolve(rm[::-1], data[ch])
             lag = mround(len(rm) / 2)
             enh[ch] = out[lag - 1:n + lag - 1]
-            enh[ch] = std(data[ch]) * enh[ch] / std(enh[ch])
+            s = std(enh[ch])
+            if s > 0 and np.isfinite(s):
+                enh[ch] = std(data[ch]) * enh[ch] / s
+            else:  # a constant (e.g. disconnected) channel has no scale: left as it is
+                enh[ch] = data[ch]
     else:
         enh = data
     return enh, np.sqrt(np.sum(enh**2, axis=0))
@@ -476,7 +486,7 @@ def _principal_axes(qrs_band, params, k):
 
 
 def _likelihood(sig_len, peak_indexes, fs, method, max_span, sigma):
-    """Gaussian ('GAUSSIAN') or box ('BOX') bumps of span max_span (s) centred on the peaks, maximum 1."""
+    """Gaussian ('GAUSSIAN') or box ('BOX') bumps of span max_span (s) centered on the peaks, maximum 1."""
     peaks = _impulses(sig_len, peak_indexes)
     half = mround(fs * max_span / 2)
     if method == "GAUSSIAN":
@@ -496,7 +506,7 @@ def peak_det_likelihood(data, fs, params=None):
     and returns an R-peak likelihood signal for scoring. The steps are:
 
     1. Padding: the record is padded on both sides (zeros of 1 s by default,
-       or the given left_pad/right_pad, e.g. the neighbouring samples of a
+       or the given left_pad/right_pad, e.g. the neighboring samples of a
        longer record) so that the filters and envelopes have no edge
        transients inside the record.
     2. QRS enhancement (filter_type): by default a maximal-overlap discrete
@@ -508,7 +518,7 @@ def peak_det_likelihood(data, fs, params=None):
        minus filtered signal, with its own baseline below f_baseline_cutoff
        removed) serves as a noise reference.
        Both are tanh-saturated at sat_k_sigma standard deviations so that a
-       few artefact spikes cannot dominate the envelopes.
+       few artifact spikes cannot dominate the envelopes.
     3. Power envelope: the root mean square over the channels, smoothed by a
        zero-phase moving average of power_env_wlen (25 ms) and, with
        two_stage_env, the geometric mean with a second envelope of
@@ -537,9 +547,9 @@ def peak_det_likelihood(data, fs, params=None):
        power envelope (multichannel).
 
     The refinement criteria (each votes with weight 1 unless stated; beat
-    windows are of the median RR width, centred on the candidates):
+    windows are of the median RR width, centered on the candidates):
       OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC: beats whose power the QRS filter
-          reduced the most (e.g. T waves or artefacts taken for R peaks).
+          reduced the most (e.g. T waves or artifacts taken for R peaks).
       OMIT_LOW_AMP_PEAKS_PRCTL_FRAC: envelope peaks below 0.3 times the 90th
           percentile of the envelope peak amplitudes.
       OMIT_LOW_POWER_BEATS: beats (QRS-band channel mean) whose standard
@@ -664,11 +674,11 @@ def peak_det_likelihood(data, fs, params=None):
             worse, p = 0.28); LUDB (200 records) F1 99.89 -> 99.84 %. The
             default stays 'SNR'.
         OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC: vote against the beats most
-            impacted by the preprocessing filter (e.g. T waves or artefacts
+            impacted by the preprocessing filter (e.g. T waves or artifacts
             taken for R peaks). Both the input and the filtered signal (channel
             means) are band-limited to impacted_beats_low_cutoff to
             impacted_beats_high_cutoff and stacked in beat windows of the
-            median RR width centred on the peaks; a beat is most impacted when
+            median RR width centered on the peaks; a beat is most impacted when
             the ratio of its pre- to post-filter power (variance) exceeds
             pre_to_post_filter_power_ratio_th (default 3: the filter removed
             more than two thirds of its power). The criterion keeps the beats
@@ -739,9 +749,12 @@ def peak_det_likelihood(data, fs, params=None):
     -----
     - The thresholds are set once per record; on long records with changing
       amplitude or noise use peak_det_likelihood_long_recs, which runs this
-      function segment by segment, padded with the neighbouring samples.
+      function segment by segment, padded with the neighboring samples.
     - The vote needs at least two candidates; with fewer, no refinement is
       done and peak_indexes_consensus equals peak_indexes.
+    - A record that is constant on every channel (e.g. all zeros) has no peak:
+      ``peaks`` and ``qrs_likelihood`` are all zero and the index outputs are
+      empty. A constant channel beside other channels does not contribute.
 
     Examples
     --------
@@ -762,7 +775,13 @@ def peak_det_likelihood(data, fs, params=None):
     diag = bool(params["PLOT_DIAGNOSTIC"])
     nch, sig_len = data.shape
 
-    # Left and right paddings: continuity with neighbouring segments and no filter
+    # A record that is constant on every channel (e.g. all zeros: a disconnected or blanked
+    # stretch) has no peak
+    if sig_len == 0 or np.all(np.max(data, axis=1) == np.min(data, axis=1)):
+        none = np.zeros(0, dtype=int)
+        return np.zeros(sig_len), none, none.copy(), np.zeros(sig_len)
+
+    # Left and right paddings: continuity with neighboring segments and no filter
     # transients inside the record
     _default(params, "left_pad_len", mround(1.0 * fs), "left_pad_len")
     left_pad_len = int(params["left_pad_len"])
@@ -811,7 +830,7 @@ def peak_det_likelihood(data, fs, params=None):
     filt = _preprocess(padded, fs, params, nch)
 
     # Residual (out-of-band content without its baseline): a noise reference for the
-    # candidate level; both signals are saturated at sat_k_sigma STDs so that artefact
+    # candidate level; both signals are saturated at sat_k_sigma STDs so that artifact
     # spikes cannot dominate the envelopes
     resid = padded - filt
     _default(params, "f_baseline_cutoff", 0.5)
@@ -891,7 +910,7 @@ def peak_det_likelihood(data, fs, params=None):
         """Record a criterion's kept peaks and its vote weight (default if not given)."""
         peaks_all.append(impulses_pad)
         methods.append(name)
-        if params.get(weight_key) is None:
+        if not _given(params, weight_key):
             params[weight_key] = weight_default
         weights.append(params[weight_key])
 
@@ -1020,13 +1039,11 @@ def peak_det_likelihood(data, fs, params=None):
     qrs_likelihood = np.sum(W[:, None] * liks, axis=0) / np.sum(W)
 
     # Relocate the envelope peaks to the signal peaks; the data are masked by boxes
-    # around the peaks so that the search cannot leave its candidate's neighbourhood
+    # around the peaks so that the search cannot leave its candidate's neighborhood
     _default(params, "RETURN_SIGNAL_PEAKS", True)
     if params["RETURN_SIGNAL_PEAKS"]:
-        if "PEAK_SIGN" not in params:
-            params["PEAK_SIGN"] = "AUTO"
-        if "envelope_to_peak_search_wlen" not in params:
-            params["envelope_to_peak_search_wlen"] = 0.1
+        _default(params, "PEAK_SIGN", "AUTO")
+        _default(params, "envelope_to_peak_search_wlen", 0.1, "   params.envelope_to_peak_search_wlen")
         hw = int(np.floor(fs * params["envelope_to_peak_search_wlen"] / 2))
         boxes = _likelihood(sig_len, peak_indexes, fs, "BOX", params["envelope_to_peak_search_wlen"], None)
         peak_indexes = _find_closest_peaks(data * boxes, peak_indexes, hw, params["PEAK_SIGN"], diag)

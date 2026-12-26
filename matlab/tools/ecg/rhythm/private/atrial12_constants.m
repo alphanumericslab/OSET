@@ -32,7 +32,9 @@ function c = atrial12_constants()
 %   2026: MIN_EVENTS and P_AXIS_PERCENTILES removed: they are the parameters min_atrial_events and
 %         p_axis_percentiles of atrial_activity_12lead
 %   2026: rr_pattern_defaults (RR_PATTERN_DEFAULTS of the Python version), shared with
-%         rhythm_analysis_12lead (OSET review, item 174)
+%         rhythm_analysis_12lead
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2026

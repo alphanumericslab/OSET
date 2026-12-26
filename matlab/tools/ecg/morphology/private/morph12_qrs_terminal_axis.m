@@ -2,7 +2,7 @@ function deg = morph12_qrs_terminal_axis(v, terminal_ms)
 % morph12_qrs_terminal_axis - Frontal axis (deg) of the terminal QRS forces on the record's QRS window (port of _terminal_axis of ecg_morphology_qrs_12lead).
 %
 %   The terminal QRS forces (e.g. the late rightward forces of right bundle
-%   branch block) are summarised by the frontal-plane direction of the last
+%   branch block) are summarized by the frontal-plane direction of the last
 %   terminal_ms of the QRS. In leads I and aVF, the mean level of the average
 %   beat over the last terminal_ms before the global QRS offset, taken
 %   against the level at the global QRS onset, is the projection of the

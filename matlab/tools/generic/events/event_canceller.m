@@ -18,7 +18,7 @@ function signal_cancelled = event_canceller(signal, event, event_indexes)
 %   output): where two events overlap (indexes closer than the template
 %   length, e.g. a long beat template at a high heart rate), both templates
 %   are subtracted from the overlapping samples, so that a signal made of
-%   the template repeated at the event indexes is cancelled exactly. Events
+%   the template repeated at the event indexes is canceled exactly. Events
 %   near the signal boundaries are subtracted partially (the template is
 %   cropped to the signal).
 %
@@ -28,9 +28,9 @@ function signal_cancelled = event_canceller(signal, event, event_indexes)
 % Inputs:
 %   signal: Input signal, vector (row or column), in any units.
 %   event: Event template in the units of signal, vector (any orientation)
-%       centred on its middle sample. Its length must be odd; an
+%       centered on its middle sample. Its length must be odd; an
 %       even-length template is appended with a zero (with a warning),
-%       which keeps the first sample of the second half as its centre.
+%       which keeps the first sample of the second half as its center.
 %   event_indexes: Vector of event sample indexes (1-based, within
 %       1..length(signal); samples, not seconds).
 %
@@ -63,7 +63,7 @@ if ~isvector(signal)
     error('First input should be a vector');
 end
 
-% Odd template length, so that it has a well-defined centre sample
+% Odd template length, so that it has a well-defined center sample
 event = event(:)';
 if mod(length(event), 2) == 0
     event = cat(2, event, 0);

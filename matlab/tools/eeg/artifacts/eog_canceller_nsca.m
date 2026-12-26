@@ -36,8 +36,8 @@ function [eeg_refined, Delta, delta] = eog_canceller_nsca(eeg, eog, fs, power_en
 %
 % Inputs:
 %   eeg: Noisy EEG, channels x samples (any amplitude unit).
-%   eog: EOG reference(s), channels x samples (or a 1 x samples vector; any
-%       amplitude unit).
+%   eog: EOG reference(s), channels x samples; a vector (any orientation)
+%       is one reference channel (any amplitude unit).
 %       The reference is the RMS over the EOG channels at each sample. []
 %       uses the first EEG channel (not recommended).
 %   fs: Sampling frequency (Hz).
@@ -141,6 +141,11 @@ function [eeg_refined, Delta, delta] = eog_canceller_nsca(eeg, eog, fs, power_en
 %       eog_canceller_nsca:absoluteAdapted: the adapted reference is
 %       dimensionless, so an absolute threshold in the units of eog loses
 %       its meaning after the first iteration.
+%   2026 (v5.1.0): A vector eog of any orientation is one reference channel
+%       (a column was taken as one-sample channels and failed in the
+%       envelope filter).
+%   2026 (v5.1.0): The error for 'remove' with num_itr other than 1 has an identifier
+%       (eog_canceller_nsca:removeIterations).
 %
 % Authors:
 %   Reza Sameni, 2008-2026
@@ -150,7 +155,7 @@ function [eeg_refined, Delta, delta] = eog_canceller_nsca(eeg, eog, fs, power_en
 
 % 'remove' is a single step (it leaves rank-deficient data for a further NSCA)
 if isequal(shrinkage_method, 'remove') && num_itr > 1
-    error('when shrinkage_method = ''remove'', num_itr must be 1 (single step)')
+    error('eog_canceller_nsca:removeIterations', 'when shrinkage_method = ''remove'', num_itr must be 1 (single step)')
 end
 % An absolute threshold is in the units of eog: the adapted reference of the later iterations is dimensionless
 if strcmp(th_method, 'absolute') && ~strcmp(adapt_reference, 'no') && num_itr > 1
@@ -160,6 +165,8 @@ end
 
 if isempty(eog)
     eog = eeg(1,:);
+elseif isvector(eog)
+    eog = eog(:)'; % a vector of any orientation is one reference channel
 end
 
 % the reference is the RMS of the EOG channels at each sample

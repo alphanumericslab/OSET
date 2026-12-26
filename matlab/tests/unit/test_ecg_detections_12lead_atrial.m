@@ -48,7 +48,7 @@ tc.verifyEqual(fieldnames(a.analysis)', {'leads', 'rows', 'residual', 'mask', 'p
 tc.verifyEqual(fieldnames(a.events)', {'onset', 'corr', 'from_beat'});
 tc.verifyEqual(fieldnames(a.beat_p)', {'beat', 'onset', 'peak'});
 tc.verifyEqual(fieldnames(a.spectrum)', {'df_hz', 'oi', 'rel_power', 'lead', 'per_lead'});
-tc.verifyEqual(numel(fieldnames(a.params)), 68);
+tc.verifyEqual(numel(fieldnames(a.params)), 69);
 tc.verifyEmpty(a.params.select_corr_min);
 tc.verifyEmpty(a.params.p_notch_params);
 end
@@ -188,6 +188,36 @@ tc.verifyTrue(all(structfun(@(v) isempty(v) || (isnumeric(v) && isnan(v)), a.evi
 b = atrial_activity_12lead(failed(tc.TestData.sinus_500.d), 500);
 tc.verifyFalse(b.examined);
 tc.verifyEmpty(b.p_waves);
+end
+
+function test_selection_reasons_belong_to_the_candidates(tc)
+% v5.1.0 (audit 03-04): with a selection, candidates is the list the selection judged, one reason per candidate
+r = tc.TestData.sinus_500;
+a = atrial_activity_12lead(r.d, r.fs);
+tc.verifyEqual(numel(a.selection), numel(a.candidates.onset));
+% Beat 5 made non-dominant, its own P onset 150 ms early, where no candidate lies: the selection adds it
+% (select_corr_min = -1 accepts any correlation there)
+d = r.d;
+d.dominant(5) = false;
+if iscell(d.named_points.beats)
+    own = d.named_points.beats{5}.p_onset - 0.150 * r.fs;
+    d.named_points.beats{5}.p_onset = own;
+else
+    own = d.named_points.beats(5).p_onset - 0.150 * r.fs;
+    d.named_points.beats(5).p_onset = own;
+end
+b = atrial_activity_12lead(d, r.fs, select_corr_min=-1);
+tc.verifyEqual(numel(b.selection), numel(b.candidates.onset));
+tc.verifyEqual(numel(b.candidates.corr), numel(b.candidates.onset));
+i = find(b.candidates.onset == round(own), 1);
+tc.verifyNotEmpty(i);
+tc.verifyEqual(b.selection{i}, 'beat');
+tc.verifyTrue(b.candidates.from_beat(i));
+tc.verifyTrue(all(diff(b.candidates.onset) > 0));
+% without a selection the candidates are the merged events and there are no reasons
+c = atrial_activity_12lead(d, r.fs, select_p=false);
+tc.verifyEmpty(c.selection);
+tc.verifyFalse(any(c.candidates.onset == round(own)));
 end
 
 function test_options_and_errors(tc)

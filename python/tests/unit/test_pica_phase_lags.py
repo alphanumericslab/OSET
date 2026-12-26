@@ -96,7 +96,7 @@ def test_pica_matrices_lagged_covariance_with_a_missed_beat():
     x = _signals(MISSED)
     A, B = pica_matrices(x, MISSED)
     T0, T1 = find_in_phase_samples(MISSED, phase_calculator(MISSED)[0])
-    # sample averages over the reference samples (matlab_issues item 212)
+    # sample averages over the reference samples
     np.testing.assert_allclose(A, (x[:, T0] @ x[:, T1].T + x[:, T1] @ x[:, T0].T) / 2 / len(T0), rtol=1e-12)
     np.testing.assert_allclose(B, x[:, T0] @ x[:, T0].T / len(T0), rtol=1e-12)
     assert np.linalg.norm(A - B) > 0.1 * np.linalg.norm(B)
@@ -112,14 +112,14 @@ def test_pica_matrices_regular_rhythm_unchanged():
     x = _signals(REGULAR)
     A, B = pica_matrices(x, REGULAR)
     T0, T1 = _old_window_lags(REGULAR, phase_calculator(REGULAR)[0])
-    # sample averages over the reference samples (matlab_issues item 212)
+    # sample averages over the reference samples
     np.testing.assert_allclose(A, (x[:, T0] @ x[:, T1].T + x[:, T1] @ x[:, T0].T) / 2 / len(T0), rtol=1e-12)
     np.testing.assert_allclose(B, x[:, T0] @ x[:, T0].T / len(T0), rtol=1e-12)
 
 
 def test_nan_phases_and_fewer_than_two_peaks():
     # NaN phases are skipped by the search (the closest non-NaN phase is kept), and fewer than two
-    # R-peaks give empty outputs (same behaviour in MATLAB and Python)
+    # R-peaks give empty outputs (same behavior in MATLAB and Python)
     phase = phase_calculator(REGULAR)[0]
     _, T1 = find_in_phase_samples(REGULAR, phase)
     ph = phase.copy()
@@ -127,7 +127,7 @@ def test_nan_phases_and_fewer_than_two_peaks():
     ph[T1[k]] = np.nan  # hide their best matches
     _, T1n = find_in_phase_samples(REGULAR, ph)
     assert not np.any(np.isnan(ph[T1n[k]]))
-    assert np.all(np.abs(T1n[k] - T1[k]) == 1)  # the neighbouring sample
+    assert np.all(np.abs(T1n[k] - T1[k]) == 1)  # the neighboring sample
     p1 = np.zeros(300)
     p1[99] = 1
     T0, T1 = find_in_phase_samples(p1, np.zeros(300))
@@ -160,7 +160,7 @@ def test_two_missed_beats_pica_matrices():
     beat = lambda n: np.searchsorted(R, n, side="right")
     assert np.all((beat(T1) == beat(T0) + 1) | (beat(T1 - 1) == beat(T0) + 1))
     A, B = pica_matrices(x, TWO_MISSED)
-    # sample averages over the reference samples (matlab_issues item 212)
+    # sample averages over the reference samples
     np.testing.assert_allclose(A, (x[:, T0] @ x[:, T1].T + x[:, T1] @ x[:, T0].T) / 2 / len(T0), rtol=1e-12)
     np.testing.assert_allclose(B, x[:, T0] @ x[:, T0].T / len(T0), rtol=1e-12)
     A2, AA, B2 = pica_matrices_double_peaks(x, TWO_MISSED, TWO_MISSED)

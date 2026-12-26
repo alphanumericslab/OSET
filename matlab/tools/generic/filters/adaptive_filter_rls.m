@@ -70,6 +70,8 @@ function [y, e, P] = adaptive_filter_rls(x, d, p, lambda, delta)
 %       P = I/delta at the first full regressor (unchanged for p = 2). Help:
 %       the outputs described as they are (y the a priori error, e the
 %       filter output)
+%   2026 (v5.1.0): For a record shorter than p - 1 samples P has T slices,
+%       as documented and as in Python (it grew to p - 1 slices).
 %
 % Authors:
 %   Reza Sameni, 2006-2026
@@ -99,6 +101,7 @@ for n = p : T
     P_prev = P(:, :, n);
     w_prev = w(:, n);
 end
-P(:, :, 1 : p - 1) = repmat(eye(p) / delta, 1, 1, p - 1); % samples before the first full regressor keep the initial matrix
+n0 = min(p - 1, T); % a record shorter than p - 1 samples has only T slices
+P(:, :, 1 : n0) = repmat(eye(p) / delta, 1, 1, n0); % samples before the first full regressor keep the initial matrix
 
 e = d - y;  % filter output (the a priori estimate of d)

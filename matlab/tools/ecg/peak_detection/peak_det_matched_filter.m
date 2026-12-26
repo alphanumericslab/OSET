@@ -49,8 +49,8 @@ function [peaks, mn, r] = peak_det_matched_filter(x, fs, h, th, fmax)
 %
 % Notes:
 %   - The threshold is relative to the largest matched filter output over
-%     the whole record, so a single large artefact can mask smaller beats.
-%   - A flat top of r (equal neighbouring values) gives several adjacent
+%     the whole record, so a single large artifact can mask smaller beats.
+%   - A flat top of r (equal neighboring values) gives several adjacent
 %     peaks.
 %   - mn is computed only when it is requested (nargout > 1).
 %

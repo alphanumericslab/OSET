@@ -1,8 +1,8 @@
 function v = ncc(a, b)
-% ncc - Normalised multilead correlation of two channels x samples segments, each channel's mean removed; -1 when either segment is flat.
+% ncc - Normalized multilead correlation of two channels x samples segments, each channel's mean removed; -1 when either segment is flat.
 %
 %   Pearson correlation of the two segments taken as one vector over all
-%   channels, each channel centred first: a lead's offset does not count, and
+%   channels, each channel centered first: a lead's offset does not count, and
 %   leads with larger deflections weigh more. Shared by atrial_peak_detect
 %   (P template matching) and qrst_cancel_template (T template alignment);
 %   _ncc of the Python versions.

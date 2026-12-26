@@ -4,11 +4,13 @@ function [estimate, weights, info] = fusion_blue(values, calibration, opts)
 %
 %   Method k gives the estimate x_k of a quantity whose true value is t, with
 %   error e_k = x_k - t of bias b_k and error covariance S (between the methods),
-%   both learnt on training data by fusion_blue_fit. The bias-corrected estimates
+%   both learned on training data by fusion_blue_fit. The bias-corrected estimates
 %   y_k = x_k - b_k are fused as y = sum_k w_k y_k with the minimum-variance
 %   weights w = S^-1 1 / (1' S^-1 1), of fused variance 1 / (1' S^-1 1): the best
 %   linear unbiased estimate (BLUE; Aitken 1936; for correlated estimates of one
-%   physical quantity, Lyons et al. 1988). With a diagonal S these are the
+%   physical quantity, Lyons et al. 1988). This closed form holds for a
+%   nonsingular S; a singular S is solved as a constrained problem (step 3
+%   below). With a diagonal S (all cross-covariances zero) these are the
 %   inverse-variance weights w_k = (1 / var_k) / sum_j (1 / var_j). There is no
 %   prior on t, hence the name; with Gaussian errors and a flat prior on t, the
 %   BLUE is also the Bayesian posterior mean of t, which is why the ECG wrapper
@@ -31,7 +33,7 @@ function [estimate, weights, info] = fusion_blue(values, calibration, opts)
 %      100 with gate 5).
 %   3. Non-negative weights over the methods left: every subset of them is tried
 %      (2^m - 1 subsets; at most 12 methods, 4095 subsets), each solved by
-%      linsolve (LU factorisation with partial pivoting, as numpy.linalg.solve,
+%      linsolve (LU factorization with partial pivoting, as numpy.linalg.solve,
 %      LAPACK gesv), and the subset whose minimum-variance weights (min w' S w
 %      subject to sum(w) = 1) are all >= -1e-12 (unitless) with the smallest
 %      fused variance wins, so that a method strongly correlated with another
@@ -65,7 +67,7 @@ function [estimate, weights, info] = fusion_blue(values, calibration, opts)
 %
 % Inputs:
 %   values: The methods' estimates, in the units of the calibration; NaN (or a
-%       non-finite value) where a method gives nothing. An n x m matrix is n
+%       non-finite value) where a method has no estimate. An n x m matrix is n
 %       observations x m methods; a vector of m entries (any orientation) is one
 %       observation (with one method, n observations are an n x 1 column). The
 %       columns are matched to the calibration's method_names by position. At most
@@ -120,8 +122,9 @@ function [estimate, weights, info] = fusion_blue(values, calibration, opts)
 %       search is relative to the best variance, so the weights are unit-free
 %   2026-12-24: A singular (positive semidefinite) subset covariance is solved
 %       through the bordered (KKT) system with a pseudo-inverse instead of being
-%       skipped, so a feasible zero-variance combination is found (pre-release
-%       review, item 04)
+%       skipped, so a feasible zero-variance combination is found
+%   2026 (v5.1.0): Help: the closed-form weights are stated for a nonsingular
+%       covariance; "has no estimate" for a missing value.
 %
 % Authors:
 %   Reza Sameni, 2026

@@ -6,8 +6,11 @@ Revision History:
     2026: First release (ecg-diagnosis project, R90), derived from avg_beat_calculator via
         avg_beat_multilead
     2026: NaN-aware per lead and per sample (the count of lead 0 was used for every lead); n_beats is
-        the minimum over the leads of the finite-beat count of each sample (was lead 0's count) (OSET
-        review, RQ-942)
+        the minimum over the leads of the finite-beat count of each sample (was lead 0's count)
+    2026 (v5.1.0): Infinite samples are left out like NaN samples (the count left them out but a
+        -Inf sorted first and entered the average).
+    2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
+        removed; the text states each change.
 
 Authors:
     Reza Sameni, 2026
@@ -35,7 +38,7 @@ def avg_beat_trimmed_multilead(x, peaks, pre, post, trim=0.25, min_beats=1):
     manual and is a parameter. The window and coverage rules are those of
     :func:`avg_beat_multilead`: all leads are cut at the same samples, and a beat
     whose window leaves the record contributes only its samples inside it. NaN
-    samples are left out lead by lead and sample by sample: the trim is applied
+    or infinite samples are left out lead by lead and sample by sample: the trim is applied
     to the finite values of each lead at each sample.
 
     Parameters
@@ -101,6 +104,7 @@ def avg_beat_trimmed_multilead(x, peaks, pre, post, trim=0.25, min_beats=1):
         a, b = max(0, lo), min(n, hi)
         if b > a:
             stack[i, :, a - lo:b - lo] = x[:, a:b]  # offsets inside the window
+    stack[~np.isfinite(stack)] = np.nan             # infinite samples are missing, like NaN
     count = np.sum(np.isfinite(stack), axis=0)      # leads x samples: finite beat values
     srt = np.sort(stack, axis=0)            # NaNs sort to the end
     avg = np.full((nch, w), np.nan)

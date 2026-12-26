@@ -85,8 +85,8 @@ def peak_det_matched_filter(x, fs, h, th, fmax):
     Notes
     -----
     The threshold is relative to the largest matched filter output over the
-    whole record, so a single large artefact can mask smaller beats. A flat
-    top of ``r`` (equal neighbouring values) gives several adjacent peaks.
+    whole record, so a single large artifact can mask smaller beats. A flat
+    top of ``r`` (equal neighboring values) gives several adjacent peaks.
     Unlike MATLAB, which computes ``mn`` only when it is requested, ``mn`` is
     always computed (and the no-beat warning always issued).
 

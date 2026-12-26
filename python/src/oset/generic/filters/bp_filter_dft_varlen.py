@@ -10,6 +10,10 @@ Revision History:
         inverse DFT at the signal length truncated or zero-padded the spectrum, so the output was
         not a filtered x); N smaller than the signal length is an error
     2026: fu <= 0 returns zeros of the shape of x (was (1, T) whatever the number of channels).
+    2026 (v5.1.0): A column vector (N, 1) is one channel, processed along its length and
+        returned as a column (it was read as N one-sample channels and gave wrong values).
+    2026 (v5.1.0): A negative fl is taken as 0 (the band starts at DC), as in MATLAB (the output
+        was all zeros).
 
 Authors:
     Reza Sameni, 2008-2026
@@ -38,9 +42,12 @@ def bp_filter_dft_varlen(x, fl, fu, N):
     Parameters
     ----------
     x : array_like
-        Vector or matrix of input data (channels x samples). Any amplitude unit.
+        Input data, a vector or a matrix (channels x samples). A vector in any orientation (1-D,
+        1 x N or N x 1) is one channel, and the output has the shape of the input. Any amplitude
+        unit.
     fl, fu : float
         Lower and upper cut-off frequencies normalized by the sampling frequency (Hz / fs).
+        A negative fl is taken as 0 (the band starts at DC).
     N : int
         Number of DFT points, at least the signal length ``x.shape[-1]``. The signal is
         zero-padded to N samples, filtered, and the first ``x.shape[-1]`` samples are returned.
@@ -58,7 +65,8 @@ def bp_filter_dft_varlen(x, fl, fu, N):
     ``x``).
     """
     x = np.asarray(x, dtype=float)
-    x2 = np.atleast_2d(x)  # a 1-D signal is one channel
+    # A vector in any orientation is one channel: an (N, 1) column is processed along its length
+    x2 = x.T if x.ndim == 2 and x.shape[1] == 1 else np.atleast_2d(x)
     T = x2.shape[1]
     if N < T:
         raise ValueError(f"N ({N}) must be at least the signal length ({T}): the DFT of a truncated "

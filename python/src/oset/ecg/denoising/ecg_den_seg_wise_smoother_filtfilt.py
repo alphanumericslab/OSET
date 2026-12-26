@@ -18,6 +18,10 @@ Revision History:
         other channels (with FORGETTING_FACTOR < 1, in modes 4 and 5, and through the bisection
         bracket of modes 2 and 3). Single-channel results are unchanged; legacy = True keeps the
         former coupling.
+    2026 (v5.1.0): In mode 2 the second-round factor is selected with the complete smoothness cost
+        (the boundary residual was omitted by optimal_smoothness_factor, so the cost reached was
+        above the target): x_smoothed2 and x_smoothed3 change in this mode. An all-zero channel
+        in modes 4 and 5 is returned as zeros (it was NaN).
 
 Authors:
     Reza Sameni, 2015-2026

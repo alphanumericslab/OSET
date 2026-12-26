@@ -27,7 +27,7 @@ measures are related but not equivalent (the coherence also depends on the ampli
 of unrelated signals (channels taken from different trials) is far from 0 in 1-s windows of a
 narrowband signal (about 0.55 to 0.67 here). This chance level is the reference against which a PLV
 must be judged: before the event, the PLV of channels 1 and 2 (0.70) is within the chance range;
-after it, the PLV (0.87) exceeds the surrogates, but the artefact of trial 1 right after the event,
+after it, the PLV (0.87) exceeds the surrogates, but the artifact of trial 1 right after the event,
 common to all the channels, raises their phase locking, so this is no evidence of a neural coupling.
 Try another band (e.g. [13, 30] Hz, beta), longer windows, or more
 perturbations (`pertnum`).
@@ -59,7 +59,7 @@ from oset.eeg.connectivity import pw_coherence, pw_plv, tc_plv
 # Six EEG channels are upsampled from 250 Hz to 2048 Hz (the sampling rate for which the default
 # windows of the functions were tuned) and eight 4-s trials are cut, with the pseudo event at 2 s.
 # The functions filter the raw trials in the band themselves. Trial 1 has a large deflection (an eye
-# blink or a movement artefact) just after its pseudo event.
+# blink or a movement artifact) just after its pseudo event.
 # %%
 eeg = load_sample("eeg_0003")
 fs = 2048

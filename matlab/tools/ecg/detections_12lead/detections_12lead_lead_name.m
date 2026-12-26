@@ -37,7 +37,7 @@ function s = detections_12lead_lead_name(name)
 %   2026: MATLAB port of the Python version (ecg-diagnosis project)
 %   2026-12-24: A known lead with a leading minus ('-aVR') raises
 %       'ecg_lead_name:inverted' instead of silently becoming the
-%       uninverted lead (pre-release review, item 02)
+%       uninverted lead
 %
 % Authors:
 %   Reza Sameni, 2026

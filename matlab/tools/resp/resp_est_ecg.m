@@ -1,0 +1,107 @@
+function [respiration, time] = resp_est_ecg(ecg, fs, peak_indexes, resp_band, fs_out, order)
+% resp_est_ecg - Respiration estimate from the R-peak amplitude modulation of the ECG.
+%
+%   Breathing moves the heart relative to the electrodes and changes the
+%   thoracic impedance, which modulates the amplitude of the R wave
+%   (ECG-derived respiration). The ECG amplitudes at the R-peaks, one sample
+%   of the respiration per beat at irregular times, are interpolated on a
+%   uniform time grid of fs_out (monotone piecewise cubic, which does not
+%   overshoot between the beats; the first and last amplitudes are held
+%   outside the R-peaks), band-pass filtered in the respiratory band
+%   (zero-phase Butterworth) and normalized.
+%
+% Syntax:
+%   [respiration, time] = resp_est_ecg(ecg, fs, peak_indexes)
+%   [respiration, time] = resp_est_ecg(ecg, fs, peak_indexes, resp_band, fs_out, order)
+%
+% Inputs:
+%   ecg: Single-lead ECG, a row or column vector (any amplitude unit), with
+%       its baseline wander removed: the amplitude of a beat is the sample
+%       at its R-peak.
+%   fs: Sampling frequency of the ECG in Hz (any positive real value).
+%   peak_indexes: R-peak sample indexes (1-based), at least two; repeated
+%       indexes count once.
+%   resp_band (optional): Respiratory band [low high] in Hz, with
+%       high < fs_out/2. Default [0.1 0.5]: 6 to 30 breaths/min.
+%   fs_out (optional): Sampling frequency of the output in Hz. Default 10.
+%   order (optional): Order of the Butterworth band-pass design (the
+%       zero-phase filter has twice its attenuation). Default 3. [] takes
+%       the default of any optional input.
+%
+% Outputs:
+%   respiration: Respiration estimate, a 1 x M row vector, no unit: zero
+%       mean and unit variance over the interval between the first and
+%       last R-peaks. Its sign depends on the lead.
+%   time: Time of the output samples in s (1 x M), from the first ECG
+%       sample: (0 : M - 1)/fs_out, up to the last ECG sample.
+%
+% Notes:
+%   - The heart beats sample the respiration: a respiratory rate above half
+%     the heart rate is aliased and cannot be recovered. The modulation
+%     depth depends on the lead; combine the estimates of several leads
+%     with resp_fusion_pca, and detect the breaths with resp_features.
+%   - Errors (identifier resp_est_ecg:<tag>): ecg is not a vector (input),
+%     fs or fs_out (fs) or resp_band (resp_band) out of range, fewer than
+%     two R-peaks or R-peaks outside the ECG (peaks).
+%
+% Example:
+%   % R-peaks from an ECG peak detector, then the respiration at 10 Hz
+%   [~, peak_indexes] = peak_det_local_search(ecg, 1.2/fs);
+%   [respiration, time] = resp_est_ecg(ecg, fs, peak_indexes);
+%
+% References:
+%   Moody GB, Mark RG, Zoccola A, Mantero S. Derivation of respiratory
+%       signals from multi-lead ECGs. Computers in Cardiology, 1985; 12:
+%       113-116.
+%   Charlton PH, Bonnici T, Tarassenko L, Clifton DA, Beale R, Watkinson
+%       PJ. An assessment of algorithms to estimate respiratory rate from
+%       the electrocardiogram and photoplethysmogram. Physiological
+%       Measurement, 2016; 37(4): 610-626, doi:10.1088/0967-3334/37/4/610.
+%
+% Revision History:
+%   2026 (v5.1.0): First version in OSET, in MATLAB and Python: the
+%       amplitudes are held before the first and after the last R-peak;
+%       the filter order is an input; the output is normalized over the
+%       interval between the first and last R-peaks.
+%
+% Authors:
+%   Masoud Nateghi, 2026
+%   Reza Sameni, 2026
+%
+% The Open-Source Electrophysiological Toolbox (OSET)
+% https://github.com/alphanumericslab/OSET
+
+if nargin < 4 || isempty(resp_band), resp_band = [0.1 0.5]; end
+if nargin < 5 || isempty(fs_out), fs_out = 10.0; end
+if nargin < 6 || isempty(order), order = 3; end
+if ~isnumeric(ecg) || ~(isvector(ecg) || isempty(ecg))
+    error('resp_est_ecg:input', 'ecg must be a vector');
+end
+ecg = double(ecg(:)');
+if ~(isscalar(fs) && isfinite(fs) && fs > 0 && isscalar(fs_out) && isfinite(fs_out) && fs_out > 0)
+    error('resp_est_ecg:fs', 'fs and fs_out must be positive finite sampling frequencies (Hz)');
+end
+if numel(resp_band) ~= 2 || ~(0 < resp_band(1) && resp_band(1) < resp_band(2) && resp_band(2) < fs_out/2)
+    error('resp_est_ecg:resp_band', 'resp_band must be [low, high] with 0 < low < high < fs_out/2 (Hz)');
+end
+peaks = unique(fix(double(peak_indexes(:)')));
+if numel(peaks) < 2 || peaks(1) < 1 || peaks(end) > numel(ecg)
+    error('resp_est_ecg:peaks', 'at least two R-peaks within the ECG are required');
+end
+
+% The heart beats sample the respiration at irregular times: go to a uniform time grid
+t_peaks = (peaks - 1)/fs;
+time = (0 : floor((numel(ecg) - 1)*fs_out/fs + 1e-9))/fs_out;
+
+% Hold the first and last amplitudes outside the R-peaks
+amp = pchip(t_peaks, ecg(peaks), min(max(time, t_peaks(1)), t_peaks(end)));
+
+% Keep the respiratory modulation, without the slow drift and the beat-to-beat noise;
+% the padding of one period of the lowest frequency limits the edge transients
+resp = butterworth_filter_zero_phase(amp, fs_out, resp_band, 'btype', 'bandpass', 'order', order, ...
+    'pad_s', 1/resp_band(1));
+
+% Normalize over the interval with R-peaks only, not over the held ends
+measured = resp(time >= t_peaks(1) & time <= t_peaks(end));
+respiration = (resp - mean(measured))/(std(measured, 1) + eps);
+end

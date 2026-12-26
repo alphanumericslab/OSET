@@ -182,7 +182,7 @@ res = ecg - (spline_basis(phase, M_ecg, true)*c_ecg)';
 fprintf('ECG template: %d beats, residual RMS %.0f uV against an ECG RMS of %.0f uV\n', sum(impulses), 1000*std(res, 1), 1000*std(ecg, 1));
 
 %% Figure 5: all the beats in phase, and the template
-% What to look for: the samples of all 59 beats (grey) fall close to one curve when drawn against
+% What to look for: the samples of all 59 beats (gray) fall close to one curve when drawn against
 % the phase. The periodic-spline template (blue) runs through their middle, including the QRS
 % complex at 0 rad and the T wave; the residual is 40 uV RMS against an ECG RMS of 242 uV. The
 % spread is widest after the T wave, where the linear phase does not follow the changes of the QT

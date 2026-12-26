@@ -35,7 +35,7 @@ function [quantized, gain, bias] = approximate_quantizer(data, gain_mode, bias_m
 %   - Undefined modes raise an error.
 %
 % Example:
-%   % 12-bit signed integers of an ECG segment x, centred on its median
+%   % 12-bit signed integers of an ECG segment x, centered on its median
 %   [u, gain, bias] = approximate_quantizer(x, 'max_plus_eps', 'median');
 %   q = round(u * (2^11 - 1));                   % integers in [-2047, 2047]
 %   x_hat = bias + gain * q / (2^11 - 1);        % reconstruction
@@ -43,6 +43,8 @@ function [quantized, gain, bias] = approximate_quantizer(data, gain_mode, bias_m
 % Revision History:
 %   2023: First release
 %   2026: Help header added
+%   2026 (v5.1.0): The errors for an undefined bias or gain mode have identifiers
+%       (approximate_quantizer:biasMode, approximate_quantizer:gainMode).
 %
 % Authors:
 %   Reza Sameni, 2023
@@ -59,7 +61,7 @@ switch bias_mode
     case 'median'
         bias = median(data(:));
     otherwise
-        error('Undefined bias calculation mode.');
+        error('approximate_quantizer:biasMode', 'Undefined bias calculation mode.');
 end
 
 data = data - bias;
@@ -73,6 +75,6 @@ switch gain_mode
         gain = max(abs(data(:)));
         quantized = data / (gain + eps); % eps guards constant data (gain = 0)
     otherwise
-        error('Undefined gain calculation mode.');
+        error('approximate_quantizer:gainMode', 'Undefined gain calculation mode.');
 
 end

@@ -3,12 +3,12 @@ function [w, l5, d5] = wavedet_wt_excerpt(sig, fs, path, roundoff, qs_delay_fix)
 %
 %   w has one row per sample from l5 - 1 samples after the excerpt's first
 %   sample (0 for 'mat') to d5 samples before its end, each scale shifted by
-%   its own filter delay so that row j of every column is the WT centred at the
+%   its own filter delay so that row j of every column is the WT centered at the
 %   same sample.
 %
 %   roundoff (fix_wt_roundoff) sets to 0 the WT values below the floating-point
 %   error bound of the FIR sum, L*eps*sum|q|*max|x| per scale, so that a flat
-%   (quantised) stretch of the ECG has an exactly zero WT and the zero
+%   (quantized) stretch of the ECG has an exactly zero WT and the zero
 %   crossings found there do not depend on the rounding of the filter
 %   coefficients and of the summation.
 %
@@ -29,7 +29,7 @@ function [w, l5, d5] = wavedet_wt_excerpt(sig, fs, path, roundoff, qs_delay_fix)
 %        length)
 %   d5 - delay of the scale-5 filter in samples (0 for 'mat')
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %
@@ -63,7 +63,7 @@ if strcmp(path, 'mat')
     l5 = 1; d5 = 0;
 else
     q = wavedet_filters(fs, strcmp(path, 'general'));
-    % Each filter is antisymmetric about its centre: scale k is delayed by ds(k) samples.
+    % Each filter is antisymmetric about its center: scale k is delayed by ds(k) samples.
     ls = cellfun(@numel, q);
     ds = floor((ls - 1) / 2);
     l5 = ls(5); d5 = ds(5);

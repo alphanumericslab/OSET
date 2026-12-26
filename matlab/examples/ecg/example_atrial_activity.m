@@ -15,7 +15,7 @@
 
 %% Atrial activity of a 12-lead ECG: QRS-T cancellation, P waves, atrial rhythm and AV conduction
 % The P waves are small and partly hidden by the QRS-T complexes. The atrial activity of a 12-lead ECG is
-% analysed step by step:
+% analyzed step by step:
 %
 % 1. the beats: R-peaks (`peak_det_likelihood`, refined on all the leads by `peak_det_refine_multilead`),
 %    beat shapes by correlation (`beat_clustering_correlation`), the median beat of the dominant shape
@@ -23,20 +23,20 @@
 %    median beat (`ecg_beat_points_template`);
 % 2. `qrst_cancel_template`: subtracts from every beat the template of its shape between its QRS onset and
 %    T offset (average beat subtraction), leaving the atrial activity (the residual) and a mask of the
-%    cancelled QRS complexes;
+%    canceled QRS complexes;
 % 3. `atrial_peak_detect`: the atrial peaks of the residual, matched on the P wave of the median beat;
 % 4. `atrial_rhythm_march`: whether the atrial events form a regular rhythm ('marching out' the P waves);
-% 5. `atrial_activity_spectrum`: the dominant frequency and organisation index of the residual (high and
-%    organised in atrial flutter, spread in atrial fibrillation);
+% 5. `atrial_activity_spectrum`: the dominant frequency and organization index of the residual (high and
+%    organized in atrial flutter, spread in atrial fibrillation);
 % 6. `atrial_event_select`: the atrial events kept as P waves (those of a beat, or on the rhythm);
 % 7. `av_conduction_pattern`: the AV conduction (PR intervals, conduction ratio).
 %
 % Sample indexes are printed 1-based in both languages. The P waves are best seen in lead II (the atrial
-% depolarisation runs from the right atrium down and to the left, towards lead II), so the figures show lead II.
+% depolarization runs from the right atrium down and to the left, toward lead II), so the figures show lead II.
 %
 % What to look for: a sinus rhythm, so one P wave per beat, a regular atrial rhythm with the cycle of the
 % RR intervals, and 1:1 conduction with a constant PR (the ladder diagram). The dominant frequency and the
-% organisation index are made for atrial fibrillation and flutter: in sinus rhythm they only measure the
+% organization index are made for atrial fibrillation and flutter: in sinus rhythm they only measure the
 % harmonics of the heart rate, as a synthetic fibrillation signal shows by contrast. Try the analysis on a
 % record with an arrhythmia.
 %
@@ -49,7 +49,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 ints = @(v) strtrim(sprintf('%d ', v)); % sample indexes as text
@@ -76,7 +76,7 @@ use = use(use - pre >= 1 & use + post <= size(x, 2));
 avg = avg_beat_multilead(x, use, pre, post, method='median');
 center = pre + 1; % the R-peak in the median beat (1-based)
 rr_ms = median(diff(r)) * 1000.0 / fs;
-dl = ecg_delineate_avg_beat(avg, fs, center, [], rr_ms=rr_ms, sv_leads=sv_leads, next_ms=rr_ms);
+dl = ecg_delineate_avg_beat(avg, fs, center, rr_ms, [], sv_leads=sv_leads, next_ms=rr_ms);
 g = dl.global_points;
 pts = ecg_beat_points_template(x, fs, pos, avg, center, g);
 fprintf('%d beats (%d of the dominant shape), median RR %.0f ms\n', length(r), sum(normal), rr_ms);
@@ -89,19 +89,19 @@ qon = per_beat('qrs_onset'); qoff = per_beat('qrs_offset'); toff = per_beat('t_o
 %% QRS-T cancellation
 % Each beat's template (the median beat of its shape, minus the straight line between its end points) is
 % subtracted from its QRS onset to its T offset; the next beat's P onset limits the subtraction so that
-% the P wave is not cancelled.
+% the P wave is not canceled.
 %
 % What to look for: on two beats of lead II, all on the same amplitude scale, the subtracted template
 % (blue) covers the QRS complex and the T wave; the residual (orange) keeps the P waves and the baseline
 % between the beats, and runs flat at the baseline level over the QRS-T, except for small leftovers inside
-% the masked QRS intervals (grey), which the later steps ignore.
+% the masked QRS intervals (gray), which the later steps ignore.
 next_pon = [pon(2:end), NaN];
 [res, mask] = qrst_cancel_template(x, fs, pos, labels=labels, qrs_onsets=qon, qrs_offsets=qoff, ...
     t_offsets=toff, next_p_onsets=next_pon);
 II = 2; V1 = 7; % lead indexes (1-based)
 names = {'II', 'V1'}; chans = [II V1];
 for c = 1 : 2
-    fprintf('QRS-T cancelled: residual RMS of %s %.1f uV (ECG: %.1f uV)\n', names{c}, ...
+    fprintf('QRS-T canceled: residual RMS of %s %.1f uV (ECG: %.1f uV)\n', names{c}, ...
         sqrt(mean(res(chans(c), ~mask).^2)), sqrt(mean(x(chans(c), :).^2)));
 end
 two = t >= 0.8 & t <= 2.9; % s: two beats
@@ -119,7 +119,7 @@ legend([h1 h2 h3 h4], 'masked (QRS)', 'lead II (pre-filtered)', 'subtracted temp
     'residual (atrial activity)', 'Location', 'northeastoutside');
 grid on
 % The P waves (about 1.0 s and 1.95 s) are in the ECG and in the residual alike, and absent from the
-% template. The residual is not centred on zero: the template is detrended, so the residual keeps the
+% template. The residual is not centered on zero: the template is detrended, so the residual keeps the
 % baseline level of the lead (here about -0.05 mV) and its noise.
 
 %% Atrial peaks and rhythm
@@ -127,7 +127,7 @@ grid on
 % P wave of the median beat. The rhythm march uses the default range of atrial cycles (300 to 2000 ms).
 %
 % What to look for: over the 10 s of the record, one atrial event (onset and peak) in the residual of lead
-% II before every QRS complex (grey), evenly spaced.
+% II before every QRS complex (gray), evenly spaced.
 tpl = avg(:, g.p_onset : g.p_offset);
 tp = [1, g.p_peak - g.p_onset + 1, g.p_offset - g.p_onset + 1]; % P onset, peak and offset in tpl
 ref = per_beat('p_peak');
@@ -203,9 +203,9 @@ legend([h1 h2], 'P-wave onsets (A)', 'QRS onsets (V)', 'Location', 'northeastout
 %% The spectrum of the atrial activity
 % `atrial_activity_spectrum` fills the masked samples by linear interpolation, removes a straight line,
 % applies a Hann window and takes the power spectrum; the dominant frequency (DF) is its largest peak in
-% 3-12 Hz and the organisation index (OI) the share of the 3-12 Hz power within 0.5 Hz of the DF and of
+% 3-12 Hz and the organization index (OI) the share of the 3-12 Hz power within 0.5 Hz of the DF and of
 % its harmonics. In atrial fibrillation the residual holds fibrillatory waves at 4-9 Hz, and a high OI
-% means an organised fibrillation (or a flutter). For contrast, a synthetic fibrillatory wave, 100 uV at
+% means an organized fibrillation (or a flutter). For contrast, a synthetic fibrillatory wave, 100 uV at
 % about 6 Hz with a slowly drifting frequency (6 +/- 0.5 Hz, changing over 10 s), is added to the residual
 % of lead II.
 %
@@ -221,7 +221,7 @@ hr_hz = 1000.0 / rr_ms;
 fprintf('heart rate %.2f Hz\n', hr_hz);
 cases = {'II', df(II), oi(II); 'V1', df(V1), oi(V1); 'II + fibrillatory wave', df_af(1), oi_af(1)};
 for c = 1 : 3
-    fprintf('%s: dominant frequency %.2f Hz (%.1f x the heart rate), organisation index %.2f\n', cases{c, 1}, ...
+    fprintf('%s: dominant frequency %.2f Hz (%.1f x the heart rate), organization index %.2f\n', cases{c, 1}, ...
         cases{c, 2}, cases{c, 2} / hr_hz, cases{c, 3});
 end
 figure('Position', [100 100 1000 400]);
@@ -239,7 +239,7 @@ for c = 1 : 2
     h(2 + 2 * c) = plot(dfs(c), 1.0, 'v', 'Color', cols{c}, 'MarkerFaceColor', cols{c}, 'MarkerSize', 9);
 end
 xlim([0 15]); ylim([0 1.3]);
-xlabel('frequency (Hz)'); ylabel('power (normalised to the band maximum)');
+xlabel('frequency (Hz)'); ylabel('power (normalized to the band maximum)');
 title('The dominant frequency: a heart-rate harmonic in sinus rhythm, the atrial rate in fibrillation');
 legend(h, 'analysis band (3-12 Hz)', 'heart-rate harmonics', 'sinus residual, lead II', sprintf('DF %.2f Hz', dfs(1)), ...
     'with a synthetic fibrillatory wave', sprintf('DF %.2f Hz', dfs(2)), 'Location', 'northeastoutside');

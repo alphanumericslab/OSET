@@ -23,7 +23,7 @@ function off = wavedet_searchoff(picoffset, sig, K)
 % Outputs:
 %   off - sample number of the end, or []
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

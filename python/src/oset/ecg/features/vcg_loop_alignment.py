@@ -28,6 +28,9 @@ Revision History:
     2026: Toolbox function (MATLAB and Python), from the example code; proper-rotation option and rotation angles
     2026: A window with a non-finite sample gives NaN outputs and stays out of the default reference (the SVD
         failed on it, and a single NaN sample stopped the whole record)
+    2026 (v5.1.0): A shift whose residual is not finite (the reference columns it selects are all zero) is
+        skipped, as in MATLAB (the first shift was kept, so one such shift gave NaN for every beat); a segment
+        with no usable shift has NaN in every output (MATLAB stopped with an undefined variable)
 
 Authors:
     Reza Sameni, 2005-2026
@@ -58,7 +61,7 @@ def vcg_loop_alignment(vcg, centers, seg_len, max_shift, reference=None, proper_
     vcg : array_like
         VCG, L leads x T samples (L >= 2; e.g. the Frank leads X, Y, Z; any amplitude unit, e.g. mV).
     centers : array_like
-        Segment centres (e.g. the R-peaks), 0-based sample indexes, K values (any orientation). The window of
+        Segment centers (e.g. the R-peaks), 0-based sample indexes, K values (any orientation). The window of
         segment k spans the samples centers[k] - seg_len // 2 - max_shift to centers[k] - seg_len // 2 +
         seg_len + max_shift - 1; its central seg_len samples are the segment.
     seg_len : int
@@ -91,12 +94,14 @@ def vcg_loop_alignment(vcg, centers, seg_len, max_shift, reference=None, proper_
         Angles (rad) about the X, Y and Z axes, 3 x K, with Q = R_x(phi_x) R_y(phi_y) R_z(phi_z) (R_a: the
         right-handed rotation about axis a; phi_y in [-pi/2, pi/2]); NaN unless det Q = +1 and L = 3.
         A segment whose window leaves the record or contains a non-finite sample (NaN, Inf) has NaN in every
-        output (and is not averaged into the default reference).
+        output (and is not averaged into the default reference). A shift at which the reference samples are
+        all zero has no scale (0/0) and is skipped; a segment for which no shift gives a finite residual (e.g.
+        an all-zero reference) has NaN in every output.
 
     Raises
     ------
     ValueError
-        vcg is not a matrix of at least two leads, seg_len or max_shift is not a valid sample count, a centre is
+        vcg is not a matrix of at least two leads, seg_len or max_shift is not a valid sample count, a center is
         not an integer, the reference has the wrong size, or no window lies inside the record (default
         reference).
 
@@ -150,10 +155,14 @@ def vcg_loop_alignment(vcg, centers, seg_len, max_shift, reference=None, proper_
         for t in range(-d, d + 1):
             r = ref[:, d + t:d + t + n]  # Y_R J_tau
             q = _procrustes(y @ r.T, proper_rotation)
-            a = np.sum((q @ r) * y) / np.sum(r * r)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                a = np.sum((q @ r) * y) / np.sum(r * r)
             e = np.sqrt(np.sum((y - a * q @ r) ** 2))
-            if best is None or e < best[0]:
+            # a shift without a finite residual (all-zero reference samples: a = 0/0) is not a candidate
+            if np.isfinite(e) and (best is None or e < best[0]):
                 best = (e, t, q, a)
+        if best is None:
+            continue  # no usable shift: every output of this segment stays NaN
         residual[k], t, q, a = best
         tau[k], Q[:, :, k], alpha[k] = t, q, a
         # Dual form: the window mapped onto the reference, (1 / alpha) Q^T Y~ J_(-tau)

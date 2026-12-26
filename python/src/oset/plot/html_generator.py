@@ -50,6 +50,10 @@ class html_generator:
 
     Examples
     --------
+    A report with one table, written to a temporary folder:
+
+    >>> import tempfile
+    >>> folder = tempfile.mkdtemp()
     >>> with html_generator(folder, "report.html", "Results", "QT analysis") as report:
     ...     report.add_table("QT intervals")
     ...     report.add_table_row(["Lead", "QT (ms)"], ["H", "H"], False)

@@ -95,7 +95,7 @@ L = [0 2 4 6; 1 1 3 3; 0 -1 -2 -3];
 tc.verifyEqual(vcg_at(L, 3), L(:, 3));                           % a whole sample: that sample, exactly
 tc.verifyEqual(vcg_at(L, 2.5), [3; 2; -1.5], 'AbsTol', 1e-12);   % midpoint of samples 2 and 3
 tc.verifyEqual(vcg_at(L, 2.25), [2.5; 1.5; -1.25], 'AbsTol', 1e-12);
-tc.verifyEqual(vcg_at(L, 4), L(:, 4));                           % the last sample: no right neighbour
+tc.verifyEqual(vcg_at(L, 4), L(:, 4));                           % the last sample: no right neighbor
 tc.verifyEqual(vcg_at(L, 1), L(:, 1));
 M = reshape(1 : 20, 5, 4);                                       % k = 5 leads
 v = vcg_at(M, 1.5);
@@ -227,7 +227,7 @@ tc.verifyEqual(vcg_window_knots(1.5, 4.0), [1.5 2 3 4]);
 tc.verifyEqual(vcg_window_knots(2.0, 3.0), [2 3]);
 end
 
-% ------------------------------------------------------------------ the 'lead_vectors' method (item 68)
+% ------------------------------------------------------------------ the 'lead_vectors' method
 function [leads, lv] = dower_table()
 % Dower et al. 1980, Table I (12 leads), and the unit Frank lead vectors (rows [X Y Z], Frank frame)
 leads = {'I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'Vx', 'Vy', 'Vz'};

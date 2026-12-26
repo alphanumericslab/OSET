@@ -1,11 +1,13 @@
 function out = model_curve(x, n, opts)
-% model_curve - A smooth model of one side of a wave on the sample axis
-%   1..n, NaN outside the fitted part, for the curve input of
+% model_curve - A smooth model of one side of a wave on the n samples of
+%   its curve, NaN outside the fitted part, for the curve input of
 %   tangent_baseline_bound.
+%
+%   The model is on the sample axis 1..n.
 %
 %   With hg, the fitted half-Gaussian (or half raised cosine, or partial
 %   sigmoid) of half_gaussian_bounds on the given side: level + amp g(t - c)
-%   on its own side of the centre c, flat at its peak on the other side; its
+%   on its own side of the center c, flat at its peak on the other side; its
 %   steepest point is its inflection point (c +/- s for the Gaussian). With
 %   poly, a polynomial of that order fitted by least squares on the wave's
 %   descending or rising limb x(a:b) (order 3 is the lowest with an
@@ -31,13 +33,15 @@ function out = model_curve(x, n, opts)
 % Outputs:
 %   out: Row vector of n samples (units of x, or of the amp and level of hg),
 %       NaN outside the fitted part; [] when the
-%       side of hg is not fitted (a NaN or missing centre or amplitude, or a
+%       side of hg is not fitted (a NaN or missing center or amplitude, or a
 %       zero amplitude), when the polynomial's segment has fewer than
 %       order + 3 samples (b - a < order + 2 after clipping), or when
 %       neither hg nor poly is given.
 %
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project), kept in step with it
+%   2026 (v5.1.0): help: the first line no longer names the sample axis (the folder README
+%       showed the Python axis 0..n-1 for this function)
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -79,7 +83,7 @@ if ~isempty(hg)
         out(:) = lev + amp ./ (1.0 + exp(min(max(sgn * (t - c) / s_, -EXP_CLIP), EXP_CLIP)));
         return
     end
-    % Half-Gaussian or half raised cosine on its own side of the centre; on the other side t - c is set to 0, so
+    % Half-Gaussian or half raised cosine on its own side of the center; on the other side t - c is set to 0, so
     % the model stays flat at its peak (a model of one side only).
     if right, sgn = 1; else, sgn = -1; end
     u = zeros(1, n);

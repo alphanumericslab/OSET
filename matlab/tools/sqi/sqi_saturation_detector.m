@@ -82,7 +82,7 @@ index = zeros(L1, 1);
 for i = 1 : L1
     [counts, ~] = histcounts(x(i, :), bins);
     % Saturation piles samples up in an edge bin: compare each edge bin with
-    % the median of its edge_bins_to_average inner neighbours
+    % the median of its edge_bins_to_average inner neighbors
     if counts(1) > median(counts(2 : 1 + edge_bins_to_average)) ...
             || counts(end) > median(counts(end - edge_bins_to_average : end - 1))
         % Index: percentage of samples in the two edge bins

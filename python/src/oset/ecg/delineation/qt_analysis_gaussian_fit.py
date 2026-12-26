@@ -8,7 +8,10 @@ Revision History:
         Bayesian QT interval; the ML QT interval uses the given soi (see the MATLAB revision
         history)
     2026: Help: the unbounded automatic Gaussian fits are documented (negative widths swap the
-        wave boundaries; the QTs are not range-checked); matlab_issues item 52, kept unbounded
+        wave boundaries; the QTs are not range-checked); kept unbounded
+    2026 (v5.1.0): a channel with one detected R-peak gives one QT (the R-peak was read as a heart rate and the
+        detector was run again), and a channel without R-peaks gives empty QTs (it raised); with fewer than two
+        beats with an ML fit there is no prior, and the Bayesian QTs are NaN
 
 Authors:
     Davood Fattahi, 2021
@@ -27,7 +30,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from oset._compat import colon, mround, var
-from oset.ecg.delineation.qt_params_gaus_fit_cl import qt_params_gaus_fit_cl
+from oset.ecg.delineation._qt_params import qt_params_engine
 from oset.ecg.modeling.gaus_val import gaus_val
 from oset.ecg.peak_detection.peak_det_amp_threshold import peak_det_amp_threshold
 from oset.generic.filters.baseline_sliding_window import baseline_sliding_window
@@ -81,7 +84,7 @@ def qt_analysis_gaussian_fit(ecg, fs, soi=None, var_noise=None, plot_results=Fal
     synthetic beats), from the different optimizers.
 
     The Gaussian fits are unbounded (automatic initialization of qt_params_gaus_fit_cl;
-    matlab_issues item 52, kept as in the original): a fitted width can be negative (about one
+    kept as in the original): a fitted width can be negative (about one
     beat-lead in three on QTDB and LUDB), which swaps the onset and offset of that wave and
     shortens the QT, and the QTs are not range-checked: they can be negative or longer than 0.7
     s. Callers should screen them (e.g. keep 0.2 to 0.6 s, as qt_estimator_sum_of_gaussians does
@@ -107,7 +110,9 @@ def qt_analysis_gaussian_fit(ecg, fs, soi=None, var_noise=None, plot_results=Fal
     for ch, x in enumerate(x_all):
         _, rpeaks = peak_det_amp_threshold(x, 70 / 60 / fs, 0.6, 2, "MEDIAN")
         # Maximum likelihood: one Gaussian kernel per Q and T segment of every beat
-        ml, rpeaks, soi_ml, wave_ml, qt = qt_params_gaus_fit_cl(x, fs, rpeaks, None, soi, None, None, beta)
+        # (the level-corrected fits of qt_params_gaus_fit_cl, on the R-peaks detected here whatever their number)
+        ml, rpeaks, soi_ml, wave_ml, qt = qt_params_engine(True, x, fs, rpeaks, None, soi, None, None, beta,
+                                                           rpeaks_are_indexes=True)
         qt_ml.append(qt)
         # Bayesian (MAP), with a Gaussian prior on the kernel parameters: the mean and covariance of the ML estimates
         # of all beats, the beats without an ML fit (NaN) left out. The noise variance weighs the data against
@@ -115,8 +120,14 @@ def qt_analysis_gaussian_fit(ecg, fs, soi=None, var_noise=None, plot_results=Fal
         pr_mu = {k: np.nanmean(ml[k], axis=1) for k in ("q", "t")}
         pr_cov = {k: _cov_omitrows(ml[k].T) for k in ("q", "t")}
         vn = var(x) / 1e10 if var_noise is None or np.size(var_noise) == 0 else var_noise
-        by, _, soi_by, wave_by, qt = qt_params_gaus_fit_cl(x, fs, rpeaks, None, soi_ml, None, None, beta,
-                                                           pr_mu, pr_cov, vn)
+        if min(np.sum(~np.isnan(ml[k]).any(axis=0)) for k in ("q", "t")) < 2:
+            # Fewer than two beats with an ML fit: the prior covariance is not defined, so there is no Bayesian fit.
+            by = {k: np.full_like(ml[k], np.nan) for k in ("q", "t")}
+            soi_by, wave_by = soi_ml, {k: np.full_like(wave_ml[k], np.nan) for k in ("q", "t")}
+            qt = np.full_like(qt, np.nan)
+        else:
+            by, _, soi_by, wave_by, qt = qt_params_engine(True, x, fs, rpeaks, None, soi_ml, None, None, beta,
+                                                          pr_mu, pr_cov, vn, rpeaks_are_indexes=True)
         qt_bys.append(qt)
         if plot_results:
             _plot_fits(tst, x, fs, rpeaks, ml, soi_ml, wave_ml, f"ML framework, channel {ch + 1}")

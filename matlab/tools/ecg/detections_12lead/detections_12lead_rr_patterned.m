@@ -12,7 +12,7 @@ function tf = detections_12lead_rr_patterned(rr, gap_ms, max_clusters, min_rr, m
 %      at gaps above gap_ms); there must be 2 .. max_clusters clusters (one
 %      cluster is a regular rhythm, many are an irregular one), each holding
 %      at least min_share of the intervals;
-%   2. each interval is labelled by its cluster, and the label sequence must
+%   2. each interval is labeled by its cluster, and the label sequence must
 %      repeat with a period of 2 (bigeminy) or 3 (trigeminy) beats at share of
 %      the positions or more (label(i + period) == label(i)).
 %   At least min_rr intervals are needed.

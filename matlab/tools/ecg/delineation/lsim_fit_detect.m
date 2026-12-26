@@ -5,7 +5,7 @@ function viterbi_trans_detection = lsim_fit_detect(obs_seqment_beats, type_det, 
 %   Each beat segment around a wave boundary is described by two feature
 %   channels (a difference feature and a local standard deviation feature).
 %   Before the boundary both channels are in one regime and after it in the
-%   other, so each channel is modelled by a two-state, left-to-right hidden
+%   other, so each channel is modeled by a two-state, left-to-right hidden
 %   Markov chain with a one-component Gaussian output per state, and the two
 %   chains are coupled through the LSIM influence (coupling) matrix. The
 %   model of each beat is initialized from feature samples known to lie
@@ -86,7 +86,7 @@ init_model.pi_0_lsim{1,1} = temp_pi0/sum(temp_pi0);
 init_model.pi_0_lsim{2,1} = temp_pi0/sum(temp_pi0);
 
 % One LSIM per beat (batch_size = 1); if EM fails on a beat, the model is
-% trained on that beat and its batch_size_catch neighbours on each side.
+% trained on that beat and its batch_size_catch neighbors on each side.
 parfor b = 1:num_batch
 
     try

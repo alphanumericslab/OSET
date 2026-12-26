@@ -107,7 +107,7 @@ def test_pica_mode_2_with_indefinite_second_matrix():
 
 
 def test_spectral_component_analysis_dft_band_bins():
-    # matlab_issues item 135: the band fl = fu = k/L is DFT bin k (it was bin k - 1)
+    # the band fl = fu = k/L is DFT bin k (it was bin k - 1)
     L, k = 1000, 50
     s1 = np.sin(2 * np.pi * k * np.arange(L) / L)
     x = np.vstack([np.random.default_rng(1).standard_normal(L), s1])

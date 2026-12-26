@@ -6,9 +6,9 @@ Laguna), as packaged in ecg-kit (https://github.com/marianux/ecg-kit; Mariano Ll
 with the fixes made in OSET, each behind a parameter (see ecg_delineate_wavedet.DEFAULTS). Python port:
 Reza Sameni, 2026.
 
-Licence:
-    GPL-2.0, the licence of ecg-kit (full text: the LICENSE file of this package, third_party/wavedet/LICENSE).
-    This package is kept under that licence in third_party/wavedet/ of the OSET repository, apart from OSET
+License:
+    GPL-2.0, the license of ecg-kit (full text: the LICENSE file of this package, third_party/wavedet/LICENSE).
+    This package is kept under that license in third_party/wavedet/ of the OSET repository, apart from OSET
     (BSD-3-Clause). OSET calls it through oset.ecg.delineation.ecg_delineate_wavedet, which imports it on
     demand: install it, from the root of a clone of the OSET repository (the folder that
     contains python/ and third_party/), with pip install ./third_party/wavedet/python.

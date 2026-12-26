@@ -14,6 +14,13 @@ tolerances, on well-conditioned segments. Unbounded fits of segments that one ke
 describe (biphasic or flat waves, a Q segment that includes the R upstroke) are ill-posed and
 can converge to different solutions in the two languages.
 
+Revision History:
+    2021: First release (MATLAB qtParamsGausFit and qtParamsGausFit_cl)
+    2026: Python port, common engine of the two implementations
+    2026 (v5.1.0): rpeaks_are_indexes, for the functions that detect the R-peaks themselves: a single detected
+        R-peak is an R-peak (it was read as a heart rate and the detector was run again) and no detected R-peak
+        gives empty outputs (it raised); the default bounds are computed only when p0 is given
+
 Authors:
     Davood Fattahi, 2021
     Reza Sameni, 2026: Python port
@@ -43,7 +50,8 @@ PARAMETERS_DOC = """
         R-peak sample indexes (0-based), or a binary vector of the record length with ones at
         the R-peaks, or a scalar: the average heart rate (Hz) of the internal R-peak detector
         (peak_det_amp_threshold on the channel average). Default: R-peaks detected with a heart
-        rate of 70/60 Hz.
+        rate of 70/60 Hz. A single value is always the heart rate: give a single R-peak as a binary
+        vector.
     p0 : dict, optional
         Initial kernel parameters, with keys 'q' and 't' (Q and T segments). Each is a 3G x C
         array (G kernels, C channels; a single column or a vector is used for every channel)
@@ -88,7 +96,7 @@ PARAMETERS_DOC = """
     -----
     The MATLAB version also accepts the lsqnonlin options (a structure) as its last input.
 
-    Unbounded automatic fits (matlab_issues item 52, kept as in the original on 2026-12-22):
+    Unbounded automatic fits (kept as in the original):
     with the automatic initialization (p0 None) and no lb, ub, the fits are unbounded. Give p0
     (the default bounds then apply: width >= 0.001 s, centers inside the segments of interest)
     or lb and ub to bound them. Consequences:
@@ -96,7 +104,7 @@ PARAMETERS_DOC = """
       negative; the onset and offset of that wave (c -/+ beta*b) are then swapped (Q onset = c -
       beta*b, T offset = c + beta*b) and the QT is shortened. About one beat-lead in three is
       affected (32.6% of the QTDB fits; 33.5% of LUDB: 29.3% of the Q and 5.7% of the T
-      kernels), and nothing flags them. Taking |b| afterwards was measured to make the QT worse
+      kernels), and nothing flags them. Taking |b| afterward was measured to make the QT worse
       (LUDB QT error 53.8 -> 60.2 ms, bias +38 -> +51 ms), so the sign is left as fitted.
     - The QTs are not range-checked: they can be negative or longer than 0.7 s (Python, maximum
       likelihood: 479 negative and 720 over 0.7 s of 6230 QTDB QTs; 1831 and 2019 of 19069 on
@@ -162,7 +170,7 @@ def _mean(v):
 
 
 def qt_params_engine(corrected_levels, ecg, fs, rpeaks=None, p0=None, soi=None, lb=None, ub=None,
-                     beta=None, pr_mu=None, pr_cov=None, var_noise=None):
+                     beta=None, pr_mu=None, pr_cov=None, var_noise=None, rpeaks_are_indexes=False):
     """Gaussian fits of the Q and T segments of every beat (see qt_params_gaus_fit_cl).
 
     corrected_levels is True for qt_params_gaus_fit_cl: the isoelectric level (mean of the
@@ -172,6 +180,10 @@ def qt_params_engine(corrected_levels, ecg, fs, rpeaks=None, p0=None, soi=None, 
     qt_params_gaus_fit: raw segments, wave offsets from the last kernel. The other inputs and
     the outputs are those of the public functions; internal indexes are 1-based (as in
     MATLAB) and converted to 0-based on return.
+
+    rpeaks_are_indexes (default False): True when the caller detected the R-peaks itself, so that rpeaks holds
+    R-peak indexes (or a binary vector) whatever its size: one value is one R-peak, not a heart rate, and an empty
+    set is a record without beats (empty outputs; the detector is not run again).
     """
     # One row per channel; a vector (any orientation) is a single channel
     x = np.asarray(ecg, dtype=float)
@@ -181,7 +193,10 @@ def qt_params_engine(corrected_levels, ecg, fs, rpeaks=None, p0=None, soi=None, 
     # R-peaks (1-based sample numbers, as in MATLAB)
     hr = 70 / 60
     r = None
-    if rpeaks is not None and np.size(rpeaks) == 1:  # MATLAB isscalar: the heart rate (Hz)
+    if rpeaks_are_indexes:  # the caller's own detection: indexes whatever their number (none: no beat)
+        r = np.zeros(0, dtype=int) if rpeaks is None else np.asarray(rpeaks).ravel()
+        r = np.flatnonzero(r) + 1 if len(r) == n else r.astype(int) + 1
+    elif rpeaks is not None and np.size(rpeaks) == 1:  # MATLAB isscalar: the heart rate (Hz)
         hr = float(np.ravel(rpeaks)[0])
     elif rpeaks is not None and np.size(rpeaks) > 0:
         r = np.asarray(rpeaks).ravel()
@@ -201,10 +216,14 @@ def qt_params_engine(corrected_levels, ecg, fs, rpeaks=None, p0=None, soi=None, 
     soi = {k: _per_beat(defaults[k] if soi[k] is None or np.size(soi[k]) == 0 else soi[k], nb)
            for k in ("q", "t")}
     # Bounds: width >= 1 ms and the kernel centers inside the segments of all beats
+    # (computed only when p0 is given: the automatic initialization is unbounded, and a record without beats has
+    # no segment to take the centers from)
     lb, ub = _struct(lb), _struct(ub)
     lb = {k: _columns(lb.get(k)) if _columns(lb.get(k)) is not None
+          else None if p0[k] is None or nb == 0
           else _default_bound(p0[k], -np.inf, 0.001, np.nanmin(soi[k][:, 0])) for k in ("q", "t")}
     ub = {k: _columns(ub.get(k)) if _columns(ub.get(k)) is not None
+          else None if p0[k] is None or nb == 0
           else _default_bound(p0[k], np.inf, np.inf, np.nanmax(soi[k][:, 1])) for k in ("q", "t")}
     # Wave boundary factor (scalar or per wave; default 3 kernel widths)
     if not isinstance(beta, dict):

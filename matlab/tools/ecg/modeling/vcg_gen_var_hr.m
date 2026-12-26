@@ -1,7 +1,7 @@
 function [vcg, phi] = vcg_gen_var_hr(HR, fs, alpha, b, theta, theta0, varargin)
 % vcg_gen_var_hr - Synthetic cardiac dipole/VCG with a beat-by-beat variable heart rate.
 %
-%   The cardiac dipole (the vectorcardiogram, VCG) is modelled as in
+%   The cardiac dipole (the vectorcardiogram, VCG) is modeled as in
 %   Sameni et al. (2007), the three-dimensional extension of the dynamical
 %   ECG model of McSharry et al. (2003): each coordinate c = x, y, z is a
 %   sum of Gaussian kernels in the cardiac phase,
@@ -38,7 +38,7 @@ function [vcg, phi] = vcg_gen_var_hr(HR, fs, alpha, b, theta, theta0, varargin)
 %       orientation, signal units).
 %   b: Structure with fields x, y and z: widths of the kernels (vectors of
 %       the same lengths as alpha, STD in radians).
-%   theta: Structure with fields x, y and z: centres of the kernels
+%   theta: Structure with fields x, y and z: centers of the kernels
 %       (vectors of the same lengths as alpha, radians).
 %   theta0: Initial phase in radians, in [-pi, pi].
 %   method (optional): 'MATRIX' (closed form) or 'LOOP' (Euler
@@ -81,6 +81,8 @@ function [vcg, phi] = vcg_gen_var_hr(HR, fs, alpha, b, theta, theta0, varargin)
 %         initial values are set at the first sample only (they were
 %         recomputed at every sample of the first beat, which lost that beat
 %         and made the VCG shorter than phi).
+%   2026 (v5.1.0): The error for an undefined implementation method has an identifier
+%       (vcg_gen_var_hr:method).
 %
 % Authors:
 %   Reza Sameni, 2012-2026
@@ -115,7 +117,7 @@ switch method
         while true
             w = 2 * pi * HR(i) / 60; % angular frequency of beat i (rad/s)
 
-            % Wrapped phase distances to the kernel centres of each coordinate
+            % Wrapped phase distances to the kernel centers of each coordinate
             dtetaix = mod(phi(end) - theta.x + pi, 2 * pi) - pi;
             dtetaiy = mod(phi(end) - theta.y + pi, 2 * pi) - pi;
             dtetaiz = mod(phi(end) - theta.z + pi, 2 * pi) - pi;
@@ -185,5 +187,5 @@ switch method
         vcg.z = Z';
 
     otherwise
-        error('Undefined implementation method');
+        error('vcg_gen_var_hr:method', 'Undefined implementation method');
 end

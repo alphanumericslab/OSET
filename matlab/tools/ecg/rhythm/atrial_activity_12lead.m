@@ -4,9 +4,9 @@ function out = atrial_activity_12lead(delineation, fs, opts)
 %   Signal model: the ECG of an atrial lead is the sum of a ventricular
 %   component (QRS-T, repeating with the beat's shape cluster), an atrial
 %   component (discrete P waves, flutter F waves or fibrillatory f waves) and
-%   noise. Cancelling the ventricular component leaves a residual where the
+%   noise. Canceling the ventricular component leaves a residual where the
 %   atrial activity can be read whether or not a QRS follows it: its events
-%   (time domain) and its organisation (frequency domain) together decide the
+%   (time domain) and its organization (frequency domain) together decide the
 %   type of atrial activity.
 %
 %   The stages of the method:
@@ -23,12 +23,12 @@ function out = atrial_activity_12lead(delineation, fs, opts)
 %      template (or, without a time-locked P wave, to the median of the
 %      events).
 %   3. Spectrum (atrial_activity_spectrum): dominant frequency and
-%      organisation index (Everett et al. 2001; Bollmann et al. 2006) of the
-%      most organised atrial lead.
+%      organization index (Everett et al. 2001; Bollmann et al. 2006) of the
+%      most organized atrial lead.
 %   4. Type of atrial activity, in this order (the first that holds):
 %      - flutter: 'Rapid regular atrial undulations ... usually at a rate of
 %        240-340 bpm' (Emory; the band used is the widest printed one,
-%        flutter_rate_bpm): an organised residual (OI >= flutter_oi_min)
+%        flutter_rate_bpm): an organized residual (OI >= flutter_oi_min)
 %        whose dominant frequency lies in the band, or atrial waves at that
 %        rate with a constant cycle, or a residual that repeats itself at one
 %        atrial cycle in the band (flutter_cycle_corr_min; flutter with fixed
@@ -36,7 +36,7 @@ function out = atrial_activity_12lead(delineation, fs, opts)
 %        ST-T): a regular ventricular rhythm at half a rate in the band whose
 %        atrial leads, QRS masked, repeat at half the RR interval
 %        (flutter_half_corr_min, masked_lag_correlation), unless the
-%        organised residual runs at the ventricular rate;
+%        organized residual runs at the ventricular rate;
 %      - discrete_p: P waves time-locked to the QRS (the average beat keeps
 %        its P wave: the delineation's P-wave synchrony >= p_sync_min), or P
 %        waves of one morphology repeating at one rate below the flutter band
@@ -60,7 +60,7 @@ function out = atrial_activity_12lead(delineation, fs, opts)
 %      A dominant beat still without a P wave gets a second, local search at
 %      the median PR (select_fill).
 %   6. The atrial detections from the type and the events: flutter waves,
-%      organised atrial activity, the number of atrial waves that are not the
+%      organized atrial activity, the number of atrial waves that are not the
 %      P wave of a beat, irregular atrial activity, one P morphology, a
 %      varying P axis, the P-wave class of lead II and an unobserved P wave of
 %      the first beat.
@@ -70,8 +70,9 @@ function out = atrial_activity_12lead(delineation, fs, opts)
 %   signal is the delineation's filtered ECG (uV). Thresholds that no cited
 %   source prints are chosen on PTB-XL 500 Hz records.
 %
-%   Limits: with fewer than two beats the record is not examined (only
-%   P_waves and edge_beat_p_unobserved may be supplied). Junctional, buried
+%   Limits: with fewer than two beats the record is not examined: every
+%   detection is missing, P_waves included (edge_beat_p_unobserved too,
+%   unless min_atrial_events is below 2). Junctional, buried
 %   and retrograde P waves are not classed; the atrial cycle is given for
 %   flutter and fibrillation only.
 %
@@ -82,7 +83,9 @@ function out = atrial_activity_12lead(delineation, fs, opts)
 % Inputs:
 %   delineation: The output struct of ecg_delineate_12lead (1-based indexes);
 %       its ECG must be in microvolts (uV): the absolute thresholds (*_uv,
-%       e.g. abs_th_uv, p_class_min_uv) are in uV
+%       e.g. abs_th_uv, p_class_min_uv) are in uV. A delineation built by hand
+%       must hold the beats (r_peaks and the beats' points in named_points):
+%       the average beats and their points are read only when it has beats
 %   fs: Sampling frequency (Hz)
 %   Name-Value options:
 %   pacing: The output of pacing_analysis_12lead ([]: none): with fewer than
@@ -105,7 +108,7 @@ function out = atrial_activity_12lead(delineation, fs, opts)
 %       (ms). Default: 60
 %   flutter_rate_bpm: Flutter band of the atrial rate (bpm; the widest
 %       printed, 'rates between 220 and 400'). Default: [220 400]
-%   flutter_oi_min: Organisation index of a flutter residual (unitless; AF
+%   flutter_oi_min: Organization index of a flutter residual (unitless; AF
 %       0.33-0.55, flutter 0.75-0.97 on PTB-XL). Default: 0.65
 %   flutter_oi_locked_min: The same when the P wave of the average beat is
 %       time-locked (unitless). Empirical (no record). Default: 0.9
@@ -164,11 +167,10 @@ function out = atrial_activity_12lead(delineation, fs, opts)
 %   march_pp_range_ms: Range of the marched atrial cycle (ms).
 %       Default: [300 2000]
 %   march_rr_stat: 'median' or 'mean': RR statistic the marched atrial
-%       cycle is compared with, in both tests of a marched rhythm faster than
-%       the ventricles: the 'marched' evidence (cycle at most
-%       (1 + pp_constant_tol_pct/100) times it) and the selection of the
-%       events on the march (cycle below (1 - pp_constant_tol_pct/100) times
-%       it). The median is robust to a pause or a premature beat.
+%       cycle is compared with in the 'marched' evidence of discrete atrial
+%       activity (cycle at most (1 + pp_constant_tol_pct/100) times it). The
+%       median is robust to a pause or a premature beat. The selection of the
+%       events on the march has its own statistic, march_select_rr_stat.
 %       Default: 'median'
 %   af_coupled_tol_ms: PR tolerance of a coupled P wave (ms). Empirical (no
 %       record). Default: 40
@@ -244,13 +246,25 @@ function out = atrial_activity_12lead(delineation, fs, opts)
 %       edge_beat_p_unobserved (count). Three is the smallest set whose median
 %       tolerates one outlier and that gives two intervals to compare.
 %       Default: 3
+%   march_select_rr_stat: 'mean' or 'median': RR statistic of the selection
+%       of the events on the march: the candidates on the marched rhythm are
+%       kept when its cycle is below (1 - pp_constant_tol_pct/100) times this
+%       statistic of the RR intervals (ms), i.e. when the atria are faster
+%       than the ventricles. The mean RR is the record length per QRS
+%       complex, so the test reads 'P:QRS ratio > 1; more P waves than QRS
+%       complexes' (Emory report, Wenckebach). The median RR of a Wenckebach
+%       sequence is one of its conducted RR intervals: with a PP of 800 ms,
+%       0.9 x median RR is 774 ms for a 5:4 sequence (the march is rejected
+%       and the blocked P waves are dropped) and 0.9 x mean RR is 884 ms.
+%       'median' is the behavior of OSET 5.0.0 (where march_rr_stat set both
+%       tests); it is robust to one pause. Default: 'mean'
 %
 % Outputs:
 %   out: Struct, always the same fields; [] for a missing flag or class, NaN
 %       for a missing number. Samples are 1-based (record axis), beats and
 %       rows 1-based.
-%       examined: False with fewer than two beats (only
-%           edge_beat_p_unobserved and P_waves may be supplied)
+%       examined: False with fewer than two beats (every detection is then
+%           missing)
 %       p_waves: 1 x n onset of every atrial event: P waves conducted or not,
 %           or the flutter / fibrillatory waves
 %       atrial_activity: 'discrete_p', 'flutter', 'fibrillation', 'none' or []
@@ -274,7 +288,12 @@ function out = atrial_activity_12lead(delineation, fs, opts)
 %       events, candidates: The selected and the candidate atrial events,
 %           struct with 1 x n fields onset (sample), corr (correlation with
 %           the P template, NaN unknown) and from_beat (logical: the P wave of
-%           a beat)
+%           a beat). When a selection ran (discrete P activity with select_p),
+%           candidates is the list the selection judged: the merged candidates
+%           plus the P wave of a non-dominant beat that no candidate lies
+%           near, in the order of selection. A P wave found by the second look
+%           (select_fill) is in events only: it is not a candidate and has no
+%           reason.
 %       beat_p: The P waves of the dominant beats, struct with 1 x m fields
 %           beat (beat index), onset and peak (samples, rounded half away from
 %           zero)
@@ -284,13 +303,13 @@ function out = atrial_activity_12lead(delineation, fs, opts)
 %           rr_patterned, df_hz, oi, rel_power, marched, march_cycle_ms,
 %           half_cycle_corr, cycle_self_corr, flutter_cycle, flutter_2_to_1,
 %           coupled_share, locked_overridden (a missing number NaN, a missing
-%           flag []; oi and rel_power are 0 when the spectrum gives none)
-%       spectrum: df_hz (Hz), oi and rel_power of the most organised atrial
+%           flag [])
+%       spectrum: df_hz (Hz), oi and rel_power of the most organized atrial
 %           lead (NaN when none), lead (char, [] when none) and per_lead (a
 %           field per atrial lead: [df_hz, oi, rel_power])
 %       march: The output of atrial_rhythm_march on the candidates, or []
 %       selection: 1 x candidates cell of the reasons of atrial_event_select,
-%           or [] (no selection)
+%           one per entry of candidates (same order), or [] (no selection)
 %       analysis: For beat_classify_12lead and rhythm_analysis_12lead: leads
 %           (1 x k cell, the atrial leads), rows (1 x k, their rows in
 %           delineation.leads), residual (k x samples, the QRS-T residual),
@@ -302,8 +321,8 @@ function out = atrial_activity_12lead(delineation, fs, opts)
 %       params: Struct of the parameters used (the option names; pacing left
 %           out)
 %
-%   Errors: atrial_activity_12lead:march_rr_stat, for a march_rr_stat other
-%   than 'median' or 'mean'; the errors of detections_12lead_view and of
+%   Errors: atrial_activity_12lead:march_rr_stat, for a march_rr_stat or a
+%   march_select_rr_stat other than 'median' or 'mean'; the errors of detections_12lead_view and of
 %   the functions called.
 %
 % References:
@@ -340,6 +359,17 @@ function out = atrial_activity_12lead(delineation, fs, opts)
 %   2026: march_rr_stat ('median' default, or 'mean') is the RR statistic of both tests of a marched atrial rhythm
 %         faster than the ventricles (the selection used the mean RR); evidence oi and rel_power hold the spectrum's
 %         values (NaN when missing; the 0 that replaces a missing value stays inside the flutter test) (OSET review)
+%   2026 (v5.1.0): march_select_rr_stat ('mean' default, or 'median'): the RR statistic of the selection of the
+%         events on the march has its own parameter. 'More P waves than QRS complexes' compares the atrial cycle
+%         with the mean RR; the median RR of a Wenckebach sequence longer than 4:3 is below the PP interval, and
+%         the blocked P waves were dropped (5.0.0: the median of march_rr_stat; pass 'median' for it).
+%         march_rr_stat keeps its 'median' default for the 'marched' evidence
+%   2026 (v5.1.0): With a selection, candidates is the list the selection judged (the merged candidates plus the
+%         P waves of non-dominant beats added by the selection), so that selection{i} is the reason of
+%         candidates.onset(i) (the reasons could be longer than, and shifted against, the candidates); help: with
+%         fewer than two beats every detection is missing (P_waves was said to be supplied; the call that could
+%         only return [] is removed); a delineation without beats gives no average beats (help); help: evidence
+%         oi and rel_power are NaN when the spectrum gives none (the Outputs text still said 0)
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -419,6 +449,7 @@ arguments
     opts.p_axis_percentiles (1,2) double = [10 90]
     opts.p_corr_lag_ms (1,1) double = 20.0
     opts.min_atrial_events (1,1) double = 3
+    opts.march_select_rr_stat {mustBeTextScalar} = 'mean'
 end
 k0 = atrial12_constants();
 pacing = opts.pacing;
@@ -427,6 +458,11 @@ p.march_rr_stat = char(p.march_rr_stat);
 if ~any(strcmp(p.march_rr_stat, {'median', 'mean'}))
     error('atrial_activity_12lead:march_rr_stat', 'march_rr_stat: ''%s'' is not ''median'' or ''mean''', ...
         p.march_rr_stat);
+end
+p.march_select_rr_stat = char(p.march_select_rr_stat);
+if ~any(strcmp(p.march_select_rr_stat, {'median', 'mean'}))
+    error('atrial_activity_12lead:march_rr_stat', ...
+        'march_select_rr_stat: ''%s'' is not ''median'' or ''mean''', p.march_select_rr_stat);
 end
 % One view of the delineation: signals (uV), beats, the delineator's own points and the average beat.
 v = detections_12lead_view(delineation, fs);
@@ -455,9 +491,8 @@ out.selection = [];
 out.analysis = struct('leads', {{}}, 'rows', zeros(1, 0), 'residual', [], 'mask', [], 'peaks', [], 'info', [], ...
     'template', [], 'template_points', []);
 out.params = p;
-% Fewer than two beats: no QRS-T template and no RR interval; only the P-wave class can be read.
+% Fewer than two beats: no QRS-T template and no RR interval; nothing is examined, every detection is missing.
 if numel(v.beats) < 2
-    out.P_waves = atrial12_p_class(v, [], struct(), p.p_class_min_uv, p.p_notch_params);
     return
 end
 % Stages 1-3: QRS-T cancellation, atrial peaks and spectrum; the candidate events (the beats' own P waves merged
@@ -470,7 +505,7 @@ candidates = merged;
 why = [];
 % Stage 5: in discrete P activity, keep only the candidates that are P waves (drop ST-T residue).
 if isequal(activity, 'discrete_p') && p.select_p
-    [merged, why] = atrial12_select_p(v, a, merged, p);
+    [merged, why, candidates] = atrial12_select_p(v, a, merged, p);
 end
 % Stage 6: the detections. Every atrial wave that is not a beat's own P wave indicates flutter or fibrillation,
 % except in discrete P activity where the extra waves are non-conducted P waves.

@@ -33,7 +33,7 @@
 %
 % What to look for: the white noise has a null region (in this run, no pair of points is closer than
 % 0.5 mV, where $C(r) = 0$) and, at the smallest distances with enough pairs ($r$ about 0.8 to 1.1 mV),
-% local slopes of about 12 to 14; the slope then decreases towards the saturation region. The finite
+% local slopes of about 12 to 14; the slope then decreases toward the saturation region. The finite
 % local slopes of the ECG are all below 1.4 on the whole grid of distances. The grid (steps of 0.1 mV)
 % is coarse for the ECG: 14.5% of its pairs are already closer than the second grid point (0.1 mV),
 % so its null region and its smallest distances are not resolved, and this example does not give a

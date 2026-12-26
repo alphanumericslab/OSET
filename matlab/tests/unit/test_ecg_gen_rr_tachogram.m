@@ -57,7 +57,7 @@ end
 end
 
 function test_amplitude_spectrum_is_the_design(tc)
-% |DFT| of the centred series is proportional to sqrt(S): only the phases are random
+% |DFT| of the centered series is proportional to sqrt(S): only the phases are random
 for N = [500 501]
     rng(5);
     [rr, S] = gen(N, 2, with(tc.TestData.p, 'c_lf', 0.05, 'c_hf', 0.08));

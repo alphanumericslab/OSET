@@ -1,12 +1,12 @@
 % Migration from OSET version 4 and earlier: the renamed functions (generated from
-% deprecations.csv) and the changes of behaviour.
+% deprecations.csv) and the changes of behavior.
 \chapter{Migration from version 4}
 \label{chap:migration}
 
 Code written for \oset{} version 4 or earlier keeps running with version 5 in most cases: the
 renamed MATLAB functions keep their old names as deprecated wrappers (\cref{sec:deprecations}).
-Version 5 is the first official Python release of \oset{}: Python has no deprecated names. This chapter lists the renames and summarizes the
-changes of behaviour that a user of the earlier versions must know. The changes of version
+Version 5 is the first official Python release of \oset{}: Python has no aliases of renamed functions (its only deprecated name is \code{heart\_rate\_fragmentation0}, the earlier implementation of \code{hrf}). This chapter lists the renames and summarizes the
+changes of behavior that a user of the earlier versions must know. The changes of version
 \osetversion{} are summarized in \file{CHANGELOG.md}, and the full list of the deprecated names is
 \file{deprecations.csv}, both at the root of the repository; the revision history in the help of
 each function gives its own changes. The code of version 4 is kept, frozen, on the branch
@@ -37,7 +37,7 @@ each function gives its own changes. The code of version 4 is kept, frozen, on t
   reproduced.
 \item \textbf{Corrected methods.} Some functions were corrected when they were ported (the help
   of each function lists its changes in its revision history). Where the correction changes the
-  results, the earlier behaviour is available on request: \code{nsca}, \code{pica},
+  results, the earlier behavior is available on request: \code{nsca}, \code{pica},
   \code{pica\_matrices} and \code{pica\_matrices\_double\_peaks} take an input \code{legacy} that
   runs the implementation before 2026, and the old names (\code{NSCA}, \code{PiCA},
   \code{PiCAMatrixes1}, \code{PiCAMatrixes}) call them with \code{legacy = true}.
@@ -128,6 +128,7 @@ its replacement and the notes on the conversion.
 \code{Dipole\allowbreak{}Generator\allowbreak{}Stochastic} & \code{vcg\_gen\_stochastic} &  \\
 \code{drift\_reject} & \code{baseline\_sliding\_window\_twice} & sig = x - baseline\_sliding\_window\_twice(x, L1, L2, approach) \\
 \code{EASI} & \code{easi} &  \\
+\code{easi\_source\_separation} & \code{easi} & renamed 2026 (short name; same arguments and outputs) \\
 \code{ECGBeatFitter} & \code{ecg\_beat\_fitter\_gmm\_gui} &  \\
 \code{ECGBeatFitterAuto} & \code{ecg\_beat\_fitter\_gmm\_auto} &  \\
 \code{ECGBeatFitterAuto0} & \code{ecg\_beat\_fitter\_gmm\_auto\_segments} &  \\
@@ -199,7 +200,7 @@ its replacement and the notes on the conversion.
 \code{Multi\allowbreak{}Lead\allowbreak{}ECGPlotter\allowbreak{}Standard\allowbreak{}Size} & \code{ecg\_strip\_viewer\_standard\_grid} &  \\
 \code{NoiseGenerator} & \code{biosignal\_noise\_gen} &  \\
 \code{NoiseGeneratorSimple} & \code{biosignal\_noise\_gen} &  \\
-\code{NSCA} & \code{nsca} & calls nsca with legacy = true \\
+\code{NSCA} & \code{nsca} & calls nsca with legacy = true (2026: the implementation before 2026, eig without regularization of the second covariance matrix) \\
 \code{Optimal\allowbreak{}Smoothness\allowbreak{}Factor} & \code{optimal\_smoothness\_factor} &  \\
 \code{PeakDetection} & \code{peak\_det\_local\_search} &  \\
 \code{PeakDetection2} & \code{peak\_det\_modified\_pan\_tompkins} & Argument order changed (ksigma before flag); the wrapper inserts ksigma = [] (default 12) \\
@@ -222,9 +223,9 @@ its replacement and the notes on the conversion.
 \code{PhaseCalculation2} & -- & deprecated without replacement (incomplete; see phase\_calculator); kept in matlab/tools/deprecated \\
 \code{Phase\allowbreak{}Domain\allowbreak{}ECGFeatures} & \code{ecg\_features\_phase\_domain} &  \\
 \code{PhaseShifting} & \code{phase\_shifter} &  \\
-\code{PiCA} & \code{pica} & calls pica with legacy = true \\
-\code{PiCAMatrixes} & \code{pica\_matrices\_double\_peaks} & calls pica\_matrices\_double\_peaks with legacy = true \\
-\code{PiCAMatrixes1} & \code{pica\_matrices} & calls pica\_matrices with legacy = true \\
+\code{PiCA} & \code{pica} & calls pica with legacy = true (2026: the implementation before 2026; in mode 2 eig without regularization, and matrices summed, not averaged, over the reference samples) \\
+\code{PiCAMatrixes} & \code{pica\_matrices\_double\_peaks} & calls pica\_matrices\_double\_peaks with legacy = true (2026: the matrices are the sums over the reference samples, as before 2026; the new function returns their averages) \\
+\code{PiCAMatrixes1} & \code{pica\_matrices} & calls pica\_matrices with legacy = true (2026: the matrices are the sums over the reference samples, as before 2026; the new function returns their averages) \\
 \code{PlotECG} & \code{plot\_multichannel\_data} &  \\
 \code{PLV\_PhaseSeq} & \code{plv\_phase\_seq} & EMG toolbox (E. Seraj, K. Mahalingam), included in OSET in 2026 \\
 \code{PLV\_RawSig} & \code{plv\_raw\_sig} &  \\
@@ -239,7 +240,7 @@ its replacement and the notes on the conversion.
 \code{qtParamsGausFit} & \code{qt\_params\_gaus\_fit} & ECG is now channels x samples (the wrapper transposes) \\
 \code{qtParamsGausFit\_cl} & \code{qt\_params\_gaus\_fit\_cl} & ECG is now channels x samples (the wrapper transposes) \\
 \code{RandomMatrices} & \code{random\_mat\_max\_col\_space\_ang} &  \\
-\code{read\_samp} & -- & replaced by WFDB-x (wfdbx.read\_record; https://wfdb-x.org): the wrapper warns and reads with WFDB-x (needs the MATLAB package wfdbx; an optional package installed separately) \\
+\code{read\_samp} & -- & replaced by WFDB-x (wfdbx.read\_record; https://wfdb-x.org): the wrapper warns and reads with WFDB-x (needs the MATLAB package wfdbx, an optional package installed separately), which also reads the gain fields (e.g. 100/m2) and the headers without a number of samples that the former OSET reader misread; deprecated without an OSET replacement (2026-12-21): WFDB reading delegated to WFDB-x; former implementation archived in matlab/tools/deprecated/obsolete/wfdb-readers-oset \\
 \code{ReadBinaryFile} & \code{read\_binary\_signal} &  \\
 \code{Relative\allowbreak{}Spectral\allowbreak{}Power} & \code{relative\_spectral\_power} &  \\
 \code{RemoveChannels} & -- & deprecated without replacement; kept in matlab/tools/deprecated \\
@@ -248,7 +249,9 @@ its replacement and the notes on the conversion.
 \code{RWAverage} & \code{robust\_weighted\_average} &  \\
 \code{SCA} & \code{sca\_dft} &  \\
 \code{SCA2} & \code{sca\_ma} &  \\
+\code{sca\_notch\_filter} & \code{notch\_filter\_sca} & renamed 2026 (moved to generic/filters; same arguments and outputs) \\
 \code{SCA\_NSCA} & \code{sca\_nsca} &  \\
+\code{sca\_nsca\_component\_analysis} & \code{sca\_nsca} & renamed 2026 (short name; same arguments and outputs) \\
 \code{SCAmodified} & \code{sca\_bp} &  \\
 \code{Single\allowbreak{}Channel\allowbreak{}ECGGenerator} & \code{ecg\_gen\_gmm} &  \\
 \code{Single\allowbreak{}Channel\allowbreak{}ECGGenerator\allowbreak{}Stochastic} & \code{ecg\_gen\_stochastic} &  \\
@@ -278,6 +281,6 @@ its replacement and the notes on the conversion.
 \code{tvar\_kalman\_sys\_identify} & \code{tvar\_identify\_kalman\_adaptive} & renamed (purpose-based names) \\
 \code{Two\allowbreak{}Stage\allowbreak{}SMFPeak\allowbreak{}Detector\allowbreak{}Rule\allowbreak{}Based\allowbreak{}Correcction} & \code{peak\_det\_two\_stage\_matched\_filter} &  \\
 \code{VotingSQIs} & \code{sqi\_rank\_voting} &  \\
-\code{wfdb\_desc} & -- & replaced by WFDB-x (wfdbx.read\_header; https://wfdb-x.org): the wrapper warns and reads with WFDB-x (needs the MATLAB package wfdbx; an optional package installed separately) \\
+\code{wfdb\_desc} & -- & replaced by WFDB-x (wfdbx.read\_header; https://wfdb-x.org): the wrapper warns and reads with WFDB-x (needs the MATLAB package wfdbx, an optional package installed separately), which also reads the gain fields (e.g. 100/m2) and the headers without a number of samples that the former OSET reader misread; deprecated without an OSET replacement (2026-12-21): WFDB reading delegated to WFDB-x; former implementation archived in matlab/tools/deprecated/obsolete/wfdb-readers-oset \\
 \end{xltabular}
 \endgroup

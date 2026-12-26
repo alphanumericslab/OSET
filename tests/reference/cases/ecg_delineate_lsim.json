@@ -35,7 +35,7 @@
     },
     {
      "name": "EXITFLAG",
-     "compare": "skip"
+     "compare": "exact"
     }
    ]
   },

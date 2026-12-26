@@ -82,7 +82,7 @@ end
 end
 
 function test_ppg_post_processing_offset(tc)
-% matlab_issues item 119: the median u-peak-to-systolic-peak distance omits the NaN of the last
+% the median u-peak-to-systolic-peak distance omits the NaN of the last
 % beat; it was NaN, so the offset max(0, 0.1*fs - median) of the post-processing was always 0
 fs = 250;
 p = oset_ref.paths();
@@ -101,7 +101,7 @@ tc.verifyEqual(post.u_peak, raw.sys_peak(:)' - round(d(:)' - shift));
 end
 
 function test_ppg_filter_cut_offs_in_hz(tc)
-% matlab_issues item 201: the cut-offs were passed as 2*f/fs to lp_filter_zero_phase (which takes
+% the cut-offs were passed as 2*f/fs to lp_filter_zero_phase (which takes
 % f/fs), doubling them; f_hp is now the first value of 0.5:0.1:1.5 Hz meeting the documented test
 % with the stated cut-offs, and the systolic peak of the synthetic pulse (R + 0.22 s) is found
 fs = 250;
@@ -178,7 +178,7 @@ end
 end
 
 function test_matched_filter_non_causal_envelope_is_real_at_the_borders(tc)
-% matlab_issues item 64: the filtfilt border extension made the smoothed power negative
+% the filtfilt border extension made the smoothed power negative
 x = zeros(1, 1000); x(6) = 1; x(101 : 200 : end) = 1;
 [~, ~, ~, env] = peak_det_matched_filter_pwr_env(x, hanning(9)', 'median', 10, 5, 20, 1.0, 200.0, 'NON-CAUSAL');
 tc.verifyTrue(isreal(env)); tc.verifyGreaterThanOrEqual(min(env), 0);

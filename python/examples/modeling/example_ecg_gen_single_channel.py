@@ -5,7 +5,7 @@ $s(\theta) = \sum_i \alpha_i \exp(-(\theta - \theta_i)^2 / 2b_i^2)$, evaluated a
 (`ecg_gen_gmm`); this is the morphology part of the dynamical ECG model of McSharry et al. (2003).
 The phase is built from an impulse train at 1 Hz (`phase_calculator`) and shifted by $\pi$
 (`phase_shifter`), and five kernels model the P, Q, R, S and T waves (amplitudes $\alpha_i$ in mV,
-widths $b_i$ and centres $\theta_i$ in radians).
+widths $b_i$ and centers $\theta_i$ in radians).
 
 What to look for: each kernel produces one wave of the ECG; a kernel that overlaps a larger one
 (here Q under R) only reshapes it; the phase shift moves the beats in time; changing one amplitude
@@ -29,7 +29,7 @@ from oset.ecg.phase import phase_calculator, phase_shifter
 # A 3-s phase signal at 1000 Hz: an impulse train at 1 Hz, starting at the 10th sample, gives a
 # phase that is 0 at each impulse (`phase_calculator`). `phase_shifter` adds $\pi$ and wraps the
 # result to $[-\pi, \pi)$, so the shifted phase is 0 half a cycle after each impulse: the R wave,
-# whose kernel is centred at $\theta = 0$, falls at about 0.5, 1.5 and 2.5 s instead of on the
+# whose kernel is centered at $\theta = 0$, falls at about 0.5, 1.5 and 2.5 s instead of on the
 # impulses. A shift of $\pi$ places whole beats in the middle of the window, with the phase wrap
 # (the cut between two beats) in the diastole.
 # %%
@@ -78,8 +78,8 @@ for k in range(5):
     print(f"{names[k]:5s} {alphai[k]:10.2f} {bi[k]:8.2f} {tetai[k]:11.3f}")
 
 # %% [markdown]
-# What to look for: each kernel (dashed) is one wave; their sum (thick grey) is the beat. The Q kernel
-# is as wide as the R kernel and centred only 0.17 rad before it, so the Q wave does not show as a
+# What to look for: each kernel (dashed) is one wave; their sum (thick gray) is the beat. The Q kernel
+# is as wide as the R kernel and centered only 0.17 rad before it, so the Q wave does not show as a
 # separate dip: it only lowers the left flank of the R wave. The S kernel, deeper and further from
 # R, does show. Narrower Q and R kernels (smaller $b$) would separate them.
 # %%
@@ -150,5 +150,5 @@ ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0))
 plt.show()
 
 # %% [markdown]
-# Try changing a centre $\theta_i$ (it moves a wave in time) or a width $b_i$ (it widens or narrows
+# Try changing a center $\theta_i$ (it moves a wave in time) or a width $b_i$ (it widens or narrows
 # a wave), or a phase shift other than pi.

@@ -8,7 +8,7 @@ function [w, fused_var] = information_weights(S)
 %   gets weight 1 (the first non-NaN one; the first when all are NaN), as the
 %   calibration files have always stored it. Given the error covariance S
 %   of the methods, the BLUE (best linear unbiased estimator, Aitken 1936)
-%   weights minimise the variance w*S*w' of the fused estimate under
+%   weights minimize the variance w*S*w' of the fused estimate under
 %   sum(w) = 1; fusion_blue also keeps them non-negative.
 %
 % Syntax:

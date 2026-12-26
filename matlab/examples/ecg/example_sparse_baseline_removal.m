@@ -153,7 +153,7 @@ end
 % own low-frequency content. At the two ends, the sparse error grows: the off-grid wander is not
 % periodic over the record.
 figure('Position', [100 100 1400 700]);
-colororder([0.12 0.47 0.71; 1 0.5 0.05; 0.17 0.63 0.17]); % the colours named in the captions
+colororder([0.12 0.47 0.71; 1 0.5 0.05; 0.17 0.63 0.17]); % the colors named in the captions
 ax1 = subplot(2, 1, 1);
 plot(t2, y, 'Color', 0.5 * [1 1 1]); hold on;
 plot(t2, ecg, 'k');
@@ -179,7 +179,7 @@ r = beats(floor(length(beats) / 2) + 1);
 w = -floor(0.25 * fs2) : floor(0.5 * fs2);
 pr = r - floor(0.08 * fs2) : r - floor(0.06 * fs2);
 figure('Position', [100 100 1400 500]);
-colororder([0.12 0.47 0.71; 1 0.5 0.05; 0.17 0.63 0.17]); % the colours named in the captions
+colororder([0.12 0.47 0.71; 1 0.5 0.05; 0.17 0.63 0.17]); % the colors named in the captions
 subplot(1, 2, 1); hold on;
 patch([80 120 120 80], [-0.4 -0.4 0.6 0.6], 0.9 * [1 1 1], 'EdgeColor', 'none');
 plot(1000 * w / fs2, ecg(r + w) - mean(ecg(pr)), 'k', 'LineWidth', 3);

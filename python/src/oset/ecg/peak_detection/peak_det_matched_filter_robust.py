@@ -33,14 +33,14 @@ def peak_det_matched_filter_robust(ref, fs, h, fmax, itr=None):
     ``L = len(h)``, so that ``r[n]`` matches the template placed with its
     middle sample at n (sample ``w`` of ``h``, 1-based, for odd L, sample
     ``w + 1`` for even L), as in :func:`peak_det_matched_filter`:
-    for odd L the R-peak at the template centre is detected at its true
+    for odd L the R-peak at the template center is detected at its true
     position. Unlike :func:`peak_det_matched_filter`, no amplitude threshold is used:
     the R-peaks are the positive peaks of ``r`` found by
     :func:`peak_det_local_search`, i.e. the samples that are the maximum of
     ``r`` within +/- ``floor(0.5*fs/fmax)`` samples. With ``itr > 1`` the
     search is repeated with the rate set to 1.05 / (median RR interval of the
     previous pass), so that the window adapts to the actual heart rate. The absence of a global threshold makes the detector
-    insensitive to a few large artefacts, at the cost of one detection per
+    insensitive to a few large artifacts, at the cost of one detection per
     window also in beat-free segments.
 
     Parameters
@@ -69,7 +69,7 @@ def peak_det_matched_filter_robust(ref, fs, h, fmax, itr=None):
 
     Notes
     -----
-    A flat top of ``r`` (equal neighbouring values) gives several adjacent
+    A flat top of ``r`` (equal neighboring values) gives several adjacent
     peaks.
 
     References

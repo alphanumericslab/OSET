@@ -1,4 +1,4 @@
-function [labels, lags, corr] = beat_clustering_correlation(x, fs, peaks, opts)
+function [labels, lags, corr, incomplete] = beat_clustering_correlation(x, fs, peaks, opts)
 % beat_clustering_correlation - Groups the beats of a multilead ECG by the shape of their QRS complex and names the dominant group.
 %
 %   Greedy template matching by correlation. Each beat is represented by
@@ -29,16 +29,30 @@ function [labels, lags, corr] = beat_clustering_correlation(x, fs, peaks, opts)
 %   the more typical beat. Cluster 1 is the "same QRS shape as the dominant
 %   beat" reading of a normal beat.
 %
+%   Incomplete beats. A QRS that the record does not wholly contain cannot
+%   be compared with a template. A beat is incomplete when its window with
+%   the lag search, R - pre_ms - max_lag_ms to R + post_ms + max_lag_ms,
+%   leaves the record, or enters a run at the start or the end of the record
+%   in which every lead is constant (a record padded with a flat tail, whose
+%   last QRS is cut). No threshold is involved: the run is of exactly equal
+%   samples in all leads, up to the record's edge, and its first sample
+%   (last, at the start) still counts as recorded. With exclude_incomplete
+%   (default) such a beat gets no cluster (label 0), is left out of the
+%   typicality, the templates, the cluster sizes and the near-tie rule, and
+%   is flagged in incomplete; its R peak stays in peaks, so the RR intervals
+%   of the near-tie rule (and of the caller) are unchanged.
+%
 % Syntax:
-%   [labels, lags, corr] = beat_clustering_correlation(x, fs, peaks)
-%   [labels, lags, corr] = beat_clustering_correlation(x, fs, peaks, Name=Value)
+%   [labels, lags, corr, incomplete] = beat_clustering_correlation(x, fs, peaks)
+%   [labels, lags, corr, incomplete] = beat_clustering_correlation(x, fs, peaks, Name=Value)
 %
 % Inputs:
 %   x: Baseline-free ECG, channels x samples (a vector of either orientation is one
 %       channel), any unit
 %   fs: Sampling frequency (Hz)
 %   peaks: 1-based R-peak indexes, increasing (an error otherwise). A beat whose window
-%       leaves the record is NaN outside it, and its NaN samples count as zeros in the
+%       leaves the record is incomplete (see above). With exclude_incomplete=false its
+%       window is NaN outside the record, and its NaN samples count as zeros in the
 %       correlations (a window wholly outside the record is a zero vector)
 %   Name-Value options:
 %     'pre_ms', 'post_ms': Window before and after the R peak that represents the QRS
@@ -61,16 +75,29 @@ function [labels, lags, corr] = beat_clustering_correlation(x, fs, peaks, opts)
 %         0.9, empirical (no record)
 %     'tie_min_beats': Fewest beats (count) of a cluster that competes in a near tie
 %         (tie_beats). Default 3
+%     'exclude_incomplete': true (default): an incomplete beat gets no cluster and no
+%         template contribution. false: every beat is clustered, a window that leaves the
+%         record being zero-padded (the behavior of OSET 5.0.0); incomplete is still
+%         returned
+%     'edge_signal': The record on which the constant runs at the edges are looked for
+%         (channels x samples, or a vector, of the length of x; any unit). Default []: x.
+%         Give the recorded ECG when x was filtered: a filter turns a flat tail into a
+%         transient that is no longer constant
+%     'return_incomplete': Accepted for the Python signature (Python returns incomplete
+%         only with return_incomplete=True); here incomplete is the fourth output whenever
+%         it is requested, so the option changes nothing (default false)
 %
 % Outputs:
-%   labels: 1 x beats cluster of every beat; 1 is the dominant cluster (the Python
-%       labels + 1)
+%   labels: 1 x beats cluster of every beat; 1 is the dominant cluster, 0 an incomplete
+%       beat (no cluster) (the Python labels + 1)
 %   lags: 1 x beats lag (samples) of the best match of every beat with its cluster
 %       template: the beat's samples from R-peak + lag - pre to R-peak + lag + post
 %       match the template, i.e. sample R-peak + lag of the beat sits at the
-%       template's R-peak position
+%       template's R-peak position; 0 for an incomplete beat
 %   corr: 1 x beats correlation (unitless) of every beat with its cluster template (1 for the
-%       beat that started a cluster)
+%       beat that started a cluster, NaN for an incomplete beat)
+%   incomplete: 1 x beats logical, true for the beats the record does not wholly contain
+%       (see above), whatever exclude_incomplete
 %
 % Notes:
 %   The thresholds are not given by the cited documents; their defaults
@@ -83,7 +110,7 @@ function [labels, lags, corr] = beat_clustering_correlation(x, fs, peaks, opts)
 %   % QRS shape clusters of a 12-lead ECG (12 x N, baseline removed, sampled
 %   % at fs); beats outside cluster 1 are candidate ectopic beats
 %   [~, r] = peak_det_local_search(ecg(2, :), 1.2/fs);
-%   [labels, lags, corr] = beat_clustering_correlation(ecg, fs, r);
+%   [labels, lags, corr, incomplete] = beat_clustering_correlation(ecg, fs, r);
 %   ectopic = r(labels > 1);
 %
 % References:
@@ -100,7 +127,18 @@ function [labels, lags, corr] = beat_clustering_correlation(x, fs, peaks, opts)
 % Revision History:
 %   2026: First release (Python, ecg-diagnosis project, R90); MATLAB port
 %   2026: The premature RR ratio 0.9 is empirical; the vendor citation is
-%       removed (ecg-diagnosis RQ-949, R74)
+%       removed
+%   2026 (v5.1.0): A beat the record does not wholly contain is incomplete: its
+%       window with the lag search leaves the record, or enters a run at the
+%       record's edge in which every lead is constant (a flat tail or head). It
+%       gets no cluster (label 0, lag 0, correlation NaN), does not enter the
+%       typicality or a template, and is reported in the new fourth output
+%       incomplete. Before, its window was zero-padded, and a QRS cut by the
+%       record's end started a cluster of its own. exclude_incomplete=false
+%       clusters every beat, as before; edge_signal gives the record on which
+%       the flat runs are looked for (default x)
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -122,6 +160,9 @@ arguments
     opts.tie_beats (1,1) double = 1
     opts.premature_ratio (1,1) double = 0.9
     opts.tie_min_beats (1,1) double = 3
+    opts.exclude_incomplete (1,1) logical = true
+    opts.edge_signal {mustBeNumeric} = []
+    opts.return_incomplete (1,1) logical = false %#ok<INUSA>
 end
 o = opts;
 
@@ -130,7 +171,7 @@ if isvector(x), x = x(:).'; end
 p0 = fix(double(peaks(:)).') - 1; % 0-based
 nb = numel(p0);
 if nb == 0
-    labels = zeros(1, 0); lags = zeros(1, 0); corr = zeros(1, 0);
+    labels = zeros(1, 0); lags = zeros(1, 0); corr = zeros(1, 0); incomplete = false(1, 0);
     return
 end
 if nb > 1 && ~all(diff(p0) > 0)
@@ -142,8 +183,40 @@ b = np_round(o.post_ms * fs / 1000.0);
 L = np_round(o.max_lag_ms * fs / 1000.0);
 w = a + b + 1;
 segs = segments(x, p0, a + L, b + L); % padded for the lag search
+% Incomplete beats: the padded window leaves the record without its constant edge runs (looked for on edge_signal,
+% the record before any filtering, when given).
+if isempty(o.edge_signal)
+    [first, last] = valid_span(x);
+else
+    e = double(o.edge_signal);
+    if isvector(e), e = e(:).'; end
+    if size(e, 2) ~= size(x, 2)
+        error('beat_clustering_correlation:edge_signal', 'edge_signal must have the number of samples of x');
+    end
+    [first, last] = valid_span(e);
+end
+incomplete = p0 - a - L < first | p0 + b + L > last;
+if o.exclude_incomplete && any(incomplete)
+    % The complete beats are clustered alone (the incomplete ones enter no typicality, template or tie rule; the
+    % RR intervals of the tie rule stay those of all the R peaks).
+    keep = find(~incomplete);
+    labels = zeros(1, nb); lags = zeros(1, nb); corr = nan(1, nb);
+    if ~isempty(keep)
+        [labels(keep), lags(keep), corr(keep)] = cluster_beats(segs(:, :, keep), keep, p0, fs, a, b, L, o);
+    end
+    return
+end
+[labels, lags, corr] = cluster_beats(segs, 1 : nb, p0, fs, a, b, L, o);
+end
+
+function [labels, lags, corr] = cluster_beats(segs, beat, p0, fs, a, b, L, o)
+% cluster_beats - Labels (1 = dominant), lags and correlations of the beats whose padded windows are segs
+% (channels x samples x beats); beat gives the index of each of them in p0 (all the R peaks of the record, 0-based
+% samples, for the RR intervals of the near-tie rule). The method is that of beat_clustering_correlation.
+nb = size(segs, 3);
+w = a + b + 1;
 core = segs(:, L + 1 : L + w, :); % the zero-lag window inside the padding
-nch = size(x, 1);
+nch = size(segs, 1);
 % Typicality of a beat: its median correlation (at zero lag) with all beats; the visit starts from the most typical,
 % so the first templates are typical beats (stable sort: equal values in beat order).
 vecs = zeros(nb, nch * w);
@@ -207,7 +280,7 @@ nk = numel(members);
 sizes = cellfun(@numel, members);
 [~, order] = sortrows([-sizes(:), (1 : nk).']);
 order = order(:).';
-if o.tie_beats ~= 0 && nk > 1 && nb > 2
+if o.tie_beats ~= 0 && nk > 1 && numel(p0) > 2
     % Near ties (bigeminy): the supraventricular-looking cluster first (not premature, then narrow), as GE chooses
     % the primary beat type by its origin, not by its count. The rule needs more than two beats in the record.
     rr = diff(p0);
@@ -221,7 +294,7 @@ if o.tie_beats ~= 0 && nk > 1 && nb > 2
         keys = zeros(numel(cand), 4);
         for q = 1 : numel(cand)
             k = cand(q);
-            m = members{k};
+            m = beat(members{k});
             m = m(m > 1); % 1-based: beat 1 has no preceding RR
             ratios = rr(m - 1) / med;
             prem = ~isempty(ratios) && median(ratios) < o.premature_ratio;
@@ -235,6 +308,26 @@ end
 remap = zeros(1, nk);
 remap(order) = 1 : nk;
 labels = remap(labels);
+end
+
+function [first, last] = valid_span(x)
+% valid_span - First and last sample (0-based) of the record without the runs at its two edges in which every lead
+% is constant: first is the last sample of the leading run and last the first sample of the trailing run, so a
+% record without flat edges gives (0, n - 1). NaN counts as a value (a run of NaN in a lead is constant). A record
+% that is constant throughout gives (n - 1, 0), which holds no window.
+n = size(x, 2);
+if n < 2
+    first = 0; last = n - 1;
+    return
+end
+same = all(diff(x, 1, 2) == 0 | (isnan(x(:, 2 : end)) & isnan(x(:, 1 : end - 1))), 1); % sample k + 1 repeats k
+change = find(~same);
+if isempty(change)
+    first = n - 1; last = 0;
+    return
+end
+first = change(1) - 1;
+last = change(end);
 end
 
 function segs = segments(x, p0, a, b)

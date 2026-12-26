@@ -144,7 +144,7 @@ for a in ax:
 # The initial kernels are placed at the P, Q, R, S and T waves of the mean beat and fitted by
 # `ecg_beat_fitter_gmm_gui`; its error is measured against the mean beat itself.
 #
-# What to look for: (a) the five kernels drawn separately (labelled at their centers) add up to the
+# What to look for: (a) the five kernels drawn separately (labeled at their centers) add up to the
 # model; the "Q" kernel comes out wide (about 0.5 rad), so it models the negative area around the
 # QRS complex rather than a narrow Q wave; (b) the residual is largest on the QRS complex and on the
 # slow negative segment after the T wave, which five kernels do not model.

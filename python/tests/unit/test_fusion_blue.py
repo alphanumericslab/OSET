@@ -1,6 +1,6 @@
 """Unit tests of fusion_blue, fusion_blue_fit and fusion_blue_load: the BLUE weights against the closed form, the
 non-negativity constraint, the tie order, the degenerate fallback, unusable variances, the outlier gate, the
-vectorised form, and the fit with its schema and strict loader.
+vectorized form, and the fit with its schema and strict loader.
 """
 
 import json
@@ -89,7 +89,7 @@ def test_tie_rule_is_relative():
 
 
 def test_same_weights_in_seconds_and_milliseconds():
-    # the review's example (item 150): S = sigma^2 [[1, rho], [rho, 1]] with rho = 1 - 1e-6 and x = (0.100, 0.102) s.
+    # the review's example: S = sigma^2 [[1, rho], [rho, 1]] with rho = 1 - 1e-6 and x = (0.100, 0.102) s.
     # The pair's variance sigma^2 (1 + rho) / 2 is below a singleton's by sigma^2 (1 - rho) / 2 = 5e-13 s^2 at sigma
     # = 1 ms, under an absolute 1e-12 but far over it in ms^2 (5e-7): only a relative tie test gives one answer.
     rho = 1.0 - 1e-6
@@ -132,7 +132,7 @@ E_PM = np.tile([-1.0, 1.0], 20)                          # units: errors -1, +1,
 
 
 def test_singular_negative_correlation_has_zero_variance():
-    # the review's example (item 04): errors e and -e, a singular positive semidefinite covariance (40/39 [[1, -1],
+    # the review's example: errors e and -e, a singular positive semidefinite covariance (40/39 [[1, -1],
     # [-1, 1]]); the equal weights cancel the errors: estimate 12, variance 0 (not the first method alone)
     cal = _fit_errors(E_PM, -E_PM)
     est, w, info = fusion_blue([10.0, 14.0], cal)
@@ -165,7 +165,7 @@ def test_near_singular_perturbation_is_continuous(delta):
 
 
 def test_singular_permutation_missing_methods_and_units():
-    # a third, independent method: permuting the methods permutes the weights; a missing value leaves the cancelling
+    # a third, independent method: permuting the methods permutes the weights; a missing value leaves the canceling
     # pair; the same data in other units (x 1000) give the same weights and the scaled estimate and variance
     e = np.tile([-1.0, 1.0], 100)                       # units: 200 records, enough for the covariance mode
     noise = np.random.default_rng(0).standard_normal(e.size)

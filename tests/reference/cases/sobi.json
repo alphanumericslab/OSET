@@ -1,0 +1,102 @@
+{
+  "function": "sobi",
+  "domain": "bss",
+  "cases": [
+    {
+      "name": "mix_default",
+      "args": [
+        {
+          "input": "amuse_mix_3x5000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-06
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-06
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-06
+        }
+      ]
+    },
+    {
+      "name": "fetal_ecg_20_lags",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        20
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-06
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-06
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-06
+        }
+      ]
+    },
+    {
+      "name": "one_lag_few_sweeps",
+      "args": [
+        {
+          "input": "pica_mix_4x4000"
+        },
+        1,
+        3,
+        1e-08
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-06
+        },
+        {
+          "name": "W",
+          "compare": "close",
+          "rtol": 1e-06
+        },
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-06
+        }
+      ]
+    },
+    {
+      "name": "bad_lags",
+      "args": [
+        {
+          "input": "amuse_mix_3x5000"
+        },
+        0
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "n_lags must be a positive integer smaller than the number of samples"
+    }
+  ]
+}

@@ -83,7 +83,7 @@ print("PLV, synthetic control (Trad):\n", np.round(PLV_synth, 3))
 
 # %% [markdown]
 # ## The three PLV matrices
-# What to look for: on the same 0-1 colour scale, the off-diagonal PLVs of the Bonn segments
+# What to look for: on the same 0-1 color scale, the off-diagonal PLVs of the Bonn segments
 # (left, middle) are small, like the unlocked pairs of the synthetic control (right, pairs with
 # $s_3$); only the locked synthetic pair $s_1$-$s_2$ is close to 1.
 # %%

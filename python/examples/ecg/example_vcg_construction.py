@@ -18,7 +18,7 @@ with the measured VCG.
 
 What to look for: the 12-lead input; the measured and derived X, Y and Z on two beats, with the
 correlation and RMS error of each method and lead; the measured loops of one beat in the three
-planes and in 3-D, with the P, QRS and T loops in colour; and the derived loops against the
+planes and in 3-D, with the P, QRS and T loops in color; and the derived loops against the
 measured ones. All derivations reproduce the timing of the waves and X closely, but on this record
 their Y and Z are too large, so their loops point more inferiorly and posteriorly than the measured
 ones. The Kors matrix is the closest; a derived VCG is an estimate, and amplitude- and

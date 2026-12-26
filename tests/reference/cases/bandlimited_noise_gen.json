@@ -1,0 +1,59 @@
+{
+  "function": "bandlimited_noise_gen",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "band_5_10",
+      "args": [
+        2000,
+        100,
+        5,
+        10
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ],
+      "random": 0
+    },
+    {
+      "name": "order4_short_transient",
+      "args": [
+        777,
+        250,
+        0.5,
+        40,
+        4,
+        1.5
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ],
+      "random": 5
+    },
+    {
+      "name": "bad_band",
+      "args": [
+        100,
+        100,
+        10,
+        60
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "The band must satisfy 0 < f_low < f_high < fs/2"
+    }
+  ]
+}

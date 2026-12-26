@@ -2,7 +2,7 @@ function qt_int = qt_int_gaus_fit(ecg, fs, soi_method, varargin)
 % qt_int_gaus_fit - QT interval of every beat by fitting Gaussian kernels to the Q and T waves, with
 %   fixed, RR-based or knot-based segments of interest.
 %
-%   The ECG of each beat is modelled, on a short segment around the Q wave
+%   The ECG of each beat is modeled, on a short segment around the Q wave
 %   and on one around the T wave, by one Gaussian kernel each,
 %   a exp(-(t - c)^2 / (2 b^2)), fitted by qt_params_gaus_fit_cl (nonlinear
 %   least squares, i.e. maximum likelihood under white Gaussian noise, with
@@ -62,7 +62,7 @@ function qt_int = qt_int_gaus_fit(ecg, fs, soi_method, varargin)
 %
 % Notes:
 %   The Gaussian fits are unbounded (automatic initialization of
-%   qt_params_gaus_fit_cl; matlab_issues item 52, kept as in the original):
+%   qt_params_gaus_fit_cl; kept as in the original):
 %   a fitted width can be negative (about one beat-lead in three on QTDB and
 %   LUDB), which swaps the onset and offset of that wave and shortens the
 %   QT, and the QTs are not range-checked: they can be negative or longer
@@ -91,12 +91,15 @@ function qt_int = qt_int_gaus_fit(ecg, fs, soi_method, varargin)
 %       detector (v2 and v3 used it as an R-peak index).
 %   2026: Help: the unbounded automatic Gaussian fits are documented
 %       (negative widths swap the wave boundaries; the QTs are not
-%       range-checked); matlab_issues item 52, kept unbounded
+%       range-checked); kept unbounded
 %   2026: Merges the former qt_int_gaus_fit_v1, qt_int_gaus_fit_v2 and
 %       qt_int_gaus_fit_v3, which differed only in the segments of interest,
 %       into one function with the required soi_method 'fixed' (v1), 'rr'
 %       (v2) or 'knots' (v3); same outputs. qtIntGausFit_v1/v2/v3 remain as
 %       deprecated wrappers.
+%   2026 (v5.1.0): with 'rr' and 'knots', a single detected R-peak gives one QT
+%       (it was read as a heart rate and the detector was run again) and no
+%       detected R-peak gives an empty output
 %
 % Authors:
 %   Davood Fattahi, 2021
@@ -152,5 +155,10 @@ else
 end
 % One Gaussian per wave and beat (analytic gradient); the QT interval is the fifth output.
 options = struct('SpecifyObjectiveGradient', true);
-[~, ~, ~, ~, qt_int] = qt_params_gaus_fit_cl(ecg, fs, rpeaks, [], soi, [], [], beta, options);
+if strcmp(soi_method, 'fixed')
+    [~, ~, ~, ~, qt_int] = qt_params_gaus_fit_cl(ecg, fs, rpeaks, [], soi, [], [], beta, options);
+else
+    % 'rr' and 'knots': the R-peaks are indexes here whatever their number (one R-peak is not a heart rate).
+    [~, ~, ~, ~, qt_int] = qt_params_gaus_fit_engine(true, ecg, fs, {rpeaks, [], soi, [], [], beta, options}, true);
+end
 end

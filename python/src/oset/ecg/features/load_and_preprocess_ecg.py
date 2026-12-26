@@ -16,8 +16,10 @@ Revision History:
     2026-12-24: The stored type and calibration of an OSET MAT-file record are checked before
         any conversion: integer samples need adc_gain (finite, nonzero, one value or one per
         channel); adc_zero is optional (0 when absent) and finite; floating-point samples without
-        adc_gain are physical values, kept as they are; fs is a finite positive scalar (pre-release
-        review, item 03)
+        adc_gain are physical values, kept as they are; fs is a finite positive scalar
+    2026 (v5.1.0): A lead requested twice in lead_list, and a requested lead that names more
+        than one channel of the record (names compared case-insensitively), raise a ValueError
+        (the first matching channel was taken, and a repeated name copied one channel twice)
 
 Authors:
     Seyedeh Somayyeh Mousavi, Reza Sameni, 2026
@@ -114,6 +116,7 @@ def load_and_preprocess_ecg(file_entry, lead_list):
     channels must share the same unit and gain, as expected for a standard 12-lead record. The
     channels are then reordered to the order of ``lead_list`` (lead names compared
     case-insensitively), so the feature extractors always see the leads in the same row order.
+    Every requested lead must name exactly one channel of the record, and be requested once.
 
     Parameters
     ----------
@@ -122,7 +125,8 @@ def load_and_preprocess_ecg(file_entry, lead_list):
         record, 'datasets/sample-data/ecg_0006.mat' for an OSET record), or a dict with the
         keys 'name' and 'folder' (one element of a MATLAB dir() listing).
     lead_list : list of str
-        Expected lead names (case insensitive); the channels are reordered to this order.
+        Expected lead names (case insensitive, each given once); the channels are reordered to
+        this order.
 
     Returns
     -------
@@ -136,7 +140,9 @@ def load_and_preprocess_ecg(file_entry, lead_list):
     Raises
     ------
     ValueError
-        Unknown units (other than mV and uV), inconsistent units or gains, missing leads, or a
+        Unknown units (other than mV and uV), inconsistent units or gains, missing leads, a
+        lead given twice in ``lead_list``, a requested lead that names more than one channel
+        of the record (e.g. 'AVR' and 'aVR', equal case-insensitively), or a
         MAT-file without a WFDB header that lacks the OSET record variables (data, fs,
         channel_names, units) or whose data, fs, adc_gain or adc_zero are invalid (integer data
         without adc_gain, a zero or non-finite gain, a gain or zero vector whose length is
@@ -198,6 +204,13 @@ def load_and_preprocess_ecg(file_entry, lead_list):
     # Reorder the channels to lead_list (case-insensitive lead names)
     lower = [str(d).lower() for d in descriptions]
     wanted = [str(n).lower() for n in lead_list]
+    # Every requested lead once, and naming one channel only (never the first of several)
+    twice = sorted({w for w in wanted if wanted.count(w) > 1})
+    if twice:
+        raise ValueError(f"A lead is given twice in lead_list ({', '.join(twice)}): {base_name}")
+    ambiguous = sorted({w for w in wanted if lower.count(w) > 1})
+    if ambiguous:
+        raise ValueError(f"More than one channel is named {', '.join(ambiguous)} (case-insensitive) in: {base_name}")
     if lower != wanted:
         if any(w not in lower for w in wanted):
             raise ValueError(f"Mismatch in channel order or missing leads in: {base_name}")

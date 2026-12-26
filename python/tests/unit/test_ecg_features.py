@@ -103,7 +103,7 @@ def test_beat_features(ecg):
     assert np.all(out[6] > 0.9)
     out = ecg_features_phase_domain(x, peaks, {"bins": 100, "BEAT_AVG_METHOD": "MEDIAN"})
     assert out[0].shape == (100, 1) and out[5].shape == (len(r) - 1, 100, 1)
-    # beats_sqi: absolute correlation coefficient, as in the time domain (item 84)
+    # beats_sqi: absolute correlation coefficient, as in the time domain
     out = ecg_features_phase_domain(-x, peaks, {"bins": 100, "BEAT_AVG_METHOD": "MEAN"})
     st = out[5][:, :, 0]
     assert out[6][0, 0] == pytest.approx(abs(np.corrcoef(st[0], st.mean(axis=0))[0, 1]), abs=1e-14)
@@ -127,7 +127,7 @@ def test_preprocessing_shapes(ecg):
 
 
 def test_hrv_outlier_not_spliced():
-    # item 83: alternating RR series (ms: 780, 820, 800, 840, ...) with one 300 ms interval in
+    # alternating RR series (ms: 780, 820, 800, 840, ...) with one 300 ms interval in
     # the middle, rejected by the RR bounds; the kept intervals are not spliced around it
     fs = 250.0
     rr = np.array([195, 205, 200, 210] * 10, dtype=float)  # samples
@@ -185,7 +185,7 @@ def test_degenerate_inputs_and_window_options(ecg):
 
 
 def test_any_failure_gives_nan_features():
-    # item 153: any exception (here a TypeError from a non-numeric input, as MATLAB's error on a
+    # any exception (here a TypeError from a non-numeric input, as MATLAB's error on a
     # struct) gives NaN features, as MATLAB's bare catch; it used to propagate in Python
     r = np.arange(100, 5000, 400)
     with pytest.warns(UserWarning):

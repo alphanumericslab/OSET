@@ -3,15 +3,20 @@ gmm_pdf - Emission probabilities of Gaussian mixture models with full covariance
 (missing values allowed).
 
 Source:
-    From the chmm-lsim-karimi-toolbox of Sajjad Karimi (a MATLAB toolbox for HMMs, CHMMs and
+    From the chmm-lsim-matlab-toolbox of Sajjad Karimi (a MATLAB toolbox for HMMs, CHMMs and
     LSIMs in multichannel data processing, modeling and classification;
-    https://github.com/sajjadkarimi91/chmm-lsim-karimi-toolbox), file common function/gmm_pdf.m;
+    https://github.com/sajjadkarimi91/chmm-lsim-matlab-toolbox), file common function/gmm_pdf.m;
     included in OSET with the author's permission (confirmed 2026-12-22), with an OSET help
     header and a Python port. The rest of the toolbox is kept in
     third_party/chmm-lsim-matlab-toolbox/. Details under Revision History.
 
 Revision History:
     2026: Python port
+    2026 (v5.1.0): Help only (code unchanged): the source toolbox is cited under its present name
+        and address, chmm-lsim-matlab-toolbox (the repository was renamed; the former address is
+        dead)
+    2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
+        removed; the text states each change.
 
 Authors:
     Sajjad Karimi
@@ -96,8 +101,8 @@ def gmm_pdf(P_all, mu_all, sigma_all, observations_time_series, state_numbers,
     - MATLAB tests ~isempty(~temp_pattern), which is always true (probably any(~temp_pattern)),
       so an observation with all dimensions missing reaches mvnpdf with no columns and errors
       ("X must have at least one column.") instead of a probability of 1; this port raises the
-      same error (matlab_issues item 107). Kept.
-    - An unused variable (indexvalid) in the MATLAB code (matlab_issues item 107). Kept.
+      same error. Kept.
+    - An unused variable (indexvalid) in the MATLAB code. Kept.
     """
     S = np.asarray(state_numbers, dtype=int).ravel()
     Kc = np.asarray(num_gmm_component, dtype=int).ravel()
@@ -123,7 +128,7 @@ def gmm_pdf(P_all, mu_all, sigma_all, observations_time_series, state_numbers,
                     loc = np.all(nan_idx == pat, axis=1)
                     keep = ~pat
                     X = obs[keep][:, loc].T
-                    # TODO (matlab_issues item 107): see the docstring (all-missing errors, as MATLAB)
+                    # TODO: see the docstring (all-missing errors, as MATLAB)
                     if not keep.any():
                         raise ValueError("gmm_pdf: X must have at least one column (an observation "
                                          "with all dimensions missing; MATLAB "

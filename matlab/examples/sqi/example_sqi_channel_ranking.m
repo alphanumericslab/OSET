@@ -91,8 +91,9 @@ end
 
 %% Results
 % The printed rankings (the six indexes and the vote) are the same in MATLAB and Python.
-% the rankings compared across languages by the example parity check (the spectral energy index, which
-% used to depend on the spectrum estimator, is left out; it now agrees too)
+% the rankings compared across languages by the example parity check, without the spectral energy index (it
+% was left out when it depended on a filter design that differed between the languages; since v5.1.0 it is
+% computed from the DFT and agrees too, and it enters the parity check through the vote)
 rankings_no_spectral = rankings([1 2 3 5 6], :, :);
 t = (0 : segLen - 1) / fs;
 vote_rank = zeros(noSegLen, CH); % vote rank (1: best) of every component of every segment

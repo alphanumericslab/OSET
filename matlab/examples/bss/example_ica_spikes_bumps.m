@@ -57,7 +57,7 @@ clc
 % The kurtosis of a signal is its fourth central moment divided by its squared variance,
 % $E[(x - \mu)^4] / \sigma^4$: 3 for a Gaussian signal, below 3 for flat (sub-Gaussian)
 % distributions, and large for signals that are near zero most of the time with a few large
-% excursions (spikes and bumps). JADE favours directions of extreme kurtosis.
+% excursions (spikes and bumps). JADE favors directions of extreme kurtosis.
 % (The function kurt is at the end of this script.)
 
 %% Simulated data: random walks
@@ -114,7 +114,7 @@ fprintf('largest kurtosis versus m: %s\n', mat2str(round(kmax_m, 1)));
 
 %%
 % What to look for: (a) the largest kurtosis stays high as the record gets longer; (b) it drops as
-% fewer dimensions are kept, towards the level of the random walks themselves (dashed line in (a)).
+% fewer dimensions are kept, toward the level of the random walks themselves (dashed line in (a)).
 figure('Position', [50 50 1400 420]);
 tl = tiledlayout(1, 2, 'TileSpacing', 'compact');
 ax1 = nexttile; hold on
@@ -185,7 +185,7 @@ title(tl, 'The most kurtotic ECG components are the QRS complexes of every beat'
 
 %%
 % Components that fire once in the record, with no counterpart in the channels, would be
-% overlearning artefacts; here the high-kurtosis components repeat with the heart beat.
+% overlearning artifacts; here the high-kurtosis components repeat with the heart beat.
 
 function k = kurt(s)
 % Kurtosis (non-excess, Gaussian = 3) of each row of s.

@@ -1,5 +1,5 @@
 """Unit tests of the VCG functions (oset.ecg.modeling.vcg_construction and the vcg_* features of oset.ecg.features),
-ported from the ecg-diagnosis project (tests/measure/test_vcg.py); the lead-vector method tests (item 68) are
+ported from the ecg-diagnosis project (tests/measure/test_vcg.py); the lead-vector method tests are
 mirrored in matlab/tests/unit/test_ecg_vcg_features.m.
 
 The Open-Source Electrophysiological Toolbox
@@ -172,7 +172,7 @@ def test_vcg_at():
     assert np.array_equal(vcg_at(loop, 2), loop[:, 2])                      # a whole sample: that sample, exactly
     assert np.allclose(vcg_at(loop, 1.5), [3.0, 2.0, -1.5])                 # midpoint of samples 1 and 2
     assert np.allclose(vcg_at(loop, 1.25), [2.5, 1.5, -1.25])
-    assert np.array_equal(vcg_at(loop, 3), loop[:, 3])                      # the last sample: no right neighbour
+    assert np.array_equal(vcg_at(loop, 3), loop[:, 3])                      # the last sample: no right neighbor
     assert np.array_equal(vcg_at(loop, 0), loop[:, 0])
     five = np.arange(20.0).reshape(4, 5).T                                  # k = 5 leads x 4 samples
     v = vcg_at(five, 0.5)
@@ -214,7 +214,7 @@ def test_rotation_index_of_circles():
     assert math.isnan(vcg_rotation_index(_line_loop((1, 0, 1)), 0, N_SAMPLES))
 
 
-# ------------------------------------------------------------------ the "lead_vectors" method (item 68)
+# ------------------------------------------------------------------ the "lead_vectors" method
 TWELVE_LEADS = LEADS[:12]
 INV_DOWER_ROUNDING = 5e-4   # unitless: half the last printed decimal of the inverse Dower matrix (3 decimals)
 DIPOLE_TOL = 1e-12          # unit of the heart vector: least-squares recovery of an exact dipole

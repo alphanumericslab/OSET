@@ -18,12 +18,14 @@ function y = bp_filter_complex_ma_fixed_tap(x, w0, N)
 %   y = bp_filter_complex_ma_fixed_tap(x, w0, N)
 %
 % Inputs:
-%   x: Input data, channels x samples (a row vector for a single channel). Any amplitude unit.
+%   x: Input data, vector or matrix (channels x samples). A vector in any
+%       orientation is one channel, and the output has the orientation of
+%       the input. Any amplitude unit.
 %   w0: Center frequency, normalized by the sampling frequency (w0*fs Hz).
 %   N: Number of moving average taps (a larger N gives a narrower band).
 %
 % Outputs:
-%   y: Filtered data, complex, channels x samples. Units of x.
+%   y: Filtered data, complex, same size as x. Units of x.
 %
 % Example:
 %   % Envelope of the 50 Hz power-line component of an ECG at fs = 1000 Hz,
@@ -33,12 +35,19 @@ function y = bp_filter_complex_ma_fixed_tap(x, w0, N)
 % Revision History:
 %   2008: First release
 %   2023: Renamed from deprecated version BPFilterComplex()
+%   2026 (v5.1.0): A column vector is one channel, processed along its
+%       length and returned as a column (it was read as one-sample channels).
 %
 % Authors:
 %   Reza Sameni, 2008-2023
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
+
+% A vector in any orientation is one channel: a column is processed along its length and returned
+% as a column
+col_in = iscolumn(x) && ~isscalar(x);
+if col_in, x = x.'; end
 
 L1 = size(x, 1);
 L2 = size(x, 2);
@@ -52,3 +61,4 @@ u = filter(ones(1, N), N, z')';
 
 % Shift the band back to w0
 y = u .* (ones(L1, 1) * exp(1j * 2 * pi * w0 * (0:L2-1)));
+if col_in, y = y.'; end

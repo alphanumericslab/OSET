@@ -55,7 +55,7 @@ extras in \file{python/pyproject.toml} (\cref{tab:install-extras}).
 \label{tab:install-extras}
 \begin{tabularx}{\linewidth}{@{}lP{3.2cm}L@{}}
 \toprule
-\tabhead Extra & \tabhead Package (licence) & \tabhead Needed by \\
+\tabhead Extra & \tabhead Package (license) & \tabhead Needed by \\
 \midrule
 \code{wfdb-x} & \code{wfdb-x} (LGPL-2.1-or-later), installed by pip & the functions that read WFDB
   (PhysioNet) records, such as \code{load\_and\_preprocess\_ecg} (\cref{chap:io}) \\
@@ -65,7 +65,7 @@ extras in \file{python/pyproject.toml} (\cref{tab:install-extras}).
 \code{bdf} & \code{oset-eeg-read-bdf} (the author's copyleft terms), from
   \file{third\_party/eeg-read-bdf/python} & \code{eeg\_read\_bdf} and
   \code{emg\_trials\_from\_bdf} (\cref{chap:io}) \\
-\code{dev} & all of the above, with pytest, nbmake and ruff & the tests, the notebooks and the
+\code{dev} & all of the above, with pytest, nbformat, nbclient, ipykernel and ruff & the tests, the notebooks and the
   linter \\
 \bottomrule
 \end{tabularx}
@@ -94,8 +94,9 @@ names the option \code{wavedet='exclude'}, which runs the fusion on the other me
 a warning that the results differ (\cref{sec:ecg-wavedet}).
 \end{note}
 
-The JADE port \code{jade\_r} (BSD-like licence) is part of the package, in
-\file{python/src/oset/\_third\_party/jade/} with its licence file, and needs no extra.
+The JADE port \code{jade\_r} (BSD-like license) and the SOBI implementation \code{sobi}
+(BSD-3-Clause) are part of the package, in \file{python/src/oset/\_third\_party/jade/} and
+\file{python/src/oset/\_third\_party/sobi/} with their license files, and need no extra.
 
 % ==========================================================================================
 \section{MATLAB}
@@ -113,7 +114,7 @@ help peak_det_likelihood       % the help of any function
 \code{setup\_oset} adds to the MATLAB path the toolbox (\file{matlab/tools/} and its subfolders,
 including \file{matlab/tools/deprecated/} for the old names), the examples
 (\file{matlab/examples/}), the datasets (\file{datasets/}) and the MATLAB folders of the
-third-party tools (every \file{third\_party/<tool>/matlab} and \file{third\_party/<tool>/<part>/matlab} folder: the wavedet port, the JADE port
+third-party tools (every \file{third\_party/<tool>/matlab} and \file{third\_party/<tool>/<part>/matlab} folder: the wavedet port, the JADE port, the SOBI implementation
 and the BDF reader), and saves the path (\code{savepath}). When the path cannot be saved, it
 explains how to add \oset{} in \file{startup.m} instead. It warns about \oset{} functions shadowed
 by other folders on the path, such as an older \oset{} installation; \code{setup\_oset('remove')}
@@ -159,3 +160,6 @@ matlab -batch "run('matlab/tests/run_matlab_tests.m')"    # MATLAB
 \end{lstlisting}
 The Python tests that need an optional dependency that is not installed are skipped; the MATLAB
 tests that read WFDB records are skipped when \code{wfdbx} is not on the path.
+The notebook tests need the \code{dev} extra and are skipped without it. For release testing,
+set the environment variable \code{OSET\_REQUIRE\_NOTEBOOKS=1}: a missing package, a missing
+Jupyter kernel or missing data then causes a failure instead of a skip.

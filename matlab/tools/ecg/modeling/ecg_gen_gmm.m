@@ -23,7 +23,7 @@ function [ecg, phi] = ecg_gen_gmm(phi, theta0, alpha, b, theta)
 %   theta0: Phase shift of the synthetic ECG in radians (scalar).
 %   alpha: Amplitudes of the L Gaussian kernels (vector, signal units).
 %   b: Widths of the Gaussian kernels (vector of length L, STD in radians).
-%   theta: Centres of the Gaussian kernels (vector of length L, radians).
+%   theta: Centers of the Gaussian kernels (vector of length L, radians).
 %
 % Outputs:
 %   ecg: Synthetic ECG (1 x N row vector; units of alpha).
@@ -62,7 +62,7 @@ N = length(phi);
 % Shift ECG phase by theta0 and wrap it within [-pi, pi]
 phi = mod(phi + theta0 + pi, 2 * pi) - pi;
 
-% N x L matrix of wrapped phase distances between every sample and every kernel centre
+% N x L matrix of wrapped phase distances between every sample and every kernel center
 dtetai = mod(phi(ones(length(theta), 1), :)' - theta(ones(1, N), :) + pi, 2 * pi) - pi;
 
 % Sum of the L kernels at each sample

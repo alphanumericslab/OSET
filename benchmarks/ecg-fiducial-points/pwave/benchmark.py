@@ -10,8 +10,8 @@ Protocol:
 - Method P waves: the P peaks of the method's beats, from overlap-and-discard 10 s windows over the whole record.
 - Matching: marks and P peaks one to one within pwave_match_ms (config/protocol.json); an unmatched mark is a miss,
   an unmatched P peak a false detection.
-- Statistics: those of the framework, the record the unit of the bootstrap; Holm within each database's comparison
-  table, Benjamini-Hochberg across both.
+- Statistics: those of the framework, the record the unit of the bootstrap; paired differences with their 95 %
+  intervals, not adjusted for the number of comparisons.
 
 The Open-Source Electrophysiological Toolbox (OSET)
 https://github.com/alphanumericslab/OSET
@@ -43,6 +43,19 @@ seen during development). A P wave without a QRS (non-conducted) has no beat, so
 REFERENCE = """Reference: **the cardiologists' P-peak marks**. Detection: a mark matched one to one to a method's P peak
 within ±{tol:g} ms is a TP, an unmatched mark a FN, an unmatched P peak a FP. Error: P peak minus mark (ms), on the
 matched pairs."""
+#: the matching and detection paragraphs of this benchmark's Protocol section (framework.metrics_text): P marks are
+#: paired with P peaks directly, at pwave_match_ms, and no beat is matched
+MATCHING = """**Reference marks and matching.** Every method is scored on the **same reference marks**, the cardiologists'
+P-peak marks. There is no beat matching in this benchmark: each mark is matched one to one to a P peak of the method
+within ±{tol:g} ms (``pwave_match_ms``) by an optimal assignment (the largest number of pairs, then the smallest
+total distance; ``scipy.optimize.linear_sum_assignment``). Every mark is one row keyed by (database, record, mark).
+
+**Detection.** A mark is a **TP** when a P peak of the method is matched to it within the pairing tolerance
+(±{tol:g} ms), and an **FN** otherwise; a P peak of the method matched to no mark is an **FP**. A mark and a P peak
+further apart than the tolerance are never paired, so the "Beyond" column is 0 and such a pair counts as an FN and
+an FP. The P peak has no CSE tolerance: the detection numbers of this benchmark are the Se and the PPV at the
+±{tol:g} ms pairing tolerance, and the tolerance curve gives the share of the marks matched within every tolerance
+from {tmin:g} to {tmax:g} ms (constant above the pairing tolerance)."""
 LIMITS = """- The P waves detected are the P peaks of the beats: non-conducted P waves (AV block, blocked atrial
   premature beats) are missed by construction; a signal-level atrial-event detector is not part of this benchmark.
 - BUT PDB headers give the unit as µV, but the values are in mV (equal to their MIT-BIH sources); they are read as
@@ -107,10 +120,6 @@ def main(argv=None):
             twins[db] = framework.identical(rows[db], methods, recs)
             evs[db] = framework.evaluate(rows[db], KEYS, recs, tol)
             cmps[db] = framework.compare(rows[db], KEYS, recs, evs[db], twins[db])
-    # Benjamini-Hochberg across both databases' tables (Holm stays within each table)
-    flat = [(db, m) for db in cmps for m in cmps[db].get("p_peak", {})]
-    for (db, m), q in zip(flat, stats.bh([cmps[db]["p_peak"][m]["p"] for db, m in flat])):
-        cmps[db]["p_peak"][m]["q_bh"] = float(q)
     # The counts are taken from the data.
     nrec = {db: len(data.records(db)) for db in DBS}
     marks = {db: sum(len(data.ann(db, r, "pwave")[0]) for r in data.records(db)) for db in DBS}
@@ -147,7 +156,9 @@ def main(argv=None):
         + [(f"{DB_LABEL[db]} records scored", len(sls[db]["records"]), f"{sls[db]['split']} / {sls[db]['list']}")
            for db in DBS]
         + [(f"records failed: {k}", len(v), ", ".join(v[:5])) for k, v in failed.items()]), "",
-        "## Methods", "", framework.methods_table(methods, folder), "", "## Protocol", "", framework.metrics_text(), "",
+        "## Methods", "", framework.methods_table(methods, folder), "", "## Protocol", "",
+        framework.metrics_text(MATCHING.format(tol=p["pwave_match_ms"], tmin=min(p["tolerance_curve_ms"]),
+                                               tmax=max(p["tolerance_curve_ms"]))), "",
         "## Results", "", REFERENCE.format(tol=p["pwave_match_ms"]), ""] + res
     md += ["## Limitations", "", LIMITS, "", "## References", ""]
     md += report.references(DBS, ()) + [""]

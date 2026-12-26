@@ -13,7 +13,7 @@ pytestmark = pytest.mark.unit
 # Inflection points (dNN before * dNN after <= 0, not both zero) at beats 5 (hard), 6 (soft),
 # 8 (soft), 9, 10, 11, 12 and 16 (hard). Segments: 5-6 acceleration (L = 1), 6-8 flat (L = 2),
 # 8-9, 9-10, 10-11, 11-12 alternating (L = 1 each), 12-16 acceleration (L = 4). The rise before
-# beat 5 is before the first inflection point and is not analysed.
+# beat 5 is before the first inflection point and is not analyzed.
 HAND_NN = [780, 790, 800, 820, 840, 830, 830, 830, 820, 840, 820, 840, 820, 800, 790, 780, 800]
 
 
@@ -23,7 +23,7 @@ def _times(nn_ms):
 
 def test_hand_worked_series():
     pip, ials, pss, pas, info = hrf(_times(HAND_NN), None, None, None, 0.001)
-    # 8 inflection points over 8 + (0 + 1 + 0 + 0 + 0 + 0 + 3) = 12 analysed beats
+    # 8 inflection points over 8 + (0 + 1 + 0 + 0 + 0 + 0 + 3) = 12 analyzed beats
     assert info["ip_index"].tolist() == [5, 6, 8, 9, 10, 11, 12, 16]
     assert info["ip_hard"].tolist() == [True, False, False, True, True, True, True, True]
     assert (info["n_ip"], info["n_ip_hard"], info["n_ip_soft"], info["n_beats_analysed"]) == (8, 6, 2, 12)

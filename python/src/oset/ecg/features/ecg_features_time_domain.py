@@ -8,6 +8,8 @@ Revision History:
     2026: Python implementation
     2026: params['window'] = 0 or empty selects the rectangular window, as MATLAB's isequal(window, false) (only
         None and False did)
+    2026 (v5.1.0): ECG_cov is NaN with a single beat, without the NumPy warnings (MATLAB returned the variance of
+        that beat over its samples)
 
 Authors:
     Reza Sameni, 2022-2026
@@ -59,7 +61,8 @@ def ecg_features_time_domain(data, peaks, params):
     ECG_mean, ECG_median : ndarray
         Mean and median beats, width x channels (units of data).
     ECG_cov : ndarray
-        Beat covariance matrices, width x width x channels ((units of data)^2).
+        Beat covariance matrices, width x width x channels ((units of data)^2). The covariance over the beats
+        needs at least two beats: NaN with one.
     ECG_mean_robust, ECG_median_robust : ndarray
         Robust weighted mean and median beats, width x channels (units of data).
     stacked_beats : ndarray
@@ -92,7 +95,7 @@ def ecg_features_time_domain(data, peaks, params):
                       "greater odd value.", stacklevel=2)
     width = int(width)
     # Window applied to the beats for the covariance and the SQI (tapers the beat edges, which hold the
-    # neighbouring beats): rectangular for an absent, empty, False or 0 value (MATLAB: isempty or
+    # neighboring beats): rectangular for an absent, empty, False or 0 value (MATLAB: isempty or
     # isequal(window, false)).
     win = params.get("window")
     rect = win is None or np.size(win) == 0 or (
@@ -109,7 +112,8 @@ def ecg_features_time_domain(data, peaks, params):
         sb = event_stacker(data[ch], I, width)[0]
         stacked[:, :, ch] = sb
         mn[:, ch], md[:, ch] = np.mean(sb, axis=0), np.median(sb, axis=0)
-        cov[:, :, ch] = np.cov(sb * window, rowvar=False)
+        # One beat: the covariance over the beats is undefined.
+        cov[:, :, ch] = np.cov(sb * window, rowvar=False) if nb > 1 else np.nan
         # Robust averages: beats weighted by the inverse of their residual variance (noisy beats count less).
         mnr[:, ch], _, mdr[:, ch], _ = robust_weighted_average(sb)[:4]
         # Beat SQI: absolute correlation of each (windowed) beat with the (windowed) average beat.

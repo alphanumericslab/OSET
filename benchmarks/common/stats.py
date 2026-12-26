@@ -1,4 +1,4 @@
-"""Named statistics of the OSET benchmarks, their record-level bootstrap and the multiple-comparison corrections.
+"""Named statistics of the OSET benchmarks, their record-level bootstrap and the paired differences between methods.
 
 Every statistic is computed from the unrounded errors and is named for what it is (``STATISTICS``: the key, the
 table header and the definition printed in each report; benchmarks/PROTOCOL.md defines each one). Uncertainty is
@@ -13,19 +13,31 @@ never alone.
 Intervals (``CI_METHOD``): percentile intervals of B record-bootstrap resamples (B and the seed in
 config/protocol.json). A resample draws as many records as there are, with replacement, and every statistic of the
 resample is computed on the pooled errors of the drawn records (a record drawn twice counts twice); every statistic
-of a table has an interval, the order statistics (median, percentiles, trimmed SD) included, taken in the resample
-as the inverted empirical distribution (the smallest error whose cumulative weight reaches the quantile).
+of a table has an interval, the order statistics (median, percentiles, trimmed SD, the median and MAD of the record
+medians) included.
 
-Highlight rule (``highlight``): a value is bold only when its paired 95 % interval against the reference row (the
-protocol's reference_method) excludes 0 after Holm adjustment within the stated family (``holm_family``: the
-comparisons of one table, one statistic at a time), i.e. its Holm-adjusted bootstrap p is below alpha; the bold
-marks the side of a lower error (or a higher Se). There is no minimal relevant difference and no floor condition:
-the sampling floor is descriptive only. Both the raw and the Holm-adjusted p are stored. Generated text says "lower
-by X [a, b]" or "no difference detected" (``verdict``).
+One rule for a statistic and its resamples (``order_stats``, ``weighted_median``): every order statistic is defined
+on a sample in which each value counts as often as its integer weight, and the value printed in a table is the same
+function with every weight 1. The median is the middle value of the sorted sample, or the mean of the two middle
+values of an even count; a percentile is linearly interpolated between the two nearest order statistics (position
+q (n - 1), numpy's default); the trimmed SD drops int(0.05 n) values from the low end and n - int(0.95 n) from the
+high end of the sorted sample (by rank, so tied values at a cut are split) and is the population SD of the rest. A
+resample with every weight 1 therefore returns the printed value, and an interval cannot lie beside its estimate
+because of a different rule.
 
-Bootstrap p of a paired difference d (``paired``, ``paired_ratio``): p = 2 min(P*(d <= 0), P*(d >= 0)) over the
-resamples, the uncentred bootstrap distribution: the smallest two-sided level at which the percentile interval
-excludes 0 (CI inversion), floored at 1 / B.
+Paired differences and the mark rule (``paired``, ``paired_ratio``, ``paired_sums``, ``highlight``): two methods
+are compared by the difference of a statistic (method - reference row) on the same records, with the 95 %
+percentile interval of that difference over the same resampled records, in the unit of the statistic. A value is
+bold only when that interval excludes 0 on the side of a lower error (or a higher Se). The intervals are not
+adjusted for the number of comparisons, so among many comparisons a few marked differences are expected by chance
+(about 5 in 100 when no method differs); there is no minimal relevant difference and no floor condition: the
+sampling floor is descriptive only. Generated text says "lower by X (95 % CI a to b)" or "no difference detected"
+(``verdict``).
+
+Bootstrap p of a paired difference d (``boot_p``; stored in scores.csv, unadjusted, printed in no table and used by
+no mark): p = 2 min(P*(d <= 0), P*(d >= 0)) over the resamples in which d is defined, the uncentered bootstrap
+distribution: the smallest two-sided level at which the percentile interval excludes 0 (CI inversion), floored at
+1 / (the count of those resamples).
 
 Statistics that are functions of per-record sums (Pearson's r, MAE over the SD of the reference values) have
 record-bootstrap intervals and paired differences from those sums (``record_sums``, ``boot_sums``, ``paired_sums``):
@@ -44,6 +56,8 @@ score enter, the counts left out are reported, and the bootstrap resamples the r
 The Open-Source Electrophysiological Toolbox (OSET)
 https://github.com/alphanumericslab/OSET
 """
+
+import re
 
 import numpy as np
 
@@ -100,19 +114,17 @@ def error_stats(err, rec):
     e, r = e[ok], r[ok]
     if not e.size:
         return None
-    t = np.sort(e)[int(TRIM90[0] * e.size):int(TRIM90[1] * e.size) or None]
     recs = sorted(set(r.tolist()))
     by = [e[r == k] for k in recs]
-    med = np.asarray([np.median(v) for v in by])
+    med = np.asarray([median(v) for v in by])
     within = [v.std(ddof=WITHIN_DDOF) for v in by if v.size >= MIN_WITHIN]
-    rb = float(np.median(med))
-    rsd = float(MAD_TO_SD * np.median(np.abs(med - rb))) if med.size >= MIN_ROBUST_RECORDS else float("nan")
+    rb, rsd = robust(med)
+    q = {k: float(v[0]) for k, v in order_stats(e).items()}
     return {"robust_bias": rb, "robust_sd": rsd, "n": int(e.size), "records": len(recs), "mean": float(e.mean()), "sd": float(e.std()),
             "rms": float(np.sqrt(np.mean(e ** 2))), "rms_rec_median": float(np.sqrt(np.mean(med ** 2))),
             "mean_within_sd": float(np.mean(within)) if within else float("nan"),
-            "median": float(np.median(e)), "mae": float(np.mean(np.abs(e))),
-            "sd_trim90": float(t.std()) if t.size else float("nan"),
-            "p5": float(np.percentile(e, ERROR_PCT[0])), "p95": float(np.percentile(e, ERROR_PCT[1])),
+            "median": q["median"], "mae": float(np.mean(np.abs(e))),
+            "sd_trim90": q["sd_trim90"], "p5": q["p5"], "p95": q["p95"],
             "gross": float(np.mean(np.abs(e) > GROSS_MS))}
 
 
@@ -175,30 +187,109 @@ def _sums(err, rec):
     return n, np.bincount(inv, e, recs.size), np.bincount(inv, e ** 2, recs.size)
 
 
-def _wquantile(es, c, q):
-    """Per resample (rows of c: cumulative weights of the sorted errors es), the smallest error whose cumulative
-    weight reaches the fraction q of the total."""
-    return es[np.argmax(c >= q * c[:, -1:], axis=1)]
+def _at(vs, c, k):
+    """Per resample (rows of `c`: the cumulative integer weights of the sorted values `vs`, one row of values or one
+    per resample), the order statistic of rank `k` (from 0, one per row) of the sample in which each value counts as
+    often as its weight: the first value whose cumulative weight exceeds k."""
+    i = np.argmax(c > np.asarray(k, float)[:, None], axis=1)
+    return vs[i] if vs.ndim == 1 else vs[np.arange(vs.shape[0]), i]
 
 
-def _wmedian(v, w):
-    """Per row of the weights `w` (resamples x values), the weighted median of the values `v` (one row of `w` per
-    resample, or a matrix `v` of the same shape as `w`): the smallest value whose cumulative weight reaches half the
-    total (the inverted empirical distribution, as the other order statistics of a resample)."""
+def _lerp(a, b, t):
+    """a + t (b - a), computed from the nearer end as numpy.percentile does."""
+    d = b - a
+    return np.where(t >= 0.5, b - d * (1.0 - t), a + d * t)
+
+
+def _wmedian_sorted(vs, c):
+    """Per resample, the median of the weighted sample (``_at``): the middle value, or the mean of the two middle
+    values of an even total weight (NaN for a total of 0)."""
+    n = c[:, -1]
+    with np.errstate(invalid="ignore"):
+        out = 0.5 * (_at(vs, c, np.floor((n - 1) / 2.0)) + _at(vs, c, np.floor(n / 2.0)))
+    return np.where(n > 0, out, np.nan)
+
+
+def _wpercentile_sorted(vs, c, pct):
+    """Per resample, the percentile `pct` (0 to 100) of the weighted sample (``_at``), linearly interpolated between
+    the two nearest order statistics at the position q (n - 1) (numpy.percentile's default rule)."""
+    n = c[:, -1]
+    q = pct / 100.0
+    h = np.clip(n * q + (1.0 - q) - 1.0, 0.0, np.maximum(n - 1.0, 0.0))
+    lo = np.floor(h)
+    out = _lerp(_at(vs, c, lo), _at(vs, c, np.minimum(lo + 1.0, np.maximum(n - 1.0, 0.0))), h - lo)
+    return np.where(n > 0, out, np.nan)
+
+
+def _trim_weights(w, c):
+    """Per resample, the weights of the sorted values kept by the 90 % trim: with n the total weight, the ranks
+    int(0.05 n) to int(0.95 n) - 1 of the weighted sample (every rank when int(0.95 n) is 0), a value at a cut
+    keeping only the part of its weight inside (`w`: the weights of the sorted values, `c` their cumulative sum)."""
+    n = c[:, -1:]
+    a, b = np.floor(TRIM90[0] * n), np.floor(TRIM90[1] * n)
+    b = np.where(b > 0, b, n)
+    return np.clip(np.minimum(c, b) - np.maximum(c - w, a), 0.0, w)
+
+
+def _order_stats_sorted(es, wr):
+    """The order statistics of every resample: `es` the sorted values, `wr` (resamples x values) their integer
+    weights. {median, p5, p95, sd_trim90}, one value per resample."""
+    c = np.cumsum(wr, axis=1)
+    wt = _trim_weights(wr, c)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        tot = wt.sum(axis=1)
+        mt = (wt @ es) / tot
+        sd = np.sqrt((wt * (es[None, :] - mt[:, None]) ** 2).sum(axis=1) / tot)
+    return {"median": _wmedian_sorted(es, c), "p5": _wpercentile_sorted(es, c, ERROR_PCT[0]),
+            "p95": _wpercentile_sorted(es, c, ERROR_PCT[1]), "sd_trim90": sd}
+
+
+def order_stats(values, weights=None):
+    """The order statistics of the errors `values` (finite, any order): {median, p5, p95, sd_trim90}, each an array
+    with one value per row of `weights` (resamples x values, integer counts of each value; default one row of ones:
+    the statistics of the sample itself). The one implementation behind the values of ``error_stats`` and the
+    resamples of ``boot_error_ci`` (the rules are in the module help)."""
+    v = np.asarray(values, float).ravel()
+    w = np.ones((1, v.size)) if weights is None else np.atleast_2d(np.asarray(weights, float))
+    if not v.size:
+        return {k: np.full(w.shape[0], np.nan) for k in ("median", "p5", "p95", "sd_trim90")}
+    o = np.argsort(v, kind="stable")
+    return _order_stats_sorted(v[o], w[:, o])
+
+
+def weighted_median(v, w):
+    """Per row of the integer weights `w` (resamples x values), the median of the values `v` (one row, or a matrix
+    of the shape of `w`) in which each value counts as often as its weight: the middle value, or the mean of the two
+    middle values of an even total (the rule of ``median``, which is this function with every weight 1)."""
+    w = np.atleast_2d(np.asarray(w, float))
     v = np.broadcast_to(np.asarray(v, float), w.shape)
     o = np.argsort(v, axis=1, kind="stable")
     vs, ws = np.take_along_axis(v, o, axis=1), np.take_along_axis(w, o, axis=1)
-    c = np.cumsum(ws, axis=1)
-    i = np.argmax(c >= 0.5 * c[:, -1:], axis=1)
-    return vs[np.arange(vs.shape[0]), i]
+    return _wmedian_sorted(vs, np.cumsum(ws, axis=1))
+
+
+def median(v):
+    """The median of the values `v` (``weighted_median`` with every weight 1; NaN without values)."""
+    v = np.asarray(v, float).ravel()
+    return float(weighted_median(v, np.ones((1, v.size)))[0]) if v.size else float("nan")
 
 
 def boot_robust(med, w):
     """(robust bias, robust SD) of every resample: `med` the per-record median errors, `w` (resamples x records)
-    the count of each record in each resample (see ``_weights``)."""
-    rb = _wmedian(med, w)
-    rsd = MAD_TO_SD * _wmedian(np.abs(np.asarray(med, float)[None, :] - rb[:, None]), w)
+    the count of each record in each resample (see ``_weights``); the median and the MAD by ``weighted_median``."""
+    rb = weighted_median(med, w)
+    rsd = MAD_TO_SD * weighted_median(np.abs(np.asarray(med, float)[None, :] - rb[:, None]), w)
     return rb, rsd
+
+
+def robust(med):
+    """(robust bias, robust SD) of the per-record median errors `med`: their median and 1.4826 times their median
+    absolute deviation about it (NaN with fewer than 2 records), ``boot_robust`` with every weight 1."""
+    med = np.asarray(med, float).ravel()
+    if not med.size:
+        return float("nan"), float("nan")
+    rb, rsd = boot_robust(med, np.ones((1, med.size)))
+    return float(rb[0]), float(rsd[0]) if med.size >= MIN_ROBUST_RECORDS else float("nan")
 
 
 def record_medians(err, rec):
@@ -208,14 +299,16 @@ def record_medians(err, rec):
     ok = np.isfinite(e)
     e, r = e[ok], r[ok]
     recs, inv = np.unique(r, return_inverse=True) if e.size else (np.zeros(0), np.zeros(0, int))
-    return recs, np.asarray([np.median(e[inv == k]) for k in range(recs.size)])
+    return recs, np.asarray([median(e[inv == k]) for k in range(recs.size)])
 
 
 def boot_error_ci(err, rec, n_boot, seed, clusters=None):
     """95 % record-bootstrap percentile intervals of every error statistic of ``error_stats`` (robust_bias,
     robust_sd, mean, sd, rms, rms_rec_median, mean_within_sd, median, mae, sd_trim90, p5, p95, gross) and of the two
     95 % limits of agreement (mean -/+ 1.96 SD): {stat: (low, high)}. With `clusters` ({record: cluster label}, e.g.
-    the patient of each record) the clusters are the resampled units (NaN intervals with fewer than 2 clusters)."""
+    the patient of each record) the clusters are the resampled units (NaN intervals with fewer than 2 clusters).
+    Every resample is computed by the functions that give the value of ``error_stats`` (``order_stats``,
+    ``boot_robust``), so a resample that draws every record once returns that value."""
     keys = ("robust_bias", "robust_sd", "mean", "sd", "rms", "loa_lo", "loa_hi", "rms_rec_median", "mean_within_sd",
             "median", "mae", "sd_trim90", "p5", "p95", "gross")
     e = np.asarray(err, float)
@@ -232,7 +325,7 @@ def boot_error_ci(err, rec, n_boot, seed, clusters=None):
     n = np.bincount(inv, minlength=recs.size).astype(float)
     s1, s2 = np.bincount(inv, e, recs.size), np.bincount(inv, e ** 2, recs.size)
     sa, sg = np.bincount(inv, np.abs(e), recs.size), np.bincount(inv, (np.abs(e) > GROSS_MS) * 1.0, recs.size)
-    med = np.asarray([np.median(e[inv == k]) for k in range(recs.size)])
+    med = np.asarray([median(e[inv == k]) for k in range(recs.size)])
     wsd = np.asarray([e[inv == k].std(ddof=WITHIN_DDOF) if n[k] >= MIN_WITHIN else np.nan for k in range(recs.size)])
     has = np.isfinite(wsd)
     out = {}
@@ -252,16 +345,8 @@ def boot_error_ci(err, rec, n_boot, seed, clusters=None):
     qs = {"median": [], "p5": [], "p95": [], "sd_trim90": []}
     step = max(1, BOOT_CELLS // es.size)
     for b0 in range(0, n_boot, step):
-        wr = w[b0:b0 + step][:, ri]
-        c = np.cumsum(wr, axis=1)
-        qs["median"].append(_wquantile(es, c, 0.5))
-        qs["p5"].append(_wquantile(es, c, ERROR_PCT[0] / 100.0))
-        qs["p95"].append(_wquantile(es, c, ERROR_PCT[1] / 100.0))
-        lo, hi = _wquantile(es, c, TRIM90[0]), _wquantile(es, c, TRIM90[1])
-        wt = wr * ((es[None, :] >= lo[:, None]) & (es[None, :] <= hi[:, None]))
-        with np.errstate(invalid="ignore", divide="ignore"):
-            mt = (wt @ es) / wt.sum(axis=1)
-            qs["sd_trim90"].append(np.sqrt(np.maximum((wt @ es ** 2) / wt.sum(axis=1) - mt ** 2, 0.0)))
+        for k, v in _order_stats_sorted(es, w[b0:b0 + step][:, ri]).items():
+            qs[k].append(v)
     out.update({k: np.concatenate(v) for k, v in qs.items()})
     return {k: _ci(out[k]) for k in keys}
 
@@ -294,8 +379,9 @@ def paired(a, b, n_boot, seed, clusters=None):
     dict
         n (common keys), only_a / only_b (keys left out), records, rms_a, rms_b, and the differences b - a with their
         95 % intervals over the same resampled records: d_rms (RMS, pooled), d_sd (SD, pooled), d_rbias (|robust
-        bias|: the magnitudes, so a negative value is a smaller bias), d_rsd (robust SD); p (two-sided bootstrap p of
-        d_rms = 0; NaN with fewer than 2 records).
+        bias|: the magnitudes, so a negative value is a smaller bias), d_rsd (robust SD), each in the unit of the
+        errors; d_X_p, the unadjusted two-sided bootstrap p of each difference (``boot_p``), and p, that of d_rms
+        (NaN with fewer than 2 records). The intervals are not adjusted for the number of comparisons.
     """
     # Only the keys both methods score enter; the counts left out are returned, so a method cannot win on easier pairs.
     keys = sorted(set(a) & set(b))
@@ -306,7 +392,7 @@ def paired(a, b, n_boot, seed, clusters=None):
            "d_rsd": float("nan"), "d_rsd_ci": nan2, "p": float("nan"),
            "d_rms_p": float("nan"), "d_sd_p": float("nan"), "d_rbias_p": float("nan"), "d_rsd_p": float("nan")}
     # The p keys exist on every return path (NaN when there are no common keys or fewer than 2 records), so callers
-    # and stats.holm_family read them without a special case.
+    # read them without a special case.
     if clusters is not None:
         out["clusters"] = 0
     if not keys:
@@ -315,10 +401,9 @@ def paired(a, b, n_boot, seed, clusters=None):
     ea = np.asarray([a[k][1] for k in keys], float)
     eb = np.asarray([b[k][1] for k in keys], float)
     recs, inv = np.unique(rec, return_inverse=True)
-    ma = np.asarray([np.median(ea[inv == k]) for k in range(recs.size)])
-    mb = np.asarray([np.median(eb[inv == k]) for k in range(recs.size)])
-    rob = lambda m: (abs(float(np.median(m))), float(MAD_TO_SD * np.median(np.abs(m - np.median(m))))
-                     if m.size >= MIN_ROBUST_RECORDS else float("nan"))
+    ma = np.asarray([median(ea[inv == k]) for k in range(recs.size)])
+    mb = np.asarray([median(eb[inv == k]) for k in range(recs.size)])
+    rob = lambda m: (abs(robust(m)[0]), robust(m)[1])
     (ra0, sa0), (rb0, sb0) = rob(ma), rob(mb)
     out.update({"records": int(recs.size), "rms_a": float(np.sqrt(np.mean(ea ** 2))),
                 "rms_b": float(np.sqrt(np.mean(eb ** 2))),
@@ -350,15 +435,18 @@ def paired(a, b, n_boot, seed, clusters=None):
     return out
 
 
-def boot_p(d, n_boot):
+def boot_p(d, n_boot=None):
     """Two-sided bootstrap p of a zero difference from the resampled differences `d`: 2 min(P*(d <= 0),
-    P*(d >= 0)) over every resample, the smallest level at which the percentile interval excludes 0, floored at
-    1 / n_boot (NaN without a finite resample)."""
+    P*(d >= 0)) over the resamples in which the difference is defined (finite), the smallest level at which the
+    percentile interval excludes 0, floored at 1 / (the count of those resamples) (NaN without a finite resample).
+    A resample without a value (e.g. a ratio with a zero denominator) is left out of both the numerators and the
+    denominator. `n_boot` (the resamples drawn) is accepted for the call's readability and not used. Unadjusted."""
     d = np.asarray(d, float)
-    if not np.isfinite(d).any():
+    d = d[np.isfinite(d)]
+    if not d.size:
         return float("nan")
     p = 2.0 * min(np.mean(d <= 0), np.mean(d >= 0))
-    return float(min(1.0, max(p, 1.0 / n_boot)))
+    return float(min(1.0, max(p, 1.0 / d.size)))
 
 
 def record_sums(rec, columns):
@@ -415,17 +503,18 @@ def mae_sd_columns(ref, err):
 
 def paired_sums(rec, cols_a, cols_b, fn, n_boot, seed):
     """Paired record-bootstrap difference fn(b) - fn(a) of a statistic of sums (``boot_sums``) of two methods on the
-    same rows (records `rec`): (difference, its 95 % interval, two-sided bootstrap p floored at 1 / n_boot)."""
+    same rows (records `rec`): {d (difference), ci (its 95 % interval), p (unadjusted two-sided bootstrap p,
+    ``boot_p``), valid (the count of resamples in which the difference is defined)}."""
     k = len(cols_a)
     recs, s = record_sums(rec, list(cols_a) + list(cols_b))
     d0 = float(fn(s[:, k:].sum(axis=0)[None, :])[0] - fn(s[:, :k].sum(axis=0)[None, :])[0]) if s.size else np.nan
     if recs.size < 2:
-        return {"d": d0, "ci": (float("nan"),) * 2, "p": float("nan")}
+        return {"d": d0, "ci": (float("nan"),) * 2, "p": float("nan"), "valid": 0}
     w = _weights(recs.size, n_boot, seed)
     with np.errstate(invalid="ignore", divide="ignore"):
         d = fn(w @ s[:, k:]) - fn(w @ s[:, :k])
     d = d[np.isfinite(d)]
-    return {"d": d0, "ci": _ci(d), "p": boot_p(d, n_boot)}
+    return {"d": d0, "ci": _ci(d), "p": boot_p(d, n_boot), "valid": int(d.size)}
 
 
 def wrap_deg(d):
@@ -435,47 +524,57 @@ def wrap_deg(d):
     return np.where(w == -180.0, 180.0, w)
 
 
-def holm_family(cmps, keys=None):
-    """Holm adjustment within one family: `cmps` the comparison dicts of one table (one per method); for every
-    difference d_X with a raw p (key d_X_p) in them, or the d_X of `keys`, the Holm-adjusted p over the comparisons
-    is written as d_X_p_holm (the family: the comparisons of the table, one statistic at a time). Returns the family
-    size (the comparisons with a finite p, the largest over the statistics)."""
-    cmps = [c for c in cmps if c]
-    keys = keys or sorted({k[:-2] for c in cmps for k in c if k.startswith("d_") and k.endswith("_p")})
-    size = 0
-    for k in keys:
-        ps = [c.get(f"{k}_p", float("nan")) for c in cmps]
-        for c, h in zip(cmps, holm(ps)):
-            c[f"{k}_p_holm"] = float(h)
-        size = max(size, int(np.isfinite(np.asarray(ps, float)).sum()))
-    return size
+def excludes_zero(ci):
+    """True when the interval `ci` (low, high) is finite and does not contain 0 (either side)."""
+    return bool(ci is not None and len(ci) == 2 and all(v is not None and np.isfinite(v) for v in ci)
+                and not (ci[0] <= 0 <= ci[1]))
 
 
-def highlight(ci, p_holm, higher=False):
-    """The highlight rule: True when the paired difference (method - reference row) with 95 % interval `ci` differs
-    from 0 after Holm adjustment within its family (Holm-adjusted p below the protocol's alpha: the adjusted interval
-    excludes 0) on the side of a lower error (above 0 when `higher`, e.g. a sensitivity); False for a missing
-    interval or p. No minimal relevant difference and no floor enter."""
-    from benchmarks.common import config
-    if ci is None or len(ci) != 2 or not all(np.isfinite(ci)) or p_holm is None or not np.isfinite(p_holm):
-        return False
-    if p_holm >= config.protocol()["alpha"]:
+#: a number printed as a negative zero ("-0.0", "-0.00", "-0", with "-" or the minus sign "−"): the minus, then the
+#: zero; not part of a longer number, a word or a range ("5-0", "-0.05" and "e-06" are left alone)
+_NEGATIVE_ZERO = re.compile(r"(?<![\w.])[-−](0(?:\.0+)?)(?![\d.])")
+
+
+def unsigned_zero(text):
+    """`text` with every number printed as a negative zero ("-0.0", "-0.00", "-0") printed without its sign ("0.0").
+    A negative value that rounds to zero at the printed precision is formatted "-0.0" by Python; every report, table
+    and page is passed through this before it is written, so none prints a signed zero that reads as a negative
+    value. Only the text changes: the marks are decided on the unrounded intervals, and scores.csv keeps the
+    values. A list of lines is returned as a list."""
+    if isinstance(text, (list, tuple)):
+        return [unsigned_zero(t) for t in text]
+    return _NEGATIVE_ZERO.sub(r"\1", text) if isinstance(text, str) else text
+
+
+def highlight(ci, higher=False):
+    """The mark rule: True when the 95 % interval `ci` of the paired difference (method - reference row) excludes 0
+    on the side of a lower error (above 0 when `higher`, e.g. a sensitivity); False for a missing interval. The
+    interval is not adjusted for the number of comparisons; no minimal relevant difference and no floor enter."""
+    if not excludes_zero(ci):
         return False
     return bool(ci[0] > 0) if higher else bool(ci[1] < 0)
 
 
-def verdict(d, ci, p_holm, unit="ms", spec="+.1f", scale=1.0):
-    """The generated wording of a paired difference: 'lower by X unit [a, b]' or 'higher by ...' when it differs from
-    0 after Holm adjustment (``highlight``'s test, either side), else 'no difference detected'."""
-    from benchmarks.common import config
-    if d is None or not np.isfinite(d) or p_holm is None or not np.isfinite(p_holm) or ci is None \
-            or not all(np.isfinite(ci)) or p_holm >= config.protocol()["alpha"] or (ci[0] <= 0 <= ci[1]):
+def verdict(d, ci, unit="ms", spec="+.1f", scale=1.0):
+    """The generated wording of a paired difference (method − comparison method): 'lower by X unit (95 % CI a to
+    b unit)' or 'higher by ...' when its 95 % interval `ci` excludes 0 (``highlight``'s test, either side), else
+    'no difference detected'. The size of the reduction or increase is positive and so are both endpoints, in
+    increasing order: a difference of −7.5 with the interval [−8.9, −6.1] reads 'lower by 7.5 ms (95 % CI 6.1 to
+    8.9 ms)', so the estimate lies inside the interval printed beside it."""
+    if d is None or not np.isfinite(d) or not excludes_zero(ci):
         return "no difference detected"
     word = "lower" if d < 0 else "higher"
     sp = spec.lstrip("+")
     u = f" {unit}" if unit else ""
-    return (f"{word} by {format(abs(d) * scale, sp)}{u} [{format(ci[0] * scale, spec)}, "
-            f"{format(ci[1] * scale, spec)}]")
+    lo, hi = sorted((abs(ci[0]) * scale, abs(ci[1]) * scale))
+    return f"{word} by {format(abs(d) * scale, sp)}{u} (95 % CI {format(lo, sp)} to {format(hi, sp)}{u})"
+
+
+def expected_by_chance(n_tests):
+    """The count of marked differences expected by chance alone among `n_tests` paired comparisons when no method
+    differs: n_tests times the protocol's alpha (the level of the intervals, 0.05 for 95 %)."""
+    from benchmarks.common import config
+    return n_tests * config.protocol()["alpha"]
 
 
 def pearson(x, y):
@@ -486,35 +585,6 @@ def pearson(x, y):
     if x.size < 3 or x.std() == 0 or y.std() == 0:
         return float("nan")
     return float(np.corrcoef(x, y)[0, 1])
-
-
-def holm(p):
-    """Holm-adjusted p values of the family `p` (NaN entries are left NaN)."""
-    p = np.asarray(p, float)
-    out = np.full(p.size, np.nan)
-    ok = np.flatnonzero(np.isfinite(p))
-    order = ok[np.argsort(p[ok], kind="stable")]
-    run = 0.0
-    # Step down: the i-th smallest p times the number left, kept monotone.
-    for i, j in enumerate(order):
-        run = max(run, min(1.0, (ok.size - i) * p[j]))
-        out[j] = run
-    return out
-
-
-def bh(p):
-    """Benjamini-Hochberg FDR q values of `p` (NaN entries are left NaN)."""
-    p = np.asarray(p, float)
-    out = np.full(p.size, np.nan)
-    ok = np.flatnonzero(np.isfinite(p))
-    order = ok[np.argsort(p[ok], kind="stable")]
-    run = 1.0
-    # Step up from the largest p: p * m / rank, kept monotone.
-    for i in range(ok.size - 1, -1, -1):
-        j = order[i]
-        run = min(run, p[j] * ok.size / (i + 1))
-        out[j] = min(run, 1.0)
-    return out
 
 
 def sampling_floor_ms(fs, interval=False):
@@ -530,13 +600,15 @@ def detection(tp, fn, fp):
 
 def paired_ratio(num_a, den_a, num_b, den_b, n_boot, seed):
     """Paired record-bootstrap difference of two pooled ratios (e.g. sensitivities) on the same records: b - a, its
-    95 % interval and the two-sided bootstrap p of a zero difference. Inputs: per-record counts, same order."""
+    95 % interval, the unadjusted two-sided bootstrap p of a zero difference (``boot_p``) and `valid`, the count
+    of resamples in which both ratios are defined (a resample with a zero denominator has no difference and enters
+    neither the interval nor p). Inputs: per-record counts, same order."""
     na, da, nb_, db = (np.asarray(v, float) for v in (num_a, den_a, num_b, den_b))
     with np.errstate(invalid="ignore", divide="ignore"):
         d0 = nb_.sum() / db.sum() - na.sum() / da.sum()
     if na.size < 2:
-        return {"d": float(d0), "ci": (float("nan"),) * 2, "p": float("nan")}
+        return {"d": float(d0), "ci": (float("nan"),) * 2, "p": float("nan"), "valid": 0}
     w = _weights(na.size, n_boot, seed)
     with np.errstate(invalid="ignore", divide="ignore"):
         d = (w @ nb_) / (w @ db) - (w @ na) / (w @ da)
-    return {"d": float(d0), "ci": _ci(d), "p": boot_p(d, n_boot)}
+    return {"d": float(d0), "ci": _ci(d), "p": boot_p(d, n_boot), "valid": int(np.isfinite(d).sum())}

@@ -50,7 +50,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 
@@ -68,7 +68,7 @@ out = ecg_delineate_12lead(ecg, fs, leads, fiducial_source='average');
 avg = out.avg_beat; center = out.avg_center;
 sv = find(ismember(leads, {'I', 'II', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'}));
 rr = out.info.rr_ms;
-dl = ecg_delineate_avg_beat(avg, fs, center, [], rr_ms=rr, sv_leads=sv, next_ms=out.info.rr_next_ms);
+dl = ecg_delineate_avg_beat(avg, fs, center, rr, [], sv_leads=sv, next_ms=out.info.rr_next_ms);
 g = dl.global_points;
 ms = @(k) (k - center) * 1000 / fs; % ms from the R peak of the average beat
 fprintf('%d beats, %d dominant, median RR %.0f ms\n', numel(out.r_peaks), sum(out.dominant), rr);
@@ -314,7 +314,7 @@ title('wavedet multilead marks of every beat on lead II');
 % leads. What to look for in the figure: left, the 12 leads of the median beat around the QRS with both sets of QRS
 % bounds; right, the median QRS of each lead by wavedet (onset to end, over the beats) against the multilead and
 % average-beat bounds. The multilead onset (-60 ms) is at or before the earliest leads (III and aVF, -58 ms), the
-% multilead end (52 ms) is later than most leads (36 to 48 ms), towards aVF (62 ms); the average-beat delineator
+% multilead end (52 ms) is later than most leads (36 to 48 ms), toward aVF (62 ms); the average-beat delineator
 % reads the eight independent leads of one low-noise median beat, so its bounds
 % fall inside the spread of the per-lead wavedet bounds. Both are valid conventions; durations measured by different
 % delineators should not be mixed.

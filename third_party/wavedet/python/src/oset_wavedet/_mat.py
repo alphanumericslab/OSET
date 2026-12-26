@@ -1,7 +1,7 @@
 """
 _mat - MATLAB semantics for the wavedet port (private).
 
-The wavedet code relies on MATLAB behaviours that NumPy does not share: 1-based sample numbers,
+The wavedet code relies on MATLAB behaviors that NumPy does not share: 1-based sample numbers,
 indexing that raises on an invalid index (ecg-kit's wavedet_interface.m then skips the lead), empty
 results ([]) that make an `if` false and propagate through arithmetic, max/min that ignore NaN, and
 round() that rounds halves away from zero. Here an empty scalar is None and sample numbers stay
@@ -30,8 +30,8 @@ References:
     Demski A, Llamedo Soria M. ecg-kit: a Matlab toolbox for cardiovascular signal processing. J Open
     Res Softw 2016;4:e8. doi:10.5334/jors.86
 
-Licence:
-    GPL-2.0 (the licence of ecg-kit; full text in the LICENSE file of the oset-wavedet package,
+License:
+    GPL-2.0 (the license of ecg-kit; full text in the LICENSE file of the oset-wavedet package,
     third_party/wavedet/LICENSE).
 
 The Open-Source Electrophysiological Toolbox (OSET)
@@ -347,7 +347,7 @@ def buscamin(x):
     """buscamin.m: index of the first interior local minimum of |x|, 0-based in x (the 1-based index into
     x(2:end-1) that buscamin.m returns); [] if none."""
     a = np.abs(x)
-    if a.size < 3:  # one interior sample and its two neighbours at least
+    if a.size < 3:  # one interior sample and its two neighbors at least
         return None
     lm = (a[1:-1] <= a[:-2]) & (a[1:-1] <= a[2:])
     nz = np.nonzero(lm)[0]

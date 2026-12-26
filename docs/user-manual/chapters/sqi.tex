@@ -29,9 +29,10 @@ groups:
 Each index has its own unit, stated in the help of its function (a percentage, dB, a
 count, a slope in amplitude units per second, or a dimensionless number). The functions
 that return a ranking give channel numbers, 1-based in MATLAB and 0-based in Python, best
-first (\cref{sec:parity}). The ranks of \code{sqi\_rank\_spectral\_energy} can differ
-between MATLAB and Python, since its index depends on the spectrum estimator; every other
-function of the domain gives the same results in both languages.
+first (\cref{sec:parity}). Every function of the domain gives the same results in both
+languages. A channel on which an index is undefined (a dead channel of all zeros, a
+constant channel, a channel containing a NaN sample, or one without enough detected beats)
+gets the index NaN and is ranked last, whatever the ranking order.
 
 \begin{table}[htbp]
 \centering
@@ -208,7 +209,7 @@ minus one, and the channels are ranked by increasing score.
 \item[sqis] One entry per index: a structure array in MATLAB, a list of dicts in Python,
   with the fields \code{name} (an SQI function of \code{sqi}, by name, or a function handle /
   callable, called as \code{name(x, args\{:\})}; its first output is the index of each
-  channel), \code{args} (the extra arguments, in the units of that function, e.g.\ a window
+  channel, one value per channel in the channel order), \code{args} (the extra arguments, in the units of that function, e.g.\ a window
   length in samples), \code{weight} (positive), \code{better} (\code{'higher'} or
   \code{'lower'}), and optionally \code{threshold} (in the unit of the index) and
   \code{threshold\_side} (\code{'above'} or \code{'below'}: the side on which a channel
@@ -218,6 +219,16 @@ minus one, and the channels are ranked by increasing score.
 from 0 for the best possible channel to the number of channels minus 1) and the details:
 \code{index} (channels $\times$ entries) and \code{rank} (channels $\times$ entries, 1 for
 the best, in both languages).}
+
+A voter must return one value per channel, in the channel order. The six functions
+\code{sqi\_rank\_non\_gaussianity}, \code{sqi\_rank\_periodicity},
+\code{sqi\_rank\_power\_variability}, \code{sqi\_rank\_pseudo\_periodicity},
+\code{sqi\_rank\_rpeak\_amplitude} and \code{sqi\_rank\_spectral\_energy} return their values
+sorted, best first, with the channel order as second output; given by name or as the
+function itself, they are read with both outputs and their values are put back in the
+channel order, so that a single such voter reproduces the ranking of the function. Any
+other handle or callable (for example an anonymous function that calls one of them) is
+read as it is.
 
 \apientry{sqi\_rank\_voting}{Ranking by voting between several channel rankings}
 \langlabel{MATLAB}

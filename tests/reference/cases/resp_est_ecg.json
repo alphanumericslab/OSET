@@ -1,0 +1,90 @@
+{
+  "function": "resp_est_ecg",
+  "domain": "resp",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "edr_ecg_250"
+        },
+        250,
+        {
+          "input": "edr_peaks_250",
+          "as_index": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "respiration",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "time",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "band_rate_order",
+      "args": [
+        {
+          "input": "edr_ecg_250"
+        },
+        250,
+        {
+          "input": "edr_peaks_250",
+          "as_index": true
+        },
+        [
+          0.15,
+          0.6
+        ],
+        8,
+        2
+      ],
+      "outputs": [
+        {
+          "name": "respiration",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "time",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "one_peak",
+      "args": [
+        {
+          "input": "edr_ecg_250"
+        },
+        250,
+        {
+          "index": [
+            100
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "respiration",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "time",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ],
+      "expect_error": true,
+      "error_match": "at least two R-peaks"
+    }
+  ]
+}

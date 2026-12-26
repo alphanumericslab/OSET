@@ -14,7 +14,7 @@ function y = bp_filter_complex_ma(x, fc, bw, order)
 %
 %   The MA filter is applied 'order' times, reversing the signal between
 %   stages, so the stages alternate forward and backward in time: the phase
-%   of each forward stage is cancelled by the next backward stage
+%   of each forward stage is canceled by the next backward stage
 %   (zero-phase for even orders), and every stage sharpens the band edges
 %   and lowers the sidelobes (the magnitude response is that of one MA
 %   stage raised to the power 'order'). MA stages are cheap and always stable
@@ -25,7 +25,9 @@ function y = bp_filter_complex_ma(x, fc, bw, order)
 %   y = bp_filter_complex_ma(x, fc, bw, order)
 %
 % Inputs:
-%   x: Input data, vector or matrix (channels x samples). Any amplitude unit.
+%   x: Input data, vector or matrix (channels x samples). A vector in any
+%       orientation is one channel, and the output has the orientation of
+%       the input. Any amplitude unit.
 %   fc: Center frequency of the bandpass filter, normalized by the sampling
 %       frequency (between 0 and 0.5).
 %   bw: Null-to-null bandwidth of the bandpass filter, normalized by the
@@ -33,7 +35,7 @@ function y = bp_filter_complex_ma(x, fc, bw, order)
 %   order: Number of MA stages (positive integer).
 %
 % Outputs:
-%   y: Filtered data, same size as x (channels x samples). Units of x.
+%   y: Filtered data, same size as x. Units of x.
 %
 % Notes:
 %   - The filter runs forward and backward stages alternately: it has zero
@@ -53,12 +55,20 @@ function y = bp_filter_complex_ma(x, fc, bw, order)
 % Revision History:
 %   2010: First release.
 %   2023: Speedup and renamed from deprecated version BPFilter5().
+%   2026 (v5.1.0): A column vector is one channel, processed along its
+%       length and returned as a column (it was read as one-sample channels and
+%       gave wrong values).
 %
 % Authors:
 %   Reza Sameni, 2010-2023
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
+
+% A vector in any orientation is one channel: a column is processed along its length and returned
+% as a column
+col_in = iscolumn(x) && ~isscalar(x);
+if col_in, x = x.'; end
 
 % General parameters
 M = size(x, 1);     % Number of channels
@@ -101,3 +111,4 @@ end
 z2 = y2 .* repmat(w, M, 1); % shift back to -fc
 
 y = real(z1 + z2); % the two branches are conjugate for a real x: their sum is real
+if col_in, y = y.'; end

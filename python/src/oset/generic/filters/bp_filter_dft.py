@@ -6,6 +6,11 @@ Revision History:
     2023: Debugged and renamed from deprecated version BPFilter.
     2026: Python port.
     2026: fu <= 0 returns zeros of the shape of x (was (1, N) whatever the number of channels).
+    2026 (v5.1.0): A column vector (N, 1) is one channel, processed along its length and
+        returned as a column (it was read as N one-sample channels and returned unchanged).
+    2026 (v5.1.0): A negative fl is taken as 0 (the band starts at DC), as in MATLAB (the
+        negative bin index zeroed the whole spectrum and the output was all zeros); also in
+        bp_filter_dft_varlen, which shares the band selection.
 
 Authors:
     Reza Sameni, 2008-2026
@@ -21,11 +26,13 @@ def _dft_band(S, N, fl, fu):
     """Zero, in place, the DFT bins of S (channels x N) outside the band [fl, fu].
 
     Keeps the bins k = floor(fl*N), ..., ceil(fu*N) - 1 and their negative-frequency mirrors
-    N - k, so the inverse DFT stays real. Returns None when ceil(fu*N) <= 0 (empty band; the
-    caller returns zeros of the shape of its input).
+    N - k, so the inverse DFT stays real. A negative fl is taken as 0 (no bin below DC).
+    Returns None when ceil(fu*N) <= 0 (empty band; the caller returns zeros of the shape of
+    its input).
     """
-    # Remove the bins below fl and their mirrors
-    k_low = int(np.floor(fl * N))
+    # Remove the bins below fl and their mirrors (none for fl <= 0: a negative index would
+    # count from the end of the spectrum)
+    k_low = max(int(np.floor(fl * N)), 0)
     S[:, :k_low] = 0
     S[:, N - k_low + 1:N] = 0
     # Remove the bins from fu up to Nyquist and their mirrors (k = k_high, ..., N - k_high)
@@ -52,10 +59,12 @@ def bp_filter_dft(x, fl, fu):
     Parameters
     ----------
     x : array_like
-        Input data, 1-D (one channel) or 2-D (channels x samples). Any amplitude unit.
+        Input data, a vector or a matrix (channels x samples). A vector in any orientation (1-D,
+        1 x N or N x 1) is one channel, and the output has the shape of the input. Any amplitude
+        unit.
     fl : float
         Lower cut-off frequency, normalized by the sampling frequency (fl <= fu, at most 0.5;
-        fl = 0 keeps DC).
+        fl = 0 keeps DC; a negative fl is taken as 0).
     fu : float
         Upper cut-off frequency, normalized by the sampling frequency (at most 0.5).
 
@@ -85,7 +94,8 @@ def bp_filter_dft(x, fl, fu):
     if fl > fu:
         raise ValueError("fl may not exceed fu")
     x = np.asarray(x, dtype=float)
-    x2 = np.atleast_2d(x)
+    # A vector in any orientation is one channel: an (N, 1) column is processed along its length
+    x2 = x.T if x.ndim == 2 and x.shape[1] == 1 else np.atleast_2d(x)
     N = x2.shape[1]
     S = _dft_band(np.fft.fft(x2, N, axis=1), N, fl, fu)
     if S is None:  # empty band: all-zero output

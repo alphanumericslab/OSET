@@ -9,10 +9,9 @@ function varargout = ECGSmoothnessPriorsDenoiserBWFiltFilt(varargin)
 %   the same as ecg_den_seg_wise_smoother_filtfilt.
 %
 % Revision History:
-%   2026: Calls ecg_den_seg_wise_smoother_filtfilt with legacy = true
-%       (matlab_issues items 71 and 72).
+%   2026: Calls ecg_den_seg_wise_smoother_filtfilt with legacy = true.
 %   2026: legacy = true also keeps the former channel coupling of
-%       multichannel x (matlab_issues item 149).
+%       multichannel x.
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET

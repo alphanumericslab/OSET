@@ -12,7 +12,7 @@ function [y, W, A, B, C, lambda] = nsca(x, I, J, varargin)
 %   the generalized eigenvectors of the matrix pair (B, C), B*w = lambda*C*w,
 %   sorted by descending generalized eigenvalue. The first components are
 %   therefore the most "active" during I relative to J (e.g. an ocular
-%   artefact during the high-power segments of an EEG, an evoked response
+%   artifact during the high-power segments of an EEG, an evoked response
 %   after the stimuli, or a cardiac wave inside a window around the R-peaks),
 %   and the last ones the least. The components are uncorrelated over both
 %   windows: W*C*W' = I and W*B*W' = diag(lambda), so lambda(k) is the ratio

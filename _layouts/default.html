@@ -67,7 +67,7 @@
 
       </section>
       <footer>
-        <p>OSET is developed and maintained by <a href="https://sameni.org">Reza Sameni</a> and
+        <p>OSET is developed and maintained by <a href="https://sameni.info">Reza Sameni</a> and
           <a href="https://github.com/alphanumericslab">alphanumericslab</a> since 2006.</p>
         <p><small>Hosted on GitHub Pages &mdash; Theme by <a href="https://github.com/orderedlist">orderedlist</a></small></p>
       </footer>
@@ -100,7 +100,7 @@
           var html = path.replace(/\.md$/, '.html');
           if (html !== path && published[html]) { a.href = base + html + u.hash; continue; }
           var last = path.split('/').pop();
-          var file = /\.[A-Za-z0-9]+$/.test(last);
+          var file = /\.[A-Za-z0-9]+$/.test(last) || /^(LICENSE|NOTICE)$/.test(last); // extensionless files
           a.href = repo + (file ? '/blob/main' : '/tree/main') + path.replace(/\/$/, '') + u.hash;
         }
       })();

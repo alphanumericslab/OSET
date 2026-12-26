@@ -44,7 +44,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157];
 
 w0 = 1; alpha = .75; a = .1; b = .5; c = .9; % rad per time unit, then dimensionless
@@ -164,7 +164,7 @@ legend(labels, 'Location', 'northeastoutside');
 
 %% The first and last 30 time units from y(0) = 2
 % What to look for: the oscillation is nearly sinusoidal (period $2\pi$); its amplitude drops from 2 to
-% about 1.2 within the first 30 time units, then creeps towards 0.97.
+% about 1.2 within the first 30 time units, then creeps toward 0.97.
 figure('Units', 'inches', 'Position', [1 1 14 4.2]);
 tiledlayout(1, 2, 'TileSpacing', 'compact');
 ranges = [0 30; t(end) - 30, t(end)];

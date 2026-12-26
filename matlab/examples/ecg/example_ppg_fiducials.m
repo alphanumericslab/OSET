@@ -23,7 +23,7 @@
 % pressure and respiration, and a respiratory baseline and white noise are added. Since every wave is known,
 % the true fiducial points of every beat are known too, and the detector can be checked against them.
 %
-% What to look for: the detected points (coloured) against the true ones (black crosses). The dicrotic notch and
+% What to look for: the detected points (colored) against the true ones (black crosses). The dicrotic notch and
 % the diastolic peak are within a few ms; the onset is about 35 ms later than the true foot, by the definition of
 % the detector; the systolic peak is exact without noise, but with a little noise (1% of the pulse) it is moved
 % onto the upstroke in many beats. The pulse arrival time follows the beat-to-beat changes of the synthetic
@@ -35,7 +35,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 
@@ -82,7 +82,7 @@ end
 f_resp = 0.25; a_resp = 0.2; noise_sd = 0.01; % Hz, a.u., a.u.
 rng(0);
 ppg_no_noise = sum(pulses, 1) + a_resp * sin(2 * pi * f_resp * tt); % a.u.: the baseline, no noise
-ppg = ppg_no_noise + noise_sd * sqrt(12) * (rand(1, numel(tt)) - 0.5); % a.u.: the PPG analysed below
+ppg = ppg_no_noise + noise_sd * sqrt(12) * (rand(1, numel(tt)) - 0.5); % a.u.: the PPG analyzed below
 
 true_pts = struct('onset', nan(1, numel(r_ppg)), 'sys_peak', nan(1, numel(r_ppg)), ...
     'd_notch', nan(1, numel(r_ppg)), 'dias_peak', nan(1, numel(r_ppg)));

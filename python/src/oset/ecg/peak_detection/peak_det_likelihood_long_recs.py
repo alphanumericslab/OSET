@@ -5,6 +5,9 @@ long ECG records.
 Revision History:
     2023: First release
     2026: Python port (0-based indexes)
+    2026 (v5.1.0): A segment that is constant on every channel (e.g. all zeros) gives no peak
+        (it stopped the whole run with "Expected input signal to be finite."; see
+        peak_det_likelihood).
 
 Authors:
     Reza Sameni, 2023-2026
@@ -29,11 +32,11 @@ def peak_det_likelihood_long_recs(data, fs, seg_len_time=None, pad_len_time=None
     percentiles of the power envelope; processing a long record in segments
     lets the thresholds follow slow changes of the ECG amplitude and noise
     level, and bounds the memory and run time per call. Each segment is
-    padded on both sides with ``pad_len_time`` seconds of the neighbouring
+    padded on both sides with ``pad_len_time`` seconds of the neighboring
     samples of the record (passed as ``left_pad`` and ``right_pad``), so that
     the filters and envelopes of ``peak_det_likelihood`` see a continuous
     signal across the segment boundaries rather than edge transients. At the
-    record ends, where no neighbouring samples exist, ``peak_det_likelihood``
+    record ends, where no neighboring samples exist, ``peak_det_likelihood``
     uses its default zero padding. The peak indexes of each segment are
     shifted by the segment start, so all outputs refer to the whole record.
 
@@ -49,7 +52,7 @@ def peak_det_likelihood_long_recs(data, fs, seg_len_time=None, pad_len_time=None
         printed). Records shorter than one segment are processed in a single
         segment.
     pad_len_time : float, optional
-        Length of the neighbouring-signal padding on each side of a segment,
+        Length of the neighboring-signal padding on each side of a segment,
         in seconds. Default (None): 1 s (the default is printed).
     peak_detector_params : dict, optional
         Parameters passed to ``peak_det_likelihood`` (see its docstring); its
@@ -101,7 +104,7 @@ def peak_det_likelihood_long_recs(data, fs, seg_len_time=None, pad_len_time=None
     done = 0
     for s in range(int(np.ceil(N / seg))):
         first, last = s * seg, min(N, (s + 1) * seg)
-        # Neighbouring samples of the record as padding, clipped at the record
+        # Neighboring samples of the record as padding, clipped at the record
         # ends (an empty padding makes peak_det_likelihood pad with zeros)
         params["left_pad"] = data[:, max(0, first - pad):first]
         params["right_pad"] = data[:, last:min(last + pad, N)] if last < N else np.zeros((0, 0))

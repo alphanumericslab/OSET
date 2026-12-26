@@ -93,7 +93,7 @@ SB = spectra(B, window, nfft, fs);
 
 %% Figure 2: the device fingerprint
 % What to look for: the average spectra of the 12 leads (top) differ below 0.5 Hz and above 40 Hz.
-% The ratio B/A (bottom) is almost the same for every lead (grey). It is the device responses, not
+% The ratio B/A (bottom) is almost the same for every lead (gray). It is the device responses, not
 % the ECG, and it flattens at about 150 Hz, where both spectra reach their noise floors.
 figure('Units', 'inches', 'Position', [1 1 14 8]);
 tl = tiledlayout(2, 1, 'TileSpacing', 'compact');
@@ -108,7 +108,7 @@ hm = semilogx(ff(half), 10*log10(mean(SB(:, half), 1)./mean(SA(:, half), 1)), 'k
 ylabel('Ratio B/A (dB)'); xlabel('Frequency (Hz)'); ylim([-25 10]); grid on
 legend(hm, 'mean of the leads', 'Location', 'eastoutside');
 linkaxes([ax1 ax2], 'x');
-title(tl, 'Figure 2. Average spectra of the two devices (top) and their ratio per lead (bottom, grey)');
+title(tl, 'Figure 2. Average spectra of the two devices (top) and their ratio per lead (bottom, gray)');
 
 %% The equalizer from device B to device A
 % One equalizer for the device, designed from the spectra averaged over the 12 leads: Sx is the
@@ -321,7 +321,7 @@ title(tl, 'Figure 7. Equalizers from the measured spectra and from the device re
 
 %% Can a feature still tell the devices apart?
 % A simple spectral feature is the power over 40-100 Hz relative to the power over 0.5-100 Hz, in
-% dB, per lead. A classifier could use it to recognise the device instead of the physiology.
+% dB, per lead. A classifier could use it to recognize the device instead of the physiology.
 hf_ratio_db = @(S) 10*log10(sum(S(:, ff >= 40 & ff <= 100), 2)./sum(S(:, ff >= 0.5 & ff <= 100), 2));
 feat = {hf_ratio_db(SA), hf_ratio_db(SB), hf_ratio_db(SE)};
 for j = 1 : 3

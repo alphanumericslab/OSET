@@ -1,9 +1,9 @@
 function cat = precordial_transition(r_uV, s_uV, params)
 % precordial_transition - Where the QRS transition lies in the precordial leads V1..V6.
 %
-%   The precordial QRS transition is the first lead, going from V1 towards
+%   The precordial QRS transition is the first lead, going from V1 toward
 %   V6, in which the R wave equals (equiphasic) or exceeds the S wave. Its
-%   position is used, for example, to localise an accessory pathway in
+%   position is used, for example, to localize an accessory pathway in
 %   Wolff-Parkinson-White pattern and to judge rotation of the heart.
 %
 %   Method. Each lead is classified from its largest R amplitude R and its

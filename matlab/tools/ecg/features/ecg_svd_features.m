@@ -2,8 +2,8 @@ function [feature_vec, feature_info] = ecg_svd_features(data, R_peak_indexes, nu
 % ecg_svd_features - Normalized singular values of the stacked ECG beats (beat-to-beat morphology variability).
 %
 %   The beats are stacked around the R-peaks into a matrix with one beat per
-%   row (event_stacker), each in a window centred on its R-peak and as wide
-%   as the median RR interval (made odd so that the R-peak is the centre
+%   row (event_stacker), each in a window centered on its R-peak and as wide
+%   as the median RR interval (made odd so that the R-peak is the center
 %   sample; beats cut by the record edges are zero-padded). The singular
 %   values of this matrix are normalized to their sum and the first
 %   number_eigenvalues of them are returned in percent.
@@ -30,7 +30,7 @@ function [feature_vec, feature_info] = ecg_svd_features(data, R_peak_indexes, nu
 %       cannot be computed (fewer than 2 R-peaks, a NaN R-peak, or any other
 %       failure).
 %   feature_info: Structure with the names (svd1, svd2, ...), descriptions
-%       and units of the features.
+%       and units ("%") of the features.
 %
 % Example:
 %   % First 5 normalized singular values of the beats of an ECG at 500 Hz
@@ -39,6 +39,8 @@ function [feature_vec, feature_info] = ecg_svd_features(data, R_peak_indexes, nu
 %
 % Revision History:
 %   2026: First release (ECG feature extraction)
+%   2026 (v5.1.0): feature_info gives the unit "%" (it was "scalar", the label
+%       of unitless ratios, for values in percent); values unchanged
 %
 % Authors:
 %   Seyedeh Somayyeh Mousavi, Sajjad Karimi and Reza Sameni, 2026
@@ -67,7 +69,7 @@ function [feature_vec, feature_info] = ecg_svd_features(data, R_peak_indexes, nu
             % Step 2: Determine the event bounds (median of RR intervals)
             event_bounds = round(median(RR_intervals_samples));
         
-            % Ensure event_bounds is odd, so the R-peak is the centre sample of each window
+            % Ensure event_bounds is odd, so the R-peak is the center sample of each window
             if mod(event_bounds, 2) == 0
 
                     event_bounds = event_bounds + 1;
@@ -109,8 +111,8 @@ function [feature_vec, feature_info] = ecg_svd_features(data, R_peak_indexes, nu
     % Define feature info
     for n = 1:number_eigenvalues
         feature_info.names{n} = string(['svd', num2str(n)]);
-        feature_info.units{n} = "scalar";
-        feature_info.description{n} = string(['Normalized SVD value ', num2str(n)]);
+        feature_info.units{n} = "%";
+        feature_info.description{n} = string(['Normalized SVD value ', num2str(n), ' (%)']);
     end
 
 end

@@ -98,7 +98,8 @@
           "compare": "close"
         }
       ],
-      "expect_error": true
+      "expect_error": true,
+      "error_match": "Undefined bias calculation mode"
     }
   ]
 }

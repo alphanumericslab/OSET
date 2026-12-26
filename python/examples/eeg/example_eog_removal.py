@@ -193,7 +193,7 @@ fig.suptitle("Channel Fz before and after each iteration")
 
 # %% [markdown]
 # ## Four channels before and after, around three blinks
-# Fz, FCz, Cz and Pz (from front to back) before (grey) and after (black) the three iterations: the
+# Fz, FCz, Cz and Pz (from front to back) before (gray) and after (black) the three iterations: the
 # blinks are largest at the front and are removed on every channel, while the faster EEG activity
 # is kept.
 # %%

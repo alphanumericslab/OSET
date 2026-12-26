@@ -1,13 +1,13 @@
 function g = kernel(t, s, shape)
 % kernel - Unit-amplitude half-wave kernel g(t; s), 1 at t = 0, of half_gaussian_bounds and model_curve.
 %
-%   Each side of an ECG wave is modelled by a half kernel scaled to the wave's
+%   Each side of an ECG wave is modeled by a half kernel scaled to the wave's
 %   amplitude; the two shapes give a smooth infinite-support model or a
 %   compact-support one whose end is reached at a finite time.
 %
 %   'hann': the raised cosine (1 + cos(pi t / s)) / 2 for |t| < s and 0
 %   beyond (finite support: it reaches its level at |t| = s); otherwise the
-%   Gaussian exp(-t^2 / (2 s^2)). t (samples from the centre) and s (width
+%   Gaussian exp(-t^2 / (2 s^2)). t (samples from the center) and s (width
 %   or support, samples) broadcast against each other, so a grid of widths
 %   is evaluated at once.
 %
@@ -15,7 +15,7 @@ function g = kernel(t, s, shape)
 %   g = kernel(t, s, shape)
 %
 % Inputs:
-%   t: Time from the centre (samples), any array.
+%   t: Time from the center (samples), any array.
 %   s: Width or support (samples), an array broadcast against t.
 %   shape: 'gauss' or 'hann' (any value other than 'hann' gives the Gaussian).
 %

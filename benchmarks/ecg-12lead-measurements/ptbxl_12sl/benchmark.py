@@ -4,10 +4,11 @@ validation list against GE 12SL's (PTB-XL+), ECGDeli's beside them as a compared
     python -m benchmarks.ecg_12lead_measurements.ptbxl_12sl [--methods all] [--workers N] [--limit N] [--no-cache]
                                                      [--out DIR] [--allow-dirty]
 
-Protocol (benchmarks/PROTOCOL.md, protocol_version 2; the parameters in config/protocol.json, measurements):
+Protocol (benchmarks/PROTOCOL.md, protocol_version 3; the parameters in config/protocol.json, measurements):
 - Records: the validation list of config/splits/ptbxl_patient_v2.json (1420 records of strat_fold 9, every patient
   of a list used during development left out). Only the validation list is read: the rows of other records in the
-  PTB-XL+ files are skipped unread, and the locked test list is never scored.
+  PTB-XL+ files are skipped unread, and the test list (scored once on 2026-12-25 by the fiducial-point benchmarks;
+  spent) is never scored here.
 - Reference: GE 12SL's measurements (PTB-XL+ 1.0.1 features/12sl_features.csv; second in the reference order:
   concordance with a program, not truth). The entries (benchmarks.ecg_12lead_measurements.entries): every 12SL
   measurement that OSET's ecg_features_12lead or ECGDeli gives under one definition, in one unit and sign
@@ -34,8 +35,8 @@ Protocol (benchmarks/PROTOCOL.md, protocol_version 2; the parameters in config/p
   record-bootstrap interval (every entry resampled by the same records); the approximate entries (ST at J + 40 and
   J + 80 ms against STM and STE) are in the appendix only.
 - Paired comparisons with the reference row: per entry ΔMAE / SD on the keys both give; per family Δ family score
-  on the entries both give; Holm within each table, Benjamini-Hochberg across the report's two tables; bold only
-  when the paired 95 % interval excludes 0 below after Holm adjustment within its table. The P wave presence:
+  on the entries both give, each with its 95 % interval, not adjusted for the number of comparisons; bold only
+  when that interval excludes 0 below. The P wave presence:
   agreement and Cohen's kappa with their record-bootstrap intervals (never bold).
 
 The Open-Source Electrophysiological Toolbox (OSET)
@@ -218,8 +219,8 @@ def given(m, e):
 
 
 def evaluate(vals, rows):
-    """{entry: {method: evaluate_row output with 'cmp' (the paired comparison with the reference row)}}, Holm of
-    p_mae_sd within the table."""
+    """{entry: {method: evaluate_row output with 'cmp' (the paired comparison with the reference row)}} and the
+    list of those comparisons."""
     ev = {}
     for e in EN.ENTRIES:
         ref, v = vals[e["key"]]
@@ -231,14 +232,12 @@ def evaluate(vals, rows):
             if m != reference_row() and a is not None:
                 r["cmp"] = measure.compare(a, r)
                 flat.append(r["cmp"])
-    for q, h in zip(flat, stats.holm([q["p_mae_sd"] for q in flat])):
-        q["p_holm"] = float(h)
     return ev, flat
 
 
 def families(ev, rows):
     """{family: {"entries": {method: count}, "score": {method: (value, ci)}, "cmp": {method: family_paired}}} over
-    the exact entries; Holm of the Δ p within the table."""
+    the exact entries, and the list of the comparisons."""
     out, flat = {}, []
     for fam, _ in EN.FAMILIES:
         keys = [e["key"] for e in EN.ENTRIES if e["family"] == fam and e["exact"]]
@@ -253,20 +252,15 @@ def families(ev, rows):
                 f["cmp"][m] = measure.family_paired(a, {k: ev[k][m] for k in keys if m in ev[k]})
                 flat.append(f["cmp"][m])
         out[fam] = f
-    for q, h in zip(flat, stats.holm([q["p"] for q in flat])):
-        q["p_holm"] = float(h)
     return out, flat
 
 
-def bh(*tables):
-    """Benjamini-Hochberg q (q_bh) across the comparisons of the tables (lists of comparison dicts with 'p' or
-    'p_mae_sd'), written into them; returns (tests, expected below alpha by chance)."""
-    flat = [q for t in tables for q in t]
-    p = [q.get("p_mae_sd", q.get("p")) for q in flat]
-    for q, v in zip(flat, stats.bh(p)):
-        q["q_bh"] = float(v)
-    n = sum(1 for v in p if v is not None and np.isfinite(v))
-    return n, n * config.protocol()["alpha"]
+def count_tests(*tables):
+    """(the count of paired comparisons of the tables (lists of comparison dicts with an interval 'ci' or
+    'd_mae_sd_ci') that have an interval, the count expected to exclude 0 by chance alone when no method differs)."""
+    cis = [q.get("d_mae_sd_ci", q.get("ci")) for t in tables for q in t]
+    n = sum(1 for c in cis if c is not None and all(np.isfinite(c)))
+    return n, stats.expected_by_chance(n)
 
 
 def score_cell(v, ci, bold=False):
@@ -280,7 +274,7 @@ FAM_HEAD = ["Family", "Entries (OSET / ECGDeli)", "OSET default: MAE/SD(12SL) [9
 
 def family_rows(fams, rows):
     """The cells of the headline table (FAM_HEAD); a compared method's score is bold when its paired Δ excludes 0
-    below after Holm adjustment within the family table (stats.highlight)."""
+    below (stats.highlight; unadjusted)."""
     ref = reference_row()
     out = []
     for fam, name in EN.FAMILIES:
@@ -291,7 +285,7 @@ def family_rows(fams, rows):
                 cells.append("–")
                 continue
             q = f["cmp"].get(m)
-            cells.append(score_cell(*f["score"][m], bool(q and stats.highlight(q["ci"], q.get("p_holm")))))
+            cells.append(score_cell(*f["score"][m], bool(q and stats.highlight(q["ci"]))))
         for m in ("oset_pbm", EXT):
             q = f["cmp"].get(m)
             cells.append(measure.cell(q["d"], q["ci"], "+.2f") + (f" ({q['entries']})" if m == EXT else "")
@@ -302,7 +296,7 @@ def family_rows(fams, rows):
 
 ENTRY_HEAD = ["Entry", "Unit", "Method", "Values / records", "Coverage %", "Bias [95 % CI]",
               "Robust bias [95 % CI]", "SD [95 % CI]", "MAE", "Median absolute error", "MAE/SD(12SL) [95 % CI]", "r",
-              "ΔMAE/SD vs default [95 % CI]", "p Holm", "q BH"]
+              "ΔMAE/SD vs default [95 % CI]"]
 
 
 def entry_rows(ev, rows, exact=True):
@@ -316,7 +310,7 @@ def entry_rows(ev, rows, exact=True):
             if r is None:
                 continue
             err, q = r["err"], r.get("cmp") or {}
-            bold = bool(q and stats.highlight(q.get("d_mae_sd_ci"), q.get("p_holm")))
+            bold = bool(q and stats.highlight(q.get("d_mae_sd_ci")))
             out.append([e["key"] + (" (per lead)" if e["per_lead"] else ""), e["unit"], label(m),
                         f"{err['n']} / {err['records']}" if err else "0 / 0", measure.pct(r["coverage"]),
                         measure.stat_cell(r, "mean"), measure.stat_cell(r, "robust_bias"),
@@ -324,8 +318,7 @@ def entry_rows(ev, rows, exact=True):
                         measure.cell(r["median_abs"], None, ".1f"),
                         report.bold(measure.cell(r["mae_sd"], r["mae_sd_ci"], ".2f"), bold),
                         measure.cell(r["r"], None, ".3f"),
-                        measure.cell(q.get("d_mae_sd"), q.get("d_mae_sd_ci"), "+.2f") if q else "–",
-                        measure.cell(q.get("p_holm"), None, ".4f"), measure.cell(q.get("q_bh"), None, ".4f")])
+                        measure.cell(q.get("d_mae_sd"), q.get("d_mae_sd_ci"), "+.2f") if q else "–"])
     return out
 
 
@@ -442,7 +435,7 @@ def figures(folder, ev, fams, rows):
         style.save(fig, fd, "family")
         out.append(("family", ("Family score (the median over the family's entries of MAE / SD(12SL), the mean "
                                "absolute error over the spread of 12SL's values: 0 identical, 1 an error as large "
-                               "as the spread) per method, with its 95 % record-bootstrap interval; colour: the "
+                               "as the spread) per method, with its 95 % record-bootstrap interval; color: the "
                                "method (the same in every section).")))
     for name, fams_sel, cap in (("entries_global", ("intervals", "axes", "rates"), "global entries"),
                                 ("entries_lead", ("durations", "amplitudes", "st"), "per-lead entries (pooled)")):
@@ -567,7 +560,7 @@ def main(argv=None):
         export.ptbxl_record_info(recs)
     ev, t_entries = evaluate(vals, rows)
     fams, t_fams = families(ev, rows)
-    n_tests, chance = bh(t_fams, t_entries)
+    n_tests, chance = count_tests(t_fams, t_entries)
     folder = report.run_dir(APP, BENCH, args.out or None)
     figs = figures(folder, ev, fams, rows)
     scores = []
@@ -581,8 +574,9 @@ def main(argv=None):
             q = f["cmp"].get(m) or {}
             scores.append({"entry": f"family:{fam}", "family": fam, "method": m, "label": label(m),
                            "family_score": v, "family_score_low": ci[0], "family_score_high": ci[1],
-                           "entries": f["entries"][m], "d_family": q.get("d"), "p_holm": q.get("p_holm"),
-                           "q_bh": q.get("q_bh")})
+                           "entries": f["entries"][m], "d_family": q.get("d"),
+                           "d_family_low": (q.get("ci") or (None, None))[0],
+                           "d_family_high": (q.get("ci") or (None, None))[1], "d_family_p": q.get("p")})
     tex = report.write_latex(folder / "tables" / "headline.tex", FAM_HEAD, family_rows(fams, rows),
                              "12-lead measurement families against GE 12SL, PTB-XL validation list (MAE / SD(12SL))",
                              "tab:measurements-12sl")
@@ -595,7 +589,7 @@ def main(argv=None):
     use = config.data_use(SPLIT, LIST)
     md = _report(prov, args, rows, recs, sl, deli, ev, fams, pres, figs, n_tests, chance, failed, secs, use,
                  time.time() - t0, folder, tex)
-    (folder / "appendix.md").write_text(_appendix(ev, rows, sl, deli, deli_defs))
+    (folder / "appendix.md").write_text(stats.unsigned_zero(_appendix(ev, rows, sl, deli, deli_defs)))
     meta = metadata.build(APP, BENCH, ["ptbxl", "ptbxl_plus"], rows, split={"ptbxl": f"{SPLIT}/{LIST}"}, argv=argv,
                           extra={"measurements": config.protocol()["measurements"], "limit": args.limit,
                                  "methods_detail": {m: SPECS[m] for m in rows}, "seconds_per_record": secs,
@@ -625,8 +619,8 @@ def chapter(folder, fams, rows, figs, n_recs, use, limit):
     blocks = {
         "headline": "\n".join([(f"Data use: {use}. MAE/SD(12SL): the mean absolute error over the SD of 12SL's "
                                "values, the median over the family's exact entries; lower is a smaller error. Bold: "
-                               "the paired 95 % interval against OSET's default excludes 0 after Holm adjustment "
-                               "within its table "
+                               "the paired 95 % interval against OSET's default excludes 0 below, unadjusted for "
+                               "the number of comparisons "
                                f"(benchmarks/PROTOCOL.md).{note}"), "",
                                report.table(FAM_HEAD, family_rows(fams, rows), [None] * len(FAM_HEAD)), "",
                                (f"Full tables: [report]({rel}/report.md), [per-entry appendix]({rel}/appendix.md), "
@@ -650,7 +644,7 @@ def _report(prov, args, rows, recs, sl, deli, ev, fams, pres, figs, n_tests, cha
     ref = reference_row()
     info, plus = data.db_info("ptbxl"), data.db_info("ptbxl_plus")
     lines = [f"# {TITLE}", "", (f"OSET {prov}, {metadata.today()}. Protocol: benchmarks/PROTOCOL.md (protocol_version "
-             f"{config.protocol()['protocol_version']}); {config.REVIEW}; this benchmark's protocol is in the module "
+             f"{config.protocol()['protocol_version']}); this benchmark's protocol is in the module "
              "docstring of `benchmarks/ecg-12lead-measurements/ptbxl_12sl/benchmark.py`."), ""]
     lines += ["## Summary", "", ("OSET's 12-lead measurements (`ecg_features_12lead`) against GE 12SL's on the PTB-XL "
               f"validation list ({len(recs)} records), with ECGDeli's precomputed measurements as a compared method. "
@@ -685,9 +679,10 @@ def _report(prov, args, rows, recs, sl, deli, ev, fams, pres, figs, n_tests, cha
     lines += ["## Results", "", (f"Errors: method − 12SL in the entry's unit; the record is the bootstrap unit "
               f"(B = {config.protocol()['bootstrap']['resamples']}, seed {config.protocol()['bootstrap']['seed']}). "
               f"Paired comparisons with {label(ref)}: per entry ΔMAE / SD(12SL) on the keys both give, per family "
-              "Δ family score on the entries both give; Holm within each table, Benjamini-Hochberg across both "
-              f"({n_tests} tests, {chance:.1f} expected below α = {config.protocol()['alpha']} by chance). Bold: "
-              "the paired 95 % interval excludes 0 after Holm adjustment within its table. Per-entry tables: "
+              "Δ family score on the entries both give, each with its 95 % interval. Bold: that interval excludes 0 "
+              "below. The intervals are not adjusted for the number of comparisons: of the "
+              f"{n_tests} comparisons of this report, {chance:.1f} are expected to exclude 0 by chance alone when "
+              "no method differs. Per-entry tables: "
               "[appendix.md](appendix.md); "
               f"LaTeX: [tables/{tex}](tables/{tex})."), ""]
     twins = identical_entries(ev, rows)

@@ -7,8 +7,7 @@ function [A, AA, B] = PiCAMatrixes(x, peaks, peaks2)
 %   pica_matrices_double_peaks.
 %
 % Revision History:
-%   2026: Calls pica_matrices_double_peaks with legacy = true (matlab_issues
-%       item 212).
+%   2026: Calls pica_matrices_double_peaks with legacy = true.
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET

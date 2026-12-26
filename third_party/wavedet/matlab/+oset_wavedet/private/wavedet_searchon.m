@@ -5,7 +5,7 @@ function on = wavedet_searchon(piconset, sig, K)
 %   the modulus maximum of the first wave, the onset is the sample nearest to
 %   piconset where |WT| < |WT(piconset)|/K or |WT| has a local minimum; the
 %   window start if neither occurs; [] if piconset is [] or the window empty.
-%   The threshold follows the decay of the slope towards the isoelectric line;
+%   The threshold follows the decay of the slope toward the isoelectric line;
 %   the local minimum stops the search when a preceding wave keeps |WT| above
 %   the threshold. K is set per wave (QRS, P, T) by the caller.
 %
@@ -26,7 +26,7 @@ function on = wavedet_searchon(piconset, sig, K)
 % Outputs:
 %   on - sample number of the onset, or []
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

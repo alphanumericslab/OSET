@@ -11,7 +11,7 @@ function [y, W, A] = sca_ma(x, f0, bw, order, varargin)
 %   by -f0 and +f0 to baseband (complex exponentials), low-pass filtered by
 %   order cascaded moving averages of length round(2/bw) samples run
 %   alternately forward and backward, shifted back and summed (real part),
-%   which gives a band of width about bw centred on f0. The maximizers of
+%   which gives a band of width about bw centered on f0. The maximizers of
 %   the quotient are the generalized eigenvectors of the pair (B, C): the
 %   rows of W, sorted by decreasing generalized eigenvalue, so the first
 %   component is the most band-concentrated and the last the least. The
@@ -32,7 +32,7 @@ function [y, W, A] = sca_ma(x, f0, bw, order, varargin)
 % Inputs:
 %   x: Input data (channels x samples; any amplitude unit, the same for all
 %       channels).
-%   f0: Centre frequency of the band, normalized by the sampling frequency
+%   f0: Center frequency of the band, normalized by the sampling frequency
 %       (f/fs).
 %   bw: Bandwidth of the band, normalized by the sampling frequency (f/fs);
 %       sets the MA length round(2/bw) samples.
@@ -86,13 +86,14 @@ function [y, W, A] = sca_ma(x, f0, bw, order, varargin)
 %   2023: Renamed from deprecated version SCA2.
 %   2026: Renamed sca_ma (spectral_component_analysis_ma remains as an
 %       alias). Generalized eigenvalue decomposition by the shared gevd_spd
-%       (C regularized when it is not positive definite, matlab_issues
-%       item 132; results unchanged otherwise); new input legacy (the
+%       (C regularized when it is not positive definite; results unchanged
+%       otherwise); new input legacy (the
 %       previous eig(B, C, 'chol')).
 %   2026: Deterministic signs of the components (the entry of largest
 %       magnitude of each row of W is positive, also with legacy = true),
-%       so that MATLAB and Python give identical results (matlab_issues
-%       item 140).
+%       so that MATLAB and Python give identical results.
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2009-2026

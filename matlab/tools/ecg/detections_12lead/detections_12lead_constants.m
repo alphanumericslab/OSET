@@ -26,7 +26,7 @@ function c = detections_12lead_constants()
 %           atrial, ventricular, av, biventricular
 %       min_segment_samples: Fewest samples of a segment (a wave, an envelope
 %           window) for its extremes, area or onset (count; 3): an interior
-%           extreme needs a neighbour on each side. A guard against
+%           extreme needs a neighbor on each side. A guard against
 %           degenerate input, in samples (6 ms at 500 Hz), not a
 %           physiological limit
 %       notch_pad_factor: Pad length of the zero-phase mains notch over the

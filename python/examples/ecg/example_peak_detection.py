@@ -17,7 +17,7 @@ channel 2 of `ecg_0004` (8.7 s at 128 Hz, units not documented), with T waves as
 complexes.
 
 What to look for: on clean beats the detectors agree within a few milliseconds; they differ on
-artefacts, low-amplitude beats, short RR intervals and large T waves, each for a reason that
+artifacts, low-amplitude beats, short RR intervals and large T waves, each for a reason that
 follows from how it works.
 
 Python twin of matlab/examples/ecg/example_peak_detection.m (same text, parameters and printed
@@ -85,26 +85,34 @@ ax.grid(True, alpha=0.4)
 fig.tight_layout()
 
 # %% [markdown]
-# **Figure 2. They differ only in the timing, by a few milliseconds.** Three beats, +/- 40 ms around
-# the R peak found by the local search, with the peaks of the three detectors on the ECG. What to
-# look for: the local search and the Pan-Tompkins detector both mark the extreme sample of the QRS
+# **Figure 2. They differ only in the timing, by a few milliseconds.** The three beats
+# with the largest differences, one per column: the full beat (top) and the +/- 40 ms around the R
+# peak found by the local search (bottom; shaded in the top row), with the peaks of the three
+# detectors on the ECG. What to look for: the local search and the Pan-Tompkins detector both mark the extreme
+# sample of the QRS
 # (the Pan-Tompkins detector looks for it within its envelope bump); the matched filter marks the
 # sample where the template fits best, up to 4 ms away from the extremum.
 # %%
-fig, ax = plt.subplots(1, 3, figsize=(14, 4), sharey=True)
+fig, axs = plt.subplots(2, 3, figsize=(14, 7.5), sharey="row")
 off = np.abs(idx1[2] - idx1[0])
 beats = np.sort(np.argsort(-off, kind="stable")[:3])  # the three beats with the largest offsets
-for a, b in zip(ax, beats):
+for (a0, a), b in zip(axs.T, beats):
     c = idx1[0][b]
+    wb = np.arange(c - int(mround(0.300 * fs)), c + int(mround(0.500 * fs)) + 1)  # the full beat
+    a0.plot((t[wb] - t[c]) * 1000.0, x[wb], color="0.25", lw=1)
+    a0.axvspan(-40, 40, color="tab:blue", alpha=0.1, lw=0)
     w = np.abs(np.arange(len(x)) - c) <= int(mround(0.040 * fs))
     a.plot((t[w] - t[c]) * 1000.0, x[w], color="0.25", lw=1, label="ECG")
     for d, name, color, marker, size in zip(idx1, names, colors, markers, (14, 10, 8)):
         a.plot((t[d[b]] - t[c]) * 1000.0, x[d[b]], marker, color=color, ms=size, mfc="none", mew=2, label=name)
-    a.set_title(f"beat at {t[c]:.3f} s")
-    a.set_xlabel("time from the local-search peak (ms)")
-    a.grid(True, alpha=0.4)
-ax[0].set_ylabel("amplitude (a.u.)")
-ax[0].legend(loc="lower left", fontsize=9)
+    a0.set_title(f"beat at {t[c]:.3f} s (shaded: the zoom)")
+    a.set_title("zoom on the QRS complex")
+    for v in (a0, a):
+        v.set_xlabel("time from the local-search peak (ms)")
+        v.grid(True, alpha=0.4)
+axs[0, 0].set_ylabel("amplitude (a.u.)")
+axs[1, 0].set_ylabel("amplitude (a.u.)")
+axs[1, 2].legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=9)
 fig.tight_layout()
 
 # %% [markdown]
@@ -127,7 +135,7 @@ fig.tight_layout()
 # parameters, each with its reason: an expected rate of 1.3 Hz for the local search (the heart rate
 # of the record, about 79 bpm); the default settings of the modified Pan-Tompkins detector; for the
 # matched filter, the QRS complex of the first annotated beat (+/- 50 ms, about the QRS width) as
-# template (the largest sample of a long record is often an artefact, not a beat), the threshold
+# template (the largest sample of a long record is often an artifact, not a beat), the threshold
 # 0.2 of the legacy example and a maximum heart rate of 2 Hz (120 bpm, peaks at least 500 ms
 # apart). The detections are scored against the 30 annotated beats (601.4 to 622.5 s) within
 # 150 ms (ANSI/AAMI EC57), and the beats where the detectors disagree are listed: the groups of
@@ -180,18 +188,18 @@ fig.tight_layout()
 
 # %% [markdown]
 # **Figure 5. Why they disagree: three zoom-ins.** Lead 2 with the peaks of each detector (one row
-# per detector, under the ECG). Left (27.5 to 30.5 s): a positive artefact spike at 28.96 s has the
+# per detector, under the ECG). Left (27.5 to 30.5 s): a positive artifact spike at 28.96 s has the
 # steep slopes of a QRS complex, so the energy envelope of the Pan-Tompkins detector exceeds its
 # threshold there (an extra peak); the local search and the matched filter, which look for the
 # negative QRS shape, ignore it. Middle (392 to 396 s): in a noisy stretch three beats are smaller
 # than usual; their energy stays under the fixed threshold of the Pan-Tompkins detector (set by the
 # largest beats of the record), so it misses them, while the other two keep one peak per beat.
 # Right (472.5 to 475.5 s): the beats at 473.54 and 474.32 s come 772 ms after their predecessors,
-# the normal RR interval; between them, at 473.84 s, a broad deflection (an artefact) is larger than
-# the beat at 473.54 s. The local search keeps the larger extremum of its window, the artefact; so
-# does the matched filter, which then also drops the beat at 474.32 s, 480 ms after the artefact and
+# the normal RR interval; between them, at 473.84 s, a broad deflection (an artifact) is larger than
+# the beat at 473.54 s. The local search keeps the larger extremum of its window, the artifact; so
+# does the matched filter, which then also drops the beat at 474.32 s, 480 ms after the artifact and
 # closer than its shortest beat period (500 ms, from its maximum rate of 2 Hz). The Pan-Tompkins
-# detector finds both beats, and the artefact as well.
+# detector finds both beats, and the artifact as well.
 # %%
 windows = ((27.5, 30.5), (392.0, 396.0), (472.5, 475.5))
 fig, ax = plt.subplots(1, 3, figsize=(14, 5), sharey=True)
@@ -202,9 +210,9 @@ for a, (t1, t2) in zip(ax, windows):
     a.set_xlabel("time (s)")
     a.grid(True, alpha=0.4)
 ax[0].set_ylabel("amplitude (mV)")
-ax[0].set_title("artefact spike")
+ax[0].set_title("artifact spike")
 ax[1].set_title("low-amplitude beats in noise")
-ax[2].set_title("an artefact between two beats")
+ax[2].set_title("an artifact between two beats")
 ax[0].legend(loc="upper left", fontsize=8, ncol=2)
 lo, hi = np.min([a.get_ylim()[0] for a in ax]), np.max([a.get_ylim()[1] for a in ax])
 ax[0].set_ylim(lo, hi)
@@ -258,7 +266,7 @@ fig.tight_layout()
 #
 # * Add noise to `x` (e.g. `biosignal_noise_gen`) and compare the detectors again.
 # * Lower the threshold `th` of the Pan-Tompkins detector on ecg_0005 (e.g. to 0.1) and look at the
-#   beats at 393 to 395 s, and at the artefacts.
+#   beats at 393 to 395 s, and at the artifacts.
 # * Raise the maximum rate of the matched filter to 2.5 Hz and look at the beat at 474.32 s.
 # %%
 plt.show()

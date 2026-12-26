@@ -31,7 +31,7 @@ tc.verifyGreaterThanOrEqual(min(T1 - T0), 19); tc.verifyLessThanOrEqual(max(T1 -
 end
 
 function test_phase_difference_is_wrapped(tc)
-% matlab_issues item 65: pi - 0.01 is closest to -pi + 0.005 (circular distance 0.015), not
+% pi - 0.01 is closest to -pi + 0.005 (circular distance 0.015), not
 % to pi - 0.3
 peaks = zeros(1, 130); peaks([11 31 53 73 95 115]) = 1;
 phase = zeros(1, 130); phase(1) = pi - 0.01; phase(21) = -pi + 0.005; phase(23) = pi - 0.3;

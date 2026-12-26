@@ -11,7 +11,7 @@ function [baseline, baseline1] = baseline_sliding_window_twice(x, L1, L2, approa
 %   (de Chazal et al., 2004).
 %   With the mean ('mn'), the cascade of two moving averages is a smoother
 %   (triangular-like) low-pass filter than a single moving average. The
-%   baseline-corrected signal is x - baseline. The windows are centred on the
+%   baseline-corrected signal is x - baseline. The windows are centered on the
 %   current sample and truncated at the borders, so there is no delay and no
 %   padding.
 %
@@ -20,6 +20,8 @@ function [baseline, baseline1] = baseline_sliding_window_twice(x, L1, L2, approa
 %
 % Inputs:
 %   x: Vector or matrix of noisy data (channels x samples; any amplitude unit).
+%       A vector in any orientation is one channel, and the outputs have
+%       the orientation of the input.
 %   L1: First stage averaging window length (in samples).
 %   L2: Second stage averaging window length (in samples).
 %   Each stage uses the samples within floor(L/2) of the current one: L
@@ -31,10 +33,8 @@ function [baseline, baseline1] = baseline_sliding_window_twice(x, L1, L2, approa
 %       Any other value is an error.
 %
 % Outputs:
-%   baseline: Vector or matrix of baseline wanders after stage 2 (channels x samples;
-%       units of x).
-%   baseline1: Vector or matrix of baseline wanders after stage 1 (channels x samples;
-%       units of x).
+%   baseline: Baseline wander after stage 2, same size and units as x.
+%   baseline1: Baseline wander after stage 1, same size and units as x.
 %
 % Example:
 %   % ECG baseline wander removal (fs in Hz): 200 ms and 600 ms median filters
@@ -52,12 +52,20 @@ function [baseline, baseline1] = baseline_sliding_window_twice(x, L1, L2, approa
 %   2026: An unknown approach is an error (it returned zeros)
 %   2026: Half windows floor(L1/2) and floor(L2/2), as in baseline_sliding_window
 %       (round gave L + 2 samples for odd L)
+%   2026 (v5.1.0): A column vector is one channel, processed along its
+%       length and returned as a column (it was read as one-sample channels and
+%       returned unchanged).
 %
 % Authors:
 %   Reza Sameni, 2006-2023
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
+
+% A vector in any orientation is one channel: a column is processed along its length and returned
+% as a column
+col_in = iscolumn(x) && ~isscalar(x);
+if col_in, x = x.'; end
 
 N = size(x, 2);
 baseline1 = zeros(size(x));
@@ -92,3 +100,5 @@ elseif strcmp(approach, 'md') % Median filter
 else
     error('Undefined approach');
 end
+if col_in, baseline = baseline.'; end
+if col_in, baseline1 = baseline1.'; end

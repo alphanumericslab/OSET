@@ -32,7 +32,7 @@ function [vcg, phi]= vcg_gen_abnormal(N,fs,f,alpha,b,theta,theta0,STM,S0)
 %       y and z: amplitudes of the Gaussian kernels of each dipole/VCG
 %       coordinate in state s (vectors, signal units).
 %   b: Struct array of the kernel widths, as alpha (STD in radians).
-%   theta: Struct array of the kernel centres, as alpha (radians).
+%   theta: Struct array of the kernel centers, as alpha (radians).
 %   theta0: Initial phase in radians (scalar).
 %   STM: State transition matrix (number of states x number of states),
 %       where STM(i,j) is the probability of going from state i to state j
@@ -48,8 +48,8 @@ function [vcg, phi]= vcg_gen_abnormal(N,fs,f,alpha,b,theta,theta0,STM,S0)
 %   - STM is usually asymmetric, e.g. a high probability of staying in the
 %     normal state and of returning to it after an abnormal beat.
 %   - The state is updated at the sample where the phase wraps, so the new
-%     beat type applies from that sample; the first beat uses S0 (unless
-%     theta0 is within one step of +pi).
+%     beat type applies from that sample; the first beat uses S0 (when
+%     theta0 is within one step of +pi, only its first sample does).
 %   - Because the coordinates are integrated, the dipole is continuous at
 %     the switch between beat types; the integration has no baseline
 %     restoring term, so any kernel mass left at +-pi at a switch
@@ -73,6 +73,12 @@ function [vcg, phi]= vcg_gen_abnormal(N,fs,f,alpha,b,theta,theta0,STM,S0)
 % Revision History:
 %   2008: First release.
 %   2023: Renamed from the deprecated version DipoleGeneratorAbnormal.
+%   2026 (v5.1.0): The first sample is the Gaussian sum of the initial beat
+%       type S0 at the initial phase, also for N = 1 (it was assigned
+%       inside the integration loop, which does not run for N = 1, and was
+%       returned as 0; when the phase wrapped at the very first step it
+%       used the next beat type). The kernel vectors are accepted as rows
+%       or columns, also mixed (mixed orientations gave a size error).
 %
 % Authors:
 %   Reza Sameni, 2008-2023
@@ -90,6 +96,20 @@ Z = zeros(1,N);
 
 phi(1) = theta0;
 state = S0;
+
+% Kernel parameters as row vectors (any input orientation)
+for s = 1 : numel(alpha)
+    for c = 'xyz'
+        alpha(s).(c) = alpha(s).(c)(:)';
+        b(s).(c) = b(s).(c)(:)';
+        theta(s).(c) = theta(s).(c)(:)';
+    end
+end
+
+% Initial values: the Gaussian sums of the initial beat type at the initial phase
+X(1) = sum(alpha(state).x .* exp(-(mod(theta0 - theta(state).x + pi, 2*pi) - pi) .^2 ./ (2*b(state).x .^ 2)));
+Y(1) = sum(alpha(state).y .* exp(-(mod(theta0 - theta(state).y + pi, 2*pi) - pi) .^2 ./ (2*b(state).y .^ 2)));
+Z(1) = sum(alpha(state).z .* exp(-(mod(theta0 - theta(state).z + pi, 2*pi) - pi) .^2 ./ (2*b(state).z .^ 2)));
 % Forward-Euler integration of the phase and of the derivatives of the Gaussian sums
 for i = 1:N-1
     phi(i+1) = phi(i) + w*dt;
@@ -102,17 +122,10 @@ for i = 1:N-1
 
     end
 
-    % Wrapped phase distances to the kernel centres of the current beat type
+    % Wrapped phase distances to the kernel centers of the current beat type
     dtetaix = mod(phi(i) - theta(state).x + pi , 2*pi) - pi;
     dtetaiy = mod(phi(i) - theta(state).y + pi , 2*pi) - pi;
     dtetaiz = mod(phi(i) - theta(state).z + pi , 2*pi) - pi;
-
-    if i == 1
-        % Initial values: the Gaussian sums at the initial phase
-        X(i) = sum(alpha(state).x .* exp(-dtetaix .^2 ./ (2*b(state).x .^ 2)));
-        Y(i) = sum(alpha(state).y .* exp(-dtetaiy .^2 ./ (2*b(state).y .^ 2)));
-        Z(i) = sum(alpha(state).z .* exp(-dtetaiz .^2 ./ (2*b(state).z .^ 2)));
-    end
 
     % dc/dt = -sum_k w * alpha_k / b_k^2 * d_k * exp(-d_k^2 / (2 b_k^2))
     X(i+1) = X(i) - dt*sum(w*alpha(state).x ./ (b(state).x .^ 2) .* dtetaix .* exp(-dtetaix .^2 ./ (2* b(state).x .^ 2)));

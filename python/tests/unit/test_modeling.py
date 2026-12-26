@@ -40,7 +40,7 @@ def test_gmm_peaks_at_r_wave():
 
 
 def test_ecg_gen_from_phase_continuous_at_phase_wrap():
-    # A wide kernel centred near +pi continues across the beat boundary (mod phase distance):
+    # A wide kernel centered near +pi continues across the beat boundary (mod phase distance):
     # the model is 2 pi-periodic, so the values just before +pi and just after -pi are close
     params = {"alpha": [1, 0.03], "b": [0.1, 0.5], "theta": [0, 2.9]}
     e = 1e-3
@@ -140,7 +140,7 @@ def test_gaus_fit_full_output_and_options():
 
 
 def test_noise_non_integer_fs():
-    # fs need not be an integer (item 114): the rate ratio is approximated as MATLAB rat does
+    # fs need not be an integer: the rate ratio is approximated as MATLAB rat does
     from oset._compat import rat
     assert rat(250.5 / 360) == (167, 240) and rat(250.3 / 360) == (2503, 3600) and rat(99.99 / 360) == (558, 2009)
     for mode in (2, 3, 4):
@@ -151,7 +151,7 @@ def test_noise_non_integer_fs():
 
 
 def test_noise_channel_settings():
-    # item 114: record rows of each mode are named settings (0-based; MATLAB row 1 is row 0)
+    # record rows of each mode are named settings (0-based; MATLAB row 1 is row 0)
     import importlib
 
     mod = importlib.import_module("oset.generic.noise.biosignal_noise_gen")  # the module, not the function

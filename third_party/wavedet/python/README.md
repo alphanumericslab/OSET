@@ -2,12 +2,12 @@
 
 The wavelet-based ECG delineator wavedet of ecg-kit (J. P. Martinez, R. Almeida, S. Olmos, A. P.
 Rocha, P. Laguna; ecg-kit: M. Llamedo Soria, A. Demski), ported to Python with the fixes made in OSET
-(R. Sameni, 2026). Licence: GPL-2.0 (LICENSE), the licence of ecg-kit.
+(R. Sameni, 2026). License: GPL-2.0 (LICENSE), the license of ecg-kit.
 
 A reimplementation for OSET inspired by the ecg-kit code and the authors' published papers, made
 for OSET's comparisons (the 12-lead delineation fusion and the delineation
 benchmarks), with only the corrections those needed (`params["faithful"] = True` restores ecg-kit's
-behaviour); it is not a replacement for ecg-kit, and not a standard or reference implementation of
+behavior); it is not a replacement for ecg-kit, and not a standard or reference implementation of
 wavedet: the reference design and implementation are those of its authors and of ecg-kit. For the
 original code, see <https://github.com/marianux/ecg-kit>.
 

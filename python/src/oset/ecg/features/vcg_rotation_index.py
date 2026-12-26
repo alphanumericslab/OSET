@@ -8,7 +8,7 @@ Each step of the loop from sample k to k + 1 sweeps the signed area c_k = a_k b_
 every step turns counterclockwise about the origin in the (a, b) axes drawn with a to the right and b upward, -100
 when every step turns clockwise, near 0 for a figure-of-eight with equal lobes. Its magnitude says how consistent the
 direction is. With `clockwise_positive=True` the sign is reversed. The area is taken about the origin, not about the
-loop's own centre: a straight segment that misses the origin turns one way throughout and gives +/-100, and a closed
+loop's own center: a straight segment that misses the origin turns one way throughout and gives +/-100, and a closed
 loop that does not enclose the origin gives less than 100 in magnitude. A loop whose swept area sum(|c_k|) is at
 most `area_tol` times the square of its largest radius has no direction (NaN): only radial steps, along lines
 through the origin (up to rounding). A sample that is not finite also gives NaN.
@@ -24,7 +24,7 @@ Authors:
     Reza Sameni, 2026
 
 References:
-    The signed area of a closed polygon (shoelace formula). The index and its normalisation are this function's
+    The signed area of a closed polygon (shoelace formula). The index and its normalization are this function's
     own definition; no published rotation index is followed.
 
 The Open-Source Electrophysiological Toolbox (OSET)

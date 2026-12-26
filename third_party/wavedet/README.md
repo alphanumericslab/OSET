@@ -4,14 +4,14 @@ The wavedet ECG delineator (J. P. Martinez, R. Almeida, S. Olmos, A. P. Rocha, P
 packaged in ecg-kit 1.0 (M. Llamedo Soria, A. Demski; <https://github.com/marianux/ecg-kit>), ported
 to Python (ecg-diagnosis project) and to MATLAB from the Python version, with the fixes made in OSET,
 each behind a parameter that is true by default (`params.faithful = true` restores the original
-behaviour). Port and fixes: R. Sameni, 2026.
+behavior). Port and fixes: R. Sameni, 2026.
 
 ## Purpose and relation to ecg-kit
 
 This port was made for OSET's own comparisons: the 12-lead delineation fusion and the delineation
 benchmarks. It follows the ecg-kit implementation and the authors' papers; the changes are limited to
 the corrections those comparisons needed, each behind a parameter (`params.faithful = true` restores
-ecg-kit's behaviour). It is not meant as an alternative to, or a replacement for, ecg-kit: for the
+ecg-kit's behavior). It is not meant as an alternative to, or a replacement for, ecg-kit: for the
 original code, its updates and its authors' support, see <https://github.com/marianux/ecg-kit> and
 the papers cited below.
 
@@ -20,9 +20,9 @@ reimplementation for OSET, inspired by the ecg-kit code and the authors' publish
 it, including the benchmark scores of OSET, are those of this reimplementation, not of wavedet. For
 wavedet's own results, see the authors' papers and ecg-kit.
 
-**Licence: GPL-2.0**, the licence of ecg-kit ([LICENSE](LICENSE); copies in `matlab/` and `python/`).
-This folder is kept under that licence, apart from OSET (AGPL-3.0-or-later). OSET developers ported and
-maintain it, but it is kept under its original licence.
+**License: GPL-2.0**, the license of ecg-kit ([LICENSE](LICENSE); copies in `matlab/` and `python/`).
+This folder is kept under that license, apart from OSET (AGPL-3.0-or-later). OSET developers ported and
+maintain it, but it is kept under its original license.
 
 | Folder | Content |
 |---|---|
@@ -43,9 +43,9 @@ OSET calls it through `ecg_delineate_wavedet` (MATLAB `matlab/tools/ecg/delineat
   `ModuleNotFoundError` with the install command (`oset._optional.require_wavedet`), and the tests that
   need it are skipped.
 
-The tests (`matlab/tests/unit/test_ecg_delineate_wavedet.m`, `python/tests/unit/test_ecg_delineate_wavedet.py`),
-the parity cases (`tests/reference/cases/ecg_delineate_wavedet.json`) and the benchmarks
-(`benchmarks/ecg-fiducial-points/wavedet_martinez/`) are part of OSET and run it through `ecg_delineate_wavedet`.
+The tests (`matlab/tests/unit/test_ecg_delineate_wavedet.m`, `python/tests/unit/test_ecg_delineate_wavedet.py`)
+and the benchmarks (`benchmarks/ecg-fiducial-points/wavedet_martinez/`) are part of OSET and run it through
+`ecg_delineate_wavedet`.
 
 ## References
 

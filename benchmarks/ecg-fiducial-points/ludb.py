@@ -1,7 +1,7 @@
 """The LUDB delineation benchmarks (lead by lead, and across leads): one reference beat set, two conventions.
 
 The reference beats are built from the cardiologists' marks alone (``scoring.ludb_reference``: the QRS marks of the
-12 leads clustered by their peaks), and both benchmarks score exactly these beats (review item 75). The across-lead
+12 leads grouped by their overlap in time), and both benchmarks score exactly these beats. The across-lead
 floor (how far the extreme over the leads lies from the median lead mark) is computed on the same beats with the same
 inclusion rule.
 
@@ -79,7 +79,7 @@ def load(args, scenario=None):
     sl, tune = framework.scored_and_tune("ludb", args)
     items = sorted(set(sl["records"]) | set(tune), key=lambda r: int(r))
     # One delineation per record serves both benchmarks, so the across-lead and the lead-wise scores share their beats
-    # (review 8538c64, item 75).
+    #.
     out = framework.raw_outputs("delin", "ludb", raw.ludb_record, [str(r) for r in items], methods, args,
                                 ext_fn=external.ludb_record, prefetch=framework.prefetcher("ludb", args))
     across, lead, failed = {}, {}, {}

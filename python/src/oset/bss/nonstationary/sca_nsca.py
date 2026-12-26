@@ -9,7 +9,9 @@ Revision History:
         alias); shared generalized eigenvalue decomposition gevd_spd (the second matrix
         regularized when it is not positive definite; results unchanged otherwise).
     2026: Deterministic signs of the components (the entry of largest magnitude of each row of W
-        is positive), so that MATLAB and Python give identical results (matlab_issues item 140).
+        is positive), so that MATLAB and Python give identical results.
+    2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
+        removed; the text states each change.
 
 Authors:
     Reza Sameni, 2009-2026
@@ -35,9 +37,9 @@ def sca_nsca(x, f1, f2, I, order):
     - ``B = xx @ xx.T / T``, the power of ``x`` within the normalized
       frequency band [f1, f2], where ``xx`` is ``x`` band-pass filtered by DFT
       masking (bp_filter_dft) over the whole record;
-    - ``C = x[:, I] @ x[:, I].T / len(I)``, the (non-centred) correlation of
+    - ``C = x[:, I] @ x[:, I].T / len(I)``, the (non-centered) correlation of
       ``x`` over the samples ``I``, e.g. the segments where a transient or
-      artefact is active.
+      artifact is active.
 
     The separating vectors w are the generalized eigenvectors of the pair,
     sorted by descending generalized eigenvalue: with ``'forward'``,

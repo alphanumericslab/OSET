@@ -1,0 +1,152 @@
+{
+  "function": "signal_align_xcorr",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "delayed_ecg_different_lengths",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            4000
+          ]
+        },
+        {
+          "input": "ecg_1k",
+          "slice": [
+            26,
+            3525
+          ]
+        },
+        40
+      ],
+      "outputs": [
+        {
+          "name": "x_aligned",
+          "compare": "exact"
+        },
+        {
+          "name": "y_aligned",
+          "compare": "exact"
+        },
+        {
+          "name": "lag",
+          "compare": "exact"
+        },
+        {
+          "name": "corr",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "ppg_min_overlap_fill_zero",
+      "args": [
+        {
+          "input": "ppg_250",
+          "slice": [
+            301,
+            2300
+          ]
+        },
+        {
+          "input": "ppg_250",
+          "slice": [
+            1,
+            2500
+          ]
+        },
+        400,
+        500,
+        0.0
+      ],
+      "outputs": [
+        {
+          "name": "x_aligned",
+          "compare": "exact"
+        },
+        {
+          "name": "y_aligned",
+          "compare": "exact"
+        },
+        {
+          "name": "lag",
+          "compare": "exact"
+        },
+        {
+          "name": "corr",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "abdominal_channels",
+      "args": [
+        {
+          "input": "ecg_mc_250",
+          "row": 1
+        },
+        {
+          "input": "ecg_mc_250",
+          "row": 2
+        },
+        20
+      ],
+      "outputs": [
+        {
+          "name": "x_aligned",
+          "compare": "exact"
+        },
+        {
+          "name": "y_aligned",
+          "compare": "exact"
+        },
+        {
+          "name": "lag",
+          "compare": "exact"
+        },
+        {
+          "name": "corr",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "constant_signal",
+      "args": [
+        {
+          "input": "ecg_1k",
+          "slice": [
+            1,
+            100
+          ]
+        },
+        {
+          "value": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        3
+      ],
+      "outputs": [
+        {
+          "name": "x_aligned",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "No lag in the range has enough overlapping samples"
+    }
+  ]
+}

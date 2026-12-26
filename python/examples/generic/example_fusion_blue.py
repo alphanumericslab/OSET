@@ -11,8 +11,8 @@ the bias of each method, the weighted mean with the weights w = C^-1 1 / (1' C^-
 covariance of the errors of the methods) has the smallest variance of all unbiased linear
 combinations (Aitken, 1936). Correlated methods (here a and b, which share part of their error)
 bring less independent information than their SDs suggest, and the BLUE weights account for it. A
-method that gives nothing on a record is left out, and an outlier gate can leave out a method far
-from the others.
+method that has no estimate for a record (NaN) is left out of the fusion of that record, and an
+outlier gate can leave out a method far from the others.
 
 What to look for: the robust biases of the calibration (close to the simulated ones) and its robust
 SDs (median absolute deviations scaled for Gaussian errors: for these sums of uniform errors, a
@@ -41,8 +41,8 @@ from oset.generic.statistics import fusion_blue, fusion_blue_fit, fusion_blue_lo
 # The errors (ms) of three methods on 300 training records are simulated: a and b share a common
 # error of SD 4 ms, and each method has its own bias (2, -4 and 1 ms) and its own error (SD 2, 3 and
 # 6 ms). The random numbers are uniform (rand after rng(0), the same in MATLAB and Python), scaled to
-# the given SDs. Method b gives nothing on every 9th record, and the first record of c is an outlier
-# of 150 ms.
+# the given SDs. Method b has no estimate (NaN) for records 1, 10, 19, ... (every 9th record), and the
+# first record of c is an outlier of 150 ms.
 # %%
 rng(0)
 
@@ -55,7 +55,7 @@ def unif(n, sd):
 n = 300  # training records
 common = unif(n, 4)  # ms: the error shared by a and b
 errors = np.column_stack([2 + common + unif(n, 2), -4 + common + unif(n, 3), 1 + unif(n, 6)])  # ms, records x methods
-errors[::9, 1] = np.nan  # b gives nothing on every 9th record
+errors[::9, 1] = np.nan  # b has no estimate for records 1, 10, 19, ...
 errors[0, 2] = 150.0  # ms: an outlier
 cal = fusion_blue_fit(errors, ["a", "b", "c"], quantity="qrs_onset", units="ms", reference="simulated truth")
 print(f"mode {cal['mode']} | records per method {' '.join(str(int(v)) for v in cal['n_records'])} "
@@ -68,7 +68,7 @@ print("SD (ms)  ", " ".join(f"{v:.2f}" for v in cal["sd"]))
 # What to look for: the training errors of a against b (left) lie along a diagonal: they share the
 # common error, so a large error of a usually comes with a large error of b (correlation printed in
 # the title). The errors of a and c (right) are uncorrelated. The outlier of c (150 ms) and the
-# records where b gives nothing are left out of these plots.
+# records where b has no estimate are left out of these plots.
 # %%
 ok = ~np.isnan(errors[:, 1]) & (np.abs(errors[:, 2]) < 100)  # complete records without the outlier
 fig, ax = plt.subplots(1, 2, figsize=(12, 5.8), layout="constrained")
@@ -85,8 +85,8 @@ plt.show()
 
 # %% [markdown]
 # ## Fusing new estimates
-# Three observations of a quantity of true value 100 ms: in the second, c gives nothing; in the
-# third, c is an outlier (60 ms off). fusion_blue removes the biases and weights the methods; with
+# Three observations of a quantity of true value 100 ms: in the second, c has no estimate (NaN); in
+# the third, c is an outlier (60 ms off). fusion_blue removes the biases and weights the methods; with
 # gate = 40 ms, a method farther than 40 ms from the median of the bias-corrected estimates is left
 # out.
 # %%

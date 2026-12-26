@@ -204,7 +204,7 @@ plt.show()
 # %% [markdown]
 # ## Figure 3: the distribution of the phase errors
 # Histograms of the phase errors of the steady state (30 s, log scale), with their circular mean
-# and standard deviation. The conventional errors are centred on 0 rad, with tails from the LAAS
+# and standard deviation. The conventional errors are centered on 0 rad, with tails from the LAAS
 # epochs; the offsets of the averaged phases shift and widen their distributions.
 # %%
 edges = np.linspace(-np.pi, np.pi, 73)   # 5-degree bins
@@ -269,7 +269,7 @@ plt.show()
 # ## Figure 5: a real EEG and its alpha peak
 # Segment Z001 of the Bonn database (set Z: surface EEG of a healthy volunteer, eyes open, 23.6 s at
 # 173.61 Hz, in µV). Its power spectral density (Welch, 2.9-s windows) has an alpha peak around
-# 11 Hz, the band analysed below with the same three estimators (the 11 Hz band is the strongest of
+# 11 Hz, the band analyzed below with the same three estimators (the 11 Hz band is the strongest of
 # the 1-Hz bands between 8 and 13 Hz).
 # %%
 rec = load_sample("eeg_0002")  # Bonn EEG database, set Z, segment Z001
@@ -279,7 +279,7 @@ f_eeg = 11                     # the alpha peak (Hz)
 P, ff = pwelch(sig, 512, 256, 1024, fs_eeg)
 plt.figure(figsize=(8, 4), constrained_layout=True)
 plt.plot(ff, 10 * np.log10(P), "k")
-plt.axvspan(f_eeg - 1, f_eeg + 1, color="tab:blue", alpha=0.2, label=f"analysed band ({f_eeg} ± 1 Hz)")
+plt.axvspan(f_eeg - 1, f_eeg + 1, color="tab:blue", alpha=0.2, label=f"analyzed band ({f_eeg} ± 1 Hz)")
 plt.xlim(0, 40)
 plt.xlabel("Frequency (Hz)")
 plt.ylabel("PSD (dB re 1 µV²/Hz)")

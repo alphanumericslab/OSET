@@ -23,6 +23,12 @@ The manifest marks what static analysis cannot see as `dynamic` in its note (a r
 stored in a container, read with a computed key); those reads are not checked here, as they are not listed. A changed
 default is not visible to a signature check: the one known (vcg_construction's method) has its own test.
 
+Optional packages (v5.1.0). A manifest name that is read from an optional package (ecg_delineate_wavedet.DEFAULTS, from
+oset-wavedet) is checked in both installations: with the package, the real object is required; without it, reading the
+name must raise the ModuleNotFoundError that gives the install command (test_the_name_exists passes on that error; the
+signature and output checks of that row are skipped). Formerly the missing optional package was reported as "the name
+is gone" and two tests failed in a base installation.
+
 The Open-Source Electrophysiological Toolbox
 https://github.com/alphanumericslab/OSET
 """
@@ -30,6 +36,7 @@ https://github.com/alphanumericslab/OSET
 import ast
 import csv
 import importlib
+import importlib.util
 import inspect
 import re
 import warnings
@@ -114,14 +121,37 @@ def _target(row):
     return (hit["oset_module"], hit["oset_function"]) if hit else (row["module"], row["function"])
 
 
-def _resolve(row):
+# optional packages of OSET (import name -> the install command its error message must give): a manifest name that
+# is read from one of them (ecg_delineate_wavedet.DEFAULTS) cannot be resolved in an installation without it
+OPTIONAL = {"oset_wavedet": "pip install ./third_party/wavedet/python"}
+
+
+def _lookup(row):
+    """(object, None), or (None, the error) when the name needs an optional package that is not installed.
+
+    In an installation without the optional package the name is still there (its module imports, and reading it
+    raises the ModuleNotFoundError of oset._optional, which must give the install command: asserted here); with the
+    package installed the real object is required. Any other ImportError or AttributeError means the name is gone.
+    """
     module, name = _target(row)
     try:
-        return getattr(importlib.import_module(module), name)
+        return getattr(importlib.import_module(module), name), None
     except (ImportError, AttributeError) as e:
+        package = getattr(e, "name", None)
+        if isinstance(e, ModuleNotFoundError) and package in OPTIONAL and importlib.util.find_spec(package) is None:
+            assert OPTIONAL[package] in str(e), f"{module}.{name}: the error does not give the install command: {e}"
+            return None, e
         where = "its step-5 path" if (row["module"], row["function"]) in STEP5 else "the path ecg-diagnosis imports"
         pytest.fail(f"{module}.{name} ({where}) is gone: {e}. ecg-diagnosis calls it at {row['call_sites']}; a "
                     f"rename or move needs a row in {STEP5_PATHS.name} and a notice to ecg-diagnosis")
+
+
+def _resolve(row):
+    """The object of the row; the test is skipped when it needs an optional package that is not installed."""
+    obj, missing = _lookup(row)
+    if missing is not None:
+        pytest.skip(f"{'.'.join(_target(row))} needs the optional package {missing.name}, which is not installed")
+    return obj
 
 
 def _counts(row):
@@ -131,7 +161,26 @@ def _counts(row):
 
 @pytest.mark.parametrize("row", ROWS, ids=IDS)
 def test_the_name_exists(row):
-    _resolve(row)
+    """The name is at its path; a name read from an optional package that is not installed must raise the error
+    that gives the install command (checked by _lookup), not look like a removed API."""
+    _lookup(row)
+
+
+def test_a_name_of_a_missing_optional_package_is_not_reported_as_gone(monkeypatch):
+    """Without oset-wavedet (simulated), ecg_delineate_wavedet.DEFAULTS is looked up as 'needs the optional package'
+    with the install command in the error, and a name that does not exist still fails."""
+    import sys
+
+    row = next(r for r in ROWS if _target(r) == ("oset.ecg.delineation.ecg_delineate_wavedet", "DEFAULTS"))
+    monkeypatch.setitem(sys.modules, "oset_wavedet", None)  # import oset_wavedet now raises ImportError
+    obj, missing = _lookup(row)
+    assert obj is None and isinstance(missing, ModuleNotFoundError) and missing.name == "oset_wavedet"
+    assert OPTIONAL["oset_wavedet"] in str(missing)
+    with pytest.raises(pytest.skip.Exception):
+        _resolve(row)
+    gone = dict(row, module="oset.ecg.delineation.ecg_delineate_wavedet", function="NO_SUCH_NAME")
+    with pytest.raises(pytest.fail.Exception, match="is gone"):
+        _lookup(gone)
 
 
 def test_every_step5_path_is_a_manifest_row():
@@ -250,7 +299,7 @@ def test_vcg_construction_needs_its_method_where_vcg_from_12lead_had_a_default()
     """vcg_from_12lead (ecg-diagnosis's staged copy) used the Kors matrix by default and a custom `matrix` whatever
     the method; vcg_construction defaults to the "lead_vectors" method and reads `matrix` with method="matrix" only.
     Both defaults are intentional: ecg-diagnosis passes the method explicitly at step 5
-    (ecg_diagnosis_step5_paths.csv). The two behaviours are asserted positively, each with its method set
+    (ecg_diagnosis_step5_paths.csv). The two behaviors are asserted positively, each with its method set
     explicitly (2026-12-24; this test was an xfail while the defaults differed): the Kors method equals the Kors
     matrix given with method="matrix"; the default is the "lead_vectors" method, which ignores a matrix given
     without method="matrix" and equals the inverse Dower matrix on the 12 leads to its 3-decimal rounding (item 68,

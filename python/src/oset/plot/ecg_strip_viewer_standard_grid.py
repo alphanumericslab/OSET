@@ -12,6 +12,11 @@ Revision History:
     2026: The short strips are drawn from their first sample (t1_small > 0 shifted every strip
         right by t1_small seconds)
     2026: Calibration pulse with MATLAB's mod round-off (oset._compat.mmod) instead of np.mod
+    2026 (v5.1.0): The axes are sized from the time and amplitude ranges that they show, so the
+        page is at 25 mm/s and 10 mm/mV with 5 mm squares for every layout (it was at 24.2 mm/s
+        and 8.2 to 9.1 mm/mV: the axes were 1 cm smaller than the scale needs and the limits
+        larger); the scale and the PDF page size no longer depend on the global matplotlib
+        layout and save settings (constrained layout, tight bounding box)
 
 Authors:
     Reza Sameni, 2023-2026
@@ -22,6 +27,7 @@ https://github.com/alphanumericslab/OSET
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.transforms import Bbox
 
 from oset._compat import colon, mmod
 from oset.ecg.peak_detection.peak_det_likelihood import peak_det_likelihood
@@ -45,8 +51,11 @@ def ecg_strip_viewer_standard_grid(data, fs, ch_names, ref_ch, t1_small, t2_smal
     for 1, 2, 3, 4, 6, 12 and 15 leads; 4 columns otherwise), 4 mV apart vertically, each lead
     name written above the start of its strip. The short strips of a row are spaced evenly over
     the page width: the larger of the rhythm strip (including the calibration pulse and its
-    label) and the row of short strips with one 0.2 s major square between strips. The figure
-    size is set from this paper scale (0.4 s and 1 mV per cm). The R-peaks are detected with
+    label) and the row of short strips with one 0.2 s major square between strips. The axes are
+    sized in centimeters from this paper scale (0.4 s and 1 mV per cm) for the time and
+    amplitude ranges that they show, so that a major square is 5 mm x 5 mm for every number of
+    leads; the figure is the axes plus a 0.5 cm border on each side and 1 cm for the title, and
+    the PDF page has the size of the figure. The R-peaks are detected with
     ``peak_det_likelihood`` (default parameters).
 
     Parameters
@@ -71,6 +80,8 @@ def ecg_strip_viewer_standard_grid(data, fs, ch_names, ref_ch, t1_small, t2_smal
     Returns
     -------
     fig : matplotlib.figure.Figure
+        The figure (saved to pdf_path on a page of the size of the figure, i.e. at 25 mm/s and
+        10 mm/mV).
 
     Raises
     ------
@@ -79,10 +90,10 @@ def ecg_strip_viewer_standard_grid(data, fs, ch_names, ref_ch, t1_small, t2_smal
 
     Notes
     -----
-    - The figure is sized in centimetres from the paper scale, but MATLAB prints its PDF with
-      -bestfit (scaled to the page), so the paper scale of a printout is only nominal.
+    - The PDF page has the size of the figure (it is not a standard paper size); printed at 100%
+      (no "fit to page") it is at the paper scale.
     - The y-offsets assume amplitudes of a few mV; leads with large amplitudes or offsets
-      overlap the neighbouring rows.
+      overlap the neighboring rows.
 
     Examples
     --------
@@ -114,7 +125,7 @@ def ecg_strip_viewer_standard_grid(data, fs, ch_names, ref_ch, t1_small, t2_smal
     # Page width (s): the larger of the row of short strips (with one major square between
     # strips) and the rhythm strip followed by the calibration pulse and its label (the last 5
     # squares). The short strips of a row are spaced over the page width; the rhythm strip is
-    # centred when the row of short strips is wider.
+    # centered when the row of short strips is wider.
     min_short_total = cols * short_len + (cols + 1) * major_t
     long_total = long_len + pulse_duration + 3 * major_t + 5.0 * square_w
     width_s = max(long_total, min_short_total)
@@ -126,14 +137,29 @@ def ecg_strip_viewer_standard_grid(data, fs, ch_names, ref_ch, t1_small, t2_smal
     strip_row = vgap / 2
     left = square_w
 
-    # Figure sized in centimetres from the paper scale; one set of axes for the whole page with a
-    # 0.5 cm border and 1 cm for the title
+    # Calibration pulse after the rhythm strip, starting on a major grid line
+    stripe_left = left + side_gap
+    pt = np.arange(int(fs * pulse_duration)) / fs
+    pulse = square_a * (mmod(pt, 2.0 * square_w) >= square_w)
+    pulse_start = np.ceil((long_len + stripe_left + major_t) / major_t) * major_t
+
+    # Ranges shown by the axes. Time: the page ends 0.8 s (2 cm) after the calibration pulse, and
+    # covers at least the page width with its left and right margins. Amplitude: the rows and
+    # half a calibration pulse above them.
+    x_max = max(left + pt[-1] + pulse_start + 2 * cm_per_s, width_s + 2 * left)
+    y_max = height_mv + square_a / 2
+
+    # Axes sized in centimeters from the paper scale for exactly these ranges (x_max s at 0.4 s
+    # per cm, y_max mV at 1 mV per cm), so that a major square is 5 mm x 5 mm for every layout;
+    # the figure is the axes plus a 0.5 cm border on each side and 1 cm for the title
     border, title_border = 0.5, 1.0
-    w_cm = (width_s + 2 * left) / cm_per_s
-    h_cm = height_mv / cm_per_mv + title_border
-    fig = plt.figure(figsize=(w_cm / 2.54, h_cm / 2.54))
-    ax = fig.add_axes([border / w_cm, border / h_cm, 1 - 2 * border / w_cm,
-                       1 - (2 * border + title_border) / h_cm])
+    ax_w_cm = x_max / cm_per_s
+    ax_h_cm = y_max / cm_per_mv
+    w_cm = ax_w_cm + 2 * border
+    h_cm = ax_h_cm + 2 * border + title_border
+    # No layout engine and the full page on saving: the scale holds whatever the global matplotlib settings
+    fig = plt.figure(figsize=(w_cm / 2.54, h_cm / 2.54), layout="none")
+    ax = fig.add_axes([border / w_cm, border / h_cm, ax_w_cm / w_cm, ax_h_cm / h_cm])
     # Sample ranges of the short strips and of the rhythm strip
     t = np.arange(n) / fs
     n1s, n2s = time_window(t, t1_small, t2_small)
@@ -154,30 +180,24 @@ def ecg_strip_viewer_standard_grid(data, fs, ch_names, ref_ch, t1_small, t2_smal
     # Rhythm strip of the reference lead at the bottom, with its R-peaks (default detector)
     peak_indexes = np.asarray(peak_det_likelihood(data[ref_ch], fs)[1], dtype=int)
     pk = peaks_within(peak_indexes, n1l, n2l)
-    stripe_left = left + side_gap
     ax.plot(t[n1l:n2l + 1] + stripe_left, data[ref_ch, n1l:n2l + 1] + strip_row, color="k",
             linewidth=0.25)
     ax.plot(t[pk] + stripe_left, data[ref_ch, pk] + strip_row, "ro", markersize=4)
     ax.text(t[n1l] + stripe_left, data[ref_ch, n1l] + strip_row + 0.5, ch_names[ref_ch], color="b",
             fontsize=12)
 
-    # Calibration pulse after the rhythm strip, starting on a major grid line
-    pt = np.arange(int(fs * pulse_duration)) / fs
-    pulse = square_a * (mmod(pt, 2.0 * square_w) >= square_w)
-    pulse_start = np.ceil((long_len + stripe_left + major_t) / major_t) * major_t
+    # Calibration pulse
     ax.plot(pt + pulse_start, pulse + strip_row, "k", linewidth=0.5)
     ax.text(pt[-1] + pulse_start, strip_row, "1mV/0.2s", color="k", fontsize=12)
 
-    # ECG paper: grid lines on the major ticks, no tick labels, very short ticks; the page ends
-    # 0.8 s (2 cm) after the calibration pulse, and covers at least the page width with its left
-    # and right margins
+    # ECG paper: grid lines on the major ticks, no tick labels, very short ticks; the limits are
+    # those for which the axes were sized
     ax.set_xticks(colon(0, major_t, width_s + left))
     ax.set_yticks(colon(0, major_a, height_mv + first_row))
     ax.tick_params(length=0.4, labelbottom=False, labelleft=False)
     ax.grid(True, linewidth=0.25)
-    x_max = max(left + pt[-1] + pulse_start + 2 * cm_per_s, width_s + 2 * left)
-    ax.axis([0, x_max, 0, height_mv + square_a / 2])
+    ax.axis([0, x_max, 0, y_max])
     fig.suptitle(title or "", fontsize=12)
     if pdf_path:
-        fig.savefig(pdf_path, orientation="landscape")
+        fig.savefig(pdf_path, orientation="landscape", bbox_inches=Bbox.from_bounds(0, 0, w_cm / 2.54, h_cm / 2.54))
     return fig

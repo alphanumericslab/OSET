@@ -9,7 +9,7 @@ function M = warping_transform(in_vector_boundaries, out_vector_boundaries, orde
 %   the output samples are read at equally spaced fractional input times t,
 %   and each row of M holds the fractional-delay interpolation weights of the
 %   input samples around t: the weights of the polynomial of degree order
-%   through order+1 neighbouring samples, evaluated at t (Lagrange
+%   through order+1 neighboring samples, evaluated at t (Lagrange
 %   interpolation). A typical use is ECG phase warping: beats of different
 %   lengths, with knots at fiducial points (onset, R peak, end), are mapped
 %   onto a common fixed-length "phase domain" where they can be averaged or
@@ -29,7 +29,7 @@ function M = warping_transform(in_vector_boundaries, out_vector_boundaries, orde
 %       (the number of rows of M). A first knot other than 1 (in either
 %       vector) is preceded by the knot pair (1, 1).
 %   order: Interpolation order (integer >= 1; 1 is linear interpolation).
-%       Near the borders, where the order+1 neighbouring samples would fall
+%       Near the borders, where the order+1 neighboring samples would fall
 %       outside the input, linear interpolation is used. For order <= 3,
 %       order can also be given as the characters '1', '2' or '3' (kept for
 %       testing and compatibility): '1' equals 1, but '2' and '3' use the
@@ -55,7 +55,10 @@ function M = warping_transform(in_vector_boundaries, out_vector_boundaries, orde
 %       (order 6) and 2e-12 (order 8), independently of the input length.
 %       The last row can deviate more (5e-10 at 5000 samples), from the
 %       round-off accumulated by the input time t over the segment.
-%   4)  Mismatched knot counts and non-increasing knots raise an error.
+%   4)  Mismatched knot counts and non-increasing knots raise an error. A
+%       length of 1 on one side only is such a case (the knots (1, 1) and
+%       the last samples cannot both be matched); lengths 1 and 1 give the
+%       1 x 1 identity.
 %
 % Example:
 %   % Example 1: quadratic interpolation from 50 to 57 samples
@@ -93,6 +96,9 @@ function M = warping_transform(in_vector_boundaries, out_vector_boundaries, orde
 %       column): the absolute indexes made the Vandermonde system
 %       ill-conditioned, with row sums off 1 by up to 1e-5 (order 8); now
 %       2e-12. Results change at round-off only.
+%   2026 (v5.1.0): One input sample mapped onto one output sample (lengths 1
+%       and 1) returns the 1 x 1 identity (it returned the 1 x 1 zero
+%       matrix, which maps any signal to zero).
 %
 % Authors:
 %   Reza Sameni, 2023-2026
@@ -123,6 +129,10 @@ end
 
 % Initialize the warping matrix
 M = zeros(out_vector_boundaries(end), in_vector_boundaries(end));
+% One sample onto one sample (no segment between knots): the identity
+if isscalar(in_vector_boundaries)
+    M(1, 1) = 1;
+end
 
 % Segment by segment between successive knots, the output rows read the input at equally
 % spaced fractional times t from in(k) to in(k+1)
@@ -194,7 +204,7 @@ for k = 1 : length(in_vector_boundaries) - 1
                 error('Only orders 1, 2 and 3 are supported when order is a string. Consider using the integer-valued mode for higher orders.');
         end
     else
-        % Integer order: polynomial of degree order through the order+1 samples centred on t
+        % Integer order: polynomial of degree order through the order+1 samples centered on t
         t = in_vector_boundaries(k);
         for row = out_vector_boundaries(k) : out_vector_boundaries(k+1)
             col_first = ceil(t - (order + 1)/2.0 + eps); % + eps: tie-break, effective below 2 only

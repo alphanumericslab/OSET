@@ -1,8 +1,10 @@
 """Execute notebooks in place, so that their saved outputs (shown on GitHub) are up to date.
 
 Usage (from the repository root):
-    python devtools/run_notebooks.py                       # python/notebooks/**/*.ipynb
-    python devtools/run_notebooks.py path/to/nb.ipynb ...  # selected notebooks
+    python devtools/run_notebooks.py path/to/nb.ipynb ...  # the given notebooks
+    python devtools/run_notebooks.py --all                 # every notebook of python/notebooks (long: it
+                                                           # rewrites the stored outputs of all of them)
+Without a notebook and without --all nothing is run (an error): rerunning every notebook is never the default.
 
 The absolute paths of the machine in the outputs (warnings name the file that raised them) are made relative:
 <repository>/python/... becomes python/..., <environment>/lib/pythonX.Y/site-packages/ becomes site-packages/,
@@ -91,9 +93,35 @@ def run(path: Path, timeout: int = 900) -> str | None:
     return None
 
 
+def select(argv: list[str]) -> list[Path]:
+    """The notebooks to run: the given paths, or every notebook of python/notebooks with --all. Raises ValueError
+    when neither is given (running every notebook must be asked for), when both are, or for a path that is not
+    an existing notebook."""
+    run_all = "--all" in argv
+    given = [a for a in argv if a != "--all"]
+    unknown = [a for a in given if a.startswith("-")]
+    if unknown:
+        raise ValueError(f"unknown option {', '.join(unknown)} (usage: run_notebooks.py NOTEBOOK ... | --all)")
+    if run_all and given:
+        raise ValueError("give notebooks or --all, not both")
+    if run_all:
+        return sorted(p for p in (NEW / "python" / "notebooks").rglob("*.ipynb")
+                      if ".ipynb_checkpoints" not in p.parts)
+    if not given:
+        raise ValueError("no notebook given: name the notebooks to run, or pass --all to run every notebook of "
+                         "python/notebooks (long; it rewrites all the stored outputs)")
+    paths = [Path(p).resolve() for p in given]
+    missing = [str(p) for p in paths if p.suffix != ".ipynb" or not p.is_file()]
+    if missing:
+        raise ValueError("not a notebook: " + ", ".join(missing))
+    return paths
+
+
 def main() -> None:
-    paths = [Path(p).resolve() for p in sys.argv[1:]] or sorted(
-        p for p in (NEW / "python" / "notebooks").rglob("*.ipynb") if ".ipynb_checkpoints" not in p.parts)
+    try:
+        paths = select(sys.argv[1:])
+    except ValueError as err:
+        sys.exit(f"run_notebooks.py: {err}")
     failed = 0
     for p in paths:
         t0 = time.time()

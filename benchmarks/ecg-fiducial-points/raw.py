@@ -287,7 +287,7 @@ WAVEDET_VARIANTS = {v["key"]: (v["kwargs"]["params"], v["baseline_removal"])
 
 def qtdb_wavedet(rec, variant):
     """The single-lead wavedet of every lead of QTDB record `rec`, beat by beat over the whole record (variant
-    'faithful': ecg-kit's behaviour, params {'faithful': True}; 'port': the reimplementation's defaults with OSET's
+    'faithful': ecg-kit's behavior, params {'faithful': True}; 'port': the reimplementation's defaults with OSET's
     corrections; 'faithful_raw': the faithful variant on the signal as recorded, without the median baseline
     removal, as Martinez et al. 2004 ran wavedet). R peaks are given: the record's reference beat annotations (atr,
     else man), since wavedet's own QRS detector is not reimplemented. Returns the R peaks and, per lead, every point per R peak (None if absent)."""

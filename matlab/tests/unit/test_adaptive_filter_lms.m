@@ -1,8 +1,8 @@
 function tests = test_adaptive_filter_lms
 % test_adaptive_filter_lms - unit tests of adaptive_filter_lms and adaptive_filter_lms_multi_lag (LMS line enhancer):
-%   the residual and the filter output sum to the input, a periodic interference is cancelled from a broadband
+%   the residual and the filter output sum to the input, a periodic interference is canceled from a broadband
 %   signal, tap k sees x(i - delay - k) (impulse response), and a delayed AR model is identified at the right
-%   delay (item 100).
+%   delay.
 tests = functiontests(localfunctions);
 end
 

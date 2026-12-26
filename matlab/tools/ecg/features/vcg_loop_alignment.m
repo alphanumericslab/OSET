@@ -38,7 +38,7 @@ function [aligned, tau, alpha, Q, residual, theta, euler] = vcg_loop_alignment(v
 % Inputs:
 %   vcg: VCG, L leads x T samples (L >= 2; e.g. the Frank leads X, Y, Z; any
 %     amplitude unit, e.g. mV).
-%   centers: Segment centres (e.g. the R-peaks), 1-based sample indexes, K
+%   centers: Segment centers (e.g. the R-peaks), 1-based sample indexes, K
 %     values (any orientation). The window of segment k spans the samples
 %     centers(k) - floor(seg_len/2) - max_shift to centers(k) - floor(seg_len/2)
 %     + seg_len + max_shift - 1; its central seg_len samples are the segment.
@@ -65,7 +65,9 @@ function [aligned, tau, alpha, Q, residual, theta, euler] = vcg_loop_alignment(v
 %     about axis a; phi_y in [-pi/2, pi/2]); NaN unless det Q = +1 and L = 3.
 %   A segment whose window leaves the record or contains a non-finite
 %   sample (NaN, Inf) has NaN in every output (and is not averaged into the
-%   default reference).
+%   default reference). A shift at which the reference samples are all zero
+%   has no scale (0/0) and is skipped; a segment for which no shift gives a
+%   finite residual (e.g. an all-zero reference) has NaN in every output.
 %
 % Example:
 %   % Align the QRS loops (100 ms, shifts up to 10 ms) of a Frank-lead VCG at
@@ -93,6 +95,10 @@ function [aligned, tau, alpha, Q, residual, theta, euler] = vcg_loop_alignment(v
 %   2026: A window with a non-finite sample gives NaN outputs and stays out
 %       of the default reference (the SVD failed on it, and a single NaN
 %       sample stopped the whole record)
+%   2026 (v5.1.0): A segment for which no shift has a finite residual (e.g.
+%       an all-zero reference) has NaN in every output (it stopped with an
+%       undefined variable, or reused the result of the previous segment);
+%       a shift whose residual is not finite is skipped (Python kept it)
 %
 % Authors:
 %   Reza Sameni, 2005-2026
@@ -153,15 +159,19 @@ euler = nan(3, k_seg);
 for k = find(valid)
     win = x(:, starts(k) : starts(k) + w - 1);
     y = win(:, d + 1 : d + n); % the segment
-    best_e = inf;
+    best_e = inf; best_t = [];
     for t = -d : d
         r = ref(:, d + t + 1 : d + t + n); % Y_R J_tau
         q = procrustes_q(y * r', proper_rotation);
         a = sum(sum((q * r) .* y)) / sum(sum(r .* r));
         e = sqrt(sum(sum((y - a * q * r).^2)));
-        if e < best_e
+        % a shift without a finite residual (all-zero reference samples: a = 0/0) is not a candidate
+        if isfinite(e) && (isempty(best_t) || e < best_e)
             best_e = e; best_t = t; best_q = q; best_a = a;
         end
+    end
+    if isempty(best_t)
+        continue % no usable shift: every output of this segment stays NaN
     end
     residual(k) = best_e;
     tau(k) = best_t;

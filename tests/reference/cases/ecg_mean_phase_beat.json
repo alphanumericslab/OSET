@@ -21,7 +21,8 @@
         },
         {
           "name": "feature_info",
-          "compare": "skip"
+          "compare": "skip",
+          "reason": "a structure of MATLAB string arrays, which SciPy cannot read from a MAT-file; the feature names, units and descriptions are checked by the unit tests of both languages"
         }
       ]
     },

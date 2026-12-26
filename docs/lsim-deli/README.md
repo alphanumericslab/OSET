@@ -19,7 +19,7 @@ Both share every helper function except the T-wave search window, so switching b
 2. **QRS** (`detect_qrs`). Each beat has one segment before the R-peak and one after it. From each segment, two features are taken: the absolute local difference and the moving standard deviation. An LSIM model decodes where the signal switches between active and isoelectric states, which gives `QRSon` and `QRSoff`.
 3. **T-wave** (`detect_twave`). The QRS is cut out, the signal is low-passed at 10 Hz, and an average T-wave is built for each cluster. That template sets the T-wave polarity (positive, negative, or biphasic) and a starting estimate of the peak. `Ton` and `Toff` then come from LSIM on/off decoding of each beat. In `ecg_delineate_lsim_long`, the segment searched for Toff is first rescaled per beat from a QT/RR prior (`compute_qt_rr_prior`, see below) instead of a fixed, heart-rate-independent window.
 4. **P-wave** (`detect_pwave`). The P-wave is found the same way in the PR segment. Each beat also gets a `P_score` between 0 and 1, which can be used to drop unreliable P-waves.
-5. **Post-processing** (`regularize_interval`, optional). Priors built from the RR intervals regularise the intervals within each cluster and correct outliers.
+5. **Post-processing** (`regularize_interval`, optional). Priors built from the RR intervals regularize the intervals within each cluster and correct outliers.
 
 All three waves use the same LSIM transition decoder, `lsim_onoff_detection`, and the same two features.
 
@@ -36,10 +36,10 @@ LSIM-Deli is part of OSET in both languages, with identical results (parity-test
 - Python: `oset.ecg.delineation` ([`python/src/oset/ecg/delineation/`](../../python/src/oset/ecg/delineation/)).
 - The LSIM training and decoding functions of the chmm-lsim toolbox by Sajjad Karimi (`em_lsim`,
   `im_para_eqhmm`, `chmm_cartesian_product`, `viterbi_chmm`, `gmm_pdf`, `gmm_pdf_fast`) are included in
-  `generic/machine_learning` (`oset.generic.machine_learning`) under the OSET licence, with the author's
+  `generic/machine_learning` (`oset.generic.machine_learning`) under the OSET license, with the author's
   permission (confirmed 2026-12-22); the full toolbox (CC BY-NC-SA 4.0) is in
   [`third_party/chmm-lsim-matlab-toolbox`](../../third_party/chmm-lsim-matlab-toolbox) and at
-  <https://github.com/sajjadkarimi91/chmm-lsim-karimi-toolbox>.
+  <https://github.com/sajjadkarimi91/chmm-lsim-matlab-toolbox>.
 
 ```python
 from oset.ecg.delineation import ecg_delineate_lsim
@@ -129,7 +129,7 @@ Only `data` and `fs` are required. Pass `[]` for any optional input to keep its 
 | `hr_smoother_conditional_z_score` | RR-interval estimate |
 
 Related: `ppg/fiducial_det_ppg` (the LSIM delineator for PPG), the paired example
-`examples/{matlab,python}/ecg/example_ecg_delineation`, the notebook
+`{matlab,python}/examples/ecg/example_ecg_delineation`, the notebook
 `python/notebooks/ecg/tutorial_ecg_delineation_lsim.ipynb` and the sum-of-Gaussians delineator
 `ecg/delineation` (`oset.ecg.delineation`, [docs/gmm-deli](../gmm-deli/README.md)).
 

@@ -12,7 +12,7 @@ function [A, f0, bw, fskew, skew, kurt, f_hilbert, A_hilbert] = instantaneous_si
 %     - the time-domain skewness and kurtosis of the windowed samples.
 %   The frequency-domain features are computed only where A > th, to avoid noisy
 %   estimates where the signal is too weak. In causal mode the value at sample i uses the
-%   wlen samples ending at i (usable online); in non-causal mode the window is centred
+%   wlen samples ending at i (usable online); in non-causal mode the window is centered
 %   on i. In addition, the Hilbert-transform (analytic signal) envelope and
 %   instantaneous frequency of the whole signal are returned for comparison. Typical use:
 %   tracking the dominant frequency and bandwidth of acoustic or vibrational biosignals
@@ -28,8 +28,8 @@ function [A, f0, bw, fskew, skew, kurt, f_hilbert, A_hilbert] = instantaneous_si
 %   window: taper window of length wlen applied to each segment before the parameter
 %       calculation (vector, any orientation), e.g. hamming(wlen) or ones(1, wlen)
 %   th: amplitude threshold on A (same units as signal); the frequency-domain features
-%       are computed only where A > th, to avoid noisy reports where the signal is too
-%       weak. Set to 0 to compute them for every non-zero segment.
+%       are computed only where A > th (the RMS amplitude of the windowed segment
+%       exceeds th). Set to 0 to compute them for every non-zero segment.
 %   flag (optional): 0 for causal and 1 for non-causal calculation. Default = 0 (causal).
 %       Any other value is an error.
 %
@@ -48,7 +48,8 @@ function [A, f0, bw, fskew, skew, kurt, f_hilbert, A_hilbert] = instantaneous_si
 %   kurt: instantaneous time-domain kurtosis of the windowed signal segment
 %       (dimensionless; 3 for a Gaussian)
 %   f_hilbert: instantaneous frequency (Hz) from the unwrapped phase of the analytic
-%       signal (the first sample repeats the second)
+%       signal (the first sample repeats the second; NaN for a one-sample signal, which
+%       has no phase derivative)
 %   A_hilbert: instantaneous amplitude (envelope) of the analytic signal (units of
 %       signal)
 %
@@ -61,7 +62,7 @@ function [A, f0, bw, fskew, skew, kurt, f_hilbert, A_hilbert] = instantaneous_si
 %     ceil(wlen/2) - 1 and last floor(wlen/2) in non-causal mode) keep A = f0 = bw =
 %     fskew = skew = 0 and kurt = 3; f0, bw and fskew are also 0 where A <= th.
 %   - In non-causal mode the segment of sample i is i - ceil(wlen/2) + 1 : i +
-%     floor(wlen/2), so for even wlen the window centre is half a sample after i.
+%     floor(wlen/2), so for even wlen the window center is half a sample after i.
 %   - skew and kurt are the biased (maximum-likelihood) estimates, as MATLAB skewness and
 %     kurtosis with their default flag; kurtosis is not excess kurtosis.
 %   - The frequency resolution is fs/wlen; the frequency moments use the bins below fs/2
@@ -77,6 +78,9 @@ function [A, f0, bw, fskew, skew, kurt, f_hilbert, A_hilbert] = instantaneous_si
 %       fs*(0:halfNFFT-1)/NFFT, the DFT bin frequencies (it was
 %       (fs/2)*(0:halfNFFT-1)/halfNFFT, right only for even window lengths); a flag other
 %       than 0 or 1 is an error (it returned zeros)
+%   2026 (v5.1.0): A one-sample signal returns f_hilbert = NaN (one value, as the other
+%       outputs): the phase derivative needs two samples (it was an indexing error; an
+%       empty output in Python)
 %
 % Authors:
 %   Reza Sameni, 2015-2024
@@ -105,7 +109,11 @@ f0 = zeros(size(signal));
 h = hilbert(signal);
 A_hilbert = abs(h);
 f_hilbert = fs * diff(unwrap(angle(h))) / (2 * pi);
-f_hilbert = [f_hilbert(1) f_hilbert];
+if isscalar(signal)
+    f_hilbert = NaN; % one sample has no phase derivative; every output has the signal length
+else
+    f_hilbert = [f_hilbert(1 : min(1, end)) f_hilbert];
+end
 
 bw = zeros(size(signal));
 fskew = zeros(size(signal));
@@ -130,7 +138,7 @@ if flag == 0 % Causal
         A(i) = sqrt(mean(abs(x).^2));
         skew(i) = skewness(x);
         kurt(i) = kurtosis(x);
-        % Spectral moments only where the segment is strong enough to give reliable estimates
+        % Compute the spectral moments only when the RMS amplitude of the windowed segment exceeds th
         if A(i) > th
             f0(i) = mean(f .* X_energy_density); % Instantaneous frequency using energy density weighting
             bw(i) = sqrt(mean((f - f0(i)).^2 .* X_energy_density)); % Instantaneous bandwidth using energy density weighting
@@ -139,7 +147,7 @@ if flag == 0 % Causal
     end
 
 elseif flag == 1 % Non-causal
-    % The window is centred on sample i (half a sample later for even wlen); same features
+    % The window is centered on sample i (half a sample later for even wlen); same features
     for i = ceil(wlen / 2) : N - floor(wlen / 2)
         x = signal(i - ceil(wlen / 2) + 1 : i + floor(wlen / 2));
         x = window .* x; % Windowing
@@ -155,7 +163,7 @@ elseif flag == 1 % Non-causal
         A(i) = sqrt(mean(abs(x).^2));
         skew(i) = skewness(x);
         kurt(i) = kurtosis(x);
-        % Spectral moments only where the segment is strong enough to give reliable estimates
+        % Compute the spectral moments only when the RMS amplitude of the windowed segment exceeds th
         if A(i) > th
             f0(i) = mean(f .* X_energy_density); % Instantaneous frequency using energy density weighting
             bw(i) = sqrt(mean((f - f0(i)).^2 .* X_energy_density)); % Instantaneous bandwidth using energy density weighting

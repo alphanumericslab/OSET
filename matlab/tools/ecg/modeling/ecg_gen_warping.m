@@ -46,9 +46,9 @@ function [ecg, phi] = ecg_gen_warping(N, fs, params, phase_bins, warping_order)
 %           radians).
 %       delta_b: Beat-wise width deviation, as a fraction (factor uniform in
 %           1 +/- delta_b/2, clipped at 0).
-%       theta: Centres of the Gaussian kernels (vector of length L,
+%       theta: Centers of the Gaussian kernels (vector of length L,
 %           radians; the R-wave at 0).
-%       delta_theta: Beat-wise centre deviation, as a fraction (factor
+%       delta_theta: Beat-wise center deviation, as a fraction (factor
 %           uniform in 1 +/- delta_theta/2).
 %       randomize_start (optional): true to start the output at a random
 %           sample of the first average beat (uniform in 1..round(fs/f)),
@@ -63,7 +63,7 @@ function [ecg, phi] = ecg_gen_warping(N, fs, params, phase_bins, warping_order)
 %       warped with the beat, from -pi to pi in every beat.
 %
 % Notes:
-%   - The centre deviations are relative to theta_k, so a kernel at
+%   - The center deviations are relative to theta_k, so a kernel at
 %     theta_k = 0 (the R-wave) is never shifted.
 %   - Random numbers come from rand and randi; set rng beforehand for
 %     reproducible output.

@@ -74,7 +74,9 @@ function [y, criterion] = deflation_pica_den_wden(x, Itr, MM, T0, T1, TPTR, SORH
 %       positive definite; results unchanged otherwise).
 %   2026: Deterministic signs of the periodic components (the entry of
 %       largest magnitude of each row of W is positive), so that MATLAB and
-%       Python give identical results (matlab_issues item 140).
+%       Python give identical results.
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2019-2026

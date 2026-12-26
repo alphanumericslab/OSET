@@ -58,7 +58,7 @@ function [feature_vec, feature_info] = ecg_hjorth_features(data, fs)
 % Revision History:
 %   2026: First release (ECG feature extraction)
 %   2026: Mobility reported in Hz (divided by 2*pi; it was the RMS angular
-%       frequency in rad/s labelled 'Hz'; former values are 2*pi times
+%       frequency in rad/s labeled 'Hz'; former values are 2*pi times
 %       the new ones); activity unit label 'uV^2'
 %
 % Authors:

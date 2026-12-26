@@ -1,0 +1,85 @@
+{
+  "function": "similarity_autocorr_spectral",
+  "domain": "bss",
+  "cases": [
+    {
+      "name": "xcorr_default",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "fecg_5ch"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "similarity",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "spectral",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "fecg_5ch"
+        },
+        "spectral",
+        0.3,
+        512
+      ],
+      "outputs": [
+        {
+          "name": "similarity",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "xcorr_short_lags",
+      "args": [
+        {
+          "input": "pica_mix_4x4000"
+        },
+        {
+          "input": "amuse_mix_3x5000"
+        },
+        "XCORR",
+        0.05
+      ],
+      "outputs": [
+        {
+          "name": "similarity",
+          "compare": "close",
+          "rtol": 1e-08
+        }
+      ]
+    },
+    {
+      "name": "bad_mode",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "fecg_5ch"
+        },
+        "psd"
+      ],
+      "outputs": [
+        {
+          "name": "similarity",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "mode must be 'xcorr' or 'spectral'"
+    }
+  ]
+}

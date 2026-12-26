@@ -10,6 +10,8 @@ Source:
 Revision History:
     2018: First release (MATLAB, ERP_Connectivity_EMG_Analysis toolbox).
     2026: Python port; included in OSET.
+    2026 (v5.1.0): At least three samples are required (the help said two; a two-sample
+        input raised inside findpeaks): explicit ValueError.
 
 Authors:
     Esmaeil Seraj, Karthiga Mahalingam, 2018
@@ -38,7 +40,7 @@ def sig_trend(sig):
     Parameters
     ----------
     sig : array_like
-        Input signal (vector, any orientation, at least two samples; any amplitude unit).
+        Input signal (vector, any orientation, at least three samples; any amplitude unit).
 
     Returns
     -------
@@ -63,6 +65,8 @@ def sig_trend(sig):
     if np.isscalar(sig) or np.size(sig) == 1:
         raise ValueError("input has to be a double vector or matrix")
     x = np.asarray(sig, dtype=float).ravel()
+    if x.size < 3:  # a local extremum needs a sample on each side
+        raise ValueError("sig_trend: sig must have at least three samples")
     # Local maxima and minima, paired in order (adjacent extrema alternate); the trend is the
     # midpoint of each pair, placed at the minima
     maxima, _ = findpeaks(x)

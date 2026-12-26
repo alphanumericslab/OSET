@@ -1,13 +1,16 @@
 function out = split_signed(y, start, min_amp, drop_edge)
 % split_signed - Split y (signal minus reference level) into deflections of one sign.
 %
-%   Pieces between zero crossings whose peak |y| is below min_amp do not count; neighbouring
+%   Pieces between zero crossings whose peak |y| is below min_amp do not count; neighboring
 %   pieces of the same sign separated only by such pieces form one deflection (a small dip of
 %   the other sign does not split a wave). The peak of a merged deflection is the largest |y| of
 %   its pieces, and it spans from the first piece's start to the last piece's end. Used to split
 %   a QRS segment (into its waves) or a P wave (into its positive and negative parts) after
 %   subtraction of its onset level. With drop_edge, a piece whose extreme lies on the first or
 %   last sample (it does not turn back inside the segment: a level, not a wave) does not count.
+%   A sample within 1e-9 uV of the level is on the level (sign 0): its sign would be that of the
+%   round-off of the level (a numerical tolerance, far above the round-off of a smoothed level in
+%   uV and far below any amplitude threshold).
 %
 % Syntax:
 %   out = split_signed(y, start, min_amp, drop_edge)
@@ -28,6 +31,8 @@ function out = split_signed(y, start, min_amp, drop_edge)
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project), kept in step with the
 %       reviewed Python version
+%   2026 (v5.1.0): A sample within 1e-9 uV of the level is on the level (its sign was that of the
+%       round-off, differently in MATLAB and Python)
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -53,6 +58,7 @@ end
 % edge sample, and merged with the previous kept run of the same sign (the small runs between
 % them were dropped).
 s = sign(y);
+s(abs(y) <= 1e-9) = 0; % on the level up to round-off (ZERO_TOL_UV of the Python version)
 off = start - 1;
 i0 = 1;
 for i = 2 : L + 1

@@ -1,7 +1,7 @@
 function out = ecg_morphology_st_t_12lead(delineation, fs, opts)
 % ecg_morphology_st_t_12lead - ST segment, T and U wave shape detections and secondary ST-T changes on the average beats of a delineated 12-lead ECG.
 %
-%   Repolarisation is analysed on the average beat of each lead (over
+%   Repolarization is analyzed on the average beat of each lead (over
 %   delineation.leads). All ST and T levels are taken against the lead's
 %   QRS-onset level, the isoelectric reference of the beat, and the points
 %   used are the delineator's own (before the Bayesian fusion). The analysis
@@ -42,7 +42,10 @@ function out = ecg_morphology_st_t_12lead(delineation, fs, opts)
 %
 % Inputs:
 %   delineation: The output struct of ecg_delineate_12lead; its ECG must
-%       be in microvolts (uV): the absolute thresholds (*_uv, *_uV) are in uV
+%       be in microvolts (uV): the absolute thresholds (*_uv, *_uV) are in uV.
+%       A delineation built by hand must hold the beats (r_peaks and the
+%       beats' points in named_points): the average beats and their points
+%       are read only when it has beats
 %   fs: Sampling frequency (Hz)
 %   Name-Value options:
 %   qrs_window: 'union' or 'lead', the QRS window of a lead (as
@@ -80,10 +83,16 @@ function out = ecg_morphology_st_t_12lead(delineation, fs, opts)
 %       ST_convex: true for a convex ('domed') ST elevation: concave downward
 %           with the J point above the reference level
 %       ST_morphology: Brugada ST type, 'coved', 'saddleback' or 'other' (V1-V3
-%           and their high positions only); 'coved' needs a J elevation of
-%           at least st_params.coved_min_elev_uV (default 200 uV, type 1),
-%           'saddleback' at least st_params.brugada_min_elev_uV (default
-%           50 uV, type 2)
+%           and their high positions only): the shape, not the Brugada type.
+%           'coved' and 'saddleback' need a J elevation of at least
+%           st_params.brugada_min_elev_uV (default 50 uV); 'coved' takes
+%           st_params.coved_min_elev_uV instead when it is given (uV; 200
+%           gives the 5.0.0 label, a coved ST with J >= 2 mm). The type 1
+%           criterion ('coved ST-segment elevation >= 2 mm', Antzelevitch et
+%           al. 2016, p. 3) is the caller's amplitude test on the lead's ST-J
+%           level (e.g. STJ_uV of ecg_features_12lead >= 200) beside the
+%           shape. st_params.saddleback_needs_positive_t = false accepts a
+%           saddle-back with a negative or flat T (default true)
 %       flat_t: abs(peak T) < 0.1 mV
 %       symmetric_t, T_symmetrical: symmetric T wave (same value)
 %       T_biphasic: T wave with a positive and a negative part
@@ -100,7 +109,10 @@ function out = ecg_morphology_st_t_12lead(delineation, fs, opts)
 %   as absent. A T wave delivered as absent is flat, not biphasic, not
 %   notched, not upright, not tall; its symmetry is []. Without a T peak or T
 %   offset the T shapes are [] and only the height (tall_T, T_prominent) is
-%   measured, at the lead's T peak, else at the global T peak. TU_fusion and
+%   measured, at the lead's T peak, else at the global T peak. A lead whose T
+%   window (T onset, else the J point, to the T offset) is shorter than the
+%   t_min_samples of t_wave_morphology (4 samples by default) gets [] for its
+%   T names; the other leads are measured. TU_fusion and
 %   U_prominent are true when a lead with a U peak shows them, false when U
 %   waves were delineated and none was found, [] when no lead's U wave was
 %   delineated. secondary_STT_changes is [] without a qualifying lead.
@@ -130,6 +142,10 @@ function out = ecg_morphology_st_t_12lead(delineation, fs, opts)
 %         reasons of the T polarity and ST_convex rules documented
 %   2026: ST_morphology 'coved' needs a J elevation of at least 200 uV (st_segment_shape coved_min_elev_uV,
 %         Brugada type 1; settable through st_params); before: 50 uV, the type 2 floor
+%   2026 (v5.1.0): ST_morphology 'coved' is the shape only: J elevation of at least 50 uV (st_segment_shape
+%         coved_min_elev_uV now defaults to brugada_min_elev_uV); 5.0.0: 200 uV, st_params.coved_min_elev_uV = 200
+%   2026 (v5.1.0): A lead whose T window is shorter than t_min_samples gets [] for its T names and the other
+%         leads are measured (the error of t_wave_morphology stopped the whole record)
 %
 % Authors:
 %   Reza Sameni, 2026

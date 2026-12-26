@@ -16,6 +16,12 @@ Revision History:
         other channels (with FORGETTING_FACTOR < 1, in modes 4 and 5, and through the bisection
         bracket of modes 2, 3, 6 and 7). Single-channel results are unchanged; legacy = True keeps
         the former coupling.
+    2026 (v5.1.0): The second-round smoothness costs (cc2/ee2 and the L-curves) include the
+        boundary residual, the part of b that no segment can cancel (see
+        optimal_smoothness_factor); they were too small, and in modes 2 and 6 the second-round
+        factor was selected for a smoothness cost above the target, so x_smoothed2 changes in
+        these modes. An all-zero channel (modes 4 and 5) or a zero segment with
+        FORGETTING_FACTOR = 0 returned NaN: a zero channel is returned as zeros with zero costs.
 
 Authors:
     Reza Sameni, 2015-2026
@@ -130,6 +136,11 @@ def ecg_den_seg_wise_smoother_adaptive(x, SmoothnessFactor, mode=None, FilterPar
     forgetting factor and the bisection bracket of modes 2, 3, 6 and 7. legacy = True keeps the
     former coupling (one factor carried from channel to channel and the matrix 2-norm of the
     multichannel x).
+
+    Zero energy: an all-zero channel is returned as zeros, with zero costs, in every mode (in
+    modes 4 and 5 the ratio of the signal RMS to the segment RMS, 0/0, is taken as 1; see
+    optimal_smoothness_factor). An all-zero segment of a nonzero channel gets an infinite factor
+    in modes 4 and 5 (the limit below); with FORGETTING_FACTOR = 0 the previous factor is kept.
 
     An infinite factor (lambda = inf: mode 0 with SmoothnessFactor = inf, mode 3 when even maximal
     smoothing stays within the noise level, modes 4 and 5 on an all-zero segment) gives the limit

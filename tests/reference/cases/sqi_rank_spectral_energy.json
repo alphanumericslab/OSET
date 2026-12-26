@@ -14,15 +14,14 @@
     {
      "name": "values",
      "compare": "close",
-     "rtol": 0.02,
-     "atol": 1e-06
+     "rtol": 1e-09,
+     "atol": 1e-12
     },
     {
      "name": "ranking",
-     "compare": "skip"
+     "compare": "index"
     }
    ]
   }
- ],
- "note": "order-108 Chebyshev type II bandpass: MATLAB and SciPy poles differ by up to ~1e-3 (power ratios up to ~1%); nearly tied channels can swap in the ranking (docs/language_gaps.csv)"
+ ]
 }

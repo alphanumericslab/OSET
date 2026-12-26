@@ -32,7 +32,7 @@ function out = wavedet_twavef(w, time, S_loc, QRSoff_loc, qrs_all, fs, p)
 %         only, 4 biphasic +/-, 5 biphasic -/+) and Tscale (WT scale); NaN
 %         where not found
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

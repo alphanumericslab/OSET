@@ -14,13 +14,13 @@
 % https://github.com/alphanumericslab/OSET
 
 %% The 12-lead ECG analysis chain: delineation, pacing, signal quality, atrial activity, beat classes and rhythm
-% Six functions analyse a 12-lead ECG from the raw record to a rhythm statement, each taking the outputs
+% Six functions analyze a 12-lead ECG from the raw record to a rhythm statement, each taking the outputs
 % of the previous ones:
 %
 % * `ecg_delineate_12lead`: pre-filter, R-peaks, beat shapes, the average beat, its points (P, QRS, T
 %   onsets, peaks and offsets) and those of every beat;
 % * `pacing_analysis_12lead`: pacemaker spikes and paced rhythms;
-% * `sqi_ecg_12lead`: the signal quality of every lead (flat segments, artefacts, baseline wander, SNR);
+% * `sqi_ecg_12lead`: the signal quality of every lead (flat segments, artifacts, baseline wander, SNR);
 % * `atrial_activity_12lead`: the atrial activity (discrete P waves, flutter or fibrillation waves) and
 %   the P waves of the record;
 % * `beat_classify_12lead`: the class of every beat (dominant, premature, escape, ...);
@@ -40,7 +40,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 LEADS = {'I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'};
@@ -60,7 +60,7 @@ fprintf('%d beats; PR %.0f ms, QRS %.0f ms, QT %.0f ms\n', numel(d.r_peaks), (g.
     (g.QRSoff - g.QRSon) * ms, (g.Toff - g.QRSon) * ms);
 fprintf('paced rhythm: %s; technical problem: %s\n', flag(pacing.RV_paced_rhythm), quality.technical_problem);
 fprintf('SNR per lead (dB): %s\n', strtrim(sprintf('%.1f ', quality.signal_quality_index)));
-fprintf('atrial activity: %s, P waves %s, organised: %s\n', atrial.atrial_activity, atrial.P_waves, ...
+fprintf('atrial activity: %s, P waves %s, organized: %s\n', atrial.atrial_activity, atrial.P_waves, ...
     flag(atrial.organized_atrial_activity));
 [classes, ~, k_class] = unique(beats.beat_class);
 counts = accumarray(k_class(:), 1)';

@@ -9,8 +9,10 @@ Revision History:
     2026: Any number of leads (was 1, 3, 6, 12 or 15); panel positions computed from the grid;
         smaller font for more than 16 leads; default lead names are the lead numbers;
         average-beat axis with 10% margins of the range
-    2026: The average-beat time axis puts the R-peak (centre sample) at 0 ms (it was half a
+    2026: The average-beat time axis puts the R-peak (center sample) at 0 ms (it was half a
         sample early)
+    2026 (v5.1.0): A vector data of any orientation is one lead (a column, shape (samples, 1), was
+        taken as one-sample leads and failed)
 
 Authors:
     Reza Sameni, 2022-2026
@@ -78,7 +80,7 @@ def ecg_strip_viewer_multichannel(data, fs, ch_names=None, ref_ch=0, t1_small=0.
     parameters). The heart rate is 60*fs/RR (BPM) for each pair of consecutive R-peaks within
     the long window, plotted at the second peak. For the average beat, every beat is cut out
     around its R-peak (``event_stacker``) with a window of 1.05 times the median RR interval,
-    rounded to an odd number of samples so that the R-peak is the centre sample, and the
+    rounded to an odd number of samples so that the R-peak is the center sample, and the
     ensemble is averaged by robust weighted averaging (``robust_weighted_average``): each beat
     is weighted by the inverse of its residual variance about the ensemble mean, so noisy or
     ectopic beats count less [1]_. The 'Median' curve is the same weighted average with the
@@ -89,7 +91,8 @@ def ecg_strip_viewer_multichannel(data, fs, ch_names=None, ref_ch=0, t1_small=0.
     data : array_like
         Multilead ECG (leads x samples), one lead per row. Any number of leads: the leads are
         arranged in a grid of about 1.5 columns per row (1 x 3 for 3 leads, 2 x 3 for 6,
-        3 x 4 for 12, 3 x 5 for 15).
+        3 x 4 for 12, 3 x 5 for 15). A vector (any orientation: (samples,), (1, samples) or
+        (samples, 1)) is one lead.
         Any amplitude unit (plotted as given; the y-axes carry no unit).
     fs : float
         Sampling frequency (Hz).
@@ -139,6 +142,8 @@ def ecg_strip_viewer_multichannel(data, fs, ch_names=None, ref_ch=0, t1_small=0.
     ...                                     "Record 100")  # doctest: +SKIP
     """
     data = np.atleast_2d(np.asarray(data, dtype=float))
+    if 1 in data.shape:
+        data = data.reshape(1, -1)  # a vector of any orientation is one lead
     num_channels = data.shape[0]
     lead_pos, hr_pos, long_pos, avg_pos, font_size = _layout(num_channels, title)
     # MATLAB's 2000 x 900-pixel figure is about 28 x 12.5 inches (72 pixels per inch), so its font
@@ -190,7 +195,7 @@ def ecg_strip_viewer_multichannel(data, fs, ch_names=None, ref_ch=0, t1_small=0.
     ax.autoscale(tight=True)
 
     # All beats of the reference lead with their robust mean and median, on a time axis (ms)
-    # centred on the R-peak (the centre sample of the odd-length stacked beats, event_stacker);
+    # centered on the R-peak (the center sample of the odd-length stacked beats, event_stacker);
     # the averages are drawn over the beats (zorder)
     w = stacked.shape[1]
     tm = 1000.0 * (np.arange(w) - (w - 1) / 2) / fs

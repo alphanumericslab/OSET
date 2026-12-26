@@ -16,7 +16,7 @@ example goes through the OSET tools built on these two ideas:
 What to look for: the in-phase samples are one RR interval apart, and the ECG is strongly
 correlated with itself one beat later; the time- and phase-domain average beats have the same
 P, QRS and T waves, but the phase kernel lowers the narrow R-wave by about a quarter (a wider kernel
-lowers it more); cancelling the template leaves a small residual, mostly beat-to-beat baseline steps,
+lowers it more); canceling the template leaves a small residual, mostly beat-to-beat baseline steps,
 and the beat SNRs are high on this clean record. Try another lead, or a record with a variable heart
 rate (the phase-domain tools follow it).
 
@@ -192,7 +192,7 @@ plt.tight_layout()
 # What to look for in the first figure: (left) the stacked beats and their median template; (right) the SNR of
 # each beat, lowest for the beats that differ most from the template.
 # %%
-width = 2 * wlen + 1  # samples: odd window centred on the R-peak
+width = 2 * wlen + 1  # samples: odd window centered on the R-peak
 inner = r[1:-1]
 stacked, n_nonzero = event_stacker(x, inner, width)
 template = np.median(stacked, axis=0)

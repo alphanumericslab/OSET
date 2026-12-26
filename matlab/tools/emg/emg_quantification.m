@@ -5,16 +5,19 @@ function [emg_quant, synch_emg2, ecg_estimate2_bl, time_vec] = emg_quantificatio
 %   task, following the usual steps of EMG quantification (Ricamato and
 %   Hidler, 2005):
 %     1. ECG removal: the ECG that contaminates the EMG (e.g. trunk or
-%        shoulder muscles) is estimated rather than blindly high-pass
-%        filtered away, so that the low-frequency EMG content is kept. Each
-%        trial is band-pass filtered in 1-30 Hz, where most of the ECG power
-%        lies (elliptic, 2nd-order prototype, i.e. a 4th-order band-pass,
-%        0.1 dB pass-band ripple, 50 dB stop-band attenuation, applied
+%        shoulder muscles) is removed with the 1-30 Hz band, where most of
+%        the ECG power lies. Each trial is band-pass filtered in 1-30 Hz
+%        (elliptic, 2nd-order prototype, i.e. a 4th-order band-pass, 0.1 dB
+%        pass-band ripple, 50 dB stop-band attenuation, applied
 %        forward-backward for zero phase), then smoothed by two cascaded
-%        moving averages (ecg_baseline_windows). This ECG estimate is
-%        subtracted from the trial.
-%     2. Synchronization: the ECG-free trials are aligned on their movement
-%        onsets. With m the earliest onset, each trial keeps the m samples
+%        moving averages (ecg_baseline_windows), and this band-limited
+%        component (the ECG estimate) is subtracted from the trial. The
+%        subtraction acts as a zero-phase 1-30 Hz band-stop: the EMG content
+%        of that band is removed with the ECG (an ECG-free signal loses
+%        nearly all of its power below 10 Hz and most of it up to 25 Hz),
+%        and the content above about 40 Hz is kept unchanged.
+%     2. Synchronization: the trials after the ECG removal are aligned on
+%        their movement onsets. With m the earliest onset, each trial keeps the m samples
 %        up to its onset and round(duration*fs) samples after it, so the
 %        onset of every trial falls on sample m of the synchronized trials.
 %     3. Averaging: the synchronized trials are full-wave rectified (abs)
@@ -39,7 +42,10 @@ function [emg_quant, synch_emg2, ecg_estimate2_bl, time_vec] = emg_quantificatio
 %       a NaN onset (no onset found by emg_onset) is skipped with a warning
 %       (emg_quantification:nanOnset) naming it; if no trial has an onset,
 %       the error emg_quantification:noOnset is raised. Every trial with an
-%       onset must have at least round(duration*fs) samples after it
+%       onset must have at least round(duration*fs) samples after it: a
+%       shorter trial raises the error emg_quantification:shortTrial, which
+%       names the trial, its length and the samples needed (it is not cut
+%       short or padded)
 %   duration (optional): duration of the signal kept after the onset
 %       (seconds); round(duration*fs) samples are kept (default: 2)
 %   ecg_baseline_windows (optional): lengths (seconds) of the two moving
@@ -61,8 +67,10 @@ function [emg_quant, synch_emg2, ecg_estimate2_bl, time_vec] = emg_quantificatio
 %   synch_emg2: matrix (trials x samples) of the ECG-free EMG trials
 %       synchronized on the movement onset (the trials with an onset, in
 %       their order; units of emg_data); the onset is on sample m, the earliest onset
-%   ecg_estimate2_bl: cell array of the ECG estimated from the EMG of each
-%       trial (all trials, also those skipped for a NaN onset; units of emg_data)
+%   ecg_estimate2_bl: cell array of the ECG estimate of each trial, i.e. the
+%       smoothed 1-30 Hz component that step 1 subtracts (all trials, also
+%       those skipped for a NaN onset; units of emg_data). It holds the ECG
+%       and whatever else the trial contains in that band
 %   time_vec: time vector (seconds) of emg_quant and synch_emg2, (1:L)/fs
 %       for L samples; the onset is at m/fs
 %
@@ -123,6 +131,11 @@ function [emg_quant, synch_emg2, ecg_estimate2_bl, time_vec] = emg_quantificatio
 %       rates the windows now cover the same durations)
 %   2026: Column-vector trials: the ECG estimate was not smoothed (the moving
 %       averages ran along a singleton dimension); each trial is now a row
+%   2026 (v5.1.0): A trial that ends before its onset + duration raises the
+%       error emg_quantification:shortTrial naming the trial (was an index
+%       error that did not name it; the Python version cut the trials
+%       short). Help: the ECG removal subtracts the 1-30 Hz component, EMG
+%       content included (the help said that the low-frequency EMG is kept)
 %
 % Authors:
 %   Esmaeil Seraj, Karthiga Mahalingam, 2018
@@ -205,6 +218,12 @@ end
 % post_move_time after it, so all onsets fall on sample trigger_time
 for k=1:length(keep)
     i = keep(k);
+    % A trial must reach onset + post_move_time samples (an index error would not name the trial)
+    if emg_onset_sampl(i) + post_move_time > numel(emg_pure2{i})
+        error('emg_quantification:shortTrial', ...
+            'EMG trial %d has %d samples: %d are needed (%d samples after its onset at sample %d).', ...
+            i, numel(emg_pure2{i}), emg_onset_sampl(i) + post_move_time, post_move_time, emg_onset_sampl(i));
+    end
     sampl_vec = emg_onset_sampl(i)-trigger_time+1:emg_onset_sampl(i)+post_move_time;
     synch_emg2(k, :) = emg_pure2{i}(sampl_vec); % variable size. DO NOT preallocate
 end

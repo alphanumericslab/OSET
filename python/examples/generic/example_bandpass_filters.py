@@ -87,13 +87,13 @@ def spec_db(y):
 # %% [markdown]
 # ## Band-pass and low-pass filters (1-40 Hz)
 # bp_filter_dft_varlen applies a rectangular DFT mask between 1 and 40 Hz with a DFT of 2^14 points
-# (zero-padded); bp_filter_dft_windowed weights the band 1-39 Hz (centre 20 Hz, width 38 Hz) by a
-# Hamming window (full gain at the centre of the band only: the QRS complexes are attenuated);
+# (zero-padded); bp_filter_dft_windowed weights the band 1-39 Hz (center 20 Hz, width 38 Hz) by a
+# Hamming window (full gain at the center of the band only: the QRS complexes are attenuated);
 # lp_filter_zero_phase_2nd is a second-order low-pass run forward and backward (zero phase) at 40 Hz;
 # butterworth_filter_zero_phase is a Butterworth band-pass 1-40 Hz of order 4 run forward and backward
 # (sosfiltfilt).
 #
-# What to look for: the input (grey) and the outputs over 2 s, the two DFT-domain filters in the middle
+# What to look for: the input (gray) and the outputs over 2 s, the two DFT-domain filters in the middle
 # panel and the two recursive filters in the bottom one. The DFT filters remove the baseline wander and
 # the 50 Hz ripple; the windowed one also shrinks the QRS complexes; the Butterworth band-pass keeps a
 # faint ripple; the low-pass keeps the baseline wander (it has no low cutoff) and part of the ripple.
@@ -209,7 +209,7 @@ plt.show()
 #
 # What to look for: left, the whole magnitude spectrum before and after (logarithmic frequency axis):
 # the equalizer is not a notch, it smooths the magnitude of every bin, over the whole spectrum; the
-# narrow 50 Hz line, far above its neighbours, is the most reduced. Right, a zoom on 30-70 Hz.
+# narrow 50 Hz line, far above its neighbors, is the most reduced. Right, a zoom on 30-70 Hz.
 # %%
 x2 = rec["data"][0, N:2 * N]
 x2 = x2 - np.mean(x2)
@@ -226,7 +226,7 @@ ax[0].set_title("Whole spectrum: every bin is smoothed, not only 50 Hz", fontsiz
 ax[1].plot(f_dft, spec_db(x), color="0.6", label="input")
 ax[1].plot(f_dft, spec_db(y_eq[0]), "r", label="freq_domain_equalizer")
 ax[1].set_xlim(30, 70)
-ax[1].set_title("30-70 Hz: the 50 Hz line is reduced towards its neighbourhood", fontsize=10)
+ax[1].set_title("30-70 Hz: the 50 Hz line is reduced toward its neighborhood", fontsize=10)
 for a_ in ax:
     a_.set_ylim(-60, 10)
     a_.grid(True, which="both")
@@ -236,20 +236,25 @@ for a_ in ax:
 plt.show()
 
 # %% [markdown]
-# What to look for: 0.5 s of the input and the equalized signal. Since every bin's magnitude changed,
-# the waveform changes too (the printed correlation with the input is about 0.9): the 50 Hz ripple is
-# smaller, and the ECG waves are reshaped as well.
+# What to look for: the input and the equalized signal over 2 s (top: the broad negative QRS complexes are
+# maternal, the narrow positive ones fetal) and over the shaded 0.5 s (bottom). Since every bin's magnitude
+# changed, the waveform changes too (the printed correlation with the input is about 0.9): the 50 Hz ripple
+# is smaller, and the ECG waves are reshaped as well.
 # %%
-w05 = (t >= 1.3) & (t < 1.8)
-plt.figure(figsize=(14, 4.2))
-plt.plot(t[w05], x[w05], color="0.6", lw=1.0, label="input")
-plt.plot(t[w05], y_eq[0][w05], "r", lw=1.0, label="freq_domain_equalizer")
-plt.grid(True)
-plt.xlabel("time (s)")
-plt.ylabel("ECG (a.u.)")
-plt.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize=8)
-plt.title("Equalized ECG: a smaller 50 Hz ripple, and reshaped ECG waves")
-plt.tight_layout()
+w05 = (t >= 1.3) & (t < 1.8)  # the zoom
+fig, ax = plt.subplots(2, 1, figsize=(14, 7.4), layout="constrained")
+for a_, w_ in zip(ax, ((t >= 1.0) & (t < 3.0), w05)):
+    a_.plot(t[w_], x[w_], color="0.6", lw=1.0, label="input")
+    a_.plot(t[w_], y_eq[0][w_], "r", lw=1.0, label="freq_domain_equalizer")
+    a_.set_xlim(t[w_][0], t[w_][-1])
+    a_.grid(True)
+    a_.set_xlabel("time (s)")
+    a_.set_ylabel("ECG (a.u.)")
+ax[0].axvspan(1.3, 1.8, color="tab:blue", alpha=0.1, lw=0)
+ax[0].set_title("Several maternal and fetal beats (shaded: the zoom)", fontsize=10)
+ax[1].set_title("One fetal and one maternal QRS complex", fontsize=10)
+ax[0].legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize=8)
+fig.suptitle("Equalized ECG: a smaller 50 Hz ripple, and reshaped ECG waves")
 plt.show()
 
 # %% [markdown]
@@ -261,8 +266,9 @@ plt.show()
 # the decimation of the whole record (MATLAB's filter followed by keeping one sample in four). The
 # printed difference between the block-wise and the whole-record decimation is at rounding level.
 #
-# What to look for: the decimated samples (dots) follow the input, delayed by the group delay of the
-# linear-phase filter, (101 - 1)/2 = 50 input samples (31 ms).
+# What to look for: the same 2 s (top) and the shaded 0.4 s (bottom), where the single samples are visible.
+# The decimated samples (dots) follow the input, delayed by the group delay of the linear-phase filter,
+# (101 - 1)/2 = 50 input samples (31 ms).
 # %%
 dec_rate = 4  # decimation factor
 n_fir = 101  # taps of the anti-aliasing filter
@@ -282,10 +288,18 @@ blocks = np.concatenate(blocks)
 L = min(len(blocks), len(direct))
 print(f"polyphase decimation: {N} -> {len(blocks)} samples, |blocks - direct| = "
       f"{np.linalg.norm(blocks[:L] - direct[:L]):.3e} a.u.")
-plt.figure(figsize=(14, 4.4))
-plt.plot(t, x, color="0.7", label="input (1600 Hz)")
-plt.plot(np.arange(L) * dec_rate / fs, blocks[:L], ".-", ms=4, label="decimated in 2.5 s blocks (400 Hz)")
-plt.xlim(1.3, 1.7); plt.ylim(-60, 100); plt.grid(True); plt.xlabel("time (s)"); plt.ylabel("ECG (a.u.)")
-plt.legend(loc="lower left")
-plt.title("Causal decimation by 4: the anti-aliased samples follow the input, delayed by 50 input samples (31 ms)")
+fig, ax = plt.subplots(2, 1, figsize=(14, 7.4), layout="constrained")
+for a_, lim, ms in zip(ax, ((1.0, 3.0), (1.3, 1.7)), (0, 4)):
+    a_.plot(t, x, color="0.7", label="input (1600 Hz)")
+    a_.plot(np.arange(L) * dec_rate / fs, blocks[:L], ".-", ms=ms, lw=1, label="decimated in 2.5 s blocks (400 Hz)")
+    a_.set_xlim(*lim)
+    a_.set_ylim(-85, 100)
+    a_.grid(True)
+    a_.set_xlabel("time (s)")
+    a_.set_ylabel("ECG (a.u.)")
+ax[0].axvspan(1.3, 1.7, color="tab:blue", alpha=0.1, lw=0)
+ax[0].set_title("Several maternal and fetal beats (shaded: the zoom)", fontsize=10)
+ax[1].set_title("One fetal and one maternal QRS complex", fontsize=10)
+ax[1].legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize=8)
+fig.suptitle("Causal decimation by 4: the anti-aliased samples follow the input, delayed by 50 input samples (31 ms)")
 plt.show()

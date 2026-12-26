@@ -2,7 +2,7 @@
 skew - Skewness, mean and standard deviation of each row (channel) of a data matrix.
 
 The skewness of a channel is the third central moment over the cube of the standard deviation, both with the 1/T
-(biased) normalisation, g1 = m3 / m2^(3/2), computed over the non-NaN samples: 0 for a symmetric distribution,
+(biased) normalization, g1 = m3 / m2^(3/2), computed over the non-NaN samples: 0 for a symmetric distribution,
 positive for a long right tail, independent of the mean and the scale of the data. With flag = 0 the bias-corrected
 estimate G1 = g1 sqrt(T (T - 1)) / (T - 2) is returned. The result equals MATLAB's skewness(data, flag, 2).
 
@@ -52,7 +52,7 @@ def skew(data, flag=1):
     m : float or ndarray
         Mean per channel (units of data; NaN samples not ignored).
     sd : float or ndarray
-        Standard deviation per channel with the 1/(T - 1) normalisation (units of data; NaN samples not ignored).
+        Standard deviation per channel with the 1/(T - 1) normalization (units of data; NaN samples not ignored).
 
     Scalars for a 1-D input, length-N arrays for a matrix.
 

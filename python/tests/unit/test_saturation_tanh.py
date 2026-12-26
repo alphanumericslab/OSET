@@ -1,6 +1,6 @@
 """Unit tests of saturation_tanh: the shape is kept and the output bounded, vectors stay
 vectors, the default mode is 'ksigma', the absolute mode validates its thresholds, and
-unknown modes are rejected; channels with a zero saturation level return zeros (item 25).
+unknown modes are rejected; channels with a zero saturation level return zeros.
 """
 
 import numpy as np
@@ -38,7 +38,7 @@ def test_unknown_mode():
 
 
 def test_zero_std_channel_returns_zeros():
-    # item 25: a channel with a zero saturation level (constant in 'ksigma' mode, or a zero
+    # a channel with a zero saturation level (constant in 'ksigma' mode, or a zero
     # absolute threshold) returns zeros, the limit of alpha*tanh(x/alpha) as alpha -> 0+, instead
     # of NaN; the other channels are bitwise those computed without the zero channel
     rng = np.random.default_rng(2)

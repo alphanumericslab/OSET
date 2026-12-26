@@ -7,6 +7,9 @@ Revision History:
     2020: Used logical indexing for speed improvement
     2023: Renamed from deprecated version PeakDetection6 and combined with PeakDetection20
     2026: Python version rewritten from the MATLAB code (0-based indexes).
+    2026 (v5.1.0): A record without candidate peak (e.g. all zeros) returns no peak, as in MATLAB
+        (level 'MAX' raised an error, 'MEDIAN' and 'MEAN' gave a warning). The half window of
+        peak_det_simple is floor(0.5/ff) also when ff = 1/w (see peak_det_simple).
 
 Authors:
     Reza Sameni, 2006-2026
@@ -31,7 +34,7 @@ def peak_det_amp_threshold(x, ff, th, flag=None, level=None):
     as T-waves, P-waves or noise. The reference is the maximum, median or
     mean of the absolute candidate amplitudes (``level``). The median and mean
     references are less sensitive than the maximum to a single large
-    artefact.
+    artifact.
 
     Parameters
     ----------
@@ -87,6 +90,10 @@ def peak_det_amp_threshold(x, ff, th, flag=None, level=None):
 
     # Reject candidates below th times the reference absolute amplitude
     I = np.flatnonzero(peaks)
+    if level not in ("MAX", "MEDIAN", "MEAN"):
+        raise ValueError("Unknown level detection method")
+    if I.size == 0:  # no candidate (e.g. an all-zero record): no peak, as in MATLAB
+        return peaks, I
     if level == "MAX":
         mx = np.max(np.abs(x[I]))
         J = np.abs(x[I]) < th * mx

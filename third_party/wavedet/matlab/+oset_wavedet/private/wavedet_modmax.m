@@ -24,7 +24,7 @@ function idx = wavedet_modmax(x, threshold, signo)
 % Outputs:
 %   idx - 1-based indexes of the modulus maxima (column, possibly empty)
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

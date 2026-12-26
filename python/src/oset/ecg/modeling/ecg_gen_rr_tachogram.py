@@ -56,10 +56,10 @@ def ecg_gen_rr_tachogram(N, fs, hr_mean, hr_std, f_lf, f_hf, c_lf, c_hf, lf_hf_r
     hr_std : float
         Standard deviation of the heart rate in bpm, >= 0. Typical: 1 bpm.
     f_lf : float
-        Centre frequency of the LF (Mayer-wave) lobe in Hz, in [0, fs/2).
+        Center frequency of the LF (Mayer-wave) lobe in Hz, in [0, fs/2).
         Typical: 0.1 Hz.
     f_hf : float
-        Centre frequency of the HF (respiratory) lobe in Hz, in [0, fs/2).
+        Center frequency of the HF (respiratory) lobe in Hz, in [0, fs/2).
         Typical: 0.25 Hz.
     c_lf : float
         Standard deviation (spectral width) of the LF lobe in Hz, > 0.
@@ -92,7 +92,7 @@ def ecg_gen_rr_tachogram(N, fs, hr_mean, hr_std, f_lf, f_hf, c_lf, c_hf, lf_hf_r
       stream); seed it (oset.generic.random.rng) for reproducible output. Bin k
       (k = 1, ..., floor(N/2)) gets the phase 2 pi u_k, except the Nyquist bin
       of an even N, which must be real: it gets the phase 0 if u_k < 0.5 and
-      pi otherwise. The DC bin is set to zero (the mean is set afterwards).
+      pi otherwise. The DC bin is set to zero (the mean is set afterward).
     - Only the phases are random: the DFT amplitudes are fixed, so the
       periodogram of rr, 2 |DFT(rr)|^2 / (fs N) for 0 < f < fs/2, equals S
       times a deterministic factor close to 1 (rr_std^2 (N - 1)/N divided

@@ -108,7 +108,7 @@ legend(lbl, 'Location', 'northeast'); grid on; box on
 
 %% Spectrograms
 % Short-time spectra (2-s Hann windows, 50 % overlap), 0-30 Hz, in dB of a.u.$^2$/Hz, on a shared
-% colour scale.
+% color scale.
 %
 % What to look for: the real EEG has a burst of low-frequency power around 9 s (the large slow
 % wave); the synthetic EEG (stationary-power) has no such burst, since each AR model is driven to
@@ -139,7 +139,7 @@ title(tl, 'Spectrograms: the real EEG changes over time, the stationary-power sy
 % level; with 'track-power' it follows the real envelope window by window, including the
 % high-amplitude stretch around 9-12 s.
 n_rms = round(fs);
-moving_rms = @(x, n) sqrt(conv(x.^2, ones(1, n)/n, 'same')); % centred moving RMS over n samples
+moving_rms = @(x, n) sqrt(conv(x.^2, ones(1, n)/n, 'same')); % centered moving RMS over n samples
 figure('Position', [50 50 1400 420]); hold on
 plot(t, moving_rms(sig, n_rms), 'k', 'LineWidth', 2);
 plot(t, moving_rms(eeg_synth, n_rms), 'Color', [0.12 0.47 0.71], 'LineWidth', 1.2);
@@ -159,4 +159,4 @@ legend('real EEG', 'synthetic, stationary-power', 'synthetic, track-power', 'Loc
 % moment of the real wave.
 %
 % Choose 'track-power' when the synthetic EEG must reproduce the slow power changes of the record
-% (artefacts, state changes), and 'stationary-power' for a stationary background.
+% (artifacts, state changes), and 'stationary-power' for a stationary background.

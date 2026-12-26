@@ -5,7 +5,7 @@ function i = wavedet_buscamin(x)
 %   transform |WT| falls below a threshold or reaches a local minimum,
 %   whichever comes first (Martinez et al. 2004). This helper finds
 %   that local minimum: the first interior sample whose |x| is not larger than
-%   either neighbour (a plateau counts at its first sample).
+%   either neighbor (a plateau counts at its first sample).
 %
 % Syntax:
 %   i = wavedet_buscamin(x)
@@ -18,7 +18,7 @@ function i = wavedet_buscamin(x)
 %       into x(2:end-1) that buscamin.m returns (one less than its index in
 %       x); [] if none (also for fewer than 3 samples)
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %
@@ -41,10 +41,10 @@ function i = wavedet_buscamin(x)
 
 i = [];
 a = abs(x(:));
-if numel(a) < 3 % one interior sample and its two neighbours at least
+if numel(a) < 3 % one interior sample and its two neighbors at least
     return
 end
-% Interior samples not above either neighbour.
+% Interior samples not above either neighbor.
 lm = (a(2 : end - 1) <= a(1 : end - 2)) & (a(2 : end - 1) <= a(3 : end));
 i = find(lm, 1);
 end

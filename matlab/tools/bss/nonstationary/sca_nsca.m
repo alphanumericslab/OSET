@@ -8,7 +8,7 @@ function [y, W, A] = sca_nsca(x, f1, f2, I, order)
 %         [f1, f2], where xx is x band-pass filtered by DFT masking
 %         (bp_filter_dft) over the whole record;
 %     C = x(:, I)*x(:, I)'/length(I), the (non-centred) correlation of x over
-%         the samples I, e.g. the segments where a transient or artefact is
+%         the samples I, e.g. the segments where a transient or artifact is
 %         active.
 %   The separating vectors w are the generalized eigenvectors of the pair,
 %   sorted by descending generalized eigenvalue:
@@ -77,7 +77,12 @@ function [y, W, A] = sca_nsca(x, f1, f2, I, order)
 %       an unknown order.
 %   2026: Deterministic signs of the components (the entry of largest
 %       magnitude of each row of W is positive), so that MATLAB and Python
-%       give identical results (matlab_issues item 140).
+%       give identical results.
+%   2026 (v5.1.0): The former name sca_nsca_component_analysis is kept
+%       as a deprecated wrapper (matlab/tools/deprecated; version 5.0.0
+%       had dropped it).
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2009-2026
@@ -90,7 +95,7 @@ xx = bp_filter_dft(x, f1, f2);
 B = xx * xx' / size(xx, 2);
 B = (B + B') / 2;
 
-% Non-centred correlation over the nonstationary samples (the channel means
+% Non-centered correlation over the nonstationary samples (the channel means
 % are kept, unlike cov), symmetrized
 % C = cov(x(:, I)');
 C = x(:, I) * x(:, I)' / length(I);

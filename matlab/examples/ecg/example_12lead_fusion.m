@@ -40,7 +40,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 
@@ -48,7 +48,7 @@ line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.
 % The default chain (fusion against the 12SL reference). `own_points` are OSET's points (the per-beat median),
 % `global_points` the points after the fusion; the intervals are in ms. The figure shows the median beat of lead II
 % with both sets of points: the fusion moves each point by a few ms at most (here the P onset by 6 ms, the QRS points
-% hardly), towards the conventions of the 12SL reference.
+% hardly), toward the conventions of the 12SL reference.
 rec = load('ecg_0006.mat');
 fs = rec.fs;
 ecg = 1000 * (double(rec.data) - rec.adc_zero') ./ rec.adc_gain'; % uV
@@ -119,7 +119,7 @@ grid on;
 pos = out.r_peaks(out.dominant) + out.beat_lags(out.dominant);
 sv = find(ismember(leads, {'I', 'II', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'}));
 rr = out.info.rr_ms; nxt = out.info.rr_next_ms;
-dl = ecg_delineate_avg_beat(avg, fs, center, [], rr_ms=rr, sv_leads=sv, next_ms=nxt);
+dl = ecg_delineate_avg_beat(avg, fs, center, rr, [], sv_leads=sv, next_ms=nxt);
 pb = ecg_delineate_per_beat_median(avg, fs, center, out.ecg_filtered, pos, [], rr_ms=rr, sv_leads=sv, ...
     next_ms=nxt, avg_delineation=dl);
 fprintf('%-11s %13s %16s   (ms from the R peak; %d beats)\n', 'point', 'average beat', 'per-beat median', pb.n_beats);

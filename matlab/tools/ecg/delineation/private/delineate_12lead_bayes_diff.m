@@ -11,7 +11,7 @@ function d = delineate_12lead_bayes_diff(p, spec)
 %   settings of both are completed by the defaults of ecg_delineate_avg_beat
 %   before the comparison, so a setting given explicitly at its default value
 %   is not a difference. The fusion's own keys (fiducial_source,
-%   bayes_reference, bayes_calibration, bayes_gate_ms) and the wavedet-only keys
+%   bayes_reference, bayes_calibration, bayes_gate_ms, wavedet) and the wavedet-only keys
 %   (wavedet_params, wavedet_slr_leads: the caller's wavedet params never reach
 %   the fusion's components) are not compared. Values compare as Python's ==
 %   does on the params of the Python version: a cell array or a numeric vector
@@ -31,6 +31,7 @@ function d = delineate_12lead_bayes_diff(p, spec)
 %
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project)
+%   2026 (v5.1.0): Help: wavedet is one of the fusion's own keys
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -43,7 +44,7 @@ function d = delineate_12lead_bayes_diff(p, spec)
 a = effective(p);
 b = effective(delineate_12lead_bayes_method_params(spec));
 keys = union(fieldnames(a), fieldnames(b));
-skip = [c.bayes_keys, c.wavedet_only_keys];   % keys that do not change the trained delineator
+skip = [c.bayes_keys, c.wavedet_only_keys, c.uncalibrated_keys];   % keys that do not change the trained delineator
 d = {};
 for i = 1 : numel(keys)
     k = keys{i};

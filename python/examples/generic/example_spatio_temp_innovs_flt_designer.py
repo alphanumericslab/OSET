@@ -11,8 +11,9 @@ new realizations with the same spectra can be synthesized.
 This example estimates the filters of three EEG channels from five 10-s segments (median spectra,
 linear-phase filters) and filters white noise through them.
 
-What to look for: the synthetic processes have the same spectral content as the EEG (compare the
-power spectral densities), although they are different realizations; the first second of each
+What to look for: the synthetic processes have the same spectral content and the same power as
+the normalized EEG (compare the power spectral densities), although they are different
+realizations; the first second of each
 synthetic process is the start-up transient of the 513-tap filter (about 2 s long at 250 Hz).
 
 Python counterpart of matlab/examples/generic/example_spatio_temp_innovs_flt_designer.m.
@@ -63,8 +64,10 @@ h_innovations, A, S_mean, S_median, S_max, S_min, S_max_min_avg = \
 # %% [markdown]
 # ## Synthetic processes
 # White noise filtered by the innovations filters. For each channel: the real and the synthetic
-# signals, their power spectral densities (Welch, 2-s windows; both normalized to unit variance, as
-# the records are normalized in the design) and the magnitude response of the filter.
+# signals, their power spectral densities (Welch, 2-s windows; the real data normalized to unit
+# variance, as the records are normalized in the design; the synthetic process as it is, since
+# unit-variance white noise through the innovations filter has the variance of the normalized
+# records) and the magnitude response of the filter.
 # %%
 # Synthetic innovations processes: white noise through the innovations filters
 dat = sample_data[0]
@@ -82,8 +85,9 @@ for ch, h in enumerate(h_innovations):
     ax[1].set_ylabel("innovations process")
     for a in ax[:2]:
         a.set_xlabel("Time (s)")
-    for v, lbl in ((dat[ch], "real data"), (y[ch], "innovations process")):
-        P, f = pwelch(v / np.std(v, ddof=1), wl, wl // 2, wl, fs)
+    for v, lbl in ((dat[ch] / np.std(dat[ch], ddof=1), "real data (unit variance)"),
+                   (y[ch], "innovations process")):
+        P, f = pwelch(v, wl, wl // 2, wl, fs)
         ax[2].plot(f, 10 * np.log10(P), label=lbl)
     ax[2].set_ylabel("PSD (dB/Hz)")
     ax[2].legend()

@@ -1,6 +1,8 @@
 """Utilities migrated in 2026: coordinates, event cancellation, instantaneous correlation, heart rate
 helpers, phase-matched samples, peak detectors, block-wise smoothers, deflation and the HTML report."""
 
+import warnings
+
 import numpy as np
 import pytest
 
@@ -149,7 +151,7 @@ def test_data_scaling_quantization():
 
 def test_data_scaling_quantization_bit_widths_and_reserved_code():
     # every supported width (2 to 54) reaches both endpoints +/- (2^(b-1) - 1) exactly and never the reserved
-    # missing code -2^(b-1); 1 bit and 55 to 64 bits are rejected (pre-release review, item 16)
+    # missing code -2^(b-1); 1 bit and 55 to 64 bits are rejected
     from oset.generic import data_scaling_quantization
     for b in range(2, 55):
         q, _, _, max_amp, *_ = data_scaling_quantization([-1.0, 0.0, 1.0], "max_scale", {"quant_bits": b})
@@ -179,3 +181,50 @@ def test_data_scaling_quantization_vector_orientation(remove_mean):
     bias, gains = ref[1], ref[2]
     x_hat = bias[:, None] + ref[0].astype(float) / gains[:, None]    # the reconstruction of the manual
     np.testing.assert_allclose(x_hat[0], x, atol=1.0 / gains[0])
+
+
+@pytest.mark.parametrize("method", ["max_scale", "tanh_sat", "clip"])
+@pytest.mark.parametrize("remove_mean", [False, True])
+def test_data_scaling_quantization_missing_samples(method, remove_mean):
+    # audit X-02 / TODO T12 (v5.1.0): a NaN sample is written as the reserved missing code and left
+    # out of the bias, the limiter, the gain and the SNRs (one NaN made the gain NaN and erased the
+    # channel); +/-Inf are written as +/- max_amp
+    from oset.generic import data_scaling_quantization
+    p = {"quant_bits": 16, "k_sigma_sat": 3, "clip_level": 0.8, "remove_mean": remove_mean}
+    x = np.array([0.0, 1.0, -1.0, 0.5, -0.25, 0.75])
+    ref = data_scaling_quantization(x, method, p)
+    xn = np.array([0.0, 1.0, np.nan, -1.0, 0.5, np.inf, -0.25, -np.inf, 0.75])
+    keep = np.isfinite(xn)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        out = data_scaling_quantization(xn, method, p)
+    q = out[0][0].astype(np.int64)
+    np.testing.assert_array_equal(q[keep], ref[0][0])
+    assert q[2] == -32768 and q[5] == 32767 and q[7] == -32767
+    for a, b in zip(out[1:], ref[1:]):  # bias, gains, max_amp, snr, snr_med, num_quant_levs
+        np.testing.assert_array_equal(a, b)
+    if method == "max_scale" and not remove_mean:
+        q, _, gains, *_ = data_scaling_quantization([0.0, 1.0, np.nan, -1.0], method, p)
+        np.testing.assert_array_equal(q, [[0, 32767, -32768, -32767]])
+        assert gains[0] == 32767
+
+
+def test_data_scaling_quantization_channels_without_finite_samples():
+    # audit X-02: a missing sample in one channel leaves the other channels unchanged; a channel
+    # without finite samples has a zero bias, a NaN gain, NaN SNRs and no quantization level
+    from oset.generic import data_scaling_quantization
+    p = {"quant_bits": 8, "k_sigma_sat": 3, "clip_level": 1.0, "remove_mean": True}
+    x = np.array([[np.nan, np.nan, np.inf, -np.inf], [0.0, 0.0, 0.0, 0.0], [1.0, np.nan, 3.0, -2.0]])
+    for method in ("max_scale", "tanh_sat", "clip"):
+        q, bias, gains, max_amp, snr, snr_med, levs = data_scaling_quantization(x, method, p)
+        assert q.dtype == np.int8 and max_amp == 127
+        np.testing.assert_array_equal(q[0], [-128, -128, 127, -127])
+        np.testing.assert_array_equal(q[1], [0, 0, 0, 0])
+        # the same codes as MATLAB (bias 2/3; gain 127/(8/3), or 127 after clipping at 1)
+        np.testing.assert_array_equal(q[2], [42, -128, 127, -127] if method == "clip" else [16, -128, 111, -127])
+        np.testing.assert_allclose(bias, [0, 0, 2.0 / 3])
+        assert np.isnan(gains[0]) and np.isnan(snr[0]) and np.isnan(snr_med[0])
+        np.testing.assert_array_equal(levs, [0, 1, 3])
+        one = data_scaling_quantization(x[2], method, p)
+        np.testing.assert_array_equal(one[0][0], q[2])
+        assert one[2][0] == gains[2] and one[4][0] == snr[2]

@@ -42,7 +42,8 @@
         },
         {
           "name": "fhand",
-          "compare": "skip"
+          "compare": "skip",
+          "reason": "a figure handle (no figure is drawn in the cases)"
         }
       ]
     }

@@ -5,7 +5,7 @@ direction without leaving its side (e.g. a notched R wave has two peaks), with t
     n, times, amps = ecg_wave_peaks(ecg, fs, start, end, sign=1, ref=None, min_dip=0.0, absent=False)
 
 A peak is a local extreme of the piecewise-linear signal on the side `sign` (+1 above the level, -1 below). Two
-neighbouring peaks are separate when the signal between them comes back towards the level by more than
+neighboring peaks are separate when the signal between them comes back toward the level by more than
 `min_dip` (amplitude unit) from the lower of the two; otherwise they are one peak (the higher one; the smallest
 dip is merged first). A flat top is one peak, at its first knot. The wave's bounds are given, never searched for.
 
@@ -56,9 +56,9 @@ def _peaks(x, t0, t1, lvl, sign, min_dip):
         if left_lower and right_lower and v[i] > 0 and n > 1:
             cand.append(i)
         i = j + 1
-    # Merge neighbours, the smallest dip first, while that dip (from the lower of the two peaks down to the valley
+    # Merge neighbors, the smallest dip first, while that dip (from the lower of the two peaks down to the valley
     # between them) is at most min_dip; the merged peak is the higher one (the earlier one on a tie). Merging the
-    # smallest dip first makes the result independent of the order in which neighbours are visited.
+    # smallest dip first makes the result independent of the order in which neighbors are visited.
     while len(cand) > 1:
         dips = [min(v[a], v[b]) - min(v[a:b + 1]) for a, b in itertools.pairwise(cand)]
         k = min(range(len(dips)), key=dips.__getitem__)

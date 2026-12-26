@@ -3,7 +3,8 @@ fusion_blue_fit - Calibration of the BLUE fusion (fusion_blue) of several method
 their training errors: robust bias and SD of each method and the error covariance between the methods.
 
 The errors e_k = x_k - reference of every method k on every training record are given as a records x methods
-matrix (NaN where a method gives nothing). The fit is robust:
+matrix (NaN where a method has no estimate). The fit uses robust estimators (the median and the scaled median
+absolute deviation, MAD):
 
 1. Bias and SD of each method, over the records where it gives a value (its own records): the bias is the median
    of the errors, the SD the median absolute deviation scaled by 1.4826 (the consistent estimate of a Gaussian
@@ -13,11 +14,11 @@ matrix (NaN where a method gives nothing). The fit is robust:
    weight: it is left out of the fusion although it may be the best method (a UserWarning says so; set sd_floor).
 2. Trimming: the covariance uses the complete records (every method gives a value) whose errors all lie within
    `trim_sd` SDs of their biases (a method of SD 0 trims nothing).
-3. Covariance: the sample covariance (np.cov, n - 1 normalisation) of the trimmed complete records, its diagonal
+3. Covariance: the sample covariance (np.cov, n - 1 normalization) of the trimmed complete records, its diagonal
    floored at sd_floor^2 when sd_floor is given ("covariance" mode). It needs at least min_records_per_entry
    records per free entry of the m x m symmetric matrix (min_records_per_entry * m (m + 1) / 2 records, and never
    fewer than m + 1); with fewer, or with one method, the covariance is diagonal with the robust variances of step 1
-   ("univariate" mode). The trimmed covariance is centred on the mean of the kept errors (the bias is their median)
+   ("univariate" mode). The trimmed covariance is centered on the mean of the kept errors (the bias is their median)
    and is slightly biased low by the trimming: for Gaussian errors of variance 4, trim_sd 3 gives about 3.89 (a
    normal truncated at 3 SD keeps 97.3 % of its variance).
 
@@ -40,6 +41,7 @@ Revision History:
           and sd_floor refuse a bool (True passed as 1), as fusion_blue_load does
     2026: With one method, errors may be a vector in any orientation, as in MATLAB (a 1-D vector was
           rejected)
+    2026 (v5.1.0): Help: the robust estimators are named at first use; "has no estimate" for a missing value.
 
 Authors:
     Reza Sameni, 2026
@@ -91,7 +93,7 @@ def fusion_blue_fit(errors, method_names, trim_sd=3.0, sd_floor=None, min_record
     ----------
     errors : array_like
         Records x methods matrix of the errors of each method against the reference (units of the quantity), NaN
-        where a method gives nothing; one column per method of `method_names`, in order (with one
+        where a method has no estimate; one column per method of `method_names`, in order (with one
         method, a vector in any orientation).
     method_names : sequence of str
         The methods, distinct, in the order of the columns.

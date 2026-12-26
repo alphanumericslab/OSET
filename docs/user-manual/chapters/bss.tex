@@ -17,13 +17,16 @@ criterion they maximize. The subpackages are:
 \item \code{ica}: independent component analysis (\cref{sec:bss-ica}): JADE \cite{cardoso1993blind}, EASI \cite{cardoso1996equivariant} and
   multidimensional ICA projectors;
 \item \code{periodic}: pseudo-periodic component analysis (PiCA) \cite{sameni2008multichannel}, driven by the R-peaks of
-  a cardiac signal, and AMUSE \cite{tong1990amuse} (\cref{sec:bss-periodic});
+  a cardiac signal, and the separations by lagged covariances, AMUSE \cite{tong1990amuse} and
+  SOBI \cite{belouchrani1997blind} (\cref{sec:bss-periodic});
 \item \code{spectral}: spectral component analysis (SCA), driven by a frequency band
   (\cref{sec:bss-spectral});
 \item \code{nonstationary}: nonstationary component analysis (NSCA) \cite{sameni2010deflation}, driven by time
   segments (\cref{sec:bss-nonstationary});
 \item \code{deflation}: suppression (or extraction) of a cardiac signal by deflation, PiCA
-  followed by a nonlinear denoiser at each iteration (\cref{sec:bss-deflation}).
+  followed by a nonlinear denoiser at each iteration (\cref{sec:bss-deflation});
+\item \code{similarity}: similarities between the components of two separations, and their
+  one-to-one matching (\cref{sec:bss-similarity}).
 \end{itemize}
 Every function is also available at the domain level in Python
 (\code{from oset.bss import pica}).
@@ -63,6 +66,8 @@ implementation.
   phase \cite{sameni2008multichannel} \\
 \code{amuse} & Algorithm for Multiple Unknown Signals Extraction (AMUSE): separation at a
   fixed lag by generalized eigenvalue decomposition \cite{tong1990amuse,tong1991indeterminacy} \\
+\code{sobi} & Second-order blind identification (SOBI): separation of temporally colored
+  sources by joint diagonalization of lagged covariances; a third-party implementation \cite{belouchrani1997blind,cardoso1996jacobi} \\
 \midrule
 \multicolumn{2}{@{}l}{\sffamily\bfseries\small spectral} \\
 \code{sca\_dft} & Spectral component analysis (SCA) in the Fourier domain: mixtures ranked
@@ -83,6 +88,16 @@ implementation.
 \code{deflation\_pica\_den\_kf} & Cardiac (e.g.\ maternal ECG) signal suppression by
   deflation, with PiCA and extended Kalman smoothing \cite{sameni2010deflation,sameni2008multichannel,sameni2007nonlinear} \\
 \code{deflation\_pica\_den\_wden} & The same, with wavelet denoising \cite{sameni2010deflation,sameni2008multichannel} \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small similarity} \\
+\code{similarity\_autocorr\_spectral} & Similarity of the channels of two signals, from their
+  autocorrelations or their spectra \\
+\code{similarity\_sync\_avg\_cov} & Similarity of the channels of two signals, from the
+  covariances of their stacked events \cite{pennec2006riemannian} \\
+\code{similarity\_mutual\_importance} & Joint importance of the channel pairs of two signals,
+  from the channel variances \\
+\code{component\_matching\_greedy} & One-to-one matching of the components of two sets, by
+  decreasing similarity \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -116,9 +131,9 @@ columns of the mixing matrix $B^{+}$.}
 
 \begin{note}[Third-party code]
 \code{jade\_r} is the \oset{} entry point of a port of Cardoso's \code{jadeR}, which is kept
-under its own (BSD-like) licence in \file{third\_party/jade/}: the MATLAB port is the
+under its own (BSD-like) license in \file{third\_party/jade/}: the MATLAB port is the
 package \file{third\_party/jade/oset-port/}, put on the path by \code{setup\_oset}, and the
-Python port ships with the \code{oset} package, with its licence file, in
+Python port ships with the \code{oset} package, with its license file, in
 \file{python/src/oset/\_third\_party/jade/}. The \oset{} function holds none of its code
 (\cref{chap:third-party}).
 \end{note}
@@ -199,6 +214,53 @@ The generalized eigenvalue decomposition of the covariance at the lag \code{tau}
 and the covariance; returns the components, the separation and mixing matrices and the
 generalized eigenvalues.
 \references{\cite{tong1990amuse,tong1991indeterminacy}}
+
+\apientry{sobi}{SOBI: separation by joint diagonalization of lagged covariances}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[y, W, A] = sobi(varargin)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+sobi(x, n_lags=10, max_sweeps=100, tol=1e-10)
+\end{lstlisting}
+Second-order blind identification: whitens the observations and jointly diagonalizes their
+symmetrized covariances at the lags 1 to \code{n\_lags} (samples) by Jacobi rotations. Sources
+with different autocorrelations are separated, Gaussian sources included, where the single lag
+of \code{amuse} cannot tell apart two sources of equal autocorrelation at that lag. In MATLAB
+the arguments are given in the order of the Python signature,
+\code{sobi(x, n\_lags, max\_sweeps, tol)}.
+\begin{params}
+\item[x] Observations, channels $\times$ samples (any unit, the same for all the channels);
+  the channel means are removed.
+\item[n\_lags] Number of lags (samples), from 1 to the number of samples minus one.
+  Default 10.
+\item[max\_sweeps] Maximum number of Jacobi sweeps over all the channel pairs. Default 100.
+\item[tol] Rotations whose sine is below \code{tol} are skipped, and the iteration stops after
+  a sweep without a rotation. Default $10^{-10}$.
+\end{params}
+\returns{The components $y$ (channels $\times$ samples, dimensionless, of unit variance,
+ranked by decreasing mean autocorrelation over the lags: the slowest first), the separating
+matrix $W$ (inverse units of \code{x}; the entry of largest magnitude of each row is positive)
+and the mixing matrix $A = W^{-1}$ (units of \code{x}).}
+\references{\cite{belouchrani1997blind,cardoso1996jacobi}}
+\raises{If the channels are linearly dependent (reduce the dimension first, for example by
+principal component analysis), or \code{n\_lags} or \code{max\_sweeps} is out of range.}
+
+\begin{note}[Third-party code]
+\code{sobi} is the \oset{} entry point of an independent implementation of the published
+method, kept under its own (BSD 3-Clause) license in \file{third\_party/sobi/oset-port/}: the
+MATLAB implementation is the package \code{oset\_sobi}, put on the path by \code{setup\_oset}
+(without it, \code{sobi} stops with \code{OSET:missingDependency}), and the Python
+implementation ships with the \code{oset} package, with its license file, in
+\file{python/src/oset/\_third\_party/sobi/}. The \oset{} function holds none of its code
+(\cref{chap:third-party}).
+\end{note}
+
+The example \file{matlab/examples/bss/example\_sobi.m} (and
+\file{python/examples/bss/example\_sobi.py}) separates Gaussian sources of equal lag-one
+autocorrelation, on which AMUSE fails, and isolates the fetal ECG of the sample record
+\code{fetal\_ecg\_0001}.
 
 % ==========================================================================================
 \section{Spectral component analysis}
@@ -328,6 +390,110 @@ The PiCA lags are given as the phase-matched sample pairs \code{T0}, \code{T1}
 soft or hard thresholding \code{SORH}, the threshold scaling \code{SCAL}, the decomposition
 level \code{NDEN} and the wavelet \code{WNAME}.
 \references{\cite{sameni2010deflation,sameni2008multichannel}}
+
+% ==========================================================================================
+\section{Component similarity}
+\label{sec:bss-similarity}
+
+The components of two source separation runs (two segments of a recording, two algorithms)
+come in arbitrary order, sign and scale. The functions of \code{similarity}
+(\file{matlab/tools/bss/similarity/}, \code{oset.bss.similarity}) return a matrix with one row
+per channel of a first multichannel signal and one column per channel of a second one, from
+which the components are matched. The two similarities compare waveforms and depend neither
+on the sign nor on the scale of a component; the mutual importance compares variances, and
+weights a similarity so that the strong components are matched first. The two signals must
+be sampled at the same frequency. \code{component\_matching\_greedy} turns such a matrix into
+a one-to-one matching.
+
+\apientry{similarity\_autocorr\_spectral}{Similarity of the autocorrelations or spectra}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+similarity = similarity_autocorr_spectral(x1, x2, mode, lag_fraction, nfft)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+similarity_autocorr_spectral(x1, x2, mode='xcorr', lag_fraction=0.5, nfft=256)
+\end{lstlisting}
+\code{'xcorr'} (the default): the correlation coefficient of the normalized autocorrelation
+functions of the two channels, over the lags up to the fraction \code{lag\_fraction} of the
+signal length (in $[-1, 1]$); \code{'spectral'}: the cosine of the angle between their
+magnitude spectra, estimated by the Blackman--Tukey method on \code{nfft} frequencies (in
+$[0, 1]$). Neither depends on the delay of a component. The channel means are removed; the row
+or column of a constant channel is NaN.
+\raises{For an unknown mode, a \code{lag\_fraction} outside $(0, 1)$, an \code{nfft} that is
+not a positive integer, or a signal of fewer than two samples.}
+
+\apientry{similarity\_sync\_avg\_cov}{Similarity of the covariances of the stacked events}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+similarity = similarity_sync_avg_cov(x1, x2, fs, event_width, peak_indexes1, peak_indexes2, f0, num_rounds, kappa, reg)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+similarity_sync_avg_cov(x1, x2, fs, event_width, peak_indexes1=None, peak_indexes2=None, f0=None, num_rounds=3, kappa=1.0, reg=0.001)
+\end{lstlisting}
+The events of each channel are stacked in windows of \code{event\_width} samples, around the
+given event indexes (\code{peak\_indexes1}, \code{peak\_indexes2}; 1-based in MATLAB, 0-based
+in Python) or, without them, around the peaks detected in each channel by
+\code{peak\_det\_local\_search} at the expected event rate \code{f0} (Hz; \code{fs}, in Hz, is
+used only for this detection). The similarity of two channels is $\exp(-\delta/\epsilon)$,
+with $\delta$ the squared affine-invariant distance between the covariance matrices of their
+stacks and $\epsilon$ equal to \code{kappa} times the median of $\delta$ over the channel
+pairs; it is in $(0, 1]$, and 1 for equal covariances. \code{reg} is the diagonal loading of
+the covariances, relative to their mean eigenvalue. The similarity suits components with a
+repeating event, such as heart beats; noise-like components, or components with few events,
+are matched less reliably than by \code{similarity\_autocorr\_spectral}, and the values of
+two calls with different channels are not comparable.
+\references{\cite{pennec2006riemannian}}
+\raises{If \code{f0} is missing while an event list is not given, a channel is constant or
+has fewer than two events, or \code{kappa} or \code{reg} is not positive.}
+
+\apientry{similarity\_mutual\_importance}{Joint importance of channel pairs}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+importance = similarity_mutual_importance(x1, x2, mode, kappa)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+similarity_mutual_importance(x1, x2, mode='linear-scale', kappa=1.0)
+\end{lstlisting}
+\code{'linear-scale'} (the default): the product of the fractions of the total variance of
+each signal carried by the two channels of a pair (the entries sum to 1); \code{'exp-scale'}:
+an exponential map of this product, of scale \code{kappa}, rescaled to $[0, 1]$, which
+contrasts the pairs above the median with those below it. The channels of each signal must be
+in a common unit in which their variances are meaningful (for example components
+back-projected to the sensors): components normalized to unit variance are all equally
+important.
+\raises{For an unknown mode, a \code{kappa} that is not positive, a single sample, or a signal
+whose channels are all constant.}
+
+\apientry{component\_matching\_greedy}{One-to-one matching of two sets of components}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[permutation, pairs] = component_matching_greedy(similarity)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+component_matching_greedy(similarity)
+\end{lstlisting}
+Takes the largest entry of the similarity matrix (rows: the components of the first set;
+columns: those of the second; larger is more similar, without NaN), pairs its row and column,
+removes them and repeats. Every component is matched at most once, where the row-wise maximum
+can assign one component of the second set to several of the first. Among equal similarities,
+the pair of smallest row index, then of smallest column index, is matched first.
+\returns{\code{permutation}, a binary matrix of the size of the input with a 1 at every
+matched pair (for a square matrix, a permutation matrix: its product with the components of
+the second set, components $\times$ samples, puts them in the order of the first), and
+\code{pairs}, the matched (row, column) indexes by decreasing similarity (1-based in MATLAB,
+0-based in Python).}
+\raises{If the input is not a matrix or has NaN.}
+
+The example \file{matlab/examples/bss/example\_component\_similarity.m} (and
+\file{python/examples/bss/example\_component\_similarity.py}) matches the JADE components of
+the two halves of the sample record \code{fetal\_ecg\_0002} with the three similarity
+functions; \file{matlab/examples/bss/example\_component\_matching\_greedy.m} (and
+\file{python/examples/bss/example\_component\_matching\_greedy.py}) matches them one to one,
+where the row-wise maximum of the event-covariance similarity names one component twice.
 
 % ==========================================================================================
 \section{Examples: fetal ECG extraction}

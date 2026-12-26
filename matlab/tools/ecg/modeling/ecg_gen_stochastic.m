@@ -39,8 +39,8 @@ function [ecg, phi] = ecg_gen_stochastic(N, fs, varargin)
 %           radians).
 %       delta_b: Beat-wise width deviation, as a fraction (factor uniform in
 %           1 +/- delta_b/2, clipped at 0).
-%       theta: Centres of the Gaussian kernels (vector of length L, radians).
-%       delta_theta: Beat-wise centre deviation, as a fraction (factor
+%       theta: Centers of the Gaussian kernels (vector of length L, radians).
+%       delta_theta: Beat-wise center deviation, as a fraction (factor
 %           uniform in 1 +/- delta_theta/2).
 %       theta0: Initial phase in radians.
 %
@@ -51,7 +51,7 @@ function [ecg, phi] = ecg_gen_stochastic(N, fs, varargin)
 % Notes:
 %   - The first beat uses the nominal parameters; random deviations start
 %     at the first phase wrap.
-%   - The centre deviations are relative to theta_k, so a kernel at
+%   - The center deviations are relative to theta_k, so a kernel at
 %     theta_k = 0 (e.g. the R-wave) is never shifted.
 %   - The ECG is integrated from its derivative, without the baseline
 %     restoring term of the McSharry model: the waveform is continuous
@@ -81,6 +81,9 @@ function [ecg, phi] = ecg_gen_stochastic(N, fs, varargin)
 %   2023: Renamed from the deprecated version SingleChannelECGGeneratorStochastic.
 %   2026: alpha, b and theta are accepted in any orientation (column vectors
 %       failed at the first phase wrap)
+%   2026 (v5.1.0): The first sample is the Gaussian mixture at the initial
+%       phase also for N = 1 (it was assigned inside the integration loop,
+%       which does not run for N = 1, and was returned as 0).
 %
 % Authors:
 %   Reza Sameni, 2022-2023
@@ -130,15 +133,12 @@ d_alpha = alpha;
 d_theta = theta;
 d_b = b;
 n_gmm = length(alpha);
+% Initial value: the Gaussian mixture at the initial phase
+ecg(1) = sum(d_alpha .* exp(-(mod(theta0 - d_theta + pi, 2 * pi) - pi) .^ 2 ./ (2 * d_b .^ 2)));
 % Forward-Euler integration of the phase and of the derivative of the Gaussian mixture
 for i = 1 : N - 1
-    % Wrapped phase distances to the kernel centres
+    % Wrapped phase distances to the kernel centers
     dtetai = mod(phi(i) - d_theta + pi, 2 * pi) - pi;
-
-    % Initial value: the Gaussian mixture at the initial phase
-    if i == 1
-        ecg(i) = sum(d_alpha .* exp(-dtetai .^ 2 ./ (2 * d_b .^ 2)));
-    end
 
     % d(ecg)/dt = -sum_k w * alpha_k / b_k^2 * d_k * exp(-d_k^2 / (2 b_k^2))
     ecg(i + 1) = ecg(i) - dt * sum(w * d_alpha ./ (d_b .^ 2) .* dtetai .* exp(-dtetai .^ 2 ./ (2 * d_b .^ 2)));

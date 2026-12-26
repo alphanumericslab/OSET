@@ -16,7 +16,9 @@ function [index, rank] = sqi_negentropy(x, varargin)
 %     - 'Jb' (eq. 5.48, default): k1*E{x*exp(-x^2/2)}^2 +
 %       k2b*(E{exp(-x^2/2)} - sqrt(1/2))^2, k2b = 24/(16*sqrt(3) - 27).
 %   'Ja' and 'Jb' use non-polynomial functions that are more robust to
-%   outliers than the moment-based 'J'.
+%   outliers than the moment-based 'J'. A channel whose index is undefined
+%   (a constant channel, e.g. all zeros, or a channel containing a NaN
+%   sample) gets a NaN index and is ranked last in either ranking mode.
 %
 % Syntax:
 %   [index, rank] = sqi_negentropy(x)
@@ -31,8 +33,10 @@ function [index, rank] = sqi_negentropy(x, varargin)
 %       Default: 'Jb'.
 %
 % Outputs:
-%   index: Negentropy estimate of each channel (channels x 1, unitless).
-%   rank: Channel numbers sorted by index in ranking_mode (channels x 1).
+%   index: Negentropy estimate of each channel (channels x 1, unitless); NaN
+%       for a constant channel or a channel with a NaN sample.
+%   rank: Channel numbers sorted by index in ranking_mode (channels x 1),
+%       the channels with a NaN index last.
 %
 % References:
 %   A. Hyvarinen, J. Karhunen, and E. Oja, Independent Component Analysis.
@@ -46,6 +50,9 @@ function [index, rank] = sqi_negentropy(x, varargin)
 %       (5.35) of the reference; it used the plain kurtosis (3 for Gaussian
 %       data). Computed directly (no Statistics Toolbox dependency). The
 %       method argument is documented.
+%   2026 (v5.1.0): A channel whose index is undefined (zero variance, e.g.
+%       an all-zero channel, or a NaN sample) gets NaN and is ranked last in
+%       either ranking mode (it was ranked first in 'descend' mode)
 %
 % Authors:
 %   Reza Sameni, Giulia Baldazzi, 2008-2023
@@ -79,7 +86,12 @@ index = zeros(L1, 1);
 
 for i = 1:L1
     % Zero mean and unit variance: the approximations assume a standardized variable
-    x(i, :) = (x(i, :) - mean(x(i, :))) / std(x(i, :));
+    sd = std(x(i, :));
+    if ~(sd > 0) % constant channel (0/0) or NaN sample: the index is undefined
+        index(i) = NaN;
+        continue
+    end
+    x(i, :) = (x(i, :) - mean(x(i, :))) / sd;
 
     switch method
         case 'J' % See eq. (5.35) in Hyvärinen et al. 2001
@@ -95,4 +107,5 @@ for i = 1:L1
     end
 end
 
-[~, rank] = sort(index, ranking_mode);
+% Rank the channels; an undefined (NaN) index is ranked last in either order
+[~, rank] = sort(index, ranking_mode, 'MissingPlacement', 'last');

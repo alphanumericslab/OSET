@@ -4,7 +4,7 @@ function [ECGmean, ECGsd, meanPhase, ECGmedian, SamplesPerBin] = avg_beat_calcul
 %   Each sample of x is assigned to one of `bins` phase bins of equal width
 %   2*pi/bins according to its cardiac phase (a sawtooth in [-pi, pi) that
 %   is zero at the R-peaks, e.g. from phase_calculator). Bin k (1-based) is
-%   centred on 2*pi*(k - 1)/bins - pi; bin 1 is centred on -pi and wraps
+%   centered on 2*pi*(k - 1)/bins - pi; bin 1 is centered on -pi and wraps
 %   around +-pi. The mean, median and standard deviation of the samples of
 %   each bin give the average beat, the median beat and the beat-to-beat
 %   variability as functions of phase. Since every beat spans the same phase
@@ -30,7 +30,7 @@ function [ECGmean, ECGsd, meanPhase, ECGmedian, SamplesPerBin] = avg_beat_calcul
 % Outputs:
 %   ECGmean: Mean ECG beat (1 x bins), in the units of x.
 %   ECGsd: Standard deviation of the samples in each bin (1 x bins; units of x),
-%       normalised by n - 1 (0 for a bin with a single sample).
+%       normalized by n - 1 (0 for a bin with a single sample).
 %   meanPhase: Phase of each bin (1 x bins, rad): the mean phase of its
 %       samples; -pi for bin 1.
 %   ECGmedian: Median ECG beat (1 x bins), in the units of x.
@@ -47,7 +47,7 @@ function [ECGmean, ECGsd, meanPhase, ECGmedian, SamplesPerBin] = avg_beat_calcul
 %   and wrapped to [-pi, pi) (-pi for bin 1, as for a non-empty bin 1). A
 %   warning (avg_beat_calculator_phase_domain:emptyBins) gives the number of
 %   empty bins. With no samples at all, ECGmean, ECGmedian and ECGsd are NaN
-%   and meanPhase holds the bin centres.
+%   and meanPhase holds the bin centers.
 %
 % Example:
 %   % Phase-domain average beat of an ECG lead (baseline removed, sampled
@@ -68,9 +68,11 @@ function [ECGmean, ECGsd, meanPhase, ECGmedian, SamplesPerBin] = avg_beat_calcul
 %   2023: Renamed from deprecated version MeanECGExtraction
 %   2026: Empty phase bins filled by circular linear interpolation over the
 %       non-empty bins, with a warning; runs of adjacent empty bins used to
-%       take the placeholders of their empty neighbours (mean 0, SD -1) and
-%       empty first or last bins were copied from one neighbour
-%       (matlab_issues item 67). Unchanged when no bin is empty.
+%       take the placeholders of their empty neighbors (mean 0, SD -1) and
+%       empty first or last bins were copied from one neighbor. Unchanged
+%       when no bin is empty.
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2006-2026
@@ -84,7 +86,7 @@ ECGmedian = zeros(1, bins);
 ECGsd = zeros(1, bins);
 SamplesPerBin = zeros(1, bins);
 
-% Bin 1 is centred on -pi and wraps around +-pi; its phase is set to -pi (the mean of its wrapped
+% Bin 1 is centered on -pi and wraps around +-pi; its phase is set to -pi (the mean of its wrapped
 % phases would fall near 0). An empty bin gets placeholders here and is filled below.
 I = find( phase >= (pi-pi/bins)  | phase < (-pi+pi/bins) );
 SamplesPerBin(1) = length(I);
@@ -99,7 +101,7 @@ else
     ECGmedian(1) = 0;
     ECGsd(1) = -1;
 end
-% Bins 2 ... bins: [2*pi*(i - 0.5)/bins - pi, 2*pi*(i + 0.5)/bins - pi), centred on 2*pi*i/bins - pi
+% Bins 2 ... bins: [2*pi*(i - 0.5)/bins - pi, 2*pi*(i + 0.5)/bins - pi), centered on 2*pi*i/bins - pi
 for i = 1 : bins-1
     I = find( phase >= 2*pi*(i-0.5)/bins-pi & phase < 2*pi*(i+0.5)/bins-pi );
     SamplesPerBin(i + 1) = length(I);
@@ -149,7 +151,7 @@ if isempty(full_bins) % no samples at all: nothing to interpolate from
     ECGmean(:) = nan;
     ECGmedian(:) = nan;
     ECGsd(:) = nan;
-    meanPhase = 2*pi*(0 : bins - 1)/bins - pi; % bin centres
+    meanPhase = 2*pi*(0 : bins - 1)/bins - pi; % bin centers
     return
 end
 spb = SamplesPerBin; % counts of the non-empty bins (SamplesPerBin is overwritten in the loop)

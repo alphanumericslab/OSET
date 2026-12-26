@@ -9,6 +9,8 @@ Revision History:
         The S offset and the T onset and offset use the RR interval after the beat, as their
         search segments and the other ecg_waves_soi_* functions do (they used the RR interval
         before the beat); results change for irregular rhythms.
+    2026 (v5.1.0): with a single R-peak (no RR interval) every point except the R-peak is NaN (the Q, S and T
+        peaks were knots of the whole record)
 
 Authors:
     Davood Fattahi, 2021
@@ -52,7 +54,8 @@ def ecg_waves_soi_k(ecg, rpeaks, r_referenced):
     RR is the RR interval before the beat for the P and Q waves, and after the beat for the S
     and T waves (the median RR interval for the first and last beats). The fractions of RR are
     fixed heuristics of the method. Points outside the record, of beats too close to its ends,
-    or of segments with fewer than three samples, are NaN.
+    or of segments with fewer than three samples, are NaN. With a single R-peak there is no RR
+    interval, and every point except the R-peak itself is NaN.
     """
     # Internally the indexes are 1-based, as in MATLAB, so the two implementations match
     # step by step; finish() converts them back to 0-based indexes or R-peak offsets.
@@ -62,6 +65,9 @@ def ecg_waves_soi_k(ecg, rpeaks, r_referenced):
         # Three knots of x(s : e) as 1-based ECG indexes (findknots is 0-based within the
         # segment, hence + s). The segment is clipped to the record (fmax/fmin ignore NaN, as
         # MATLAB max/min); [] when fewer than three samples remain, leaving the wave NaN.
+        # A NaN limit (no RR interval: a single R-peak) is no segment; the clipping would make it the record's end.
+        if not (np.isfinite(s) and np.isfinite(e)):
+            return []
         s, e = np.fmax(1, s), np.fmin(n, e)
         return [] if not e - s + 1 >= 3 else findknots(seg(x, s, e), 3, "Value") + s
 

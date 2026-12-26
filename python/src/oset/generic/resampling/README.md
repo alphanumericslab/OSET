@@ -1,6 +1,6 @@
 # oset.generic.resampling: Python
 
-Resampling and time warping.
+Resampling, time warping and alignment of two recordings.
 
 Python subpackage `oset.generic.resampling`; the MATLAB counterparts are in [matlab/tools/generic/resampling/](../../../../../matlab/tools/generic/resampling/).
 
@@ -8,12 +8,15 @@ Python subpackage `oset.generic.resampling`; the MATLAB counterparts are in [mat
 from oset.generic.resampling import linear_warp
 ```
 
-## Functions (3)
+## Functions (6)
 
 | Function | Description | MATLAB | Python | Examples | Match | Authors |
 |---|---|---|---|---|---|---|
 | `linear_warp` | Linear time warping of vectors (linear interpolation) and matrices (bilinear interpolation) to arbitrary lengths | [x](../../../../../matlab/tools/generic/resampling/linear_warp.m) | [linear_warp.py](../resampling/linear_warp.py) | [nb](../../../../notebooks/generic/example_signal_statistics.ipynb) · [m](../../../../../matlab/examples/generic/example_signal_statistics.m) | numerical (<= 1e-12) | Reza Sameni |
 | `polyphase_decimate_causal` | Causal polyphase FIR decimator with continuous block boundaries | [x](../../../../../matlab/tools/generic/resampling/polyphase_decimate_causal.m) | [polyphase_decimate_causal.py](../resampling/polyphase_decimate_causal.py) | [nb](../../../../notebooks/generic/tutorial_polyphase_decimate_causal.ipynb) · [m](../../../../../matlab/examples/generic/example_bandpass_filters.m) | numerical (<= 1e-12) | Reza Sameni |
+| `resample_sliding_median` | Uniform resampling of an irregularly sampled signal, by the median of the samples in a sliding time window | [x](../../../../../matlab/tools/generic/resampling/resample_sliding_median.m) | [resample_sliding_median.py](../resampling/resample_sliding_median.py) | [nb](../../../../notebooks/generic/example_resample_sliding_median.ipynb) · [m](../../../../../matlab/examples/generic/example_resample_sliding_median.m) | numerical (<= 1e-12) | Reza Sameni |
+| `signal_align_xcorr` | Alignment of two signals at the lag of their largest correlation coefficient | [x](../../../../../matlab/tools/generic/resampling/signal_align_xcorr.m) | [signal_align_xcorr.py](../resampling/signal_align_xcorr.py) | [nb](../../../../notebooks/generic/example_signal_align_xcorr.ipynb) · [m](../../../../../matlab/examples/generic/example_signal_align_xcorr.m) | numerical (<= 1e-12) | Reza Sameni |
+| `signal_offset_image_xcorr` | Time and amplitude offsets of a signal relative to a reference, by matching waveform images | [x](../../../../../matlab/tools/generic/resampling/signal_offset_image_xcorr.m) | [signal_offset_image_xcorr.py](../resampling/signal_offset_image_xcorr.py) | [nb](../../../../notebooks/ecg/example_ecg_image_digitization.ipynb) · [m](../../../../../matlab/examples/ecg/example_ecg_image_digitization.m) | numerical (<= 1e-12) | Reza Sameni |
 | `warping_transform` | Matrix that time-warps a vector to another length through matching knot points (e.g. ECG beats to a fixed-length phase domain) | [x](../../../../../matlab/tools/generic/resampling/warping_transform.m) | [warping_transform.py](../resampling/warping_transform.py) | [nb](../../../../notebooks/generic/example_warping_transform.ipynb) · [m](../../../../../matlab/examples/generic/example_warping_transform.m) | numerical (<= 1e-8) | Reza Sameni |
 
 **Examples** links the first Python notebook (*nb*) and the first MATLAB example (*m*) that use the function; all of them are listed in the [function gallery](../../../../../docs/function-gallery.md).

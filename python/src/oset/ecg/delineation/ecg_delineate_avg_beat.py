@@ -52,7 +52,8 @@ documented rules on them:
 * U wave (per lead): the largest deflection from the line joining the signal at T end
   + `u_gap_ms` and at the end of the search window (T end + `u_search_ms`, before the
   next P wave or QRS), when it reaches `u_min_uv` and `u_noise_k` times the beat's
-  high-frequency noise (robust SD), with the T wave's polarity (`u_concordant`); onset
+  high-frequency noise (robust SD: 1.4826 x the median absolute deviation), with the
+  T wave's polarity (`u_concordant`); onset
   and end by the Zhang indicator. Otherwise None (absent);
   left out when there is no room to look.
 * P wave: searched before the QRS onset (back to `p_search_ms`, and not before the
@@ -98,6 +99,11 @@ Revision History:
           `x if x is not None else y`: the envelope-polynomial peak and a lead's QRS offset); the t_off_lead_k rule
           compares with the current global T end, after the aha4 rule; the half-Gaussian levels are NaN when a
           side is not fitted; comments and help text
+    2026 (v5.1.0): a single lead given as a column (n x 1) array is one lead (it raised); next_ms bounds the T
+          search also when rr_ms is not given (it was ignored); an unknown key of params and an unknown value of a
+          rule parameter (t_end_rule, p_bound_rule, p_end_edge_rule, p_reference, p_slope_sides, qrs_off_floor,
+          t_off_lead_rule, tan_slope, tan_baseline, hg_peak_rule, t_lead_edge_rule, p_onset_edge_rule) raise
+          ValueError at the start (they were accepted silently); half_gaussian_bounds called in its new order
 
 Authors:
     Reza Sameni, 2026
@@ -242,7 +248,7 @@ DEFAULTS = {
     #                             the QRS onset, the PR segment)
     "hg_fit": "grid",           # half_gaussian_bounds "fit": "grid" or "nls"
     "hg_segment": "range",      # half_gaussian_bounds "segment": "range" or "to_minimum"
-    # the centre of the half-Gaussians: "detected" (the delineator's P / T peak) or "envelope_poly" (the largest value
+    # the center of the half-Gaussians: "detected" (the delineator's P / T peak) or "envelope_poly" (the largest value
     # of an even-order polynomial fitted on the wave's power envelope over its expected segment: the T search window, or
     # hg_p_half_ms either side of the P peak; meant for biphasic waves)
     "hg_peak_rule": "detected",
@@ -307,7 +313,7 @@ DEFAULTS = {
     # 12 ms later than theirs) while the end part changes nothing: "end" tightens the P end only
     "p_slope_sides": "end",  # ... the steepest P slope searched within this of the P peak
     # A P end that, after the slope tightening, lies within `p_gap_ms` of the QRS onset was not found: the P curve
-    # (referred to the QRS-onset level) falls all the way to the QRS onset when the PR segment slopes towards that
+    # (referred to the QRS-onset level) falls all the way to the QRS onset when the PR segment slopes toward that
     # level, the area indicator then returns the edge of its window, and the slope curve does not fall to
     # `p_slope_frac` (the PR segment has a slope of its own). The P end is then where the wave meets the sloping PR
     # segment: "knee", the sample of the P curve farthest below the chord between the P peak and `p_gap_ms` before the
@@ -356,6 +362,24 @@ DEFAULTS = {
     "p_line_level_ms": 10,      # ms: with p_reference "tp_pr_line", the levels at the two ends of the P search are
     #                             means over this long a window
 }
+
+#: the values each rule parameter of DEFAULTS accepts (None where the rule can be switched off); checked at the
+#: start of ecg_delineate_avg_beat, so that a misspelt rule is an error and not another rule
+RULE_VALUES = dict(
+    curve_stat=("rms", "std", "std_signal"),
+    qrs_off_floor=("after_min", "percentile"),
+    t_end_rule=("fusion", "zhang", "tangent", "half_gaussian"),
+    t_off_lead_rule=("aha4", None),
+    t_lead_edge_rule=("window", "bound"),
+    tan_slope=("raw", "half_gaussian", "poly3"),
+    tan_baseline=("hg_level", "reference", "segment_line"),
+    hg_peak_rule=("detected", "envelope_poly"),
+    p_reference=("qrs_onset", "tp_pr_line"),
+    p_bound_rule=("zhang", "level", "both", "half_gaussian", "tangent"),
+    p_slope_sides=("end", "both", "onset"),
+    p_end_edge_rule=("knee", "slope_min", None),
+    p_onset_edge_rule=(None, "knee", "not_found"),
+)
 
 #: unitless: the consistency factor of the median absolute deviation for a Gaussian SD (1 / Phi^-1(3/4))
 MAD_TO_SD = 1.4826
@@ -410,7 +434,7 @@ def _first_valley(v, a, b, th, rise=10, rise_ratio=1.5):
     at the deep velocity minimum before a steep ST-T segment, which keeps the velocity above the run-below threshold.
     Returns the sample index, or None.
     """
-    # The first and last samples have no two neighbours and cannot be a local minimum.
+    # The first and last samples have no two neighbors and cannot be a local minimum.
     for j in range(max(1, a), min(len(v) - 1, b + 1)):
         # Local minimum below th, then a rise (1e-9 so that a zero minimum on a flat curve does not count).
         if v[j] < th and v[j] <= v[j - 1] and v[j] <= v[j + 1] and \
@@ -463,7 +487,7 @@ def _lead_off_past_turn(xl, al, off, g_end, stop, th, k, base, return_uv):
 def _t_end_estimate(rule, x, fs, last, end, zt, pol, p):
     """One T-end estimator on curve x, for `t_end_rule` "fusion".
 
-    `rule`: "zhang" (the area indicator, given as zt), "hg" (half-Gaussian, centre + hg_k widths; Fattahi and Sameni
+    `rule`: "zhang" (the area indicator, given as zt), "hg" (half-Gaussian, center + hg_k widths; Fattahi and Sameni
     2022, p. 7), "hann" (end of the fitted half raised cosine's support), "sigmoid" (partial sigmoid, t0 + 2 tau),
     "tan_poly" (tangent of a cubic fitted from the peak to zt, meeting the half-Gaussian's fitted level). `last` is
     the (last) T peak and `end` the end of the search (0-based samples), `pol` the T wave's polarity (+1 or -1), `p`
@@ -475,14 +499,14 @@ def _t_end_estimate(rule, x, fs, last, end, zt, pol, p):
     # Model-based ends: a one-sided model fitted after the peak, its end read from the fitted parameters.
     if rule in ("hg", "hann", "sigmoid"):
         opts["shape"] = {"hg": "gauss", "hann": "hann", "sigmoid": "sigmoid"}[rule]
-        hg = half_gaussian_bounds(x, fs, last, last, end, pol, p["hg_k"], opts)
+        hg = half_gaussian_bounds(x, fs, last, last, end, opts, pol, p["hg_k"])
         return hg["offset"]
     # Tangent of a smooth cubic on the descending limb (peak to the area-indicator end), met with the baseline level
     # fitted by the half-Gaussian on that side.
     if rule == "tan_poly":
         if zt is None:
             return None
-        hg = half_gaussian_bounds(x, fs, last, last, end, pol, p["hg_k"], dict(opts, shape="gauss"))
+        hg = half_gaussian_bounds(x, fs, last, last, end, dict(opts, shape="gauss"), pol, p["hg_k"])
         cv = model_curve(x, len(x), poly=(last, zt, 3))
         if cv is None:          # a limb too short for the cubic: no model tangent (not the noisy sample tangent)
             return None
@@ -653,7 +677,7 @@ def ecg_delineate_avg_beat(avg, fs, r_index, rr_ms=None, params=None, sv_leads=N
     Parameters
     ----------
     avg : array_like
-        Average beats, leads x samples (uV), one common time axis.
+        Average beats, leads x samples (uV), one common time axis (a vector, 1-D, 1 x n or n x 1, is one lead).
     fs : float
         Sampling frequency (Hz).
     r_index : int
@@ -662,13 +686,17 @@ def ecg_delineate_avg_beat(avg, fs, r_index, rr_ms=None, params=None, sv_leads=N
         Median RR interval of the averaged beats (ms); bounds the T search and the start of
         the P search. None: only the absolute limits apply.
     params : dict, optional
-        Overrides of ``DEFAULTS`` (see the module text).
+        Overrides of ``DEFAULTS`` (see the module text;
+        ``from oset.ecg.delineation.ecg_delineate_avg_beat import DEFAULTS, RULE_VALUES``). A key that is not in
+        ``DEFAULTS``, or a rule parameter whose value is not one of ``RULE_VALUES``, raises ValueError.
     sv_leads : sequence of int, optional
         Leads entering the multilead (global) curves; default all. For 12 leads, the 8
         independent ones (I, II, V1-V6) avoid weighting the limb leads twice.
     next_ms : float, optional
         Time from the R peak of the averaged beats to the next beat (ms), e.g. a low
-        percentile of the following RR intervals; bounds the T search. Default ``rr_ms``.
+        percentile of the following RR intervals; bounds the T search, with or without ``rr_ms``. Default
+        ``rr_ms``. (The rule that drops a T-peak candidate in the next beat's P-wave zone, ``t_peak_max_corr_ms``,
+        needs ``rr_ms``.)
 
     Returns
     -------
@@ -682,11 +710,27 @@ def ecg_delineate_avg_beat(avg, fs, r_index, rr_ms=None, params=None, sv_leads=N
         The outer key set is fixed. The point dicts follow the delineation interface: None is an
         absent wave, a left-out name a wave not delineated (a wave out of order is left out); the
         two are kept distinct on purpose.
+
+    Raises
+    ------
+    ValueError
+        For an unknown key of ``params``, a rule parameter with an unknown value, and ``curve_stat`` "std" or
+        "std_signal" with fewer than two curve leads.
     """
     p = dict(DEFAULTS)
+    # A misspelt parameter or rule name would silently run the defaults (or another rule): both are errors.
+    unknown = sorted(str(k) for k in (params or {}) if k not in DEFAULTS)
+    if unknown:
+        raise ValueError(f"params: unknown parameter(s) {unknown} (the names are those of DEFAULTS)")
     p.update(params or {})
+    for name, allowed in RULE_VALUES.items():
+        v = p[name]
+        if not ((v is None or isinstance(v, str)) and v in allowed):
+            raise ValueError(f"param {name}: {v!r} is not one of {list(allowed)}")
     zc = bool(p["zhang_clip"])
-    x = np.atleast_2d(np.asarray(avg, dtype=float))
+    # A vector (1-D, 1 x n or n x 1) is one lead, as in the MATLAB version.
+    x = np.asarray(avg, dtype=float)
+    x = x.reshape(1, -1) if x.ndim == 1 or x.shape[1] == 1 else x
     nl, n = x.shape
     ms = lambda v: int(np.round(v * fs / 1000.0))     # ms -> samples
     r = int(r_index)
@@ -700,8 +744,6 @@ def ecg_delineate_avg_beat(avg, fs, r_index, rr_ms=None, params=None, sv_leads=N
     xq = _lp(x, fs, p["lp_qrs_hz"])
     d = np.gradient(xq, axis=1) * fs / 1000.0          # uV/ms
     stat = p["curve_stat"]
-    if stat not in ("rms", "std", "std_signal"):
-        raise ValueError(f"param curve_stat: {stat!r} is not 'rms', 'std' or 'std_signal'")
 
     def across(v, rows):
         """The curve over leads `rows` of v (leads x samples): RMS, or the standard deviation across the leads."""
@@ -889,13 +931,13 @@ def ecg_delineate_avg_beat(avg, fs, r_index, rr_ms=None, params=None, sv_leads=N
                     c = envelope_poly_peak(p_rms, max(p_a, ppk - ms(p["hg_p_half_ms"])),
                                            min(g_on, ppk + ms(p["hg_p_half_ms"])), p["hg_poly_order"])
                     c = ppk if c is None else c  # segment too short for the polynomial: the P peak
-                hg = half_gaussian_bounds(p_rms, fs, c, p_a, g_on, +1, p["hg_k"], {"fit": p["hg_fit"], "segment": p["hg_segment"], "shape": p["hg_shape"]})
+                hg = half_gaussian_bounds(p_rms, fs, c, p_a, g_on, {"fit": p["hg_fit"], "segment": p["hg_segment"], "shape": p["hg_shape"]}, +1, p["hg_k"])
                 pon = None if hg["onset"] is None else int(np.round(max(p_a, hg["onset"])))
                 poff = None if hg["offset"] is None else int(np.round(min(g_on, hg["offset"])))
             if p["p_bound_rule"] == "tangent":
                 # P onset and end where the tangents at the steepest rise and fall meet the baselines fitted on
                 # either side of the P wave (the half-Gaussian levels)
-                hg = half_gaussian_bounds(p_rms, fs, ppk, p_a, g_on, +1, p["hg_k"], {"fit": p["hg_fit"], "segment": p["hg_segment"], "shape": p["hg_shape"]})
+                hg = half_gaussian_bounds(p_rms, fs, ppk, p_a, g_on, {"fit": p["hg_fit"], "segment": p["hg_segment"], "shape": p["hg_shape"]}, +1, p["hg_k"])
                 lv0, lv1, ln0, ln1 = _finite_or_none(hg["level_left"]), _finite_or_none(hg["level_right"]), None, None
                 if p["tan_baseline"] == "reference":
                     lv0 = lv1 = 0.0
@@ -973,12 +1015,11 @@ def ecg_delineate_avg_beat(avg, fs, r_index, rr_ms=None, params=None, sv_leads=N
 
     # T wave. End of the T search: R + t_end_max_ms, and t_end_before_next_ms before the next QRS onset when the
     # RR (or next_ms) is known.
-    t_end = n - 1
-    if rr_ms:
-        nxt = next_ms if next_ms else rr_ms
-        t_end = min(t_end, r + ms(p["t_end_max_ms"]), g_on + ms(nxt - p["t_end_before_next_ms"]))
-    else:
-        t_end = min(t_end, r + ms(p["t_end_max_ms"]))
+    t_end = min(n - 1, r + ms(p["t_end_max_ms"]))
+    # The time to the next beat: next_ms when given (also without rr_ms), else the median RR.
+    nxt = next_ms if next_ms else rr_ms
+    if nxt:
+        t_end = min(t_end, g_on + ms(nxt - p["t_end_before_next_ms"]))
     # ... and before another QRS complex inside the window (a premature beat that follows most averaged beats)
     # The next QRS: the velocity above next_qrs_frac of the QRS's range, from next_qrs_skip_ms after the QRS offset.
     if sv_next is sv:
@@ -1044,7 +1085,7 @@ def ecg_delineate_avg_beat(avg, fs, r_index, rr_ms=None, params=None, sv_leads=N
                 # the tangent at the steepest descent after the (last) T peak, intersected with the baseline fitted
                 # on that side (the half-Gaussian's level; the tangent method of AHA/ACCF/HRS recommendations, part
                 # IV, p. 5)
-                hg = half_gaussian_bounds(t_rms, fs, last, last, t_end, +1, p["hg_k"], {"fit": p["hg_fit"], "segment": p["hg_segment"], "shape": p["hg_shape"]})
+                hg = half_gaussian_bounds(t_rms, fs, last, last, t_end, {"fit": p["hg_fit"], "segment": p["hg_segment"], "shape": p["hg_shape"]}, +1, p["hg_k"])
                 lv, ln = _finite_or_none(hg["level_right"]), None
                 zt = _zhang_end(t_rms, last, min(t_end, last + ms(t_tail)), wT, +1.0, g_off if zc else None)
                 if p["tan_baseline"] == "reference":
@@ -1064,7 +1105,7 @@ def ecg_delineate_avg_beat(avg, fs, r_index, rr_ms=None, params=None, sv_leads=N
                 if p["hg_peak_rule"] == "envelope_poly":
                     c = envelope_poly_peak(t_rms, t_a, t_end, p["hg_poly_order"])
                     c = last if c is None else c  # segment too short for the polynomial: the last T peak
-                hg = half_gaussian_bounds(t_rms, fs, c, c, t_end, +1, p["hg_k"], {"fit": p["hg_fit"], "segment": p["hg_segment"], "shape": p["hg_shape"]})
+                hg = half_gaussian_bounds(t_rms, fs, c, c, t_end, {"fit": p["hg_fit"], "segment": p["hg_segment"], "shape": p["hg_shape"]}, +1, p["hg_k"])
                 te = None if hg["offset"] is None else int(np.round(min(t_end, hg["offset"])))
             else:
                 te = _zhang_end(t_rms, last, min(t_end, last + ms(t_tail)), wT, +1.0, g_off if zc else None)
@@ -1116,7 +1157,7 @@ def ecg_delineate_avg_beat(avg, fs, r_index, rr_ms=None, params=None, sv_leads=N
                                 edge_none=at_window)
                 te = _t_end_fused(y[l], fs, last, e_end, zt, pol, p, drop_past_end=at_window)
             elif p["t_end_rule"] == "tangent":
-                hg = half_gaussian_bounds(y[l], fs, last, last, e_end, pol, p["hg_k"], {"fit": p["hg_fit"], "segment": p["hg_segment"], "shape": p["hg_shape"]})
+                hg = half_gaussian_bounds(y[l], fs, last, last, e_end, {"fit": p["hg_fit"], "segment": p["hg_segment"], "shape": p["hg_shape"]}, pol, p["hg_k"])
                 lv, ln = _finite_or_none(hg["level_right"]), None
                 zt = _zhang_end(y[l], last, e_end, wTl, pol, (_first_set(pt.get("qrs_offset"), g_off)) if zc else None,
                                 edge_none=at_window)
@@ -1137,9 +1178,9 @@ def ecg_delineate_avg_beat(avg, fs, r_index, rr_ms=None, params=None, sv_leads=N
                     env_l = np.abs(y[l])
                     c = envelope_poly_peak(env_l, t_a, e_end, p["hg_poly_order"])
                     c = last if c is None else c  # segment too short for the polynomial: the last T peak
-                    hg = half_gaussian_bounds(env_l, fs, c, c, e_end, +1, p["hg_k"], {"fit": p["hg_fit"], "segment": p["hg_segment"], "shape": p["hg_shape"]})
+                    hg = half_gaussian_bounds(env_l, fs, c, c, e_end, {"fit": p["hg_fit"], "segment": p["hg_segment"], "shape": p["hg_shape"]}, +1, p["hg_k"])
                 else:
-                    hg = half_gaussian_bounds(y[l], fs, last, last, e_end, pol, p["hg_k"], {"fit": p["hg_fit"], "segment": p["hg_segment"], "shape": p["hg_shape"]})
+                    hg = half_gaussian_bounds(y[l], fs, last, last, e_end, {"fit": p["hg_fit"], "segment": p["hg_segment"], "shape": p["hg_shape"]}, pol, p["hg_k"])
                 te = None if hg["offset"] is None else int(np.round(min(e_end, hg["offset"])))
             else:
                 te = _zhang_end(y[l], last, e_end, wTl, pol, (_first_set(pt.get("qrs_offset"), g_off)) if zc else None,

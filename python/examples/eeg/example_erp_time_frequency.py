@@ -64,7 +64,7 @@ print(f"stimulus at sample {round(trig_sec * fs)} (1-based) of every synchronize
       f"deviation {np.std(ens, ddof=1):.4g} (units of the recording)")
 
 # %% [markdown]
-# What to look for: the trials as images (one row per trial, mean removed, colour clipped at 3 standard
+# What to look for: the trials as images (one row per trial, mean removed, color clipped at 3 standard
 # deviations), before and after `trigger_synch`. Before (left), the stimuli (white dots) are at different times
 # in each trial; after (right), they are all on the dashed line.
 # %%
@@ -100,7 +100,7 @@ plt.show()
 # band-pass filtered for the ERP (a zero-phase lowpass at `f_hp` = 0.5 Hz subtracted, against the slow
 # drifts, then a zero-phase lowpass at `f_lp` = 10 Hz). Epochs from 0.2 s before to 0.8 s after each stimulus
 # are cut and corrected by their mean over the 0.2 s before the stimulus; epochs whose peak-to-peak amplitude
-# exceeds `reject` = 3 times the median peak-to-peak amplitude of their class (artefacts) are rejected. The
+# exceeds `reject` = 3 times the median peak-to-peak amplitude of their class (artifacts) are rejected. The
 # mean over the epochs is the ERP, and its standard error (SEM) is the standard deviation over the epochs
 # divided by the square root of their number. The P300 latency is the time, within 0.25-0.6 s, where the
 # difference between the target and the non-target ERPs is largest relative to its standard error.
@@ -115,7 +115,7 @@ stim_n = np.flatnonzero(rec["data"][16] == 33286)[::5]
 
 
 def epochs(ch, stims):
-    # baseline-corrected epochs of channel ch (0-based) around the stimulus samples stims, artefacts rejected
+    # baseline-corrected epochs of channel ch (0-based) around the stimulus samples stims, artifacts rejected
     ep = np.array([eeg_f[ch, s - n_pre:s + n_post] for s in stims if n_pre <= s < eeg_f.shape[1] - n_post])
     ep = ep - ep[:, :n_pre].mean(axis=1, keepdims=True)
     ptp = ep.max(axis=1) - ep.min(axis=1)
@@ -191,7 +191,7 @@ for method in ("STFT", "CWT", "NBCH"):
     ratios[method] = ratio
     print(f"{method}: {tf.shape[0]} frequencies x {tf.shape[1]} times; alpha power after / before the "
           f"stimulus: {ratio:.3f}")
-change_db = 3.0  # colour range of the event-related change (dB)
+change_db = 3.0  # color range of the event-related change (dB)
 shown = (-1.5, 1.0)  # time range of the alpha-band curves, from the stimulus (s)
 fig, ax = plt.subplots(1, 2, figsize=(14, 5), layout="constrained")
 tf, t_tf, f_tf = maps["CWT"]
@@ -232,7 +232,7 @@ plt.show()
 # frequency, which stays close to 10 Hz, with ripples where the alpha envelope dips.
 # %%
 rng(0)
-f_alpha, bw_alpha, n_pert = 10.0, 4.0, 5  # centre (Hz), bandwidth (Hz), number of perturbations
+f_alpha, bw_alpha, n_pert = 10.0, 4.0, 5  # center (Hz), bandwidth (Hz), number of perturbations
 phase, freq, amp, z = phase_est(trials[0], fs, f_alpha, bw_alpha, n_pert)
 phase, freq, amp = np.ravel(phase), np.ravel(freq), np.ravel(amp)
 print(f"median instantaneous frequency: {np.median(freq):.2f} Hz; mean alpha envelope: {np.mean(amp):.4g}")

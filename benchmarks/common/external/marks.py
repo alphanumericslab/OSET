@@ -63,7 +63,7 @@ class Unavailable(RuntimeError):
 
 def lead_name(name):
     """The standard spelling of a lead name (I, II, aVR, V1 ...; case and punctuation ignored), as
-    ecg_delineate_12lead normalises it; other names unchanged."""
+    ecg_delineate_12lead normalizes it; other names unchanged."""
     return _CANON.get(re.sub(r"[^a-z0-9]", "", str(name).lower()), str(name))
 
 

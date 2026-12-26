@@ -1,7 +1,7 @@
 function [values, ranking] = sqi_rank_power_variability(x, winLen)
 % sqi_rank_power_variability - Channel ranking by the variability of the local power.
 %
-%   The local power of each channel is the centred moving average of x^2
+%   The local power of each channel is the centered moving average of x^2
 %   over winLen samples (movmean); the index is its variance over the
 %   record. With a window shorter than a beat, a channel carrying the ECG
 %   has its power concentrated in the QRS complexes, hence a strongly
@@ -9,7 +9,9 @@ function [values, ranking] = sqi_rank_power_variability(x, winLen)
 %   gives a nearly constant local power. Channels are ranked by decreasing
 %   index (best first). The index scales with the fourth power of the
 %   channel amplitude, so the channels should have a common scale (e.g. the
-%   normalized components of an ICA such as JADE).
+%   normalized components of an ICA such as JADE). A channel whose index is
+%   undefined (a channel without energy, i.e. all zeros, or containing a NaN
+%   sample) gets NaN and is ranked last.
 %
 % Syntax:
 %   [values, ranking] = sqi_rank_power_variability(x, winLen)
@@ -20,7 +22,7 @@ function [values, ranking] = sqi_rank_power_variability(x, winLen)
 %   winLen: Moving average window length (samples).
 %
 % Outputs:
-%   values: Index values of the channels, sorted (best first; 1 x channels):
+%   values: Index values of the channels, sorted (best first, NaN last; 1 x channels):
 %       the variance of the local power, in (units of x)^4.
 %   ranking: Channel numbers in the same order (1 x channels).
 %
@@ -28,6 +30,9 @@ function [values, ranking] = sqi_rank_power_variability(x, winLen)
 %   2020: First release
 %   2026: Renamed from SQI5 (snake_case); SQI5 remains as a deprecated
 %       wrapper.
+%   2026 (v5.1.0): A channel without energy (all zeros) or with a NaN sample
+%       gets the index NaN and is ranked last (the NaN index was ranked
+%       first)
 %
 % Authors:
 %   Fahimeh Jamshidian Tehrani, 2020
@@ -42,7 +47,9 @@ ind = zeros(1, CH);
 for ch = 1 : CH
     ind(ch) = var(movmean(x(ch, :).^2, winLen));
 end
+% A dead channel (no energy) or a NaN sample: the index is undefined
+ind(~(sum(x.^2, 2) > 0)) = NaN;
 
-% Ranking (descending)
-[values, ranking] = sort(ind, 'descend');
+% Ranking (descending; a NaN index is ranked last)
+[values, ranking] = sort(ind, 'descend', 'MissingPlacement', 'last');
 end

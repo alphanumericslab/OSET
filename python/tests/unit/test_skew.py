@@ -21,7 +21,7 @@ def test_matrix_returns_per_channel():
 
 
 def test_equals_matlab_skewness():
-    # item 102: MATLAB skewness(data, flag, 2) (scipy.stats.skew with nan_policy="omit" is the
+    # MATLAB skewness(data, flag, 2) (scipy.stats.skew with nan_policy="omit" is the
     # same estimator); independent of the mean
     from scipy.stats import skew as sp_skew
     rs = np.random.default_rng(5)

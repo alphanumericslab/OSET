@@ -39,7 +39,8 @@ function [gauss_params, varargout] = qt_params_gaus_fit(ecg, fs, varargin)
 %       record length with ones at the R-peaks, or a scalar: the average
 %       heart rate (Hz) of the internal R-peak detector
 %       (peak_det_amp_threshold on the channel average). Default: R-peaks
-%       detected with a heart rate of 70/60 Hz.
+%       detected with a heart rate of 70/60 Hz. A single value is always the
+%       heart rate: give a single R-peak as a binary vector.
 %   p0 (optional): Initial kernel parameters, a structure with fields q and t
 %       (Q and T segments). Each is a 3G x C matrix (G kernels, C channels;
 %       a single column is used for every channel) with columns
@@ -87,8 +88,7 @@ function [gauss_params, varargout] = qt_params_gaus_fit(ecg, fs, varargin)
 %   Optimization Toolbox (via gaus_fit)
 %
 % Notes:
-%   Unbounded automatic fits (matlab_issues item 52, kept as in the original
-%   on 2026-12-22): with the automatic initialization (empty p0) and no lb,
+%   Unbounded automatic fits (kept as in the original): with the automatic initialization (empty p0) and no lb,
 %   ub, the fits are unbounded. Give p0 (the default bounds then apply:
 %   width >= 0.001 s, centers inside the segments of interest) or lb and ub
 %   to bound them. Consequences:
@@ -97,7 +97,7 @@ function [gauss_params, varargout] = qt_params_gaus_fit(ecg, fs, varargin)
 %     beta*b) are then swapped (Q onset = c - beta*b, T offset = c + beta*b)
 %     and the QT is shortened. About one beat-lead in three is affected
 %     (32.6% of the QTDB fits; 33.5% of LUDB: 29.3% of the Q and 5.7% of the
-%     T kernels), and nothing flags them. Taking |b| afterwards was measured
+%     T kernels), and nothing flags them. Taking |b| afterward was measured
 %     to make the QT worse (LUDB QT error 53.8 -> 60.2 ms, bias +38 -> +51
 %     ms), so the sign is left as fitted.
 %   - The QTs are not range-checked: they can be negative or longer than 0.7
@@ -137,7 +137,10 @@ function [gauss_params, varargout] = qt_params_gaus_fit(ecg, fs, varargin)
 %       (private/qt_params_gaus_fit_engine.m).
 %   2026: Help: the unbounded automatic Gaussian fits are documented
 %       (negative widths swap the wave boundaries; the QTs are not
-%       range-checked); matlab_issues item 52, kept unbounded
+%       range-checked); kept unbounded
+%   2026 (v5.1.0): Help: a single value of rpeaks is always the heart rate (a
+%       single R-peak is given as a binary vector); the pointers to a file
+%       outside the toolbox are removed
 %
 % Authors:
 %   Davood Fattahi, 2021

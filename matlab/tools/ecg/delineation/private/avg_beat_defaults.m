@@ -112,7 +112,7 @@ p.tan_baseline = 'hg_level'; % the baseline the tangent ('tangent' rules) is int
 %                              Zhang P onset; after it from the Zhang P end to the QRS onset, the PR segment)
 p.hg_fit = 'grid';           % half_gaussian_bounds fit: 'grid' or 'nls'
 p.hg_segment = 'range';      % half_gaussian_bounds segment: 'range' or 'to_minimum'
-% the centre of the half-Gaussians: 'detected' (the delineator's P / T peak) or 'envelope_poly' (the largest value
+% the center of the half-Gaussians: 'detected' (the delineator's P / T peak) or 'envelope_poly' (the largest value
 % of an even-order polynomial fitted on the wave's power envelope over its expected segment: the T search window, or
 % hg_p_half_ms either side of the P peak; meant for biphasic waves)
 p.hg_peak_rule = 'detected';
@@ -178,7 +178,7 @@ p.p_slope_search_ms = 60.0;  % ms: the steepest P slope is searched within this 
 % 12 ms later than theirs) while the end part changes nothing: 'end' tightens the P end only
 p.p_slope_sides = 'end';
 % A P end that, after the slope tightening, lies within p_gap_ms of the QRS onset was not found: the P curve
-% (referred to the QRS-onset level) falls all the way to the QRS onset when the PR segment slopes towards that
+% (referred to the QRS-onset level) falls all the way to the QRS onset when the PR segment slopes toward that
 % level, the area indicator then returns the edge of its window, and the slope curve does not fall to
 % p_slope_frac (the PR segment has a slope of its own). The P end is then where the wave meets the sloping PR
 % segment: 'knee', the sample of the P curve farthest below the chord between the P peak and p_gap_ms before the

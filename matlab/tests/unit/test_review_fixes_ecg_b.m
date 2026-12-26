@@ -68,7 +68,7 @@ end
 end
 
 function test_matched_filter_column_input(tc)
-% item 211: a column x failed at the zero padding; it now gives the row-input result
+% a column x failed at the zero padding; it now gives the row-input result
 h = exp(-0.5 * (((0 : 20) - 10) / 2).^2);
 x = zeros(1, 1000);
 for p = [110 410 710]
@@ -169,7 +169,7 @@ tc.verifyEqual(data, x);
 end
 
 function test_strip_viewer_average_beat_axis_centred(tc)
-% bug 31: the centre sample (R-peak) of the average-beat axis was at -0.5 sample
+% bug 31: the center sample (R-peak) of the average-beat axis was at -0.5 sample
 vis = get(0, 'DefaultFigureVisible'); set(0, 'DefaultFigureVisible', 'off');
 cleanup = onCleanup(@() set(0, 'DefaultFigureVisible', vis));
 x = ecg_like(250, 12, 1.2);

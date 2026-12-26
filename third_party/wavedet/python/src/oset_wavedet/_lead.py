@@ -27,8 +27,8 @@ References:
     Demski A, Llamedo Soria M. ecg-kit: a Matlab toolbox for cardiovascular signal processing. J Open
     Res Softw 2016;4:e8. doi:10.5334/jors.86
 
-Licence:
-    GPL-2.0 (the licence of ecg-kit; full text in the LICENSE file of the oset-wavedet package,
+License:
+    GPL-2.0 (the license of ecg-kit; full text in the LICENSE file of the oset-wavedet package,
     third_party/wavedet/LICENSE).
 
 The Open-Source Electrophysiological Toolbox (OSET)
@@ -94,11 +94,11 @@ def wt_excerpt(sig, fs, path, roundoff=False, qs_delay_fix=False):
 
     sig: the excerpt; path: the filter bank (filter_path). w has one row per sample from l5 - 1 samples after
     the excerpt's first sample (0 for 'mat') to d5 samples before its end, each scale shifted by its own filter
-    delay so that row j of every column is the WT centred at the same sample. l5, d5: length and delay of the
+    delay so that row j of every column is the WT centered at the same sample. l5, d5: length and delay of the
     scale-5 filter (1 and 0 for 'mat', whose WT has the excerpt's length).
 
     roundoff (fix_wt_roundoff): set to 0 the WT values below the floating-point error bound of the FIR sum,
-    L*eps*sum|q|*max|x| per scale, so that a flat (quantised) stretch of the ECG has an exactly zero WT and the
+    L*eps*sum|q|*max|x| per scale, so that a flat (quantized) stretch of the ECG has an exactly zero WT and the
     zero crossings found there do not depend on the rounding of the filter coefficients and of the summation.
     """
     if path == "mat":
@@ -109,7 +109,7 @@ def wt_excerpt(sig, fs, path, roundoff=False, qs_delay_fix=False):
         l5, d5 = 1, 0
     else:
         q = wavelet_filters(fs, path == "general")  # qspfilt5 or the general design
-        # Each filter is antisymmetric about its centre: scale k is delayed by ds[k] samples.
+        # Each filter is antisymmetric about its center: scale k is delayed by ds[k] samples.
         ls = [v.size for v in q]
         ds = [(l - 1) // 2 for l in ls]
         l5, d5 = ls[N_SCALES - 1], ds[N_SCALES - 1]

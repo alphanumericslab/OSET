@@ -7,6 +7,9 @@
 %   2026-12-24: Rewritten as assertions on read starts, contents and counts: the review example,
 %       overlap, zero overlap, wraparound, exhaustion, rejected writes, fractional hops and
 %       invalid arguments.
+%   2026 (v5.1.0): Capacity rule: the configuration that stalled for ever (capacity 5, blocks of
+%       4 in, frame 4, hop 3) is rejected, aligned configurations are accepted, and every accepted
+%       small configuration runs 400 writes/reads under three policies without a stall.
 %
 % Reza Sameni, 2023-2026 The Open-Source Electrophysiological Toolbox
 % https://github.com/alphanumericslab/OSET
@@ -177,6 +180,50 @@ int main() {
         check(rejects(8, 1, 1, 4, 6, 3), "frame > capacity is rejected");
         check(rejects(8, 3, 1, 4, 3, 0), "hop > capacity is rejected");
         check(!rejects(8, 1, 1, 4, 4, 4), "frame == capacity is accepted");
+
+        // Capacity rule (no permanent stall). Formerly accepted: after two write/read pairs
+        // 2 samples were stored and 3 slots free, so neither a write (4) nor a read (4) could
+        // ever succeed again.
+        check(rejects(5, 1, 1, 4, 3, 1), "capacity 5, blocks 4, frame 4, hop 3 (stalls) is rejected");
+        check(!rejects(7, 1, 1, 4, 3, 1), "the same blocks with capacity 7 = 4 - 1 + 4 are accepted");
+        check(rejects(6, 1, 1, 4, 3, 1), "the same blocks with capacity 6 are rejected");
+        check(!rejects(4, 1, 1, 4, 4, 0), "aligned equal blocks, capacity of one block, are accepted");
+        check(!rejects(8, 1, 1, 4, 4, 2), "aligned blocks with overlap (stored counts 0, 4, 8) are accepted");
+        check(!rejects(6, 1, 1, 2, 4, 0), "blocks of 2 in, 4 out (stored counts even) are accepted");
+        check(rejects(8, 2, 3, 5, 5, 0), "fractional hop 10/3, capacity 8 < 5 - 1 + 5 is rejected");
+        check(!rejects(9, 2, 3, 5, 5, 0), "fractional hop 10/3, capacity 9 = 5 - 1 + 5 is accepted");
+
+        // Every accepted small configuration keeps running: at each step one of write/read
+        // succeeds, whichever is tried first (policy 0: write first, 1: read first, 2: mixed).
+        long accepted = 0, stalls = 0;
+        for (size_t c = 1; c <= 12; ++c)
+            for (size_t ir = 1; ir <= 3; ++ir)
+                for (size_t orate = 1; orate <= 3; ++orate)
+                    for (size_t ib = 1; ib <= 6; ++ib)
+                        for (size_t ob = 1; ob <= 6; ++ob)
+                            for (size_t ov = 0; ov <= 2; ++ov) {
+                                if (rejects(c, ir, orate, ib, ob, ov)) continue;
+                                ++accepted;
+                                for (int policy = 0; policy < 3; ++policy) {
+                                    RingBuffer r(c, ir, orate, ib, ob, ov);
+                                    const std::vector<float> block(ib, 1.0f);
+                                    std::vector<float> frame;
+                                    std::uint32_t lcg = 12345u;
+                                    for (int step = 0; step < 400; ++step) {
+                                        lcg = lcg * 1664525u + 1013904223u;
+                                        const bool writeFirst =
+                                            policy == 0 || (policy == 2 && (lcg >> 16) % 2 == 0);
+                                        const bool ok = writeFirst ? (r.write(block) || r.read(frame))
+                                                                   : (r.read(frame) || r.write(block));
+                                        if (!ok) {
+                                            ++stalls;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+        check(accepted > 1000, "the stall test ran on accepted configurations");
+        check(stalls == 0, std::to_string(stalls) + " accepted configuration/policy pairs stalled");
     }
 
     if (failures) {

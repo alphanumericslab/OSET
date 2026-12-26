@@ -36,7 +36,7 @@ tc.verifyGreaterThan(gain(lp_filter_zero_phase_2nd(inb, 0.2), inb), 0.95);
 tc.verifyLessThan(gain(lp_filter_zero_phase_2nd(outb, 0.05), outb), 0.01);
 tc.verifyError(@() lp_filter_zero_phase_2nd(inb, 0), ?MException);
 tc.verifyError(@() lp_filter_zero_phase_2nd(inb, 0.5), ?MException);
-% item 96: zero-phase gain 1/sqrt(2) (-3 dB) at fc, as lp_filter_zero_phase
+% zero-phase gain 1/sqrt(2) (-3 dB) at fc, as lp_filter_zero_phase
 imp = zeros(1, 4001); imp(2001) = 1;
 for fc = [0.02 0.1 0.3]
     g2 = abs(sum(lp_filter_zero_phase_2nd(imp, fc) .* exp(-2i*pi*fc*(0 : 4000))));
@@ -78,7 +78,7 @@ x = randn(2, 256);
 p = struct('half_wlen', 3, 'filtering_perctile', 5, 'outlier_rel_deviation', 1e6);
 tc.verifyEqual(freq_domain_equalizer(x, 'MED_MSE', p), x, 'AbsTol', 1e-10);
 tc.verifyError(@() freq_domain_equalizer(x, 'MED_MSE', struct('half_wlen', 3)), ?MException);
-old = struct('half_wlen', 3, 'filtering_perctile', 5, 'outlier_mse_percentage', 1e6); % deprecated name (item 101)
+old = struct('half_wlen', 3, 'filtering_perctile', 5, 'outlier_mse_percentage', 1e6); % deprecated name
 tc.verifyWarning(@() freq_domain_equalizer(x, 'MED_MSE', old), 'freq_domain_equalizer:deprecatedField');
 ws = warning('off', 'freq_domain_equalizer:deprecatedField');
 tc.verifyEqual(freq_domain_equalizer(x, 'MED_MSE', old), freq_domain_equalizer(x, 'MED_MSE', p)); warning(ws);
@@ -86,7 +86,7 @@ try, freq_domain_equalizer(x, 'BOGUS', p); tc.verifyFail('no error'); catch err,
 end
 
 function test_dft_windowed_band_bins(tc)
-% item 98: bin k (frequency k/N) at index k + 1; a band reaching DC works
+% bin k (frequency k/N) at index k + 1; a band reaching DC works
 x = zeros(1, 1000); x(1) = 1;
 S = abs(fft(bp_filter_dft_windowed(x, 0.1, 0.02, 'hamming')));
 nz = find(S(1 : 501) > 1e-12) - 1;
@@ -97,7 +97,7 @@ tc.verifyTrue(isreal(y) && all(isfinite(y(:))));
 end
 
 function test_lp_filter_kalman_estimates_keep_the_mean(tc)
-% item 94: the channel mean is added back to y_hat and y_bar, as to y_smoothed
+% the channel mean is added back to y_hat and y_bar, as to y_smoothed
 n = 0 : 999;
 x = 5 + 0.1 * sin(2*pi*0.005*n) + 0.05 * sin(2*pi*0.3*n);
 [y, ~, yh, yb] = lp_filter_kalman(x, 0.02, 100, 100);
@@ -107,7 +107,7 @@ tc.verifyEqual(mean(yb), 5, 'AbsTol', 0.02);
 end
 
 function test_bp_filter_dft_varlen_pads_and_crops(tc)
-% item 97: zero-padded to N, filtered, cropped to the signal length; N < T is an error
+% zero-padded to N, filtered, cropped to the signal length; N < T is an error
 rng(5);
 x = randn(2, 1000);
 for N = [1000 1001 2048]
@@ -120,4 +120,74 @@ end
 y = bp_filter_dft_varlen(x(1, :), 0, 0.5, 2048);
 tc.verifyLessThan(norm(y - x(1, :)) / norm(x(1, :)), 0.1);
 tc.verifyError(@() bp_filter_dft_varlen(x, 0.05, 0.25, 512), 'bp_filter_dft_varlen:N');
+end
+
+function test_a_vector_in_any_orientation_is_one_channel(tc)
+% audit 07-04 and 07-05 (v5.1.0): a column is one channel, filtered along its length and returned as
+% a column (it was returned unfiltered, wrongly filtered or stopped with an obscure error)
+n = 0 : 599;
+rs = RandStream('mt19937ar', 'Seed', 1);
+x = cos(2*pi*0.04*n) + 0.1*randn(rs, 1, 600) + 0.002*n;
+eq = struct('half_wlen', 5, 'filtering_perctile', 5, 'outlier_rel_deviation', 10);
+calls = {
+    'baseline_sliding_window md', 1, @(v) baseline_sliding_window(v, 11, 'md')
+    'baseline_sliding_window mn', 1, @(v) baseline_sliding_window(v, 11, 'mn')
+    'baseline_sliding_window_twice', 2, @(v) baseline_sliding_window_twice(v, 11, 31, 'md')
+    'baseline_filter MDMN', 2, @(v) baseline_filter(v, 'MDMN', struct('wlen1', 11, 'wlen2', 31))
+    'baseline_filter MNMN', 1, @(v) baseline_filter(v, 'MNMN', struct('wlen1', 11, 'wlen2', 31))
+    'baseline_filter LP', 1, @(v) baseline_filter(v, 'LP', struct('fc', 1, 'fs', 100))
+    'baseline_filter TIKHONOV', 1, @(v) baseline_filter(v, 'TIKHONOV', struct('DiffOrder', 2, 'lambda', 50))
+    'bp_filter_complex_equiripple', 1, @(v) bp_filter_complex_equiripple(v, 0.04, 0.016, 0.8)
+    'bp_filter_complex_ma', 1, @(v) bp_filter_complex_ma(v, 0.04, 0.016, 2)
+    'bp_filter_complex_ma_alt', 1, @(v) bp_filter_complex_ma_alt(v, 0.04, 0.016, 2)
+    'bp_filter_complex_ma_fixed_tap', 1, @(v) bp_filter_complex_ma_fixed_tap(v, 0.04, 25)
+    'bp_filter_dft', 1, @(v) bp_filter_dft(v, 0.03, 0.05)
+    'bp_filter_dft_varlen', 1, @(v) bp_filter_dft_varlen(v, 0.03, 0.05, 1024)
+    'bp_filter_dft_windowed', 1, @(v) bp_filter_dft_windowed(v, 0.04, 0.016, @hann)
+    'freq_domain_equalizer', 1, @(v) freq_domain_equalizer(v, 'MED_MSE', eq)
+    'lp_filter_kalman', 4, @(v) lp_filter_kalman(v, 0.01, 50, 50)
+    'lp_filter_zero_phase', 1, @(v) lp_filter_zero_phase(v, 0.01)
+    'lp_filter_zero_phase_2nd', 1, @(v) lp_filter_zero_phase_2nd(v, 0.01)
+    'notch_filter_cls', 1, @(v) notch_filter_cls(v, 0.04, 1e3)
+    'outlier_filter', 1, @(v) outlier_filter(v, 'MEDIAN', 5, 5)
+    'outlier_filter_median', 2, @(v) outlier_filter_median(v, 5, 0.05, 0.1)
+    'saturation_tanh', 1, @(v) saturation_tanh(v, 1)
+    };
+for i = 1 : size(calls, 1)
+    [name, nout, f] = calls{i, :};
+    ref = cell(1, nout); col = cell(1, nout);
+    [ref{:}] = f(x);
+    [col{:}] = f(x(:));
+    tc.verifyTrue(any(cellfun(@(r) max(abs(r - x)) > 1e-3, ref)), name); % the filter does something on this record
+    for k = 1 : nout
+        tc.verifySize(ref{k}, [1 600], name);
+        tc.verifySize(col{k}, [600 1], name);
+        tc.verifyEqual(col{k}, ref{k}.', 'RelTol', 1e-12, 'AbsTol', 1e-12, name);
+    end
+end
+end
+
+function test_bp_filter_complex_equiripple_deviations_are_inputs(tc)
+% audit 07-08 (v5.1.0): the gain at fc is 1 within the stopband deviation of the prototype (the
+% mirror path leaks): 0.99 to 1.06 with the default 0.1, within 1 % with 0.001
+t = 0 : 7999; m = 3001 : 5000;
+fcs = [0.02 0.04 0.1 0.25];
+g = zeros(2, 4);
+devs = {[], 0.001};
+for d = 1 : 2
+    for i = 1 : 4
+        x = cos(2*pi*fcs(i)*t);
+        y = bp_filter_complex_equiripple(x, fcs(i), 0.016, 0.8, [], devs{d});
+        g(d, i) = sqrt(mean(y(m).^2)/mean(x(m).^2));
+    end
+end
+tc.verifyLessThan(abs(g(1, :) - 1), 0.07);
+tc.verifyLessThan(abs(g(2, :) - 1), 0.01);
+tc.verifyGreaterThan(abs(g(1, 4) - 1), 0.03); % the default is not a unit gain
+% the defaults are the former fixed values
+x = cos(2*pi*0.04*(0 : 599)) + 0.002*(0 : 599);
+tc.verifyEqual(bp_filter_complex_equiripple(x, 0.04, 0.016, 0.8), bp_filter_complex_equiripple(x, 0.04, 0.016, 0.8, 0.001, 0.1));
+for bad = {{0, 0.1}, {0.001, -1}, {[0.1 0.2], 0.1}}
+    tc.verifyError(@() bp_filter_complex_equiripple(x, 0.04, 0.016, 0.8, bad{1}{:}), 'bp_filter_complex_equiripple:dev');
+end
 end

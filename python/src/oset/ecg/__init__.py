@@ -8,10 +8,11 @@ Subpackages:
     features        ECG features (intervals, amplitudes, areas, slopes, reference levels, wave labels, QT correction, axes, polarity, HRV and heart rate fragmentation, SNR, SVD) and feature-extraction runners
     phase           ECG phase: phase calculation, phase shifting and phase-domain sampling
     beats           Average and robust weighted average beats
-    modeling        ECG modeling: sum-of-Gaussians (GMM) beat fitting and Gaussian kernel fitting, synthetic ECG and VCG generation (dynamical and Gaussian-mixture models) and VCG construction from ECG leads
+    modeling        ECG modeling: sum-of-Gaussians (GMM) beat fitting, Gaussian kernel fitting, synthetic ECG and VCG generation (dynamical and Gaussian-mixture models), VCG construction from ECG leads and the electrode-to-lead matrix of the standard ECG
     rhythm          ECG rhythm and heart rate: heart rate calculation and smoothing, QRS-T cancellation, atrial activity, atrial rhythm, AV conduction, beat classes, beat-interval series and runs of beats
     morphology      ECG wave morphology of average beats (QRS waves, notches and slurs, delta and J waves, ST and T shapes)
     pacing          Pacemaker stimuli: detection, removal and classification
+    image           ECG images: grid size estimation and trace extraction
 
 Every function is also available directly in oset.ecg (e.g. oset.ecg.hr_calculation).
 MATLAB counterparts: matlab/tools/ecg/.
@@ -113,7 +114,9 @@ from .features import (
     extract_ecg_features_leadwise,
     extract_ecg_features_multileads,
     heart_rate_fragmentation,
+    heart_rate_variability,
     hrf,
+    hrv,
     load_and_preprocess_ecg,
     preprocess_ecg_leads_for_leadwise_features,
     preprocess_for_ecg_angle_features,
@@ -130,12 +133,20 @@ from .features import (
     vcg_rotation_index,
     vcg_spatial_velocity,
 )
+from .image import (
+    ecg_image_grid_size_margdist,
+    ecg_image_grid_size_matched_filter,
+    ecg_image_grid_size_paper,
+    ecg_image_grid_size_spectral,
+    ecg_image_to_sequence,
+)
 from .modeling import (
     ecg_beat_fitter_gmm,
     ecg_beat_fitter_gmm_auto,
     ecg_beat_fitter_gmm_auto_segments,
     ecg_beat_fitter_gmm_gui,
     ecg_beat_fitter_gmm_optimize,
+    ecg_electrode_to_lead_matrix,
     ecg_gen_from_phase,
     ecg_gen_gmm,
     ecg_gen_inv_t_wave,
@@ -145,6 +156,7 @@ from .modeling import (
     ecg_gen_warping,
     findknots,
     gaus_fit,
+    gaus_fit_log_poly,
     gaus_grad,
     gaus_val,
     gaussian_mixture_model,
@@ -274,6 +286,7 @@ __all__ = [
     "ecg_den_smoothness_priors_kf",
     "ecg_den_time_domain_gp",
     "ecg_den_wavelet",
+    "ecg_electrode_to_lead_matrix",
     "ecg_features_12lead",
     "ecg_features_phase_domain",
     "ecg_features_time_domain",
@@ -288,6 +301,11 @@ __all__ = [
     "ecg_gen_warping",
     "ecg_hjorth_features",
     "ecg_hrv_features",
+    "ecg_image_grid_size_margdist",
+    "ecg_image_grid_size_matched_filter",
+    "ecg_image_grid_size_paper",
+    "ecg_image_grid_size_spectral",
+    "ecg_image_to_sequence",
     "ecg_mean_phase_beat",
     "ecg_morphology_p_12lead",
     "ecg_morphology_qrs_12lead",
@@ -321,17 +339,21 @@ __all__ = [
     "find_in_phase_samples",
     "findknots",
     "gaus_fit",
+    "gaus_fit_log_poly",
     "gaus_grad",
     "gaus_val",
     "gaussian_mixture_model",
     "half_gaussian_bounds",
     "heart_rate_fragmentation",
+    "heart_rate_variability",
     "hr_calculation",
     "hr_from_peaks",
     "hr_smoother",
     "hr_smoother_conditional",
     "hr_smoother_conditional_z_score",
     "hrf",
+    "hrv",
+    "image",
     "load_and_preprocess_ecg",
     "lsim_fit_detect",
     "model_curve",

@@ -25,7 +25,7 @@ function s = delineate_12lead_lead_name(name)
 %   2026: MATLAB port of the Python version (ecg-diagnosis project)
 %   2026-12-24: A known lead with a leading minus ('-aVR') raises
 %       'ecg_lead_name:inverted' instead of silently becoming the
-%       uninverted lead (pre-release review, item 02)
+%       uninverted lead
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -33,7 +33,7 @@ function s = delineate_12lead_lead_name(name)
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
 
-% Lookup table from the normalised key (lower case, letters and digits only) to the standard spelling, built once:
+% Lookup table from the normalized key (lower case, letters and digits only) to the standard spelling, built once:
 % the standard leads, then common aliases of the limb leads (modified limb leads MLII, lead1, DII ...).
 persistent canon
 if isempty(canon)

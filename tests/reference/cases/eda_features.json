@@ -1,0 +1,81 @@
+{
+  "function": "eda_features",
+  "domain": "eda",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "eda_synthetic_50"
+        },
+        50,
+        2
+      ],
+      "outputs": [
+        {
+          "name": "features",
+          "compare": "close",
+          "fields": {
+            "peak_indexes": "index",
+            "nadir_indexes": "index",
+            "onset": "index",
+            "offset": "index",
+            "*": "close"
+          },
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "slow_responses",
+      "args": [
+        {
+          "input": "eda_synthetic_50"
+        },
+        50,
+        1,
+        0.3
+      ],
+      "outputs": [
+        {
+          "name": "features",
+          "compare": "close",
+          "fields": {
+            "peak_indexes": "index",
+            "nadir_indexes": "index",
+            "onset": "index",
+            "offset": "index",
+            "*": "close"
+          },
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "f_smooth_too_high",
+      "args": [
+        {
+          "input": "eda_synthetic_50"
+        },
+        50,
+        30
+      ],
+      "outputs": [
+        {
+          "name": "features",
+          "compare": "close",
+          "fields": {
+            "peak_indexes": "index",
+            "nadir_indexes": "index",
+            "onset": "index",
+            "offset": "index",
+            "*": "close"
+          },
+          "rtol": 1e-09
+        }
+      ],
+      "expect_error": true,
+      "error_match": "f_smooth must be between 0 and fs/2"
+    }
+  ]
+}

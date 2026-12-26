@@ -16,8 +16,11 @@ function y = bp_filter_dft_varlen(x, fl, fu, N)
 %   y = bp_filter_dft_varlen(x, fl, fu, N)
 %
 % Inputs:
-%   x: Vector or matrix of input data (channels x samples). Any amplitude unit.
-%   fl: Normalized lower frequency (lower cut-off in Hz / fs).
+%   x: Input data, vector or matrix (channels x samples). A vector in any
+%       orientation is one channel, and the output has the orientation of
+%       the input. Any amplitude unit.
+%   fl: Normalized lower frequency (lower cut-off in Hz / fs). A negative fl
+%       is taken as 0 (the band starts at DC).
 %   fu: Normalized upper frequency (upper cut-off in Hz / fs).
 %   N: Number of DFT points, at least the signal length size(x, 2). The
 %       signal is zero-padded to N samples, filtered, and the first
@@ -26,7 +29,7 @@ function y = bp_filter_dft_varlen(x, fl, fu, N)
 %       signal).
 %
 % Outputs:
-%   y: Vector or matrix of filtered data (channels x samples). Units of x.
+%   y: Filtered data, same size as x. Units of x.
 %
 % Notes:
 %   - fl and fu are the lower and upper frequency ranges of the bandpass filter
@@ -43,12 +46,22 @@ function y = bp_filter_dft_varlen(x, fl, fu, N)
 %       smaller than the signal length is an error
 %   2026: fu <= 0 returns zeros of the size of x (was a 1 x T row whatever
 %       the number of channels).
+%   2026 (v5.1.0): A column vector is one channel, processed along its
+%       length and returned as a column (it was read as one-sample channels and
+%       gave wrong values).
+%   2026 (v5.1.0): Python fixed to take a negative fl as 0, as here (its
+%       output was all zeros); stated in the help, results unchanged here.
 %
 % Authors:
 %   Reza Sameni, 2008-2023
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
+
+% A vector in any orientation is one channel: a column is processed along its length and returned
+% as a column
+col_in = iscolumn(x) && ~isscalar(x);
+if col_in, x = x.'; end
 
 T = size(x, 2); % Signal length
 if N < T
@@ -58,7 +71,7 @@ end
 S = fft(x, N, 2); % Spectrum of the signal zero-padded to N samples
 
 % Zero the bins below fl: k = 0, ..., k_cut_low - 1 and their negative-frequency mirrors
-k_cut_low = floor(fl * N);
+k_cut_low = max(floor(fl * N), 0); % a negative fl is taken as 0 (no bin below DC)
 S(:, [1 : k_cut_low, (N - k_cut_low + 2) : N]) = 0;
 
 % Zero the bins from fu upwards: k = k_cut_high, ..., N - k_cut_high (through Nyquist)
@@ -71,3 +84,4 @@ end
 
 y = real(ifft(S, N, 2)); % Filtered zero-padded signal
 y = y(:, 1 : T); % Cropped to the signal length
+if col_in, y = y.'; end

@@ -2,7 +2,17 @@
 
 The ST deviation measured by OSET (st_level_model and ecg_features_12lead on the average beats of OSET's delineators) against the cardiologists' peak ST deviations of the European ST-T database (µV).
 
-Rankings are given per reference and never merged into one score. References in order: the cardiologists' annotations, then GE 12SL and Uni-G (each apart); no other algorithm is used as a reference. Each entry links to the benchmark's newest report and states the data use of its numbers (tuning, validation on records seen during development, validation on records not seen, or test). Per item: the value with its 95 % record-bootstrap interval, the robust bias with its interval, the robust SD, the Se within the CSE tolerance and the records / reference beats; never the RMS alone. A value is bold only when its paired 95 % interval against the reference row excludes 0 after Holm adjustment within its table (no minimal relevant difference; the floors are descriptive); ties and overlaps are not bold, and tuning data never is. The statistics are defined in benchmarks/PROTOCOL.md.
+*Robust bias: the median over records of each record's median error. Robust SD: 1.4826 × the median absolute deviation (MAD) of those record medians.*
+
+Rankings are given per reference and never merged into one score. References in order: the cardiologists' annotations, then GE 12SL and the University of Glasgow Program (Uni-G; each apart); no other algorithm is used as a reference. Each entry links to the benchmark's report and states the data use of its numbers (tuning, validation on records seen during development, validation on records not seen, or test). Per item: the value with its 95 % record-bootstrap interval, the robust bias with its interval, the robust SD, the Se within the CSE tolerance and the records / reference beats; never the RMS alone. A value is bold only when the 95 % interval of its paired difference against the reference row excludes 0 (no minimal relevant difference; the floors are descriptive); the intervals are not adjusted for the number of comparisons, so among many comparisons a few bold values are expected by chance; ties and overlaps are not bold, and tuning data never is. The statistics are defined in benchmarks/PROTOCOL.md.
+
+## Data: training, validation and unseen test
+
+Training, validation and the unseen test set, per database, reported separately: the databases are never pooled, and an unseen test set shares no record with training or validation. **Training**: records used to fit or tune a method; **validation**: records the numbers on these pages come from; **unseen test set**: records held out of every fit, tuning and choice, scored once. A database without an unseen test set gives validation numbers only, never test numbers. Subjects are given where the database names them (PTB-XL: patients).
+
+| Database | Reference | In the database | Training (fit or tuning) | Validation | Unseen test set |
+|---|---|---|---|---|---|
+| European ST-T | human ST annotations | 90 records (79 subjects) | none set aside | 90 records (79 subjects), every record, seen during development | **none**: every record was seen during development |
 
 ## Models
 
@@ -35,18 +45,18 @@ Data use: validation (records seen during development).
 
 | Method | Peaks / records | Robust bias (µV) [95 % CI] | Robust SD (µV) [95 % CI] | r [95 % CI] | Coverage % [95 % CI] |
 |---|---|---|---|---|---|
-| Per-beat median: EDB reading: J + 80 ms (60 ms above 120 bpm), one sample, 10 ms before the QRS onset (OSET) (reference row) | 368 / 86 | +14.7 [+3.3, +26.6] | 44.1 [30.7, 57.8] | 0.960 [0.933, 0.976] | 100.0 [100.0, 100.0] |
-| Average beat: EDB reading: J + 80 ms (60 ms above 120 bpm), one sample, 10 ms before the QRS onset (OSET) | 368 / 86 | +20.2 [+7.0, +37.5] | 49.1 [37.7, 60.8] | 0.959 [0.934, 0.975] | 100.0 [100.0, 100.0] |
-| wavedet reimplementation: EDB reading: J + 80 ms (60 ms above 120 bpm), one sample, 10 ms before the QRS onset (OSET) | 368 / 86 | +19.0 [+6.2, +36.9] | 46.2 [32.2, 61.6] | 0.963 [0.943, 0.975] | 100.0 [100.0, 100.0] |
-| LSIM: EDB reading: J + 80 ms (60 ms above 120 bpm), one sample, 10 ms before the QRS onset (OSET) | 368 / 86 | +19.0 [+3.6, +32.6] | 48.2 [35.6, 61.3] | 0.942 [0.900, 0.973] | 100.0 [100.0, 100.0] |
-| Per-beat median: J + 80/60 ms, line on the ST segment, 10 ms before the QRS onset (OSET) | 368 / 86 | +14.0 [+5.0, +26.6] | 44.5 [32.4, 60.0] | 0.959 [0.932, 0.975] | 100.0 [100.0, 100.0] |
-| Per-beat median: J + 80/60 ms, quadratic on the ST segment, 10 ms before the QRS onset (OSET) | 368 / 86 | +17.7 [+0.3, +27.3] | 49.3 [36.6, 58.9] | 0.959 [0.932, 0.976] | 100.0 [100.0, 100.0] |
-| Per-beat median: J + 80/60 ms, one sample, line on the PR segment (OSET) | 368 / 86 | +12.3 [+6.5, +25.4] | 44.6 [30.4, 59.3] | 0.961 [0.938, 0.976] | 100.0 [100.0, 100.0] |
-| Per-beat median: J + 80/60 ms, line on the ST segment, line on the PR segment (OSET) | 368 / 86 | +18.4 [+1.5, +26.8] | 46.6 [32.3, 60.4] | 0.960 [0.936, 0.975] | 100.0 [100.0, 100.0] |
-| Per-beat median: J + 80/60 ms, quadratic on the ST segment, line on the PR segment (OSET) | 368 / 86 | +17.9 [-0.1, +28.2] | 49.5 [35.2, 59.4] | 0.961 [0.937, 0.976] | 100.0 [100.0, 100.0] |
-| Per-beat median: ecg_features_12lead ST80_uV, J + 80 ms at every rate (OSET) | 368 / 86 | +10.7 [+2.7, +27.1] | 44.4 [29.9, 58.0] | 0.961 [0.936, 0.976] | 100.0 [100.0, 100.0] |
-| Per-beat median: ecg_features_12lead ST_J40_uV, J + 40 ms (OSET) | 368 / 86 | +24.1 [+6.8, +44.2] | 62.0 [44.9, 82.8] | 0.954 [0.930, 0.969] | 100.0 [100.0, 100.0] |
-| Per-beat median: ecg_features_12lead STJ_uV, J point (OSET) | 368 / 86 | +28.6 [+2.5, +50.1] | 75.1 [56.5, 89.4] | 0.932 [0.903, 0.952] | 100.0 [100.0, 100.0] |
-| Per-beat median: ecg_features_12lead STJ_iso_uV, J point, PQ and TP level (OSET) | 329 / 82 | +26.5 [+4.7, +44.6] | 67.4 [51.2, 85.4] | 0.936 [0.902, 0.957] | 89.4 [81.7, 95.1] |
+| Per-beat median: EDB reading: J + 80 ms (60 ms above 120 bpm), one sample, 10 ms before the QRS onset (OSET) (reference row) | 368 / 86 | +14.7 [+3.9, +30.0] | 44.1 [31.4, 58.0] | 0.960 [0.933, 0.976] | 100.0 [100.0, 100.0] |
+| Average beat: EDB reading: J + 80 ms (60 ms above 120 bpm), one sample, 10 ms before the QRS onset (OSET) | 368 / 86 | +20.2 [+7.6, +38.9] | 49.1 [38.2, 61.2] | 0.959 [0.934, 0.975] | 100.0 [100.0, 100.0] |
+| wavedet reimplementation: EDB reading: J + 80 ms (60 ms above 120 bpm), one sample, 10 ms before the QRS onset (OSET) | 368 / 86 | +19.0 [+6.8, +36.9] | 46.2 [33.1, 62.8] | 0.963 [0.943, 0.975] | 100.0 [100.0, 100.0] |
+| LSIM: EDB reading: J + 80 ms (60 ms above 120 bpm), one sample, 10 ms before the QRS onset (OSET) | 368 / 86 | +19.0 [+6.2, +34.0] | 48.2 [36.3, 60.3] | 0.942 [0.900, 0.973] | 100.0 [100.0, 100.0] |
+| Per-beat median: J + 80/60 ms, line on the ST segment, 10 ms before the QRS onset (OSET) | 368 / 86 | +14.0 [+5.3, +26.7] | 44.5 [33.1, 60.3] | 0.959 [0.932, 0.975] | 100.0 [100.0, 100.0] |
+| Per-beat median: J + 80/60 ms, quadratic on the ST segment, 10 ms before the QRS onset (OSET) | 368 / 86 | +17.7 [+3.2, +27.3] | 49.3 [37.7, 59.6] | 0.959 [0.932, 0.976] | 100.0 [100.0, 100.0] |
+| Per-beat median: J + 80/60 ms, one sample, line on the PR segment (OSET) | 368 / 86 | +12.3 [+7.0, +25.6] | 44.6 [31.4, 59.8] | 0.961 [0.938, 0.976] | 100.0 [100.0, 100.0] |
+| Per-beat median: J + 80/60 ms, line on the ST segment, line on the PR segment (OSET) | 368 / 86 | +18.4 [+3.6, +27.8] | 46.6 [33.1, 60.5] | 0.960 [0.936, 0.975] | 100.0 [100.0, 100.0] |
+| Per-beat median: J + 80/60 ms, quadratic on the ST segment, line on the PR segment (OSET) | 368 / 86 | +17.9 [+1.3, +28.8] | 49.5 [36.1, 60.3] | 0.961 [0.937, 0.976] | 100.0 [100.0, 100.0] |
+| Per-beat median: ecg_features_12lead ST80_uV, J + 80 ms at every rate (OSET) | 368 / 86 | +10.7 [+3.2, +27.3] | 44.4 [30.7, 58.4] | 0.961 [0.936, 0.976] | 100.0 [100.0, 100.0] |
+| Per-beat median: ecg_features_12lead ST_J40_uV, J + 40 ms (OSET) | 368 / 86 | +24.1 [+8.9, +44.2] | 62.0 [45.8, 82.8] | 0.954 [0.930, 0.969] | 100.0 [100.0, 100.0] |
+| Per-beat median: ecg_features_12lead STJ_uV, J point (OSET) | 368 / 86 | +28.6 [+4.3, +54.0] | 75.1 [57.6, 90.7] | 0.932 [0.903, 0.952] | 100.0 [100.0, 100.0] |
+| Per-beat median: ecg_features_12lead STJ_iso_uV, J point, PQ and TP level (OSET) | 329 / 82 | +26.5 [+4.8, +48.1] | 67.4 [52.8, 86.2] | 0.936 [0.902, 0.957] | 89.4 [81.7, 95.1] |
 
 - Identical outputs, reported once: Bayesian fusion, 12SL-trained: EDB reading: J + 80 ms (60 ms above 120 bpm), one sample, 10 ms before the QRS onset (OSET) = Per-beat median: EDB reading: J + 80 ms (60 ms above 120 bpm), one sample, 10 ms before the QRS onset (OSET).

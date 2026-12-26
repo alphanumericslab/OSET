@@ -7,6 +7,10 @@ Revision History:
     2023: Added help and renamed from deprecated version EASI().
     2026: Python port; renamed easi (was easi_source_separation; no alias),
         the deprecated MATLAB EASI calls it.
+    2026 (v5.1.0): Help: the initial matrix is drawn from the OSET random generator, seeded with
+        oset.generic.random.rng (the help named np.random.seed, which has no effect on it).
+    2026 (v5.1.0): Help: the address of the demo file the code was adapted from is marked as no
+        longer online.
 
 Authors:
     Reza Sameni, 2019-2026 (adapted from the EASI demo by Laheld and Cardoso)
@@ -32,13 +36,13 @@ def easi(x, nsou, lambda_, nlintype):
             + (g(y) y' - y g(y)') / (1 + lambda_ |g(y)'y|)
         B <- B - lambda_ G B
 
-    The symmetric term drives the output covariance towards the identity
+    The symmetric term drives the output covariance toward the identity
     (whitening); the skew-symmetric term, built from a componentwise
     nonlinearity ``g``, cancels the higher-order dependence between the
     outputs. The denominators normalize the step so that large outputs (e.g.
-    artefacts or QRS spikes) cannot make the update diverge. Because the update
+    artifacts or QRS spikes) cannot make the update diverge. Because the update
     is multiplied by ``B`` on the right, the algorithm is equivariant: its
-    behaviour does not depend on the mixing matrix, only on the source
+    behavior does not depend on the mixing matrix, only on the source
     distributions.
 
     The stability of each nonlinearity depends on the source distributions
@@ -78,12 +82,12 @@ def easi(x, nsou, lambda_, nlintype):
     y : ndarray
         Separated sources, shape (nsou, T); ``y[:, t]`` is computed with the
         separation matrix available at sample t, so the first samples are not
-        yet separated. Dimensionless: the algorithm drives their covariance towards the identity.
+        yet separated. Dimensionless: the algorithm drives their covariance toward the identity.
     B : ndarray
         Final separation matrix, shape (nsou, ncap; inverse units of x).
     conv : ndarray
         Spectral norm of the update matrix ``G`` at each sample, shape (T,);
-        it decays towards a noise floor as the algorithm converges.
+        it decays toward a noise floor as the algorithm converges.
 
     Raises
     ------
@@ -92,9 +96,11 @@ def easi(x, nsou, lambda_, nlintype):
 
     Notes
     -----
-    - ``B`` is initialized with NumPy's global random generator (MATLAB uses
-      ``randn``), so results are not reproducible across languages; call
-      ``np.random.seed`` beforehand for reproducible runs in Python.
+    - ``B`` is initialized with normal draws from the OSET random generator (the
+      MATLAB-compatible stream of ``oset.generic.random``; MATLAB uses ``randn``), not from
+      NumPy's global generator, so the result depends on the state of that generator: call
+      ``oset.generic.random.rng(seed)`` beforehand for reproducible runs (``np.random.seed``
+      has no effect on it).
     - The sources are recovered up to permutation, sign and scale, as in any
       blind source separation method.
     - Types 4 and 6 to 8 divide by, or take the logarithm of, ``y**2`` and
@@ -111,7 +117,7 @@ def easi(x, nsou, lambda_, nlintype):
     prewhitening," Proc. EUSIPCO'94, pp. 183-186, Edinburgh, Sep. 1994.
 
     Adapted from the demo file
-    http://bsp.teithe.gr/members/downloads/easidemo/easi_demo.m
+    http://bsp.teithe.gr/members/downloads/easidemo/easi_demo.m (no longer online).
 
     Examples
     --------
@@ -119,9 +125,10 @@ def easi(x, nsou, lambda_, nlintype):
     mixtures; the data are repeated three times to let the update converge.
 
     >>> import numpy as np
-    >>> np.random.seed(1)
+    >>> from oset.generic.random import rng
+    >>> rng(1)  # seeds the OSET generator, from which the initial matrix is drawn
     >>> t = np.arange(2000)
-    >>> s = np.vstack([np.sign(np.sin(0.05 * t)), 3.4 * (np.random.rand(2000) - 0.5)])
+    >>> s = np.vstack([np.sign(np.sin(0.05 * t)), 3.4 * (np.random.default_rng(1).random(2000) - 0.5)])
     >>> x = np.array([[1, 0.6], [0.4, 1]]) @ s
     >>> y, B, conv = easi(np.tile(x, 3), 2, 0.005, 1)
     >>> y.shape

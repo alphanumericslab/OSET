@@ -107,6 +107,8 @@ function [erp, synch_eeg, trigger_time_sec, time_vec, varargout] = trigger_avg_e
 %       the sample numbers of the last trial / fs).
 %   2026: Option remove_mean (default false, results unchanged): subtracts
 %       the mean of each synchronized trial before the band-pass filter.
+%   2026 (v5.1.0): The error for an unknown frequency band name has an identifier
+%       (trigger_avg_erp:band).
 %
 % Authors:
 %   Esmaeil Seraj, Karthiga Mahalingam, 2018
@@ -156,7 +158,7 @@ if ~ischar(freq_band)
     error('***specified frequency band have to be a string; avaiable options: <delta> <theta> <alpha> <beta> <gamma>***')
 else
     if(~(strcmp(freq_band, 'delta') || strcmp(freq_band, 'theta') || strcmp(freq_band, 'alpha') || strcmp(freq_band, 'beta') || strcmp(freq_band, 'gamma')))
-        error('***typo in your specified frequency band string***')
+        error('trigger_avg_erp:band', '***typo in your specified frequency band string***')
     end
 end
 

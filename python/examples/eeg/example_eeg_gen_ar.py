@@ -106,7 +106,7 @@ plt.show()
 # %% [markdown]
 # ## Spectrograms
 # Short-time spectra (2-s Hann windows, 50 % overlap), 0-30 Hz, in dB of a.u.$^2$/Hz, on a shared
-# colour scale.
+# color scale.
 #
 # What to look for: the real EEG has a burst of low-frequency power around 9 s (the large slow
 # wave); the synthetic EEG (stationary-power) has no such burst, since each AR model is driven to
@@ -165,4 +165,4 @@ plt.show()
 # moment of the real wave.
 #
 # Choose 'track-power' when the synthetic EEG must reproduce the slow power changes of the record
-# (artefacts, state changes), and 'stationary-power' for a stationary background.
+# (artifacts, state changes), and 'stationary-power' for a stationary background.

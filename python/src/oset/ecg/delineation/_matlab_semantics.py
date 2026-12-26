@@ -1,11 +1,11 @@
 """
 MATLAB semantics for line-by-line ports of heuristic MATLAB code (private).
 
-The LSIM delineators decide many things through MATLAB behaviours that NumPy does not share:
+The LSIM delineators decide many things through MATLAB behaviors that NumPy does not share:
 1-based indexing that raises on invalid indexes (their try/catch fallbacks depend on it), max
 and min that ignore NaN, empty results of find, and arrays or cell arrays that grow when an
 element beyond their end is assigned. These helpers keep MATLAB's 1-based sample numbers and
-reproduce those behaviours, so that the Python port takes the same branches as the MATLAB code.
+reproduce those behaviors, so that the Python port takes the same branches as the MATLAB code.
 
 Revision History:
     2026: First release (for the Python port of the LSIM delineators)

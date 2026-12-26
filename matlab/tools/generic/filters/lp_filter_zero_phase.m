@@ -18,14 +18,16 @@ function y = lp_filter_zero_phase(x, fc, varargin)
 %   y = lp_filter_zero_phase(x, fc, 'free-alias', true)
 %
 % Inputs:
-%   x: Vector or matrix of input data (channels x samples). Any amplitude unit.
+%   x: Vector or matrix of input data (channels x samples). A vector in any
+%       orientation is one channel, filtered along its length. Any
+%       amplitude unit.
 %   fc: -3dB cut-off frequency normalized by the sampling frequency (cut-off in Hz / fs),
 %       smaller than 1; the valid range is 0 < fc <= 0.5 (see Notes).
 %   'free-alias' (name-value, optional): true to accept fc > 0.5 without a
 %       warning (default false).
 %
 % Outputs:
-%   y: Vector or matrix of filtered data (channels x samples). Units of x.
+%   y: Filtered data, same size as x. Units of x.
 %
 % Requirements:
 %   Signal Processing Toolbox (filtfilt)
@@ -44,6 +46,9 @@ function y = lp_filter_zero_phase(x, fc, varargin)
 %   2006: First release
 %   2023: Renamed from deprecated version LPFilter()
 %   2026: Warning for fc > 0.5 (aliased cut-off), suppressed by 'free-alias'
+%   2026 (v5.1.0): Help: a vector in any orientation is one channel and the
+%       output has its orientation (no change here; the Python version raised an
+%       error for a column).
 %
 % Authors:
 %   Reza Sameni, 2006-2026

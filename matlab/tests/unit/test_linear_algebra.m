@@ -97,7 +97,7 @@ tc.verifyEqual([kM kN] - 1, [3 3]);
 end
 
 function test_dimension_estimation_ens_rule(tc)
-% item 193: white noise with zero sources. 'bbp' (default, 1 + sqrt(L/N)) counts noise
+% white noise with zero sources. 'bbp' (default, 1 + sqrt(L/N)) counts noise
 % eigenvalues (the documented means); 'mp' ((1 + sqrt(L/N))^2, Marchenko-Pastur edge) about 0
 rng(3);
 LN = [19 64; 8 1000; 32 256];

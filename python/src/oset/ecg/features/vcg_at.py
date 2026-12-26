@@ -41,7 +41,7 @@ def vcg_at(vcg, t):
     """The vector of the loop `vcg` (k x n) at the fractional 0-based sample index `t` (linear interpolation).
 
     Between samples i and i + 1 (i = floor(t)) the vector is ``vcg[:, i] * (1 - f) + vcg[:, i + 1] * f`` with
-    ``f = t - i``; at a whole index it is that sample; at the last sample (t = n - 1), which has no right neighbour,
+    ``f = t - i``; at a whole index it is that sample; at the last sample (t = n - 1), which has no right neighbor,
     it is the last sample itself. No extrapolation: an index outside the loop raises.
 
     Parameters
@@ -84,7 +84,7 @@ def vcg_at(vcg, t):
     if not 0 <= t <= n - 1:
         raise ValueError(f"sample index {t} is not inside the loop (0..{n - 1})")
     i = math.floor(t)
-    # The last sample has no right neighbour: the vector is that sample.
+    # The last sample has no right neighbor: the vector is that sample.
     if i == n - 1:
         return vcg[:, i].copy()
     frac = t - i

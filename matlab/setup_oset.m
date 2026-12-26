@@ -32,7 +32,7 @@ function setup_oset(varargin)
 %   2026: First release
 %   2026: Toolbox in matlab/tools/, examples in matlab/examples/ (language-parallel folders)
 %   2026: Adds the matlab/ folders of the tools kept in third_party/
-%   2026: Prints the OSET version (5.0.0)
+%   2026: Prints the OSET version
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -40,7 +40,7 @@ function setup_oset(varargin)
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
 
-OSET_VERSION = '5.0.0'; % the release of this source tree (python/pyproject.toml, CITATION.cff)
+OSET_VERSION = '5.1.0'; % the release of this source tree (python/pyproject.toml, CITATION.cff)
 mode = 'save';
 if nargin > 0
     mode = lower(varargin{1});

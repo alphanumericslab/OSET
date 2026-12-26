@@ -80,7 +80,7 @@ plt.show()
 
 # %% [markdown]
 # ## Sliding-window parameters
-# instantaneous_signal_params slides a 101-sample (101 ms) Hamming window over the signal (centred
+# instantaneous_signal_params slides a 101-sample (101 ms) Hamming window over the signal (centered
 # windows: flag 1, non-causal) and returns, per sample, the RMS amplitude, the mean frequency and
 # bandwidth of the window's spectrum, and the time-domain skewness and kurtosis. The threshold 0
 # computes the spectral features for every window. The R peaks are detected by peak_det_likelihood
@@ -153,7 +153,7 @@ print(f"IEEE 754 fields of the first sample: sign {int(np.ravel(sgn)[0])}, expon
 # ## Soft saturation
 # saturation_tanh maps each sample through alpha*tanh(x/alpha), with alpha twice the standard
 # deviation of the signal: the small samples pass unchanged and the QRS troughs are compressed
-# smoothly towards -alpha (dashed lines: +-alpha), never beyond it.
+# smoothly toward -alpha (dashed lines: +-alpha), never beyond it.
 # %%
 k_sigma = 2  # number of standard deviations of the saturation level
 y_sat = np.ravel(saturation_tanh(x, k_sigma))
@@ -163,7 +163,7 @@ plt.figure(figsize=(14, 4.4))
 plt.plot(t, x, "k", lw=1, label="ECG"); plt.plot(t, y_sat, lw=1, label="saturation_tanh (2 SD)")
 plt.axhline(alpha, color="0.5", ls="--", label="+-alpha"); plt.axhline(-alpha, color="0.5", ls="--")
 plt.xlim(0, 2.5); plt.grid(True); plt.legend(loc="lower right"); plt.xlabel("time (s)"); plt.ylabel("ECG (a.u.)")
-plt.title("Soft saturation: the QRS troughs are compressed towards -alpha, the P and T waves pass unchanged")
+plt.title("Soft saturation: the QRS troughs are compressed toward -alpha, the P and T waves pass unchanged")
 plt.tight_layout()
 plt.show()
 

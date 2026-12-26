@@ -95,7 +95,8 @@
           "compare": "close"
         }
       ],
-      "expect_error": true
+      "expect_error": true,
+      "error_match": "undefined lead name: Z9"
     },
     {
       "name": "extra_lead_names",
@@ -126,6 +127,7 @@
         }
       ],
       "expect_error": true,
+      "error_match": "11 lead names for 8 rows",
       "note": "2026-12-22 (item 68): one name per row is required (11 names for 8 rows); the 2023 method ignored the extra names"
     },
     {
@@ -208,7 +210,8 @@
           "compare": "close"
         }
       ],
-      "expect_error": true
+      "expect_error": true,
+      "error_match": "lead V5 is given more than once"
     },
     {
       "name": "rank_deficient",
@@ -250,6 +253,7 @@
         }
       ],
       "expect_error": true,
+      "error_match": "three independent lead vectors are needed",
       "note": "custom I and II in the X-Y plane: the leads used (I, II, Vx, Vy) span 2 dimensions"
     }
   ]

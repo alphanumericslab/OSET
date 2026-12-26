@@ -22,8 +22,33 @@ All lengths are counts of stored samples.
 | `outputOverlap` | extra samples returned after the block (re-read by the next frame at equal rates) |
 
 The constructor throws `std::invalid_argument` unless the capacity, rates and block sizes are positive,
-`inBlockSize <= capacity`, `outBlockSize + outputOverlap <= capacity` and the largest hop
-`ceil(outBlockSize * inRate / outRate) <= capacity`.
+`inBlockSize <= capacity`, `outBlockSize + outputOverlap <= capacity`, the largest hop
+`H = ceil(outBlockSize * inRate / outRate) <= capacity`, and the capacity satisfies the rule below.
+
+### Capacity rule
+
+A capacity that holds one input block and one frame is not always enough. With capacity 5, blocks of 4
+in, frames of 4 and a hop of 3 (`outBlockSize` 3, `outputOverlap` 1), two write/read pairs leave 2
+samples stored: a write needs 4 free slots (3 are free) and a read needs 4 stored samples, so neither
+can ever succeed again. The constructor therefore requires that a read is possible whenever a write is
+refused:
+
+```
+g * (floor((capacity - inBlockSize) / g) + 1) >= max(outBlockSize + outputOverlap, H)
+```
+
+where `g = gcd(inBlockSize, hop)` if the hop `outBlockSize * inRate / outRate` is an integer, and
+`g = 1` otherwise (the number of stored samples is always a multiple of `g`). In the general case
+(`g = 1`) this reads
+
+```
+capacity >= inBlockSize - 1 + max(outBlockSize + outputOverlap, H)
+```
+
+Aligned configurations need less: equal blocks of 4 without overlap run with capacity 4, and with an
+overlap of 2 with capacity 8. The rule is sufficient (an accepted buffer never stalls, whatever the
+order of the writes and reads); a few fractional-hop configurations that would never stall are
+rejected as well (165 of the 59,035 stall-free ones in an exhaustive check of capacities up to 24).
 
 ## Semantics
 
@@ -52,7 +77,9 @@ Example (the case of the 2026 pre-release review): `RingBuffer r(8, 1, 1, 4, 4, 
 `test_ring_buffer.cpp` asserts the read starts, the frame contents and the number of successful reads
 for the example above, overlap, zero overlap, wraparound through a small buffer, exhaustion and
 resumption, rejected writes (overflow, wrong block size) that keep the stored data, fractional hops
-(4/3 and 10/3), a hop longer than the frame, and invalid constructor arguments:
+(4/3 and 10/3), a hop longer than the frame, invalid constructor arguments, and the capacity rule
+(the stalling configuration is rejected, aligned ones are accepted, and every accepted configuration
+with capacity up to 12 runs 400 writes/reads under three policies without a stall):
 
 ```bash
 c++ -std=c++17 -Wall test_ring_buffer.cpp ring_buffer.cpp -o test_ring_buffer && ./test_ring_buffer
@@ -67,6 +94,8 @@ c++ -std=c++17 -Wall test_ring_buffer.cpp ring_buffer.cpp -o test_ring_buffer &&
   after reading block + overlap samples); block length, overlap and rate ratio are now specified
   independently (semantics above), the arguments are validated and the tests assert starts, contents
   and counts.
+- 2026 (v5.1.0): The constructor enforces the [capacity rule](#capacity-rule): a capacity it used to
+  accept (e.g. 5, with blocks of 4 in, frames of 4 and a hop of 3) could stall for ever.
 
 ## Credit information
 

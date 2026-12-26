@@ -23,3 +23,15 @@ def as_matrix(x):
     callers normalize channels in place without changing the input."""
     x = np.array(x, dtype=float)
     return x.reshape(1, -1) if x.ndim == 1 else x
+
+
+def rank_nan_last(index, ranking_mode):
+    """0-based ranking of ``index`` in ``ranking_mode`` order ('ascend' or 'descend'), the channels
+    with a NaN index last in either order (MATLAB sort(index, mode, 'MissingPlacement', 'last'));
+    equal indexes keep the channel order."""
+    index = np.asarray(index, dtype=float).ravel()
+    if ranking_mode not in ("ascend", "descend"):
+        raise ValueError("Undefined ranking mode. Please use 'ascend' or 'descend'.")
+    nan = np.isnan(index)
+    key = np.where(nan, 0.0, index if ranking_mode == "ascend" else -index)
+    return np.lexsort((key, nan))  # primary key: NaN last; secondary: the index (stable)

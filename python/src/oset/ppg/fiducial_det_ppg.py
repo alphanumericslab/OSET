@@ -238,9 +238,9 @@ def fiducial_det_ppg(data, ecg_rpeaks_index, fs, flag_post_processing=0):
     --------
     Synchronous ECG and PPG sampled at fs; R-peaks from an ECG peak detector:
 
-    >>> _, _, rpeaks, _ = peak_det_likelihood(ecg, fs)  # consensus R-peaks
-    >>> pos, _ = fiducial_det_ppg(ppg, rpeaks, fs)
-    >>> pat = (pos["sys_peak"] - pos["R"]) / fs  # pulse arrival time (s)
+    >>> _, _, rpeaks, _ = peak_det_likelihood(ecg, fs)  # doctest: +SKIP
+    >>> pos, _ = fiducial_det_ppg(ppg, rpeaks, fs)  # doctest: +SKIP
+    >>> pat = (pos["sys_peak"] - pos["R"]) / fs  # pulse arrival time (s)  # doctest: +SKIP
     """
     exitflag = {"status": "succeeded", "message": []}
     rpk = np.asarray(ecg_rpeaks_index, dtype=float).ravel() + 1  # MATLAB sample numbers

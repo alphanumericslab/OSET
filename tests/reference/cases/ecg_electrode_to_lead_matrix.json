@@ -1,0 +1,105 @@
+{
+  "function": "ecg_electrode_to_lead_matrix",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "leads_12",
+      "args": [
+        12
+      ],
+      "outputs": [
+        {
+          "name": "A",
+          "compare": "exact"
+        },
+        {
+          "name": "A_pinv",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "leads_8",
+      "args": [
+        8
+      ],
+      "outputs": [
+        {
+          "name": "A",
+          "compare": "exact"
+        },
+        {
+          "name": "A_pinv",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "leads_6",
+      "args": [
+        6
+      ],
+      "outputs": [
+        {
+          "name": "A",
+          "compare": "exact"
+        },
+        {
+          "name": "A_pinv",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "leads_3",
+      "args": [
+        3
+      ],
+      "outputs": [
+        {
+          "name": "A",
+          "compare": "exact"
+        },
+        {
+          "name": "A_pinv",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "leads_2",
+      "args": [
+        2
+      ],
+      "outputs": [
+        {
+          "name": "A",
+          "compare": "exact"
+        },
+        {
+          "name": "A_pinv",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "bad_num_leads",
+      "args": [
+        5
+      ],
+      "outputs": [
+        {
+          "name": "A",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "num_leads must be 2, 3, 6, 8 or 12"
+    }
+  ]
+}

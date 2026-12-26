@@ -59,7 +59,7 @@ function [A, AA, B] = pica_matrices_double_peaks(x, peaks, peaks2, legacy)
 %      absolute (not circular) phase difference: for a sequence whose RR
 %      range was not smaller than its mean RR (wlen >= prd, e.g. a missed or
 %      a false R-peak) the window of every sample contained the sample
-%      itself, so that in general its lagged covariance equalled the
+%      itself, so that in general its lagged covariance equaled the
 %      covariance on the same samples; the matrices are otherwise unchanged
 %      (see pica_matrices).
 %
@@ -80,7 +80,7 @@ function [A, AA, B] = pica_matrices_double_peaks(x, peaks, peaks2, legacy)
 %       ... t + max(RR) and circular phase distance (the window t + prd -
 %       wlen ... t + prd + wlen contained t itself when wlen >= prd, e.g.
 %       one missed or false R-peak, so that the lagged covariance of that
-%       sequence equalled its covariance)
+%       sequence equaled its covariance)
 %   2026: Lags restricted to the next phase cycle by find_in_phase_samples:
 %       when max(RR) >= 2*min(RR) (e.g. a missed R-peak) the window also
 %       held the beat after next, whose sample was paired whenever its phase
@@ -89,7 +89,9 @@ function [A, AA, B] = pica_matrices_double_peaks(x, peaks, peaks2, legacy)
 %   2026: A and B are averages over the NN1 reference samples of the first
 %       sequence and AA over the NN2 samples of the second (they were the
 %       sums over different sample counts); new input legacy returns the
-%       sums (matlab_issues item 212)
+%       sums
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2008-2026

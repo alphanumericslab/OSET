@@ -64,7 +64,7 @@ The skewness, mean and standard deviation; the mean between two percentiles (a r
 approximate integer quantization with its gain and bias; and the IEEE 754 bit fields of a sample.
 Durations become sample counts with `mround`, which rounds halves away from zero as MATLAB's `round`
 and C's `round()` do: a 50 ms window at 250 Hz is 12.5 samples, 13 with `mround` but 12 with
-Python's `round` or `np.round` (they round halves to the even neighbour).
+Python's `round` or `np.round` (they round halves to the even neighbor).
 @end
 ## Things to try
 

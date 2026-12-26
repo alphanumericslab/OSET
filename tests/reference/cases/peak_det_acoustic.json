@@ -357,7 +357,8 @@
           "compare": "index"
         }
       ],
-      "expect_error": true
+      "expect_error": true,
+      "error_match": "wavelet band too narrow"
     }
   ]
 }

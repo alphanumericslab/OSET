@@ -26,6 +26,7 @@ https://github.com/alphanumericslab/OSET
 """
 
 import json
+import math
 
 import numpy as np
 
@@ -40,7 +41,7 @@ KEYS = FIDS + tuple(INTERVALS)
 LABELS = {"p_onset": "P onset", "p_peak": "P peak", "p_offset": "P end", "qrs_onset": "QRS onset",
           "qrs_offset": "QRS end", "t_peak": "T peak", "t_offset": "T end", "PR": "PR interval",
           "Pdur": "P duration", "QRSdur": "QRS duration", "QT": "QT interval"}
-#: QTDB beat strata: the AAMI EC57 classes of the beat labels (review 8538c64, items 69 and 132; OSET decision 27)
+#: QTDB beat strata: the AAMI EC57 classes of the beat labels
 BEAT_CODES = data.BEAT_CODES
 STRATA = data.AAMI_CLASSES
 #: the annotator whose beat labels give a QTDB beat's type: the beat labels of the source database (MIT-BIH and its
@@ -53,6 +54,18 @@ LUDB_LEADS = ("i", "ii", "iii", "avr", "avl", "avf", "v1", "v2", "v3", "v4", "v5
 LUDB_NAMES = ("I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6")
 LUDB_P_SEARCH_S = 0.4           # s: a lead's P wave is its last P mark peaking up to this before the lead's QRS onset
 LUDB_T_SEARCH_S = 0.6           # s: a lead's T wave is its first T mark peaking up to this after the lead's QRS end
+#: the across-lead reference of LUDB in words (``ludb_reference``, 'across'), one wording for the reports and pages
+LUDB_ACROSS_RULE = (
+    "The across-lead reference of a beat is built from the cardiologists' lead marks alone. The leads that enter "
+    "are the leads that mark the beat's QRS (any number of them, no minimum). Each such lead contributes its own "
+    "QRS onset and end, its P wave (the lead's last P mark whose peak lies up to "
+    f"{LUDB_P_SEARCH_S:g} s before the lead's QRS onset) and its T wave (the lead's first T mark whose peak lies up "
+    f"to {LUDB_T_SEARCH_S:g} s after the lead's QRS end); a lead without that mark is left out of that point, and a "
+    "beat without the mark in any lead has no reference for it (and is not scored at it). The reference onset is "
+    "the **earliest** of these lead onsets and the reference end the **latest** of these lead ends (the peaks: the "
+    "median), per beat, with no outlier rule: one lead whose T wave is marked late sets the reference T end, "
+    "however far it lies from the other leads. A reference interval is the difference of two such extremes (QT: "
+    "the latest lead T end minus the earliest lead QRS onset)")
 # search bounds of the delineator (ecg_delineate_avg_beat.DEFAULTS); a point within this of a bound sits on it
 BOUND_TOL_SAMPLES = 1           # samples
 SL_COLUMNS = {"PR": "PR_Int_Global", "Pdur": "P_Dur_Global", "QRSdur": "QRS_Dur_Global", "QT": "QT_Int_Global"}
@@ -168,7 +181,7 @@ def _why(why, k):
 
 def score_beat(rows, rec, beat, lead, stratum, ref, pts, r_ref, r_m, fs, detected, mbeat=-1, why=None):
     """Rows of one reference beat in one lead (or 'global'): `ref` and `pts` are {point: samples} (pts {} when the
-    beat was not detected), `r_ref` the reference R peak, `r_m` the method's R (or template centre) for the bounds.
+    beat was not detected), `r_ref` the reference R peak, `r_m` the method's R (or template center) for the bounds.
     For the archive only (never scored): `mbeat` the method's beat index, `why` the reason of a missing method value
     (a reason, or {point: reason}; ``beat_missed`` when the beat was not detected)."""
     ms = MS_PER_S / fs
@@ -247,7 +260,7 @@ def match_beats(ref_r, raw):
 def qtdb_beat_types(rec, r, labels):
     """(type labels, sources) of the QTDB beats at samples `r` whose own labels are `labels`.
 
-    The q1c and q2c labels are not beat types: the annotators of QTDB labelled most beats N whatever their type (in
+    The q1c and q2c labels are not beat types: the annotators of QTDB labeled most beats N whatever their type (in
     q1c, 126 paced, 29 paced-fusion, 35 fusion, 22 ventricular and 30 supraventricular beats of the source databases
     are N). A beat's
     type is therefore the label of the source database's beat (``QTDB_TYPE_ANNOTATOR``, .atr) matched to it one to
@@ -393,6 +406,36 @@ def ludb_reference(rec, fs=500.0):
     return beats
 
 
+#: ms: the T-peak grouping of the guarded across-lead reference of ``ludb_t_end_guard`` (the rule of the ecg-diagnosis
+#: development study, tools/physionet_check.py LUDB_T_GROUP_S: T marks peaking within this of the earliest T peak
+#: of the beat are one T wave); a sensitivity of the reference only, never scored
+LUDB_T_GROUP_MS = 80.0
+
+
+def ludb_t_end_guard(recs, fs=500.0, group_ms=LUDB_T_GROUP_MS):
+    """How far an outlier rule moves the across-lead reference T end of the LUDB records `recs`: per reference beat
+    with a T mark, the latest T end over the leads whose T peak lies within `group_ms` (ms) of the beat's earliest
+    lead T peak, minus the latest T end over all marking leads (the reference this benchmark scores against), and
+    the median lead T end minus the same. Returns {"beats", "moved" (beats whose reference the rule moves),
+    "guard_ms" (mean of the first difference, ms; negative: earlier), "median_ms" (mean of the second, ms)}; from
+    the cardiologists' marks alone (no method)."""
+    ms = MS_PER_S / fs
+    guard, med = [], []
+    for rec in recs:
+        for b in ludb_reference(str(rec), fs):
+            leads = [p for p in b["lead"].values() if "t_offset" in p]
+            if not leads:
+                continue
+            ends = np.asarray([p["t_offset"] for p in leads], float)
+            peaks = np.asarray([p["t_peak"] for p in leads], float)
+            keep = (peaks - peaks.min()) * ms <= group_ms
+            guard.append((ends[keep].max() - ends.max()) * ms)
+            med.append((np.median(ends) - ends.max()) * ms)
+    n = len(guard)
+    return {"beats": n, "moved": int(np.count_nonzero(guard)), "guard_ms": float(np.mean(guard)) if n else math.nan,
+            "median_ms": float(np.mean(med)) if n else math.nan}
+
+
 def ludb_rows(raw, rec):
     """(across rows, lead rows) of a method's raw output on LUDB record `rec`. Across: the method's global beat
     points against the across-lead reference. Lead by lead: each lead's template point shifted to the beat by the
@@ -430,10 +473,10 @@ def ludb_rows(raw, rec):
         for nm, a in b["lead"].items():
             lp = w["lead_points"].get(nm, {}) if ok else {}
             shifted = {k: (v + sh if _ok(v) else None) for k, v in lp.items()}
-            centre = w["avg_center"] + sh if ok and _ok(w["avg_center"]) else None
+            center = w["avg_center"] + sh if ok and _ok(w["avg_center"]) else None
             why = fail if fail else None if not det else beat_why(raw, j, mb, nm) if ok else (
                 "not_searched" if not dom[j] else "not_delineated")
-            score_beat(lead, rec, b["id"], nm, "", a, shifted, a["r"], centre, fs, det, jj, why)
+            score_beat(lead, rec, b["id"], nm, "", a, shifted, a["r"], center, fs, det, jj, why)
     return across, lead
 
 
@@ -515,7 +558,7 @@ def _num(v):
 def ptbxl_rows(raw, eid, failed=False, ref_table=None):
     """Rows of one PTB-XL record: the method's global intervals against the reference's (12SL's by default;
     `ref_table` another {ecg_id: {interval: ms}}, e.g. unig_table()) (beat id 0, lead 'global'); a record whose
-    delineation failed, or an interval the method does not give, is a miss (review item 70)."""
+    delineation failed, or an interval the method does not give, is a miss."""
     rows = Rows()
     ref = (sl_table() if ref_table is None else ref_table).get(int(eid), {})
     g = {} if failed else raw["windows"][0]["global"]
@@ -537,7 +580,7 @@ def ptbxl_point_rows(raw, eid, ref_pts, r_ref_ms, failed=False):
     """Rows of the global points of one PTB-XL record against a commercial reference's points put on the method's
     axis: `ref_pts` {point: ms on the reference's median beat}, `r_ref_ms` the position of OSET's R peak on that
     beat (ms; the median-beat alignment, export.median_alignment). ref = reference point - r_ref_ms, val = the
-    method's global point - its R (ms); every method's global points are R-relative (the average beat's centre is
+    method's global point - its R (ms); every method's global points are R-relative (the average beat's center is
     the pipeline's R peak). No alignment (None): no rows."""
     rows = Rows()
     if r_ref_ms is None:

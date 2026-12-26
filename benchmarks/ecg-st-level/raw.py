@@ -5,7 +5,7 @@ Windows (config/protocol.json, st_level; samples of the record, 0-based):
 
 * "base": the first baseline_window_s (30 s) of the record, the reference waveform's interval of the database;
 * "base_alt": its first baseline_window_alt_s (10 s), the baseline of the ecg-diagnosis test (an appendix);
-* "peak_<k>": peak_window_s (10 s) centred on the annotation of ST peak k (reference.st_peaks; axis shifts left out),
+* "peak_<k>": peak_window_s (10 s) centered on the annotation of ST peak k (reference.st_peaks; axis shifts left out),
   moved inside the record when it would cross an end.
 
 Each window is delineated by oset.ecg.delineation.ecg_delineate_12lead with the delineator's keyword arguments

@@ -35,7 +35,9 @@ function out = atrial12_merge_p(v, a, p)
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project)
 %   2026: The correlation lag and the fewest events are parameters (p_corr_lag_ms, min_atrial_events; were
-%         module constants) (ecg-diagnosis RQ-949)
+%         module constants)
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -93,7 +95,7 @@ end
 function out = self_corr(a, onsets, fs, p)
 % self_corr - Without a P template of the average beat: the multilead correlation of each atrial wave with the median of all
 % of them (window self_window_ms from the onset, best lag within p_corr_lag_ms), so that P waves of one
-% morphology are recognised as such (e.g. dissociated sinus P waves). The median template is robust to a minority
+% morphology are recognized as such (e.g. dissociated sinus P waves). The median template is robust to a minority
 % of spurious events. All NaN when fewer than min_atrial_events events fit in the record with their window and lag.
 c = detections_12lead_constants();
 r = a.residual;
@@ -113,7 +115,7 @@ end
 % Sample-wise median of the windows, each lead's mean removed (correlation is insensitive to the offset).
 tpl = median(s, 3);
 tpl = tpl - mean(tpl, 2);
-% Each event's best normalised multilead correlation with the template over the lags that keep its window in the
+% Each event's best normalized multilead correlation with the template over the lags that keep its window in the
 % record; NaN when no lag does.
 for i = 1 : numel(onsets)
     best = -Inf;

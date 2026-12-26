@@ -183,7 +183,7 @@ for col = 1 : 2
 end
 
 % **Figure 4. The RR-interval correction (raw ECG).** The RR intervals of the detections on the raw
-% ECG (grey), the corrected ones (red) and those of the expert annotations (green). What to look
+% ECG (gray), the corrected ones (red) and those of the expert annotations (green). What to look
 % for: each misplaced detection makes one RR interval too long and the next too short; they differ
 % from their running median by more than 200 ms and are replaced by it, so the corrected series
 % follows the expert one. The correction repairs the RR series (for heart-rate analysis), not the

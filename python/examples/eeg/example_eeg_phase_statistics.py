@@ -54,10 +54,10 @@ from oset.generic.quantization import mround
 # The first figure shows the Rayleigh densities of the envelope $r$ of the noise alone and the Rician
 # densities of the envelope of the rhythm in noise, for the noise variances $\sigma^2$ = 0.2, 1 and 2.5
 # and the rhythm amplitude $X = 4.5$ (arbitrary amplitude units): as $\sigma^2$ grows, the Rayleigh
-# densities widen and the Rician densities, centered near $X$, widen and shift towards larger values.
+# densities widen and the Rician densities, centered near $X$, widen and shift toward larger values.
 # The second figure shows the densities of the phase deviation $\Delta\phi$ (rad) for $\sigma^2$ = 1, 2,
 # 5, 10, 20 and 100, that is $X/\sqrt{2\sigma^2}$ from 3.2 down to 0.32: the narrow peak at zero of the
-# high SNRs flattens towards the uniform density $1/(2\pi)$. The printed areas (Rayleigh, Rician) are
+# high SNRs flattens toward the uniform density $1/(2\pi)$. The printed areas (Rayleigh, Rician) are
 # a numerical check.
 # %%
 # Envelope and phase distributions

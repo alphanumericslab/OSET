@@ -24,8 +24,6 @@ from pathlib import Path
 #: benchmarks/config/
 CONFIG = Path(__file__).resolve().parents[1] / "config"
 SPLITS = CONFIG / "splits"
-#: the review whose checklist the protocol implements (cited in every report)
-REVIEW = "the benchmark review of 2026-12-20 (OSET development records)"
 
 
 @cache

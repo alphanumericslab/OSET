@@ -77,8 +77,7 @@ def _fcm(X, m, scale, max_iter=10, min_improvement=1e-5):
 @pytest.mark.parametrize("m", [1.001, 1.01, 2.0])
 def test_fuzzy_c_means_is_scale_invariant(m):
     # x and 1000 x (e.g. mV and uV): the same centers (relative) and memberships; with an exponent close to 1 the
-    # terms dist^(-2/(m-1)) underflow at 1000 x, which made every center and membership NaN (pre-release review,
-    # item 17); the default exponent 2 is the control
+    # terms dist^(-2/(m-1)) underflow at 1000 x, which made every center and membership NaN; the default exponent 2 is the control
     X = np.array([[0.0], [10.0], [20.0], [30.0]])
     c1, U1 = _fcm(X, m, 1.0)
     for scale in (1e-3, 1e3, 1e6):
@@ -136,7 +135,7 @@ def test_gmm_pdfs_agree_and_marginalize_missing_values():
 
 
 def test_gmm_pdf_all_missing_observation_errors():
-    # matlab_issues item 107: an observation with all dimensions missing errors in MATLAB
+    # an observation with all dimensions missing errors in MATLAB
     # (mvnpdf with no columns); the full-covariance port raises too, gmm_pdf_fast does not
     P = np.ones((1, 1, 1))
     mu = np.zeros((2, 1, 1))
@@ -164,7 +163,7 @@ def test_em_lsim_equivalent_hmm_and_viterbi():
     np.testing.assert_allclose(tc[0], te[0])
     with pytest.raises(NotImplementedError):
         em_lsim([[d[None]], [s[None]]], [2, 2], [1, 1], 5, {})
-    with pytest.raises(KeyError):  # extra.plot required, as in MATLAB (item 107)
+    with pytest.raises(KeyError):  # extra.plot required, as in MATLAB
         em_lsim([[d[None]], [s[None]]], [2, 2], [1, 1], 5,
                 {"sigma_diag": 1, "check_convergence": 1, "left2right": 1}, _model())
 

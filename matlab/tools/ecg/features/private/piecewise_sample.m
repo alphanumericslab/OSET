@@ -32,12 +32,12 @@ function v = piecewise_sample(x, t)
 
 i = floor(t);
 n = numel(x);
-% At the last sample there is no right neighbour to interpolate with.
+% At the last sample there is no right neighbor to interpolate with.
 if i >= n
     v = x(n);
     return
 end
-% Linear interpolation between the two neighbouring samples.
+% Linear interpolation between the two neighboring samples.
 frac = t - i;
 if frac == 0
     v = x(i); % on a whole sample: the stored value itself

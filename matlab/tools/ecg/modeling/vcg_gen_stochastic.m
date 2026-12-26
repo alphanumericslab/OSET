@@ -1,7 +1,7 @@
 function [vcg, phi]= vcg_gen_stochastic(N, fs, f, f_deviations, alpha, delta_alpha, b, delta_b, theta, delta_theta, teta0)
 % vcg_gen_stochastic - Synthetic cardiac dipole/VCG with beat-wise stochastic deviations.
 %
-%   The cardiac dipole (the vectorcardiogram, VCG) is modelled as in
+%   The cardiac dipole (the vectorcardiogram, VCG) is modeled as in
 %   Sameni et al. (2007), the three-dimensional extension of the dynamical
 %   ECG model of McSharry et al. (2003): each coordinate c = x, y, z is a
 %   sum of Gaussian kernels in the cardiac phase. As in
@@ -38,9 +38,9 @@ function [vcg, phi]= vcg_gen_stochastic(N, fs, f, f_deviations, alpha, delta_alp
 %       the same lengths as alpha, STD in radians).
 %   delta_b: Beat-wise width deviation, as a fraction (factor uniform in
 %       1 +/- delta_b/2, clipped at 0).
-%   theta: Structure with fields x, y and z: centres of the kernels
+%   theta: Structure with fields x, y and z: centers of the kernels
 %       (vectors of the same lengths as alpha, radians).
-%   delta_theta: Beat-wise centre deviation, as a fraction (factor uniform
+%   delta_theta: Beat-wise center deviation, as a fraction (factor uniform
 %       in 1 +/- delta_theta/2).
 %   teta0: Initial phase in radians.
 %
@@ -54,7 +54,7 @@ function [vcg, phi]= vcg_gen_stochastic(N, fs, f, f_deviations, alpha, delta_alp
 %     at the first phase wrap.
 %   - The factors are drawn independently for every kernel of every
 %     coordinate, so the three coordinates vary independently from beat to
-%     beat; the centre deviations are relative to theta_k^c, so kernels at
+%     beat; the center deviations are relative to theta_k^c, so kernels at
 %     theta = 0 are never shifted.
 %   - The integration has no baseline restoring term: integration errors
 %     and any kernel mass left at +-pi when the parameters change are not
@@ -80,6 +80,9 @@ function [vcg, phi]= vcg_gen_stochastic(N, fs, f, f_deviations, alpha, delta_alp
 %   2023: Renamed from the deprecated version DipoleGeneratorStochastic.
 %   2026: The kernel parameter vectors are accepted in any orientation
 %       (column vectors failed at the first beat wrap)
+%   2026 (v5.1.0): The first sample is the Gaussian sum at the initial phase
+%       also for N = 1 (it was assigned inside the integration loop, which
+%       does not run for N = 1, and was returned as 0).
 %
 % Authors:
 %   Reza Sameni, 2006-2023
@@ -116,19 +119,17 @@ d_bi.x = b.x;
 d_bi.y = b.y;
 d_bi.z = b.z;
 
+% Initial values: the Gaussian sums at the initial phase
+X(1) = sum(d_alphai.x .* exp(-(mod(phi(1) - d_tetai.x + pi , 2*pi) - pi) .^2 ./ (2*d_bi.x .^ 2)));
+Y(1) = sum(d_alphai.y .* exp(-(mod(phi(1) - d_tetai.y + pi , 2*pi) - pi) .^2 ./ (2*d_bi.y .^ 2)));
+Z(1) = sum(d_alphai.z .* exp(-(mod(phi(1) - d_tetai.z + pi , 2*pi) - pi) .^2 ./ (2*d_bi.z .^ 2)));
+
 % Forward-Euler integration of the phase and of the derivatives of the Gaussian sums
 for i = 1 : N-1
-    % Wrapped phase distances to the kernel centres of each coordinate
+    % Wrapped phase distances to the kernel centers of each coordinate
     dtetaix = mod(phi(i) - d_tetai.x + pi , 2*pi) - pi;
     dtetaiy = mod(phi(i) - d_tetai.y + pi , 2*pi) - pi;
     dtetaiz = mod(phi(i) - d_tetai.z + pi , 2*pi) - pi;
-
-    if i == 1
-        % Initial values: the Gaussian sums at the initial phase
-        X(i) = sum(d_alphai.x .* exp(-dtetaix .^2 ./ (2*d_bi.x .^ 2)));
-        Y(i) = sum(d_alphai.y .* exp(-dtetaiy .^2 ./ (2*d_bi.y .^ 2)));
-        Z(i) = sum(d_alphai.z .* exp(-dtetaiz .^2 ./ (2*d_bi.z .^ 2)));
-    end
 
     % dc/dt = -sum_k w * alpha_k / b_k^2 * d_k * exp(-d_k^2 / (2 b_k^2))
     X(i+1) = X(i) - dt*sum(w * d_alphai.x ./ (d_bi.x .^ 2) .* dtetaix .* exp(-dtetaix .^2 ./ (2* d_bi.x .^ 2)));

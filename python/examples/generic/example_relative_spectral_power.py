@@ -91,7 +91,7 @@ fig.suptitle("Figure 1. ECG with a 50 and 150 Hz interference of 0.05 mV each (1
 # %% [markdown]
 # ### Figure 2: the spectrum and the measured bands
 # The Welch spectrum of the smallest lead (Hamming windows of 2 s, 0.5 Hz resolution), with the
-# nominal bands $f_k \pm f_k/(2Q)$ shaded and labelled with their relative powers.
+# nominal bands $f_k \pm f_k/(2Q)$ shaded and labeled with their relative powers.
 # What to look for: the two added lines stand far above the ECG spectrum, and the narrow bands
 # capture them. The band at 100 Hz holds only the ECG spectrum, whose power there is a tiny
 # fraction of the total. The ECG power is concentrated below 40 Hz, which is why the line
@@ -162,7 +162,7 @@ ax[0].plot(t, x_step, linewidth=0.5)
 ax[0].set_ylabel("Lead II (mV)")
 ax[1].semilogy(t_win, r_win, "o-", markersize=3)
 ax[1].set_ylabel("Relative power at 50 Hz (%)")
-ax[1].set_xlabel("Time (s), window centre")
+ax[1].set_xlabel("Time (s), window center")
 for v in ax:
     v.axvline(8, color="k", linestyle=":")
     v.grid(True, which="both")
@@ -225,7 +225,7 @@ for wl, v in r_welch.items():
 # window. With 0.5 s windows (2 Hz bins) the band holds a single bin for Q of 20 and more, which
 # holds only part of the line spread by the leakage of the window (10.6 %). With 2 s windows the
 # same happens from Q = 100 on (11.5 %). 8 s windows follow the notch estimate. The window must
-# resolve the band, and its leakage spreads a line over neighbouring bins.
+# resolve the band, and its leakage spreads a line over neighboring bins.
 # %%
 fig, ax = plt.subplots(figsize=(11, 5.5), layout="constrained")
 ax.semilogx(Q_sweep, r_notch, "ko-", linewidth=2, label="relative_spectral_power (notch residual)")
@@ -243,7 +243,7 @@ ax.set_title("Figure 6. The 50 Hz relative power measured by two estimators and 
 # band is. A large value can mean a strong component or a weak signal elsewhere, as for the small
 # leads above. For narrow line components, 0.1 % of the power is already a visible line, and a few
 # percent is a line that dominates the trace of a small lead. For the wide EEG bands, the shares
-# add to about 100 % only if the bands cover the analysed range without gaps or overlaps; this
+# add to about 100 % only if the bands cover the analyzed range without gaps or overlaps; this
 # function measures each band separately, and its bands may overlap. Pitfalls:
 #
 # - the mains and its harmonics fall in some bands (e.g. 50 Hz in the EEG gamma band) and should be

@@ -27,6 +27,16 @@ function out = pacing_analysis_12lead(ecg, fs, delineation, lead_names, opts)
 %     V1) from left-ventricular or biventricular pacing (RBBB-like, often
 %     positive V1; Barold et al. 2005). For an apical-only rule add 'III':
 %     rv_negative_leads={'V1','III'}.
+%   - A spike inside the QRS of a beat (after its QRS onset + after_ms, not
+%     after its delineated QRS offset) is attached to no beat: a stimulus in a
+%     QRS did not start it (spike_in_qrs; the delineated QRS offsets are passed
+%     to pace_spike_classify). Its chamber is 'unknown' by default,
+%     'ventricular' with spike_in_qrs='ventricular' (pseudo-fusion: ventricular
+%     timing without capture; the beat is not paced by it and the spike does
+%     not count as an open question in the record flags).
+%     spike_in_qrs='next_beat' is OSET 5.0.0: the QRS is taken to end after_ms
+%     after the R peak, and a later spike in a wide QRS goes to the next beat
+%     (often as 'atrial').
 %   - enough_unpaced: at least min_unpaced_beats beats without a spike (a beat
 %     without an attached spike may still own one of the spikes attached to no
 %     beat; [] when that decides it).
@@ -69,10 +79,16 @@ function out = pacing_analysis_12lead(ecg, fs, delineation, lead_names, opts)
 %   out = pacing_analysis_12lead(ecg, fs, delineation, lead_names, Name=Value)
 %
 % Inputs:
-%   ecg: The recorded ECG given to ecg_delineate_12lead (leads x samples, uV),
+%   ecg: The recorded ECG given to ecg_delineate_12lead
+%       (leads x samples, uV; samples x leads is accepted when its column
+%       count, and not its row count, is the number of lead names, or of
+%       delineated leads without lead_names),
 %       with the pace spikes (the delineation removes them before filtering)
 %   fs: Sampling frequency (Hz)
-%   delineation: The output struct of ecg_delineate_12lead
+%   delineation: The output struct of ecg_delineate_12lead. A delineation
+%       built by hand must hold the beats (r_peaks and the beats' points in
+%       named_points): the average beats and their points are read only when
+%       it has beats
 %   lead_names: The lead names given with ecg (cell or string array); []
 %       (default): ecg has one row per delineated lead, in the order of
 %       delineation.leads
@@ -99,6 +115,19 @@ function out = pacing_analysis_12lead(ecg, fs, delineation, lead_names, opts)
 %       Default: 3
 %   min_paced_share: Share of the dominant beats with a spike before the P
 %       wave / the QRS (unitless). Default: 0.5
+%   spike_in_qrs: 'unknown' (default), 'ventricular' or 'next_beat': what a
+%       spike inside the QRS of a beat is. 'unknown' and 'ventricular': the
+%       per-beat QRS offsets of the delineation are given to
+%       pace_spike_classify, the spike is attached to no beat (spike_beat NaN,
+%       the beat's beat_paced unchanged) and its spike_chamber is 'unknown' or
+%       'ventricular' (pseudo-fusion: ventricular timing without capture; a
+%       ventricular spike of this kind is not counted among the spikes that
+%       could still change a record flag). 'next_beat': no QRS offsets are
+%       given (OSET 5.0.0): only a spike up to after_ms after the R peak is
+%       inside the QRS, and a later one in a wide QRS is attached to the next
+%       beat within max_lead_ms (often as 'atrial'). A beat without a
+%       delineated QRS offset is handled as with 'next_beat'. Any other value
+%       is an error (pacing_analysis_12lead:spike_in_qrs)
 %
 % Outputs:
 %   out: Struct, always the same fields; [] for a missing flag or label, NaN
@@ -112,7 +141,7 @@ function out = pacing_analysis_12lead(ecg, fs, delineation, lead_names, opts)
 %       spike_extent: 2 x spikes, the first and last sample (1-based) of every
 %           spike
 %       spike_beat: 1 x spikes, the beat (1-based) every spike belongs to, NaN
-%           for none
+%           for none (also for a spike inside a QRS)
 %       beat_paced: 1 x beats cell array (the R peaks of the delineation
 %           when it has no delineated beats): [] (no spike), 'atrial',
 %           'ventricular', 'av', 'biventricular' or 'unknown'
@@ -159,6 +188,11 @@ function out = pacing_analysis_12lead(ecg, fs, delineation, lead_names, opts)
 %       kept in sync with the Python version.
 %   2026: Help explains why the default rv_negative_leads is {'V1'} without
 %       III (pacing-site dependence of the frontal axis); no code change.
+%   2026 (v5.1.0): spike_in_qrs ('unknown' default, 'ventricular',
+%       'next_beat'): the delineated QRS offsets are passed to
+%       pace_spike_classify, so a spike late in a wide QRS is attached to no
+%       beat (5.0.0, 'next_beat': attached to the next beat, as an atrial
+%       stimulus when that beat follows within max_lead_ms)
 %
 % Authors:
 %   Reza Sameni, 2026: Python version and MATLAB port
@@ -186,6 +220,12 @@ arguments
     opts.rv_positive_leads = {'I'}
     opts.min_unpaced_beats (1,1) double = 3
     opts.min_paced_share (1,1) double = 0.5
+    opts.spike_in_qrs {mustBeTextScalar} = 'unknown'
+end
+spike_in_qrs = char(opts.spike_in_qrs);
+if ~any(strcmp(spike_in_qrs, {'unknown', 'ventricular', 'next_beat'}))
+    error('pacing_analysis_12lead:spike_in_qrs', ...
+        'spike_in_qrs: ''%s'' is not ''unknown'', ''ventricular'' or ''next_beat''', spike_in_qrs);
 end
 % Samples around a spike (before, after) in which its residual is read per lead: at 500 Hz a stimulus shorter than
 % a sample is smeared over one or two samples by the recorder's anti-alias filter (see pace_spike_detect). Given in
@@ -223,11 +263,20 @@ else
     r_peaks = v.r_peaks;
     q = [];
 end
+% The QRS offsets bound the QRS a spike may lie in (spike_in_qrs; 'next_beat': not given, as in OSET 5.0.0).
+qoff = [];
+if nb && ~strcmp(spike_in_qrs, 'next_beat')
+    qoff = arrayfun(@(b) detections_12lead_number(b.points, 'qrs_offset'), v.beats);
+end
+in_qrs_chamber = 'unknown';
+if strcmp(spike_in_qrs, 'ventricular'), in_qrs_chamber = 'ventricular'; end
 [chamber, beat_of, beat_paced] = pace_spike_classify(spikes, r_peaks, v.fs, 'qrs_onsets', q, ...
     'v_lead_ms', opts.v_lead_ms, 'v_lead_r_ms', opts.v_lead_r_ms, 'max_lead_ms', opts.max_lead_ms, ...
-    'after_ms', opts.after_ms, 'bv_ms', opts.bv_ms);
+    'after_ms', opts.after_ms, 'bv_ms', opts.bv_ms, 'qrs_offsets', qoff, 'in_qrs_chamber', in_qrs_chamber);
 beat_paced(cellfun(@isempty, beat_paced)) = {[]};     % no spike: [] (Python None)
-n_unattached = sum(isnan(beat_of));
+% Spikes attached to no beat and of unknown chamber: they may still belong to a beat (a pseudo-fusion spike named
+% ventricular is known not to have captured its beat, so it is not one of them).
+n_unattached = sum(isnan(beat_of) & strcmp(chamber, 'unknown'));
 % Spikes seen per lead: the largest residual magnitude within SPIKE_SPAN of the spike exceeds amp_th_uv.
 n = size(res_all, 2);
 counts = zeros(1, nl);
@@ -363,7 +412,7 @@ function r = rv_paced_rhythm(v, beat_paced, n_unattached, p)
 % rv_paced_rhythm - Right-ventricular paced rhythm: an LBBB-like wide QRS, negative in V1 and positive in I (Jennings et al. 2009),
 % in a rhythm whose beats are mostly ventricular- or AV-paced.
 % n_unattached spikes (attached to no beat, of unknown chamber) may still be ventricular stimuli, so they count
-% with the unknown-chamber beats towards the paced share. True / false, or [] when the unknown spikes could
+% with the unknown-chamber beats toward the paced share. True / false, or [] when the unknown spikes could
 % change the answer, there are no beats, or the QRS width or a polarity cannot be measured. False without spikes.
 if all(cellfun(@isempty, beat_paced)) && n_unattached == 0
     r = false;

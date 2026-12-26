@@ -126,7 +126,7 @@ end
 s = median(x, 1);
 s = s(:, optim_indexes);
 
-% Alternating least squares on the selected samples (power iteration towards the rank-one fit)
+% Alternating least squares on the selected samples (power iteration toward the rank-one fit)
 for k = 1 : itr
     alpha = x(:, optim_indexes) / s; % channel gains given s
     s = alpha \ x(:, optim_indexes); % common-mode signal given the gains

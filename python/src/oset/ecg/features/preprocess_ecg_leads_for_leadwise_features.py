@@ -4,6 +4,9 @@ preprocess_ecg_leads_for_leadwise_features - ECG preprocessing for the lead-wise
 Revision History:
     2026: First release (ECG feature extraction)
     2026: Python port
+    2026 (v5.1.0): A notch frequency or band edge at or above the Nyquist frequency fs/2 raises a
+        ValueError that names it (the notch was designed without an error where MATLAB's iirnotch
+        stops, and a band edge between fs/2 and fs ran with an aliased cut-off)
 
 Authors:
     Seyedeh Somayyeh Mousavi and Reza Sameni, 2026
@@ -17,7 +20,7 @@ https://github.com/alphanumericslab/OSET
 import numpy as np
 
 from oset._compat import filtfilt, iirnotch
-from oset.ecg.features.preprocess_for_ecg_angle_features import _baseline_removed
+from oset.ecg.features.preprocess_for_ecg_angle_features import _baseline_removed, _check_below_nyquist
 from oset.generic.filters.lp_filter_zero_phase import lp_filter_zero_phase
 
 
@@ -46,12 +49,12 @@ def preprocess_ecg_leads_for_leadwise_features(data, fs, f_notch, Q_factor, low_
     fs : float
         Sampling frequency (Hz).
     f_notch : float
-        Powerline frequency (Hz).
+        Powerline frequency (Hz), below fs/2.
     Q_factor : float
         Quality factor of the notch filter.
     low_pass_fre, high_pass_fre : float
         Lower and upper band edges of the bandpass (Hz), i.e. its highpass and
-        lowpass cut-off frequencies.
+        lowpass cut-off frequencies; both below fs/2.
     median_window_coff, mean_window_coff : float
         Half-lengths (s) of the centered moving median and moving mean windows
         of the baseline estimate (each window spans 2*round(coff*fs) + 1
@@ -62,8 +65,14 @@ def preprocess_ecg_leads_for_leadwise_features(data, fs, f_notch, Q_factor, low_
     data_filtered : ndarray
         Preprocessed ECG, leads x samples (a vector input gives a 1 x samples
         array; units of data).
+
+    Raises
+    ------
+    ValueError
+        f_notch or a band edge is at or above the Nyquist frequency fs/2.
     """
     data = np.atleast_2d(np.asarray(data, dtype=float))
+    _check_below_nyquist(fs, f_notch=f_notch, low_pass_fre=low_pass_fre, high_pass_fre=high_pass_fre)
     # Notch at f_notch (normalized by the Nyquist frequency), -3 dB bandwidth f_notch/Q
     w0 = f_notch / (fs / 2)
     b, a = iirnotch(w0, w0 / Q_factor)

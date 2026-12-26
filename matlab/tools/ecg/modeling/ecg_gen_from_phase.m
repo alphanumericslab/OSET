@@ -1,14 +1,14 @@
 function x = ecg_gen_from_phase(params, phase)
 % ecg_gen_from_phase - Synthetic ECG from a cardiac phase signal using a Gaussian mixture model.
 %
-%   Each ECG wave (P, Q, R, S, T) is modelled as a Gaussian kernel in the
+%   Each ECG wave (P, Q, R, S, T) is modeled as a Gaussian kernel in the
 %   cardiac phase domain, as in the dynamical ECG model of McSharry et al.
 %   (2003). Given a phase signal phase(n) in [-pi, pi] (0 at the R-peaks,
 %   e.g. from phase_calculator), the synthetic ECG is
 %       x(n) = sum_k alpha_k * exp(-d_k(n)^2 / (2 * b_k^2)),
 %       d_k(n) = mod(phase(n) - theta_k + pi, 2*pi) - pi,
 %   where alpha_k, b_k and theta_k are the amplitude, width (STD, radians)
-%   and centre (radians) of kernel k. Because the model is driven by the
+%   and center (radians) of kernel k. Because the model is driven by the
 %   phase, every beat is stretched or compressed to the local RR interval
 %   of the reference ECG. Typical use: rebuild an ECG from the parameters
 %   fitted to a beat by ecg_beat_fitter_gmm or ecg_beat_fitter_gmm_gui,
@@ -22,7 +22,7 @@ function x = ecg_gen_from_phase(params, phase)
 %       [alpha, b, theta] with
 %           alpha = params(1:L): kernel amplitudes (signal units)
 %           b = params(L+1:2*L): kernel widths (STD, radians)
-%           theta = params(2*L+1:3*L): kernel centres (radians)
+%           theta = params(2*L+1:3*L): kernel centers (radians)
 %       or a structure with fields alpha, b and theta (vectors of length L)
 %       with the same definitions.
 %   phase: Cardiac phase signal in radians, in [-pi, pi] (vector or array of
@@ -34,7 +34,7 @@ function x = ecg_gen_from_phase(params, phase)
 % Notes:
 %   - The phase distance d_k is fully wrapped to [-pi, pi) (mod), as in
 %     ecg_gen_gmm and the VCG generators: the model is 2*pi-periodic in the
-%     phase, so a kernel centred near +pi (e.g. a wide T-wave kernel)
+%     phase, so a kernel centered near +pi (e.g. a wide T-wave kernel)
 %     continues across the beat boundary into the start of the next beat,
 %     and the synthetic ECG is continuous at the phase wrap.
 %
@@ -81,7 +81,7 @@ end
 % Sum of the Gaussian kernels evaluated at the phase distances
 x = zeros(size(phase));
 for j = 1:length(alpha)
-    % Phase distance to the kernel centre, wrapped to [-pi, pi)
+    % Phase distance to the kernel center, wrapped to [-pi, pi)
     dtheta = mod(phase - theta(j) + pi, 2 * pi) - pi;
     
     x = x + alpha(j) .* exp(-dtheta .^ 2 ./ (2 * b(j) .^ 2));

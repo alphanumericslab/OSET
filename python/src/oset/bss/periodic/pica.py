@@ -13,8 +13,10 @@ Revision History:
     2026: A1 and B are averages over the NN1 reference samples of peaks1 and A2 over the NN2
         samples of peaks2 (they were the sums over different sample counts): mode 1 compares the
         averaged periodicities, modes 0 and 2 give the same components scaled to unit mean power;
-        legacy = true keeps the sums (matlab_issues item 212)
+        legacy = true keeps the sums
     2026: Python version rewritten from the MATLAB code.
+    2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
+        removed; the text states each change.
 
 Authors:
     Reza Sameni, 2008-2026

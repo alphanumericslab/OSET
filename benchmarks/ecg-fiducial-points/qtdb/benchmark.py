@@ -5,7 +5,7 @@ inter-observer floor (q2c against q1c on the same beats) and the methods against
                                           [--allow-dirty]
 
 Reference: the cardiologists (first in the reference order). The reference beats are ALL the beats q1c labels
-(3623 in 105 records, sel232 included; review 8538c64, items 69 and 132; OSET decision 27). Each beat's type is the
+(3623 in 105 records, sel232 included). Each beat's type is the
 source database's beat label (.atr) matched to it, else its q1c label (scoring.qtdb_beat_types), and its stratum the
 AAMI EC57 class of the type. Each record's annotated span is delineated in overlap-and-discard 10 s windows as a
 two-lead record; the methods' beats are matched to the reference beats one to one.
@@ -44,7 +44,7 @@ QTDB_FS = 250.0                 # Hz: the QTDB sampling rate
 DATA = """**QT Database (QTDB)** {version} ({licence}; {page}): 105 two-lead records of 15 min, 250 Hz, with the P,
 QRS and T boundaries of selected beats marked by a cardiologist (`q1c`) and, on 11 records, by a second one (`q2c`).
 Reference beats: every beat `q1c` labels ({q1c} beats in {nrec} records), not only the normal ones. Beat types:
-the q1c labels are not beat types (the annotators labelled paced, fusion, ventricular and supraventricular beats N),
+the q1c labels are not beat types (the annotators labeled paced, fusion, ventricular and supraventricular beats N),
 so a beat's type is the label of the source database's beat (`.atr`, cardiologist-reviewed) matched to it one to one
 within the beat matching tolerance; on the {n_own_rec} records without `.atr` (sel30-sel52) it is the q1c label
 itself (`.pu` labels every beat N and carries no type). Sources: {sources}. AAMI EC57 classes: {strata}.
@@ -57,6 +57,10 @@ REFERENCE = """Reference: **the first cardiologist (`q1c`)**. The inter-observer
 the same rows and the same statistics as the methods."""
 LIMITS = """- Two leads only: the 12-lead global rules run on two leads, and the lead names of some records (ECG1, ECG2)
   are unknown to the delineator.
+- The cardiologist-trained fusion is scored here (its rows are in every table): it is the calibration distributed
+  with OSET, fitted on 12-lead LUDB records at 500 Hz, applied to these 2-lead records at 250 Hz, out of sample
+  (the fusion warns that the sampling frequency differs from its calibration's). No calibration fitted on 2-lead
+  records exists, so the row is not a fusion calibrated for QTDB.
 - The `q1c` beats are few per record (about 30) and were selected by the annotators; P is not marked on many beats.
 - The inter-observer floor rests on the records with `q2c` (11 in all) that lie in the scored list.
 - The bound flags use the search limits of ecg_delineate_avg_beat for every method (indicative for wavedet and LSIM).
@@ -241,7 +245,7 @@ def _main(argv):
             io_tab.append([LABELS[k], e["records"], e["n"], e["robust_bias"], e["robust_sd"], e["mean"], e["sd"],
                            e["rms"], e["mean_within_sd"], 100 * r["se"]])
     # The methods against the second cardiologist, to show how much the ranking depends on the annotator.
-    # The methods on exactly the beats of the floor, so the floor and the methods compare like with like (item 131).
+    # The methods on exactly the beats of the floor, so the floor and the methods compare like with like.
     io_keys = {(r, b) for r, b in zip(io["rec"], io["beat"]) if str(r) in set(scored)}
     ev_io = framework.evaluate(rows, KEYS, scored, beat_keys=io_keys)
     io_rows = []

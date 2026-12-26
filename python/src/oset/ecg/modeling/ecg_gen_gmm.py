@@ -47,7 +47,7 @@ def ecg_gen_gmm(phi, theta0, alpha, b, theta):
     b : array_like
         Widths of the kernels (length L, STD in radians).
     theta : array_like
-        Centres of the kernels (length L, radians).
+        Centers of the kernels (length L, radians).
 
     Returns
     -------
@@ -70,7 +70,7 @@ def ecg_gen_gmm(phi, theta0, alpha, b, theta):
     phi = wrap(np.asarray(phi, dtype=float).ravel() + theta0)
     alpha = np.asarray(alpha, dtype=float).ravel()
     b = np.asarray(b, dtype=float).ravel()
-    # N x L matrix of wrapped phase distances between every sample and every kernel centre
+    # N x L matrix of wrapped phase distances between every sample and every kernel center
     dtheta = wrap(phi[:, None] - np.asarray(theta, dtype=float).ravel()[None, :])
     # Sum of the L kernels at each sample
     ecg = np.sum(alpha * np.exp(-dtheta ** 2 / (2 * b ** 2)), axis=1)

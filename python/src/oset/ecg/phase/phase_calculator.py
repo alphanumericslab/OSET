@@ -33,7 +33,7 @@ def phase_calculator(peaks):
     are taken as the same point of the cardiac cycle (a linear model of the beat-to-beat
     change in the RR interval). It is the phase used by the ECG dynamical model and the
     extended Kalman filter (Sameni et al., 2007), by periodic component analysis (Sameni et
-    al., 2008) and by the OSET phase-domain beat averaging, denoising and modelling
+    al., 2008) and by the OSET phase-domain beat averaging, denoising and modeling
     functions.
 
     Parameters

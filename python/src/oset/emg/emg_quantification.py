@@ -22,6 +22,10 @@ Revision History:
         envelope_baseline_windows); the defaults are the former 20/40 and 200/200 samples at
         2048 Hz (identical results at 2048 Hz; at other rates the windows now cover the same
         durations)
+    2026 (v5.1.0): A trial that ends before its onset + duration raises ValueError naming the
+        trial (the trials were cut short without a message, or np.vstack failed), as the MATLAB
+        error emg_quantification:shortTrial. Help: the ECG removal subtracts the 1-30 Hz
+        component, EMG content included (the help said that the low-frequency EMG is kept)
 
 Authors:
     Esmaeil Seraj, Karthiga Mahalingam, 2018
@@ -47,14 +51,16 @@ def emg_quantification(emg_data, fs, emg_onset_sampl, duration=None, ecg_baselin
     Quantifies the EMG of an active muscle over repeated trials of a motor task, following the
     usual steps of EMG quantification (Ricamato and Hidler, 2005):
 
-    1. ECG removal: the ECG that contaminates the EMG (e.g. trunk or shoulder muscles) is
-       estimated rather than blindly high-pass filtered away, so that the low-frequency EMG
-       content is kept. Each trial is band-pass filtered in 1-30 Hz, where most of the ECG power
-       lies (elliptic, 2nd-order prototype, i.e. a 4th-order band-pass, 0.1 dB pass-band ripple,
-       50 dB stop-band attenuation, applied forward-backward for zero phase), then smoothed by
-       two cascaded moving averages (ecg_baseline_windows). This ECG estimate is subtracted from
-       the trial.
-    2. Synchronization: the ECG-free trials are aligned on their movement onsets. With m the
+    1. ECG removal: the ECG that contaminates the EMG (e.g. trunk or shoulder muscles) is removed
+       with the 1-30 Hz band, where most of the ECG power lies. Each trial is band-pass filtered
+       in 1-30 Hz (elliptic, 2nd-order prototype, i.e. a 4th-order band-pass, 0.1 dB pass-band
+       ripple, 50 dB stop-band attenuation, applied forward-backward for zero phase), then
+       smoothed by two cascaded moving averages (ecg_baseline_windows), and this band-limited
+       component (the ECG estimate) is subtracted from the trial. The subtraction acts as a
+       zero-phase 1-30 Hz band-stop: the EMG content of that band is removed with the ECG (an
+       ECG-free signal loses nearly all of its power below 10 Hz and most of it up to 25 Hz),
+       and the content above about 40 Hz is kept unchanged.
+    2. Synchronization: the trials after the ECG removal are aligned on their movement onsets. With m the
        earliest onset (MATLAB sample number, i.e. 0-based onset + 1), each trial keeps the m
        samples up to and including its onset and round(duration * fs) samples after it, so the
        onset of every trial falls on index m - 1 of the synchronized trials.
@@ -76,7 +82,8 @@ def emg_quantification(emg_data, fs, emg_onset_sampl, duration=None, ecg_baselin
         one per trial. A trial with a NaN onset (no onset found by emg_onset) is skipped with a
         warning naming it (trial numbers from 1, as in MATLAB); if no trial has an onset,
         ValueError is raised. Every trial with an onset must have at least round(duration * fs)
-        samples after it.
+        samples after it: a shorter trial raises ValueError naming the trial (numbered from 1),
+        its length and the samples needed (it is not cut short or padded).
     duration : float, optional
         Duration of the signal kept after the onset (seconds; default 2); round(duration * fs)
         samples are kept (MATLAB rounding).
@@ -101,8 +108,9 @@ def emg_quantification(emg_data, fs, emg_onset_sampl, duration=None, ecg_baselin
         ECG-free EMG trials synchronized on the movement onset (trials x samples; the trials with
         an onset, in their order; units of emg_data); the onset is on index m - 1.
     ecg_estimate2_bl : list of ndarray
-        ECG estimated from the EMG of each trial (all trials, also those skipped for a NaN onset;
-        units of emg_data).
+        ECG estimate of each trial, i.e. the smoothed 1-30 Hz component that step 1 subtracts
+        (all trials, also those skipped for a NaN onset; units of emg_data). It holds the ECG
+        and whatever else the trial contains in that band.
     time_vec : ndarray
         Time vector (seconds) of emg_quant and synch_emg2, (1..L) / fs for L samples, as in
         MATLAB; the onset is at m / fs.
@@ -163,6 +171,11 @@ def emg_quantification(emg_data, fs, emg_onset_sampl, duration=None, ecg_baselin
     # so all onsets fall on sample trigger_time (MATLAB numbering)
     trigger_time = onset[~np.isnan(onset)].min()
     post = int(mround(duration * fs))  # MATLAB round (fs need not be an integer)
+    # A trial must reach onset + post samples (a slice would shorten it silently)
+    for i, (p, o) in enumerate(zip(pure, onset)):
+        if not np.isnan(o) and int(o) + post > p.size:
+            raise ValueError(f"EMG trial {i + 1} has {p.size} samples: {int(o) + post} are needed "
+                             f"({post} samples after its onset at sample {int(o) - 1}, 0-based).")
     synch = np.vstack([p[int(o - trigger_time):int(o) + post] for p, o in zip(pure, onset)
                        if not np.isnan(o)])  # the trials with an onset
     # Quantified EMG: envelope (two cascaded moving averages) of the trial average of the full-wave

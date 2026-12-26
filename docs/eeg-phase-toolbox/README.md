@@ -53,7 +53,7 @@ This document (link provided above) is meant to help individuals use the "Cerebr
 	https://arxiv.org/pdf/1610.02249v3.pdf
 
 The toolbox, a set of MATLAB routines, was distributed at the address:
-	http://oset.ir/category.php?dir=Tools
+	http://oset.ir (the page of the toolbox, `category.php?dir=Tools`, is no longer online; the functions are now part of OSET, see the table above)
 
 The purpose of this toolbox is to calculate the instantaneous phase and frequency sequences of cerebral signals (EEG, MEG, etc.) and some related popular features and quantities in brain studies and Neuroscience such as Phase Shift, Phase Resetting, Phase Locking Value (PLV), Phase Difference and more, to help researchers in these fields.
 

@@ -7,7 +7,7 @@ function [w, kept, fused_var] = blue_weights(S, idx, who)
 %   Every subset of those methods is tried; a subset counts when its
 %   minimum-variance weights (min w' S_sub w subject to sum(w) = 1) are all
 %   >= -weight_eps (unitless) and its variance is finite and >= 0. Each subset
-%   is solved by linsolve (LU factorisation with partial pivoting, as
+%   is solved by linsolve (LU factorization with partial pivoting, as
 %   numpy.linalg.solve, LAPACK gesv): w = S_sub^-1 1 / (1' S_sub^-1 1), variance
 %   1 / (1' S_sub^-1 1). When that solve is not finite (a singular S_sub: the
 %   covariance is only positive semidefinite), 1' S_sub^-1 1 is not positive, or
@@ -69,7 +69,6 @@ function [w, kept, fused_var] = blue_weights(S, idx, who)
 %       system with a pseudo-inverse, its variance recomputed as w' S w,
 %       instead of being skipped: a positive semidefinite covariance with a
 %       feasible zero-variance combination gets its minimum-variance weights
-%       (pre-release review, item 04)
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -133,7 +132,7 @@ fused_var = best_var;
 end
 
 function [w, var] = subset_weights(Ss, constraint_rtol)
-% Weights (row) and variance minimising w' Ss w subject to sum(w) = 1 for the
+% Weights (row) and variance minimizing w' Ss w subject to sum(w) = 1 for the
 % covariance Ss of a subset (positive variances on its diagonal); [] and NaN when
 % no finite solution is found (see blue_weights).
 k = size(Ss, 1);

@@ -111,8 +111,8 @@ for k in range(L):
 
 # %% [markdown]
 # What to look for: each kernel shapes one wave of the beat, and their sum (red) follows the mean
-# beat (black) closely; the grey band is the beat-to-beat standard deviation of each phase bin.
-# (The times in ms are the kernel centres at the median RR interval.)
+# beat (black) closely; the gray band is the beat-to-beat standard deviation of each phase bin.
+# (The times in ms are the kernel centers at the median RR interval.)
 # %%
 fig, ax = plt.subplots(figsize=(14, 5), layout="constrained")
 order = np.argsort(meanphase)

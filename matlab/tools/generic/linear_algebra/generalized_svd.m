@@ -38,6 +38,8 @@ function [U, S, V] = generalized_svd(A, X, Y)
 % Revision History:
 %   2019: First release.
 %   2023: Renamed from deprecated version GeneralizedSVD().
+%   2026 (v5.1.0): Python fixed to read a 1-D A as one column vector;
+%       results unchanged here.
 %
 % Authors:
 %   Reza Sameni, 2019-2023

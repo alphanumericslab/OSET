@@ -4,7 +4,7 @@ function rr_intervals_ecg = hr_smoother_conditional_z_score(ecg_rpeaks_index, th
 %   z-score test, and the gaps are filled by linear interpolation.
 %
 %   Missed or false R-peaks produce RR intervals that are roughly a multiple
-%   or a fraction of their neighbours. The deviation of each interval from a
+%   or a fraction of their neighbors. The deviation of each interval from a
 %   moving median is therefore measured relative to that median
 %   (RR/median - 1), which makes the thresholds independent of the heart rate.
 %   A long-window pass removes the gross outliers; if any were found, a

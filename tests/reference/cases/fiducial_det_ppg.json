@@ -30,7 +30,7 @@
         },
         {
           "name": "exitflag",
-          "compare": "skip"
+          "compare": "exact"
         }
       ]
     },

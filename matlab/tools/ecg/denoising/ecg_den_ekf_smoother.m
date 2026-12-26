@@ -2,14 +2,14 @@ function [Xhat,Phat,X,PSmoothed,a] = ecg_den_ekf_smoother(Y,X0,P0,Q,R0,Wmean,Vme
 % ecg_den_ekf_smoother - ECG denoising with the extended Kalman filter (EKF) and smoother (EKS) of
 %   the phase-domain sum-of-Gaussians ECG dynamical model.
 %
-%   The ECG is modelled as a two-state nonlinear dynamical system. The
+%   The ECG is modeled as a two-state nonlinear dynamical system. The
 %   state is [theta; z]: the cardiac phase theta (rad, in [-pi, pi]) and
 %   the ECG amplitude z. Between samples (dt = 1/fs) the phase rotates at
 %   the angular heart rate w, theta(k+1) = theta(k) + w*dt (wrapped to
 %   [-pi, pi]), and the amplitude follows the derivative of a sum of L
 %   Gaussian kernels in the phase domain,
 %     z(k+1) = z(k) - dt * sum_i w*alpha_i/b_i^2 * dtheta_i * exp(-dtheta_i^2/(2*b_i^2)) + eta,
-%   with dtheta_i = mod(theta(k+1) - theta_i + pi, 2*pi) - pi and kernel amplitudes
+%   with dtheta_i = mod(theta(k) - theta_i + pi, 2*pi) - pi and kernel amplitudes
 %   alpha_i, widths b_i and centers theta_i (e.g. from
 %   ecg_beat_fitter_gmm_gui or ecg_beat_fitter_gmm_auto). The kernel
 %   parameters, w and the additive amplitude term eta are the 3L+2
@@ -36,7 +36,8 @@ function [Xhat,Phat,X,PSmoothed,a] = ecg_den_ekf_smoother(Y,X0,P0,Q,R0,Wmean,Vme
 % Inputs:
 %   Y: Observations, 2 x N: phase in rad (row 1) and noisy ECG (row 2; any
 %       amplitude unit, called the ECG unit below).
-%   X0: Initial state vector [theta; z] (2 x 1): phase (rad) and ECG (ECG unit).
+%   X0: Initial state vector [theta; z] (2 x 1 or 1 x 2): phase (rad) and ECG
+%       (ECG unit).
 %   P0: Covariance matrix of the initial state (2 x 2; diagonal in rad^2 and
 %       ECG unit^2).
 %   Q: Covariance matrix of the process noise (3L+2 x 3L+2), in the order
@@ -131,6 +132,9 @@ function [Xhat,Phat,X,PSmoothed,a] = ecg_den_ekf_smoother(Y,X0,P0,Q,R0,Wmean,Vme
 %       [-pi, pi) (mod), as in ecg_gen_from_phase; the 2006 rem left it in
 %       (-2*pi, 2*pi), so a kernel near +-pi lost its part across the phase
 %       wrap in the state equation and its Jacobians.
+%   2026 (v5.1.0): Phase distance of the amplitude update taken at theta(k),
+%       matching the paper. X0, Wmean and Vmean are accepted as rows or
+%       columns (a row X0 gave a size error).
 %
 % Authors:
 %   Reza Sameni, 2006-2026
@@ -163,7 +167,10 @@ StateProp(Inits);           % Initialize state equation
 ObservationProp(Inits);     % Initialize output equation
 Linearization(Inits);       % Initialize linearization
 
-Samples = length(Y);
+X0 = X0(:); % row or column
+Wmean = Wmean(:);
+Vmean = Vmean(:);
+Samples = size(Y, 2);
 L = length(X0);
 Pminus = P0;
 Xminus = X0;
@@ -312,7 +319,8 @@ if(xout(1,1)>pi)
 end
 
 % Phase distance to each kernel center, wrapped to [-pi, pi)
-dtetai = mod(xout(1,1) - tetai + pi, 2*pi) - pi;
+% dtetai = mod(xout(1,1) - tetai + pi, 2*pi) - pi;   % v5.0.0
+dtetai = mod(x(1) - tetai + pi, 2*pi) - pi;           % v5.1.0: phase distance at theta(k), as in the paper (eq. 7)
 xout(2,1) = x(2) - dt*sum(w*alphai./(bi.^2).*dtetai.*exp(-dtetai.^2./(2*bi.^2))); % z state variable
 
 function y = ObservationProp(x,v)

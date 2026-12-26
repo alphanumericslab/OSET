@@ -2,24 +2,24 @@ function [peaks, info] = atrial_peak_detect(residual, fs, opts)
 % atrial_peak_detect - Atrial peaks of a QRS-T-cancelled multilead ECG.
 %
 %   Detects the atrial peaks (P waves, flutter or fibrillatory waves) of a multilead ECG
-%   whose QRS-T complexes have been cancelled (see qrst_cancel_template), by local peak
+%   whose QRS-T complexes have been canceled (see qrst_cancel_template), by local peak
 %   detection on the multilead envelope of the band-passed residual:
 %     1. The residual is linearly interpolated across the masked (QRS) intervals and
 %        band-passed (band_hz, zero-phase Butterworth).
 %     2. Multilead envelope: the root mean square over the channels (each channel divided
-%        by its robust standard deviation outside the mask when normalize, so that a lead
-%        with clear atrial waves is not drowned by a noisy one), smoothed by a moving
-%        average of smooth_ms.
+%        by its robust standard deviation outside the mask, 1.4826 x the median
+%        absolute deviation, when normalize, so that a lead with clear atrial waves
+%        is not drowned by a noisy one), smoothed by a moving average of smooth_ms.
 %     3. Candidates: local maxima of the envelope at least refractory_ms apart, at least
 %        mask_guard_ms from the mask and record_edge_ms from the ends of the record.
 %     4. Threshold: a candidate is kept when its envelope exceeds rel_th times the
 %        reference amplitude (the median envelope at ref_peaks, the known conducted P
 %        waves, when given; else the ref_pct percentile of the envelope outside the mask)
 %        and noise_k times the noise level (the noise_pct percentile of the envelope
-%        outside the mask), and the unnormalised envelope exceeds abs_th (unit of x).
+%        outside the mask), and the unnormalized envelope exceeds abs_th (unit of x).
 %     5. Onset and offset: going back (forward) from the peak to the first sample where
 %        the envelope falls below edge_frac of the peak, at most max_half_ms away.
-%     6. Morphology: when a multilead P template is given, the normalised multilead
+%     6. Morphology: when a multilead P template is given, the normalized multilead
 %        correlation of each peak's residual segment with it (best lag within
 %        corr_lag_ms); the onset is then the template's onset at that lag when the
 %        correlation reaches onset_from_template_corr.
@@ -42,7 +42,7 @@ function [peaks, info] = atrial_peak_detect(residual, fs, opts)
 %   [peaks, info] = atrial_peak_detect(residual, fs, Name=Value)
 %
 % Inputs:
-%   residual: channels x samples, the ECG with the QRS-T complexes cancelled (a vector
+%   residual: channels x samples, the ECG with the QRS-T complexes canceled (a vector
 %       is one channel, in either orientation), in microvolts (uV) for the default
 %       abs_th; any other amplitude unit needs abs_th given in that unit.
 %   fs: sampling frequency (Hz).
@@ -61,7 +61,7 @@ function [peaks, info] = atrial_peak_detect(residual, fs, opts)
 %         minute)].
 %     'rel_th': threshold relative to the reference amplitude (unitless) [0.35].
 %     'noise_k': threshold relative to the noise level (unitless) [2.5].
-%     'abs_th': absolute threshold of the unnormalised envelope, in the unit of
+%     'abs_th': absolute threshold of the unnormalized envelope, in the unit of
 %         residual [15 (uV, for a residual in uV)].
 %     'edge_frac': onset / offset where the envelope falls below this fraction of the
 %         peak (unitless) [0.3].
@@ -77,7 +77,7 @@ function [peaks, info] = atrial_peak_detect(residual, fs, opts)
 %         [100].
 %     'nyquist_frac': the band's upper edge is at most this fraction of fs (unitless)
 %         [0.45].
-%     'min_normalize_samples': the normalisation needs more unmasked samples than this
+%     'min_normalize_samples': the normalization needs more unmasked samples than this
 %         (count) [10].
 %     'min_unmasked_ms': fewer unmasked samples than this duration (ms): no peaks
 %         [200].
@@ -92,16 +92,16 @@ function [peaks, info] = atrial_peak_detect(residual, fs, opts)
 %   peaks: 1 x K, 1-based samples of the atrial peaks (envelope maxima), increasing.
 %   info: struct with fields
 %     onset, offset: 1 x K, 1-based onset and offset of every peak;
-%     amplitude: 1 x K, unnormalised envelope at the peak;
+%     amplitude: 1 x K, unnormalized envelope at the peak;
 %     corr: 1 x K, template correlation per peak (NaN without template);
-%     envelope: 1 x samples, the (normalised) envelope;
-%     amplitude_envelope: 1 x samples, the unnormalised envelope;
+%     envelope: 1 x samples, the (normalized) envelope;
+%     amplitude_envelope: 1 x samples, the unnormalized envelope;
 %     filtered: channels x samples, the band-passed residual;
 %     threshold, noise, reference: scalars (NaN when too few unmasked samples).
 %
 % References:
 %   ecg-diagnosis project, neutral-layer specification (requirements/neutral_layer.md):
-%   the atrial peaks of a central atrial/ventricular peak detector, QRS-T cancelled,
+%   the atrial peaks of a central atrial/ventricular peak detector, QRS-T canceled,
 %   local peak detection.
 %   Bollmann A, Husser D, Mainardi L, Lombardi F, Langley P, Murray A, Rieta JJ,
 %   Millet J, Olsson SB, Stridh M, Sornmo L. Analysis of surface electrocardiograms in
@@ -120,6 +120,8 @@ function [peaks, info] = atrial_peak_detect(residual, fs, opts)
 %       for the neutral layer (ecg-diagnosis project, R71); MATLAB port of the Python
 %       version (R90), re-synced with the reviewed Python version (fixes, help text
 %       and comments)
+%   2026 (v5.1.0): Revision note only: the Python version reads an n x 1 column as
+%       one channel, as this function does
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -177,7 +179,7 @@ hi = min(o.band_hz(2), o.nyquist_frac*fs);
 sos = scipy_butter_sos(2, [o.band_hz(1), hi], 'bandpass', fs);
 y = scipy_sosfiltfilt(sos, y);
 good = ~mask;
-% Step 2: multilead RMS envelope, smoothed. The unnormalised one (in the unit of x) serves the absolute threshold
+% Step 2: multilead RMS envelope, smoothed. The unnormalized one (in the unit of x) serves the absolute threshold
 % and the amplitudes.
 kk = ms(o.smooth_ms);
 env_abs = np_convolve(sqrt(mean(y.*y, 1)), ones(1, kk)/kk, 'same');

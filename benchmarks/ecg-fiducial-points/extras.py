@@ -25,6 +25,7 @@ import csv
 import inspect
 import json
 import math
+import re
 
 import numpy as np
 
@@ -216,11 +217,22 @@ def ludb_diagnoses(rec):
     return [ln.lstrip("#").strip() for ln in hea if ln.startswith("#") and "<" not in ln]
 
 
-#: LUDB diagnosis texts of the strata (substrings, case ignored)
+#: LUDB diagnosis texts of the strata (whole words of one diagnosis line, case ignored; ludb_has). The database
+#: spells the conduction delay "intravintricular"; "incomplete ... bundle branch block" is a different diagnosis
 LUDB_WIDE = ("complete right bundle branch block", "complete left bundle branch block",
              "intravintricular conduction delay")
 LUDB_NO_P = ("rhythm: atrial fibrillation", "rhythm: atrial flutter")
 LUDB_PACED = ("ventricular pacing", "atrial pacing", "biventricular pacing")
+
+
+def ludb_has(diagnoses, terms):
+    """True when one of the LUDB diagnosis lines `diagnoses` (ludb_diagnoses: one statement per entry) holds one of
+    the texts `terms` as whole words, case ignored: a term matches only where no letter precedes or follows it, so
+    "complete right bundle branch block" is not found in "Incomplete right bundle branch block." (the substring
+    test did find it: finding 13-01), while "Non-specific intravintricular conduction delay." still holds
+    "intravintricular conduction delay" and "Rhythm: Atrial flutter, typical." holds "rhythm: atrial flutter"."""
+    low = [str(d).lower() for d in diagnoses]
+    return any(re.search(rf"(?<![a-z]){re.escape(t.lower())}(?![a-z])", d) for d in low for t in terms)
 
 
 def ludb_strata(scored, fs=500.0):
@@ -237,8 +249,8 @@ def ludb_strata(scored, fs=500.0):
         q = [(x["across"]["qrs_offset"] - x["across"]["qrs_onset"]) * ms for x in b
              if "qrs_onset" in x["across"] and "qrs_offset" in x["across"]]
         qrs[r] = float(np.median(q)) if q else None
-        dx[r] = " ".join(ludb_diagnoses(r)).lower()
-    has = lambda r, cc: any(c in dx[r] for c in cc)
+        dx[r] = ludb_diagnoses(r)
+    has = lambda r, cc: ludb_has(dx[r], cc)
     no_p = {r for r in scored if has(r, LUDB_NO_P)}
     groups = [("Heart rate (from the reference beats)", rate_strata(hr)),
               ("Wide QRS and bundle branch block", [
@@ -353,12 +365,12 @@ def strata(rows, keys, methods, scored, groups, no_p, folder, title, name="strat
         curves = {"rb": [], "rms": []}
         for m in ms:
             x, rb, rbl, rbh, rm, rml, rmh = [], [], [], [], [], [], []
-            for _, recs, centre in bins:
+            for _, recs, center in bins:
                 ev = _cell_eval(rows[m], "QT", recs)
                 e, c = ev["err"], ev.get("ci", {})
                 if not e:
                     continue
-                x.append(centre)
+                x.append(center)
                 rb.append(e["robust_bias"])
                 rbl.append(c.get("robust_bias", (np.nan, np.nan))[0])
                 rbh.append(c.get("robust_bias", (np.nan, np.nan))[1])

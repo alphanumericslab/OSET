@@ -6,6 +6,11 @@ Revision History:
     2010: First release (MATLAB ECGOptimizeModel).
     2026: Renamed from ECGOptimizeModel; fitted by ecg_beat_fitter_gmm; Python port (0-based
         indexes).
+    2026 (v5.1.0): The amplitude bounds scale with the beat, +/-amp_bound*max(abs(x)) (they were
+        +/-2 in the unit of x, so the same beat fitted differently in mV and in uV: its amplitudes
+        stopped at the bound in uV). The bound half-widths and the initial width are optional
+        inputs (amp_bound, width_bound, center_bound, init_width; they were fixed at 2, 2, 2 and
+        0.01). Unchanged for a beat of unit peak amplitude.
 
 Authors:
     Reza Sameni, 2010-2026
@@ -16,19 +21,23 @@ https://github.com/alphanumericslab/OSET
 
 import numpy as np
 
+from oset._compat import empty
 from oset.ecg.modeling.ecg_beat_fitter_gmm import ecg_beat_fitter_gmm
 
 
-def ecg_beat_fitter_gmm_optimize(x, indexes, phase):
+def ecg_beat_fitter_gmm_optimize(x, indexes, phase, amp_bound=None, width_bound=None, center_bound=None,
+                                 init_width=None):
     """Fit Gaussian kernels in the phase domain to an ECG beat, starting from given samples.
 
     Turns a set of candidate samples (e.g. wave peaks or zero crossings of the beat) into an
     initial phase-domain Gaussian mixture model and fits it. One kernel is initialized at each
-    sample index: amplitude x[i], width 0.01 rad (a narrow kernel that the fit widens as
+    sample index: amplitude x[i], width init_width (a narrow kernel that the fit widens as
     needed) and center phase[i]. The kernels are fitted by ecg_beat_fitter_gmm
-    (Levenberg-Marquardt), with every parameter bounded within +/-2 of its initial value
-    (amplitude units for alpha, rad for b and theta), which keeps each kernel near the wave it
-    was placed on. This is the inner fit of ecg_beat_fitter_gmm_auto.
+    (Levenberg-Marquardt), with every parameter bounded around its initial value, which keeps
+    each kernel near the wave it was placed on: the amplitudes within
+    +/-amp_bound*max(abs(x)) (the bound follows the amplitude of the beat, so the fit does not
+    depend on the amplitude unit), the widths within +/-width_bound and the centers within
+    +/-center_bound (rad). This is the inner fit of ecg_beat_fitter_gmm_auto.
 
     Parameters
     ----------
@@ -38,6 +47,15 @@ def ecg_beat_fitter_gmm_optimize(x, indexes, phase):
         0-based sample indexes of the initial kernel centers.
     phase : array_like
         Cardiac phase (rad) of each sample of x (same length).
+    amp_bound : float, optional
+        Half-width of the amplitude bounds, as a multiple of the peak absolute amplitude of the
+        beat, max(abs(x)) (dimensionless). Default 2.
+    width_bound : float, optional
+        Half-width of the kernel width bounds (rad). Default 2.
+    center_bound : float, optional
+        Half-width of the kernel center bounds (rad). Default 2.
+    init_width : float, optional
+        Initial kernel width (rad). Default 0.01.
 
     Returns
     -------
@@ -74,8 +92,16 @@ def ecg_beat_fitter_gmm_optimize(x, indexes, phase):
     x = np.asarray(x, dtype=float).ravel()
     phase = np.asarray(phase, dtype=float).ravel()
     idx = np.asarray(indexes, dtype=int).ravel()
+    amp_bound = 2.0 if empty(amp_bound) else float(amp_bound)
+    width_bound = 2.0 if empty(width_bound) else float(width_bound)
+    center_bound = 2.0 if empty(center_bound) else float(center_bound)
+    init_width = 0.01 if empty(init_width) else float(init_width)
+    L = len(idx)
     # One narrow kernel per index, at the beat amplitude and phase of that sample
-    p0 = np.concatenate([x[idx], 0.01 * np.ones(len(idx)), phase[idx]])
-    # Box of +/-2 around the initial values keeps each kernel near its wave
-    params, model, error_pct, _ = ecg_beat_fitter_gmm(x, phase, p0, {"lb": p0 - 2, "ub": p0 + 2})
+    p0 = np.concatenate([x[idx], init_width * np.ones(L), phase[idx]])
+    # Box around the initial values keeps each kernel near its wave; the amplitude bounds follow
+    # the beat amplitude (unit-independent fit)
+    hw = np.concatenate([amp_bound * np.max(np.abs(x)) * np.ones(L), width_bound * np.ones(L),
+                         center_bound * np.ones(L)])
+    params, model, error_pct, _ = ecg_beat_fitter_gmm(x, phase, p0, {"lb": p0 - hw, "ub": p0 + hw})
     return params, model, error_pct

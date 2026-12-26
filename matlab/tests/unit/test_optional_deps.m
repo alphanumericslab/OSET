@@ -21,7 +21,7 @@ function test_ecg_delineate_wavedet_without_wavedet(tc)
 hide(tc, 'oset_wavedet.ecg_delineate_wavedet');
 tc.verifyError(@() ecg_delineate_wavedet(zeros(1, 1000), 500, 500), 'OSET:missingDependency');
 tc.verifyError(@() require_wavedet('my_feature'), 'OSET:missingDependency');
-% the message points to third_party/README.md for the terms and names no licence (maintainer, 2026-12-23)
+% the message points to third_party/README.md for the terms and names no license (maintainer, 2026-12-23)
 try
     require_wavedet('my_feature');
     msg = '';

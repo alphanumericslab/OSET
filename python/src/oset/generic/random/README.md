@@ -12,7 +12,7 @@ from oset.generic.random import rng
 
 | Function | Description | MATLAB | Python | Examples | Match | Authors |
 |---|---|---|---|---|---|---|
-| `rng` | Seed the MATLAB-compatible random generator of OSET, as MATLAB's rng(seed) | - | [rng.py](../random/rng.py) | [nb](../../../../notebooks/bss/example_periodic_components.ipynb) | exact (example modeling/example_ecg_gen_twa1) | Reza Sameni |
+| `rng` | Seed the MATLAB-compatible random generator of OSET, as MATLAB's rng(seed) | - | [rng.py](../random/rng.py) | [nb](../../../../notebooks/bss/example_periodic_components.ipynb) | via example modeling/example_ecg_gen_twa1: numerical | Reza Sameni |
 
 **Examples** links the first Python notebook (*nb*) and the first MATLAB example (*m*) that use the function; all of them are listed in the [function gallery](../../../../../docs/function-gallery.md).
 

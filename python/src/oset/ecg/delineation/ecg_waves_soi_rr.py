@@ -32,7 +32,7 @@ def ecg_waves_soi_rr(ecg, rpeaks, r_referenced):
     """Approximate P, Q, R, S and T wave boundaries of every beat from the RR intervals.
 
     'RR-interval based' segments of interest: a coarse, model-free first guess of where each wave lies, used to
-    initialise and bound the Gaussian wave fits of the model-based ECG parameter estimation (Fattahi and Sameni
+    initialize and bound the Gaussian wave fits of the model-based ECG parameter estimation (Fattahi and Sameni
     2022). Every wave segment is a fixed fraction of the RR interval before (P, Q) or after (S, T) the R-peak, so the
     segments stretch and shrink with the heart rate:
 

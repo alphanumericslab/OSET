@@ -61,13 +61,15 @@ from oset.generic.filters import baseline_sliding_window, lp_filter_zero_phase
 
 # %% [markdown]
 # ## One Gaussian kernel on one T wave
-# Lead 1 of sample record ecg_0005 (mV), its baseline removed by a zero-phase lowpass filter at 0.5 Hz (below the
-# heart rate). The first annotated T wave, from its expert onset to its expert offset, minus the straight line
-# between its end points (the local baseline), is fitted by one kernel g(t) = a exp(-(t - c)^2 / (2 b^2)); the
-# initial width is 40 ms, a typical T-wave width, and the initial amplitude and center are those of the largest
-# sample. `gaus_grad` is the Jacobian of the kernel with respect to (a, b, c): one row per parameter, one column per
-# sample. The figure shows the fit and the boundary it defines: the T end is the kernel center + 3 widths, compared
-# with the expert T end (the last sample of the segment).
+# Lead 1 of sample record ecg_0005 (mV), its baseline removed by a zero-phase lowpass filter at 0.5 Hz
+# (below the heart rate). The first annotated T wave, from its expert onset to its expert offset, minus the
+# straight line between its end points (the local baseline), is fitted by one kernel g(t) = a exp(-(t - c)^2
+# / (2 b^2)); the initial width is 40 ms, a typical T-wave width, and the initial amplitude and center are
+# those of the largest sample. `gaus_grad` is the Jacobian of the kernel with respect to (a, b, c): one row
+# per parameter, one column per sample. The figure shows the whole beat, with the annotated T wave shaded
+# (left; the kernel is drawn on the local baseline), and a zoom on this T wave with the fit and the boundary
+# it defines (right): the T end is the kernel center + 3 widths, compared with the expert T end (the last
+# sample of the segment).
 # %%
 rec = load_sample("ecg_0005")
 fs = rec["fs"]
@@ -85,16 +87,24 @@ print(f"T kernel: amplitude {p[0]:.4f} mV, width {1000 * p[1]:.1f} ms, center {1
 jac = gaus_grad(tk, p)
 print(f"Jacobian: {jac.shape[0]} parameters x {jac.shape[1]} samples")
 beta = 3  # kernel widths from the center to the wave boundary (Fattahi and Sameni, 2022)
-plt.figure(figsize=(10, 4))
-plt.plot(1000 * tk, seg, "k", label="T wave (local baseline removed)")
-plt.plot(1000 * tk, gaus_val(tk, p), "r", label="Gaussian kernel")
-plt.axvline(1000 * p[2], color="r", ls=":", label="kernel center")
-plt.axvline(1000 * (p[2] + beta * p[1]), color="r", ls="--", label="T end = center + 3 widths")
-plt.axvline(1000 * tk[-1], color="k", ls="--", label="expert T end")
-plt.xlabel("ms after the R-peak")
-plt.ylabel("mV")
-plt.legend(loc="lower right", fontsize=8)
-plt.title("One Gaussian kernel fits the first T wave of ecg_0005 and defines its end")
+fig, ax = plt.subplots(1, 2, figsize=(14, 4.5), gridspec_kw={"width_ratios": [1, 1.2]})
+kb = np.arange(round(-0.3 * fs), round(0.6 * fs) + 1)  # the whole beat, samples from the R-peak
+ax[0].plot(1000 * kb / fs, x[r + kb], "k", lw=1)
+ax[0].plot(1000 * tk, x[r + k] - seg + gaus_val(tk, p), "r", lw=2)
+ax[0].axvspan(1000 * tk[0], 1000 * tk[-1], color="tab:blue", alpha=0.1, lw=0)
+ax[0].set_title("The first annotated beat, lead 1 (shaded: the zoom)")
+ax[1].plot(1000 * tk, seg, "k", label="T wave (local baseline removed)")
+ax[1].plot(1000 * tk, gaus_val(tk, p), "r", label="Gaussian kernel")
+ax[1].axvline(1000 * p[2], color="r", ls=":", label="kernel center")
+ax[1].axvline(1000 * (p[2] + beta * p[1]), color="r", ls="--", label="T end = center + 3 widths")
+ax[1].axvline(1000 * tk[-1], color="k", ls="--", label="expert T end")
+ax[1].set_title("The T wave and its kernel")
+ax[1].legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=8)
+for a in ax:
+    a.set_xlabel("time from the R-peak (ms)")
+    a.set_ylabel("amplitude (mV)")
+    a.grid(True, alpha=0.3)
+fig.suptitle("One Gaussian kernel fits the first T wave of ecg_0005 and defines its end")
 plt.tight_layout()
 plt.show()
 

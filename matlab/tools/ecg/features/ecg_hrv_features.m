@@ -80,6 +80,10 @@ function [feature_vec, feature_info] = ecg_hrv_features( data, R_peaks_indexes, 
 %   the computation is turned into the warning
 %   ecg_hrv_features:computationFailed; the features other than the record
 %   length and the number of R-peaks are then NaN.
+%   This function gives a feature vector of a record, with a rejection of the
+%   outliers by percentiles. For the complete set of HRV measures (time and
+%   frequency domains, entropies, DFA, turbulence) of a series of beats, with
+%   beat labels and sliding windows, see hrv.
 %
 % Example:
 %   % HRV features of a single-lead ECG sampled at 500 Hz with detected R-peaks

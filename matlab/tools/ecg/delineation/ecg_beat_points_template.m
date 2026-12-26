@@ -6,7 +6,7 @@ function [points, corr] = ecg_beat_points_template(x, fs, positions, template, c
 %   were delineated on the template itself. For each beat and each wave (P, QRS, T),
 %   the multilead segment of the template around the wave (from the wave's first point
 %   - margin_ms to its last point + margin_ms) is matched to the beat by the
-%   normalised cross-correlation over a lag range; the wave's points in the beat are
+%   normalized cross-correlation over a lag range; the wave's points in the beat are
 %   the template's points shifted by the lag of the largest correlation. The QRS lag
 %   range is small (the beats are aligned on their R peaks); the P lag range is narrow
 %   too (the PR interval of conducted beats changes little from beat to beat; a wide
@@ -26,7 +26,7 @@ function [points, corr] = ecg_beat_points_template(x, fs, positions, template, c
 %
 % Inputs:
 %   x: ECG, channels x samples (a vector is one channel, either orientation; any
-%       amplitude unit: the match is a normalised correlation): the signal the
+%       amplitude unit: the match is a normalized correlation): the signal the
 %       template was built from
 %   fs: Sampling frequency (Hz)
 %   positions: Alignment sample of every beat (1-based; the sample that corresponds
@@ -41,7 +41,7 @@ function [points, corr] = ecg_beat_points_template(x, fs, positions, template, c
 %       (default p = 20, qrs = 10, t = 50); [] for the defaults
 %   margin_ms: The matched segment extends this far beyond the wave's onset and
 %       offset (ms; default 20)
-%   min_corr: Minimum normalised cross-correlation (unitless) to accept a match
+%   min_corr: Minimum normalized cross-correlation (unitless) to accept a match
 %       (default 0.6)
 %
 % Outputs:
@@ -52,7 +52,7 @@ function [points, corr] = ecg_beat_points_template(x, fs, positions, template, c
 %       template are left out
 %
 % Notes:
-%   The normalised cross-correlation (private ncc) removes each lead's mean over the
+%   The normalized cross-correlation (private ncc) removes each lead's mean over the
 %   segment and correlates all leads jointly, so it is insensitive to baseline offset
 %   and gain but weighs the leads with the larger deflections more. Ties keep the
 %   first (most negative) lag.
@@ -138,7 +138,7 @@ for ib = 1 : numel(positions)
         a = max(1, min(tv) - m);
         b = min(size(tpl, 2), max(tv) + m);
         seg = tpl(:, a : b);
-        % Best lag by normalised cross-correlation; lags that put the segment outside the record are skipped.
+        % Best lag by normalized cross-correlation; lags that put the segment outside the record are skipped.
         L = ms(lags.(w));
         best = -Inf;
         bl = 0;

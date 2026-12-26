@@ -10,8 +10,9 @@ Some recordings recovered for these scripts are kept by the maintainers outside 
 until they are verified; the files below are missing or too large for the repository.
 
 Nothing in this folder is committed except this README, `test_data_path.m` and `.gitignore`.
-Examples, notebooks and tests of the toolbox never need these files: they use the records in
-`datasets/sample-data`.
+Examples and notebooks never need these files, and the tests run without them: they use the
+records in `datasets/sample-data` (three optional checks of the `hrf` unit tests read files of
+this folder and are skipped without them; see below).
 
 ## Private recordings
 
@@ -92,7 +93,7 @@ its PhysioNet folder name, as in a mirror made with `wget -r -N -c -np https://p
 (then `OSET_DATA_ROOT=<mirror>/physionet.org/files`). Symbolic links are fine. A benchmark whose database is
 missing is skipped with a message.
 
-| Key | Folder under the data root | Content used | Licence | Source |
+| Key | Folder under the data root | Content used | License | Source |
 | --- | --- | --- | --- | --- |
 | `ludb` | `ludb/1.0.1/` (`RECORDS`, `data/<n>.{hea,dat,i,ii,...,v6}`) | 200 records, 12 leads, 10 s, 500 Hz; cardiologists' P, QRS, T marks per lead | ODC-By 1.0 | https://physionet.org/content/ludb/1.0.1/ |
 | `qtdb` | `qt-database-1.0.0/` (`RECORDS`, `<rec>.{hea,dat,q1c,q2c}`) | 105 two-lead records, 250 Hz; cardiologists' marks `q1c`, `q2c` | ODC-By 1.0 | https://physionet.org/content/qtdb/1.0.0/ |
@@ -105,4 +106,4 @@ missing is skipped with a message.
 
 The PhysioNet folder names differ from the short names of the download URLs (`qt-database-1.0.0` for
 `qtdb/1.0.0`, ...): rename or link the folders accordingly. The stored record lists are in
-`benchmarks/config/splits/` (their inputs in `benchmarks/config/sources/`). PTB-XL+ also holds Uni-G and ECGDeli outputs; they are never used as references.
+`benchmarks/config/splits/` (their inputs in `benchmarks/config/sources/`). PTB-XL+ also holds the outputs of the University of Glasgow Program (Uni-G), used as a separate reference, and of ECGDeli, never used as a reference.

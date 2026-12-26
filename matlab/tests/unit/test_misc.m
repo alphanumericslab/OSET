@@ -77,7 +77,7 @@ tc.verifyTrue(all(isnan(linear_warp(0 : 3, 1)))); tc.verifyError(@() linear_warp
 end
 
 function test_warping_transform_local_coordinates(tc)
-% matlab_issues item 195: the weights are computed in local coordinates; with absolute indexes
+% the weights are computed in local coordinates; with absolute indexes
 % the rows summed to 1 only within 1.4e-7 (order 4), 1.6e-6 (order 6), 1.3e-5 (order 8). The
 % last row is excluded (accumulated round-off of t, documented)
 orders = [2 4 6 8]; tols = [1e-14 1e-13 1e-12 1e-11];
@@ -100,7 +100,7 @@ fs = 500; t = (0 : 1999) / fs;
 x = sin(2*pi*50*t) + 0.01 * randn(1, 2000);
 r = relative_spectral_power(x, fs, [50 120], 30);
 tc.verifyGreaterThan(r(1), 0.9); tc.verifyLessThan(r(2), 0.05);
-% item 39: all eight square-law terms; mean and range over the interior (no 2|f - f0| bias)
+% all eight square-law terms; mean and range over the interior (no 2|f - f0| bias)
 n = 0 : 19999;
 f_true = [50.3 51 55]; mean_ref = [-0.2981 -0.9981 -4.9970];
 for k = 1 : 3
@@ -111,7 +111,7 @@ for k = 1 : 3
 end
 [A, f0] = instantaneous_signal_params(x, fs, 101, ones(1, 101), 0);
 tc.verifyLessThan(abs(median(f0(201 : end)) - 50), 10); tc.verifySize(A, size(x));
-% open item 23: real cube root of the frequency skewness in both modes (negative third moment)
+% real cube root of the frequency skewness in both modes (negative third moment)
 x2 = sin(2*pi*200*t) + 0.3*sin(2*pi*25*t);
 [~, ~, ~, c] = instantaneous_signal_params(x2, fs, 101, ones(1, 101), 0, 0);
 [~, ~, ~, nc] = instantaneous_signal_params(x2, fs, 101, ones(1, 101), 0, 1);
@@ -120,7 +120,7 @@ tc.verifyEqual(nc(51 : end-50), c(101 : end), 'RelTol', 1e-12); % same windows, 
 end
 
 function test_instantaneous_signal_params_odd_window_and_flag(tc)
-% item 105: DFT bin frequencies k*fs/wlen, right for odd window lengths too: a sine on bin 10
+% DFT bin frequencies k*fs/wlen, right for odd window lengths too: a sine on bin 10
 % gives f0 = 10*fs/wlen (for wlen = 101 it gave 10*(fs/2)/51 = 98.04 Hz instead of 99.01 Hz)
 fs = 1000.5; t = (0 : 999) / fs;
 for wlen = [100 101]
@@ -132,14 +132,14 @@ for wlen = [100 101]
     end
 end
 x = sin(2*pi*100*t);
-% item 116: a flag other than 0 or 1 is an error (it returned zeros)
+% a flag other than 0 or 1 is an error (it returned zeros)
 tc.verifyError(@() instantaneous_signal_params(x, fs, 101, ones(1, 101), 0, 2), ...
     'instantaneous_signal_params:flag');
 end
 
 function test_misc_numeric(tc)
 tc.verifyEqual(mean_percentile((1 : 100)', 0, 100), 50.5, 'AbsTol', 1e-12);
-tc.verifyEqual(mean_percentile([3 1 2 100], 10, 90), [3 1 2 100]); % a row: one dataset per sample, unchanged (item 108)
+tc.verifyEqual(mean_percentile([3 1 2 100], 10, 90), [3 1 2 100]); % a row: one dataset per sample, unchanged
 tc.verifyError(@() mean_percentile(ones(3, 1), 50, 10), ?MException);
 [e, n] = adaptive_filter_lms_multi_lag(0.1 * randn(1, 200), 2, 4, 5, 0.01);
 tc.verifySize(e, [200 3]); tc.verifySize(n, [200 3]);
@@ -163,7 +163,7 @@ tc.verifyError(@() spatio_temp_innovs_flt_designer({x, x(1, :)}, params), ?MExce
 end
 
 function test_spatio_temp_innovs_flt_designer_central_taps(tc)
-% items 103 and 104: the central filter_len taps of the spectral_len-point impulse response,
+% the central filter_len taps of the spectral_len-point impulse response,
 % symmetric; for an even filter_len the unpaired first tap is zero (no cos(w/2) factor)
 rng(4);
 x = filter(1, [1 -0.5], randn(1, 6000));
@@ -174,7 +174,7 @@ params = struct('spatial_filter_type', 'BY_PASS', 'normalize_records', true, ...
 for filter_len = [129 65 64 200 201]
     params.filter_len = filter_len;
     [h, ~, ~, S_median] = spatio_temp_innovs_flt_designer(x, params);
-    h_full = fftshift(real(ifft(sqrt(S_median))));  % lags -64..64
+    h_full = fftshift(real(ifft(sqrt(2 * pi * S_median))));  % lags -64..64
     h_full = (h_full + h_full(end:-1:1)) / 2;
     K = floor((filter_len - 1) / 2);
     expected = [zeros(1, max(K - 64, 0)), h_full(65 - min(K, 64) : 65 + min(K, 64)), zeros(1, max(K - 64, 0))];
@@ -191,7 +191,7 @@ tc.verifyGreaterThan(abs(sum(h{1} .* (-1).^(0 : 63))), 0.1);
 end
 
 function test_spatio_temp_innovs_flt_designer_no_plot_by_default(tc)
-% item 111: plot_results defaults to false (no figure unless requested)
+% plot_results defaults to false (no figure unless requested)
 rng(5);
 x = filter(1, [1 -0.5], randn(1, 4000));
 params = struct('spatial_filter_type', 'BY_PASS', 'normalize_records', true, ...
@@ -206,4 +206,16 @@ tc.verifyEqual(spatio_temp_innovs_flt_designer(x, params), h);
 params.plot_results = true;
 tc.verifyError(@() spatio_temp_innovs_flt_designer(x, rmfield(params, 'fs')), 'spatio_temp_innovs_flt_designer:fs');
 tc.verifyEqual(spatio_temp_innovs_flt_designer(x, rmfield(setfield(params, 'plot_results', false), 'fs')), h); %#ok<SFLD>
+end
+
+function test_relative_spectral_power_reads_a_vector_in_any_orientation(tc)
+% v5.1.0: a column vector is one channel, as a row; it was read as N channels of one sample
+fs = 500; t = (0 : 1999) / fs;
+x = sin(2*pi*50*t) + 0.1 * sin(2*pi*7*t);
+ref = relative_spectral_power(x, fs, [50 120], 30);
+tc.verifySize(ref, [1 2]);
+tc.verifyEqual(relative_spectral_power(x.', fs, [50 120], 30), ref);
+two = relative_spectral_power([x; 2 * x], fs, [50 120], 30); % channels x samples is unchanged
+tc.verifySize(two, [2 2]);
+tc.verifyEqual(two(2, :), ref, 'RelTol', 1e-12);
 end

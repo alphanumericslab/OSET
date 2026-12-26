@@ -5,7 +5,7 @@ function [ECG_mean, ECG_median, ECG_cov, ECG_mean_robust, ECG_median_robust, sta
 %   fixed number of phase bins, so that every beat has the same length
 %   regardless of heart-rate variations (the ECG phase domain of Sameni et
 %   al., 2008). The warped beats are circularly shifted by half a cycle
-%   (fftshift), which centres the R-peak in the beat, and stacked as rows. Per
+%   (fftshift), which centers the R-peak in the beat, and stacked as rows. Per
 %   channel, the function returns the bin-wise mean, median, robust weighted
 %   mean and robust weighted median beats (robust_weighted_average), the
 %   bins x bins covariance matrix of the (optionally Hamming-windowed) beats,
@@ -36,7 +36,8 @@ function [ECG_mean, ECG_median, ECG_cov, ECG_mean_robust, ECG_median_robust, sta
 %   ECG_mean: Phase-domain mean beats (bins x channels; units of data).
 %   ECG_median: Phase-domain median beats (bins x channels; units of data).
 %   ECG_cov: Phase-domain beat covariance matrices (bins x bins x channels;
-%       (units of data)^2).
+%       (units of data)^2). The covariance over the beats needs at least two full
+%       beats: NaN with one.
 %   ECG_mean_robust: Robust weighted mean beats (bins x channels; units of data).
 %   ECG_median_robust: Robust weighted median beats (bins x channels; units of data).
 %   stacked_beats: Phase-domain stacked beats (n_full_beats x bins x channels; units
@@ -67,6 +68,8 @@ function [ECG_mean, ECG_median, ECG_cov, ECG_mean_robust, ECG_median_robust, sta
 %       deprecation warning per beat)
 %   2026: beats_sqi is the absolute correlation coefficient, as in ecg_features_time_domain (it
 %       was squared, so the two SQIs were not on the same scale; by the maintainer)
+%   2026 (v5.1.0): ECG_cov is NaN with a single full beat (it was filled with the variance of
+%       that beat over its bins; NaN in Python)
 %
 % Authors:
 %   Reza Sameni, 2022-2026
@@ -112,14 +115,20 @@ for ch = 1 : size(data, 1)
         stacked_beats(k - 1, :) = x_phase_warped(1 : end - 1);
     end
 
-    % Half-cycle circular shift: centres the R-peak, with the end of the RR interval
+    % Half-cycle circular shift: centers the R-peak, with the end of the RR interval
     % (P wave) before it and its start (ST segment, T wave) after it
     stacked_beats = fftshift(stacked_beats, 2);
     
     % Bin-wise ensemble statistics across beats; the window only weights the covariance
     ECG_mean(:, ch) = mean(stacked_beats, 1);
     ECG_median(:, ch) = median(stacked_beats, 1);
-    ECG_cov(:, :, ch) = cov(stacked_beats .* (ones(n_full_beats, 1) * window));
+    if n_full_beats > 1
+        ECG_cov(:, :, ch) = cov(stacked_beats .* (ones(n_full_beats, 1) * window));
+    else
+        % one beat: the covariance over the beats is undefined (cov would read the single row
+        % as a vector and return its variance over the bins)
+        ECG_cov(:, :, ch) = NaN;
+    end
     [ECG_mean_robust(:, ch), ~, ECG_median_robust(:, ch), ~] = robust_weighted_average(stacked_beats);
 
     % Store stacked beats for all channels

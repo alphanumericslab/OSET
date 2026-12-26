@@ -8,7 +8,7 @@ function [activity, cycle_ms, ev, mr] = atrial12_classify(v, a, merged, p, pacin
 %   median or 1 / dominant frequency, or the half RR) and fibrillation (1 /
 %   dominant frequency), NaN otherwise. The type is [] when the RR statistics
 %   are undefined (fewer than two RR intervals) and no other type holds.
-%   A missing (NaN) or zero organisation index or relative power of the
+%   A missing (NaN) or zero organization index or relative power of the
 %   spectrum counts as 0 in the flutter tests only; ev.oi and ev.rel_power
 %   keep the spectrum's values (NaN when missing). The marched rhythm is
 %   evidence of discrete P waves when its cycle is at most
@@ -74,13 +74,13 @@ if ~isnan(pp_med) && pp_med ~= 0
 else
     rate = NaN;
 end
-% Frequency domain: an organised residual whose dominant frequency lies in the flutter band and that carries enough
+% Frequency domain: an organized residual whose dominant frequency lies in the flutter band and that carries enough
 % of the ECG band power.
 df = spec.df_hz;
-% a missing or zero organisation index or relative power counts as 0 in the flutter tests only; the evidence keeps
+% a missing or zero organization index or relative power counts as 0 in the flutter tests only; the evidence keeps
 % the spectrum's values (NaN when missing)
 oi = spec.oi;
-if isnan(oi) || oi == 0                          % no spectrum: organisation index 0
+if isnan(oi) || oi == 0                          % no spectrum: organization index 0
     oi = 0.0;
 end
 relp = spec.rel_power;
@@ -145,7 +145,7 @@ if (spec_flutter && (~locked || oi >= p.flutter_oi_locked_min || (~isnan(rate) &
     activity = 'flutter';
     return
 end
-% Flutter with block (cycle self-similarity) and 2:1 flutter (half-cycle test), not when the organised residual
+% Flutter with block (cycle self-similarity) and 2:1 flutter (half-cycle test), not when the organized residual
 % runs at the ventricular rate itself (1:1 atrial activity, e.g. retrograde P waves of a re-entrant
 % tachycardia): 2:1 flutter puts the atrial rate at twice the ventricular rate.
 r_ = double([v.beats.r_peak]);
@@ -271,9 +271,9 @@ share = sum(abs(pr - med) <= p.af_coupled_tol_ms) / ndom;
 end
 
 function [rng, nrmssd, patterned] = rr_stats(v, p, pacing)
-% rr_stats - (RR range ms, normalised RMSSD, patterned) of the RR intervals between dominant beats (all RR intervals between
+% rr_stats - (RR range ms, normalized RMSSD, patterned) of the RR intervals between dominant beats (all RR intervals between
 % unpaced beats when fewer than rr_min_nn, e.g. AF with frequent PVCs, or all RR intervals without a pacing
-% result). The normalised RMSSD (RMS of successive RR differences over the mean RR; cf. the RMSSD measure of Dash
+% result). The normalized RMSSD (RMS of successive RR differences over the mean RR; cf. the RMSSD measure of Dash
 % et al. 2009) and the pattern are taken on all RR intervals. (NaN, NaN, []) with fewer than two intervals.
 c = detections_12lead_constants();
 r = double([v.beats.r_peak]);

@@ -1,6 +1,6 @@
 """Pacemaker stimuli: detection, removal and classification (oset.ecg.pacing).
 
-MATLAB counterparts: matlab/tools/ecg/pacing/ (none yet: Python only, see docs/language_gaps.csv). The functions are also available as oset.ecg.<name>.
+MATLAB counterparts: matlab/tools/ecg/pacing/. The functions are also available as oset.ecg.<name>.
 
 The Open-Source Electrophysiological Toolbox
 https://github.com/alphanumericslab/OSET

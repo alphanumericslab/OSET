@@ -6,8 +6,11 @@
 % One-shot fractional-rate conversion of the vector x (see resampler.h): output m is the
 % Lagrange interpolation (order 2, 3 or 4 samples) of x at the input time m * conversionRate
 % (in input sampling periods, the first sample at time 0), conversionRate = Fs(in)/Fs(out) > 0.
-% Samples before the first and after the last one take their values. y has
-% floor((numel(x) - 1) / conversionRate) + 1 samples (none for an empty x), all computed, with the
+% Samples before the first and after the last one take their values. y holds the outputs m
+% with m * conversionRate <= numel(x) - 1, a product within round-off (relative 4 * eps) of an
+% integer being taken as that integer (resampler.h, time rule): floor((numel(x) - 1) /
+% conversionRate) + 1 samples in exact arithmetic (use numel(y), not this formula, which can
+% be one short when evaluated in floating point; none for an empty x), all computed, with the
 % orientation of x (a row for a scalar or an empty x); a double x gives a double y, an int32 x
 % an int32 y (rounded to the nearest integer). A conversionRate of 1 returns x.
 %
@@ -17,6 +20,9 @@
 %   2026-12-24: The output has the valid count only (formerly ceil(N / conversionRate) slots,
 %       some never written and returned as zeros); inputs validated (real double or int32
 %       vector, positive finite rate, order 2, 3 or 4); int32 input; orientation of x kept.
+%   2026 (v5.1.0): The output is sized with Resampler::totalCount (one definition of the last
+%       output; more than 2^31 - 1 output samples is an error, formerly an overflow of the
+%       count); the documented count no longer relies on the floating-point formula.
 %
 % Reza Sameni, 2012-2026 The Open-Source Electrophysiological Toolbox
 % https://github.com/alphanumericslab/OSET
@@ -68,13 +74,13 @@ void mexFunction(int nlhs, mxArray* plhs[], int nrhs, const mxArray* prhs[])
     try
     {
         Resampler resampler(rate, static_cast<int>(orderValue));
-        const int count = resampler.outputCount(n);
+        // totalCount throws std::length_error for more than INT_MAX outputs (reported below)
+        const int total = resampler.totalCount(n);
         if (isInt)
         {
             const int* x = static_cast<const int*>(mxGetData(xa));
-            std::vector<int> y(static_cast<size_t>(count));
+            std::vector<int> y(static_cast<size_t>(total));
             int written = resampler.resample(x, y.data(), n);
-            y.resize(static_cast<size_t>(written + resampler.flushCount()));
             written += resampler.flush(y.data() + written);
             plhs[0] = mxCreateNumericMatrix(column ? written : 1, column ? 1 : written, mxINT32_CLASS, mxREAL);
             int* out = static_cast<int*>(mxGetData(plhs[0]));
@@ -84,9 +90,8 @@ void mexFunction(int nlhs, mxArray* plhs[], int nrhs, const mxArray* prhs[])
         else
         {
             const double* x = static_cast<const double*>(mxGetData(xa));
-            std::vector<double> y(static_cast<size_t>(count));
+            std::vector<double> y(static_cast<size_t>(total));
             int written = resampler.resample(x, y.data(), n);
-            y.resize(static_cast<size_t>(written + resampler.flushCount()));
             written += resampler.flush(y.data() + written);
             plhs[0] = mxCreateDoubleMatrix(column ? written : 1, column ? 1 : written, mxREAL);
             double* out = static_cast<double*>(mxGetData(plhs[0]));

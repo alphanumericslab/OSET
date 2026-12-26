@@ -3,7 +3,7 @@ function tests = test_t2_twa_canceller_notch_noise
 % python/tests/unit/test_t2_twa_canceller_notch_noise.py.
 %   180 ecg_gen_twa: the Markov state is drawn on every beat also with twa_off, so twa_off gives
 %       the same beats as with alternans for the same seed, without the T-wave scaling.
-%   186 event_canceller: cumulative subtraction; overlapping events are all cancelled.
+%   186 event_canceller: cumulative subtraction; overlapping events are all canceled.
 %   190 notch_filter_kalman_adaptive: optional observation variance R; R = var(x) makes the
 %       filter scale-invariant (the default since item 175 (4), with Qbar = 1e-6*var(x);
 %       defaults = 'legacy' keeps the former R = 1).
@@ -82,7 +82,7 @@ x = scale * (ecg + 0.3 * sin(2*pi*50*t + 0.4) .* (1 + 0.5 * (t > 3)));
 end
 
 function test_notch_adaptive_default_r_is_var_x_legacy_one(tc)
-% default R = var(x) and Qbar = 1e-6*var(x) (item 175, 4); defaults = 'legacy': R = 1 and
+% default R = var(x) and Qbar = 1e-6*var(x); defaults = 'legacy': R = 1 and
 % Qbar = 1e-4*max(abs(x))^2, the former defaults
 [x, fs] = mains(1);
 v = var(x);
@@ -138,7 +138,7 @@ for beta = [0 1 2]
         X(m, :) = colored_noise_gen(1, L, 1, beta)';
     end
     mu = mean(X, 1); v = var(X, 1, 1);
-    % ensemble mean ~0 at both ends and at the centre (was about 0.4 (beta 1) and 1 (beta 2) at the ends)
+    % ensemble mean ~0 at both ends and at the center (was about 0.4 (beta 1) and 1 (beta 2) at the ends)
     for seg = {1 : 20, L/2 - 9 : L/2 + 10, L - 19 : L}
         tc.verifyLessThan(mean(abs(mu(seg{1}))), 0.1, sprintf('beta = %g', beta));
     end

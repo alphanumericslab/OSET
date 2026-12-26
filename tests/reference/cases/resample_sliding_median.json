@@ -1,0 +1,122 @@
+{
+  "function": "resample_sliding_median",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "rr_at_beat_samples",
+      "args": [
+        {
+          "input": "qt_rr"
+        },
+        {
+          "input": "qt_rpeaks"
+        },
+        500.0,
+        2000.0
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "ty",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "count",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "synthetic_beat_times",
+      "args": [
+        {
+          "input": "hrv_synthetic_sinus"
+        },
+        {
+          "input": "hrv_synthetic_times"
+        },
+        1.0,
+        5.0
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "ty",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "count",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "nan_samples_short_window",
+      "args": [
+        {
+          "input": "spiky_nan_1x300"
+        },
+        {
+          "input": "hrv_synthetic_times",
+          "slice": [
+            1,
+            300
+          ]
+        },
+        0.5,
+        0.9
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "ty",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "count",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "size_mismatch",
+      "args": [
+        {
+          "input": "qt_rr"
+        },
+        {
+          "input": "qt_rpeaks",
+          "slice": [
+            1,
+            60
+          ]
+        },
+        500.0,
+        2000.0
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "x and tx should be non-empty vectors of the same length"
+    }
+  ]
+}

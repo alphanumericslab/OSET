@@ -38,7 +38,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 
@@ -70,7 +70,7 @@ fprintf(['stimulus at sample %d (1-based) of every synchronized trial; trial sta
     '(units of the recording)\n'], round(trig_sec*fs), std(ens(:)));
 
 %%
-% What to look for: the trials as images (one row per trial, mean removed, colour clipped at 3 standard
+% What to look for: the trials as images (one row per trial, mean removed, color clipped at 3 standard
 % deviations), before and after `trigger_synch`. Before (left), the stimuli (white dots) are at different times
 % in each trial; after (right), they are all on the dashed line.
 trials_arr = cell2mat(trials(:));
@@ -105,7 +105,7 @@ title(tl, 'trigger\_synch aligns the trials on their stimulus');
 % band-pass filtered for the ERP (a zero-phase lowpass at `f_hp` = 0.5 Hz subtracted, against the slow
 % drifts, then a zero-phase lowpass at `f_lp` = 10 Hz). Epochs from 0.2 s before to 0.8 s after each stimulus
 % are cut and corrected by their mean over the 0.2 s before the stimulus; epochs whose peak-to-peak amplitude
-% exceeds `reject` = 3 times the median peak-to-peak amplitude of their class (artefacts) are rejected. The
+% exceeds `reject` = 3 times the median peak-to-peak amplitude of their class (artifacts) are rejected. The
 % mean over the epochs is the ERP, and its standard error (SEM) is the standard deviation over the epochs
 % divided by the square root of their number. The P300 latency is the time, within 0.25-0.6 s, where the
 % difference between the target and the non-target ERPs is largest relative to its standard error.
@@ -193,7 +193,7 @@ for m = 1 : 3
     fprintf('%s: %d frequencies x %d times; alpha power after / before the stimulus: %.3f\n', methods{m}, ...
         size(tf, 1), size(tf, 2), ratios(m));
 end
-change_db = 3.0;     % colour range of the event-related change (dB)
+change_db = 3.0;     % color range of the event-related change (dB)
 shown = [-1.5, 1.0]; % time range of the alpha-band curves, from the stimulus (s)
 figure('Position', [100 100 1400 500]);
 colororder(gcf, line_colors);
@@ -236,7 +236,7 @@ sgtitle('The visual P300 task changes the alpha power by less than about 1 dB');
 % EEG, its alpha-band signal (the real part of the analytic signal) with its envelope, and the instantaneous
 % frequency, which stays close to 10 Hz, with ripples where the alpha envelope dips.
 rng(0);
-f_alpha = 10.0; bw_alpha = 4.0; n_pert = 5; % centre (Hz), bandwidth (Hz), number of perturbations
+f_alpha = 10.0; bw_alpha = 4.0; n_pert = 5; % center (Hz), bandwidth (Hz), number of perturbations
 [phase, freq, amp, z] = phase_est(trials{1}, fs, f_alpha, bw_alpha, n_pert);
 fprintf('median instantaneous frequency: %.2f Hz; mean alpha envelope: %.4g\n', median(freq), mean(amp));
 fprintf('phase advance over the trial: %.1f cycles\n', (phase(end) - phase(1))/(2*pi));
@@ -271,7 +271,7 @@ title('Instantaneous frequency: close to 10 Hz, with ripples where the envelope 
 legend('instantaneous frequency', '10 Hz', 'Location', 'eastoutside'); grid on
 
 function ep = erp_epochs(x, stims, n_pre, n_post, reject)
-% Baseline-corrected epochs of the channel x around the stimulus samples stims, artefacts rejected.
+% Baseline-corrected epochs of the channel x around the stimulus samples stims, artifacts rejected.
 stims = stims(stims > n_pre & stims <= numel(x) - n_post);
 ep = zeros(numel(stims), n_pre + n_post);
 for k = 1 : numel(stims)
@@ -283,7 +283,7 @@ ep = ep(ptp < reject*median(ptp), :);
 end
 
 function c = redblue_map()
-% Diverging blue-white-red colour map (256 colours), red for positive values once flipped.
+% Diverging blue-white-red color map (256 colors), red for positive values once flipped.
 n = 128;
 up = linspace(0, 1, n)';
 c = [[ones(n, 1), up, up]; [flipud(up), flipud(up), ones(n, 1)]];

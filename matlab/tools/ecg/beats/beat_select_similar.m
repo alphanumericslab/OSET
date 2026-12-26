@@ -15,7 +15,7 @@ function [keep, corr, rel_rms] = beat_select_similar(x, positions, start, stop, 
 %   (Philips DXL Physician's Guide, Rev J, pp. 19, 166); the whole beat is
 %   then the segment. Neither gives the similarity measure or its limit.
 %
-%   Method. Each lead of each segment is centred (minus its mean, so a
+%   Method. Each lead of each segment is centered (minus its mean, so a
 %   baseline offset does not count) and the leads are concatenated. The
 %   reference is the sample-by-sample median segment of the group, robust to
 %   the outlying beats being rejected. For each beat, the correlation

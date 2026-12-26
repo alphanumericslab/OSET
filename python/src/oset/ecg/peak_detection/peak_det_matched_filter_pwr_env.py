@@ -9,6 +9,8 @@ Revision History:
         orientation of the RR intervals (the MATLAB MEX trimmed_filter returned
         a column); 'NON-CAUSAL': the smoothed power is clipped at zero before
         the square root (the envelope could be NaN).
+    2026 (v5.1.0): With fewer than two detected peaks the RR outputs are empty (it raised
+        "Window length must be greater than 0.").
 
 Authors:
     Reza Sameni, 2006-2026
@@ -77,9 +79,10 @@ def peak_det_matched_filter_pwr_env(x, matched_template, type, wlen, PP_diff_wle
     -------
     rr_interval_corrected : ndarray
         RR intervals in samples, with the outliers replaced by their smoothed
-        values (length K-1).
+        values (length K-1; empty when fewer than two peaks are detected).
     rr_interval_differences : ndarray
-        Raw RR intervals in samples (differences of the peak indexes).
+        Raw RR intervals in samples (differences of the peak indexes; empty when fewer than
+        two peaks are detected).
     matched_peaks_indexes : ndarray of int
         Sample indexes (0-based) of the K detected peaks.
     smoothed_matched_output : ndarray, shape (N,)
@@ -129,6 +132,8 @@ def peak_det_matched_filter_pwr_env(x, matched_template, type, wlen, PP_diff_wle
     # RR-interval correction: intervals far from their trimmed-filter smoothed value
     # (missed or extra beats) are replaced by it
     rr = np.diff(idx).astype(float)
+    if len(rr) == 0:  # fewer than two peaks: no RR interval
+        return rr.copy(), rr, idx, env
     PP_diff_wlen = min(int(PP_diff_wlen), len(rr))
     smoothed = trimmed_filter(rr, type, PP_diff_wlen)
     bad = np.abs(rr - smoothed) > PP_diff_th

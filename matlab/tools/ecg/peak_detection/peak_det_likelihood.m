@@ -6,7 +6,7 @@ function [peaks, peak_indexes, peak_indexes_consensus, qrs_likelihood] = peak_de
 %   and returns an R-peak likelihood signal for scoring. The steps are:
 %
 %   1. Padding: the record is padded on both sides (zeros of 1 s by default,
-%      or the given left_pad/right_pad, e.g. the neighbouring samples of a
+%      or the given left_pad/right_pad, e.g. the neighboring samples of a
 %      longer record) so that the filters and envelopes have no edge
 %      transients inside the record.
 %   2. QRS enhancement (filter_type): by default a maximal-overlap discrete
@@ -18,7 +18,7 @@ function [peaks, peak_indexes, peak_indexes_consensus, qrs_likelihood] = peak_de
 %      minus filtered signal, with its own baseline below f_baseline_cutoff
 %      removed) serves as a noise reference.
 %      Both are tanh-saturated at sat_k_sigma standard deviations so that a
-%      few artefact spikes cannot dominate the envelopes.
+%      few artifact spikes cannot dominate the envelopes.
 %   3. Power envelope: the root mean square over the channels, smoothed by a
 %      zero-phase moving average of power_env_wlen (25 ms) and, with
 %      two_stage_env, the geometric mean with a second envelope of
@@ -47,9 +47,9 @@ function [peaks, peak_indexes, peak_indexes_consensus, qrs_likelihood] = peak_de
 %      power envelope (multichannel).
 %
 %   The refinement criteria (each votes with weight 1 unless stated; beat
-%   windows are of the median RR width, centred on the candidates):
+%   windows are of the median RR width, centered on the candidates):
 %     OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC: beats whose power the QRS filter
-%         reduced the most (e.g. T waves or artefacts taken for R peaks).
+%         reduced the most (e.g. T waves or artifacts taken for R peaks).
 %     OMIT_LOW_AMP_PEAKS_PRCTL_FRAC: envelope peaks below 0.3 times the 90th
 %         percentile of the envelope peak amplitudes.
 %     OMIT_LOW_POWER_BEATS: beats (QRS-band channel mean) whose standard
@@ -173,11 +173,11 @@ function [peaks, peak_indexes, peak_indexes_consensus, qrs_likelihood] = peak_de
 %           worse, p = 0.28); LUDB (200 records) F1 99.89 -> 99.84 %. The
 %           default stays 'SNR'.
 %       OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC: vote against the beats most
-%           impacted by the preprocessing filter (e.g. T waves or artefacts
+%           impacted by the preprocessing filter (e.g. T waves or artifacts
 %           taken for R peaks). Both the input and the filtered signal (channel
 %           means) are band-limited to impacted_beats_low_cutoff to
 %           impacted_beats_high_cutoff and stacked in beat windows of the
-%           median RR width centred on the peaks; a beat is most impacted when
+%           median RR width centered on the peaks; a beat is most impacted when
 %           the ratio of its pre- to post-filter power (variance) exceeds
 %           pre_to_post_filter_power_ratio_th (default 3: the filter removed
 %           more than two thirds of its power). The criterion keeps the beats
@@ -246,9 +246,13 @@ function [peaks, peak_indexes, peak_indexes_consensus, qrs_likelihood] = peak_de
 % Notes:
 %   - The thresholds are set once per record; on long records with changing
 %     amplitude or noise use peak_det_likelihood_long_recs, which runs this
-%     function segment by segment, padded with the neighbouring samples.
+%     function segment by segment, padded with the neighboring samples.
 %   - The vote needs at least two candidates; with fewer, no refinement is
 %     done and peak_indexes_consensus equals peak_indexes.
+%   - A record that is constant on every channel (e.g. all zeros) has no
+%     peak: peaks and qrs_likelihood are all zero and the index outputs are
+%     empty (1 x 0). A constant channel beside other channels does not
+%     contribute.
 %
 % Example:
 %   % R-peaks of a single-lead ECG sampled at 500 Hz (default settings)
@@ -283,6 +287,14 @@ function [peaks, peak_indexes, peak_indexes_consensus, qrs_likelihood] = peak_de
 %       the synthesis (imodwt) does; it always used 'sym4' (default unchanged).
 %   2026: New HRV_INCR_CANDIDATE ('SNR', default and unchanged, or 'RR'): the
 %       beat tested by OMIT_BEAT_HRV_INCR_BEATS (help: measured effect).
+%   2026 (v5.1.0): A record or segment that is constant on every channel
+%       returns no peaks, and a constant channel of a multichannel record is
+%       no longer turned into NaN by the matched-filter enhancement (both
+%       errored with "Expected input signal to be finite."; a zero segment
+%       stopped peak_det_likelihood_long_recs). PEAK_SIGN,
+%       envelope_to_peak_search_wlen, weight_OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC
+%       and weight_OMIT_LOW_AMP_PEAKS_PRCTL_FRAC given empty take their
+%       defaults, as the help says (they errored).
 %
 % Authors:
 %   Reza Sameni, 2009-2026
@@ -319,7 +331,17 @@ end
 
 sig_len = size(data, 2); % signal length
 
-% Left and right paddings: continuity with neighbouring segments and no filter
+% A record that is constant on every channel (e.g. all zeros: a disconnected
+% or blanked stretch) has no peak
+if sig_len == 0 || all(max(data, [], 2) == min(data, [], 2))
+    peaks = zeros(1, sig_len);
+    peak_indexes = zeros(1, 0);
+    peak_indexes_consensus = zeros(1, 0);
+    qrs_likelihood = zeros(1, sig_len);
+    return
+end
+
+% Left and right paddings: continuity with neighboring segments and no filter
 % transients inside the record
 if ~isfield(params, 'left_pad_len') || isempty(params.left_pad_len)
     left_pad_len = round(1.0*fs);
@@ -402,7 +424,7 @@ if ~isfield(params, 'f_baseline_cutoff') || isempty(params.f_baseline_cutoff)
 end
 data_residual_padded = data_residual_padded - lp_filter_zero_phase(data_residual_padded, params.f_baseline_cutoff/fs);
 
-% Saturate the channels at sat_k_sigma times their STD, so that artefact spikes
+% Saturate the channels at sat_k_sigma times their STD, so that artifact spikes
 % cannot dominate the envelopes
 if ~isfield(params, 'saturate') || isempty(params.saturate)
     params.saturate = 1;
@@ -590,7 +612,7 @@ if ~isfield(params, 'REFINE_PEAKS') || isempty(params.REFINE_PEAKS)
 end
 if params.REFINE_PEAKS && length(peak_indexes) > 1
 
-    % Beats whose power the QRS filter removed the most (T waves, artefacts)
+    % Beats whose power the QRS filter removed the most (T waves, artifacts)
     if ~isfield(params, 'OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC') || isempty(params.OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC)
         params.OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC = true;
         if params.verbose, disp(['params.OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC = ', num2str(params.OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC)]), end
@@ -625,7 +647,7 @@ if params.REFINE_PEAKS && length(peak_indexes) > 1
         peaks_OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC = peaks_OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC(left_pad_len + 1 : left_pad_len + sig_len);
         peaks_all_method = cat(1, peaks_all_method, peaks_OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC);
         refinement_methods = cat(2, refinement_methods, 'OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC');
-        if ~isfield(params, 'weight_OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC')
+        if ~isfield(params, 'weight_OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC') || isempty(params.weight_OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC)
             params.weight_OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC = 1.0;
             if params.verbose, disp(['params.weight_OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC = ', num2str(params.weight_OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC)]), end
         end
@@ -645,7 +667,7 @@ if params.REFINE_PEAKS && length(peak_indexes) > 1
         [~, peaks_OMIT_LOW_AMP_PEAKS_PRCTL_FRAC] = refine_peaks_low_amp_peaks_prctile_fraction(data_filtered_env, peak_indexes, pparams, params.PLOT_DIAGNOSTIC);
         peaks_all_method = cat(1, peaks_all_method, peaks_OMIT_LOW_AMP_PEAKS_PRCTL_FRAC);
         refinement_methods = cat(2, refinement_methods, 'OMIT_LOW_AMP_PEAKS_PRCTL_FRAC');
-        if ~isfield(params, 'weight_OMIT_LOW_AMP_PEAKS_PRCTL_FRAC')
+        if ~isfield(params, 'weight_OMIT_LOW_AMP_PEAKS_PRCTL_FRAC') || isempty(params.weight_OMIT_LOW_AMP_PEAKS_PRCTL_FRAC)
             params.weight_OMIT_LOW_AMP_PEAKS_PRCTL_FRAC = 1.0;
             if params.verbose, disp(['params.weight_OMIT_LOW_AMP_PEAKS_PRCTL_FRAC = ', num2str(params.weight_OMIT_LOW_AMP_PEAKS_PRCTL_FRAC)]), end
         end
@@ -930,11 +952,11 @@ if ~isfield(params, 'RETURN_SIGNAL_PEAKS') || isempty(params.RETURN_SIGNAL_PEAKS
     if params.verbose, disp(['params.RETURN_SIGNAL_PEAKS = ', num2str(params.RETURN_SIGNAL_PEAKS )]), end
 end
 if params.RETURN_SIGNAL_PEAKS
-    if ~isfield(params, 'PEAK_SIGN')
+    if ~isfield(params, 'PEAK_SIGN') || isempty(params.PEAK_SIGN)
         params.PEAK_SIGN = 'AUTO';
         if params.verbose, disp(['params.PEAK_SIGN = ', params.PEAK_SIGN]), end
     end
-    if ~isfield(params, 'envelope_to_peak_search_wlen')
+    if ~isfield(params, 'envelope_to_peak_search_wlen') || isempty(params.envelope_to_peak_search_wlen)
         params.envelope_to_peak_search_wlen = 0.1;
         if params.verbose, disp(['   params.envelope_to_peak_search_wlen = ', num2str(params.envelope_to_peak_search_wlen)]), end
     end
@@ -942,7 +964,7 @@ if params.RETURN_SIGNAL_PEAKS
     envelope_to_peak_search_wlen = floor(fs * params.envelope_to_peak_search_wlen / 2); % half window, samples
 
     % The data are masked by boxes around the peaks so that the search cannot
-    % leave the neighbourhood of its own candidate
+    % leave the neighborhood of its own candidate
     peak_likelihood_boxes = peak_surrounding_likelihood(sig_len, peak_indexes, fs, 'BOX', params.envelope_to_peak_search_wlen, []);
     peak_indexes = find_closest_peaks(data .* peak_likelihood_boxes(ones(size(data_filtered, 1), 1), :), peak_indexes, envelope_to_peak_search_wlen, params.PEAK_SIGN, params.PLOT_DIAGNOSTIC);
 
@@ -1652,8 +1674,9 @@ end
 
 function [data_enhanced, data_enhanced_env] = signal_specific_matched_filter(data, peak_indexes)
 % Filters every channel with its time-reversed robust average beat (a matched
-% filter), aligned with the input and rescaled to the input STD; the envelope
-% is the root sum of squares over the channels.
+% filter), aligned with the input and rescaled to the input STD (a channel
+% whose output is constant, e.g. an all-zero channel, is left unchanged); the
+% envelope is the root sum of squares over the channels.
 if length(peak_indexes) > 1
     event_width = 2 * round(median(diff(peak_indexes))/2) + 1;
     sig_len = size(data, 2);
@@ -1664,7 +1687,12 @@ if length(peak_indexes) > 1
         matched_filter_out = conv(robust_mean(end : -1 : 1), data(ch, :));
         lag = round(length(robust_mean)/2);
         data_enhanced(ch, :) = matched_filter_out(lag : sig_len + lag - 1);
-        data_enhanced(ch, :) = std(data(ch, :)) * data_enhanced(ch, :) / std(data_enhanced(ch, :));
+        s = std(data_enhanced(ch, :));
+        if s > 0 && isfinite(s)
+            data_enhanced(ch, :) = std(data(ch, :)) * data_enhanced(ch, :) / s;
+        else % a constant (e.g. disconnected) channel has no scale: left as it is
+            data_enhanced(ch, :) = data(ch, :);
+        end
     end
 else
     data_enhanced = data;
@@ -1674,7 +1702,7 @@ end
 
 function qrs_likelihood = peak_surrounding_likelihood(sig_len, peak_indexes, fs, method, max_span, likelihood_sigma)
 % Convolves the peak impulse train with a Gaussian of width likelihood_sigma
-% ('GAUSSIAN') or a box ('BOX'), both of span max_span (s), centred on the
+% ('GAUSSIAN') or a box ('BOX'), both of span max_span (s), centered on the
 % peaks; overlapping bumps are rescaled so the maximum is 1.
 peaks = zeros(1, sig_len);
 peaks(peak_indexes) = 1;

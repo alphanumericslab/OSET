@@ -7,7 +7,7 @@ function [data_posterior_est, data_prior_est, n_var] = ecg_den_time_domain_gp(da
 %   and after the last R-peak, plus one, made odd, so consecutive windows
 %   overlap and every sample between the first and last R-peaks is
 %   covered). Across the beats, each sample of
-%   the window is modelled as an independent Gaussian variable whose mean
+%   the window is modeled as an independent Gaussian variable whose mean
 %   is the average beat (robust weighted mean, median or best beat from
 %   robust_weighted_average) and whose variance is the intrinsic
 %   beat-to-beat variance of the ECG plus the noise variance. The noise
@@ -26,6 +26,7 @@ function [data_posterior_est, data_prior_est, n_var] = ecg_den_time_domain_gp(da
 %   when the heart rate varies.
 %
 % Syntax:
+%   [data_posterior_est, data_prior_est, n_var] = ecg_den_time_domain_gp(data, peaks)
 %   [data_posterior_est, data_prior_est, n_var] = ecg_den_time_domain_gp(data, peaks, params)
 %
 % Inputs:
@@ -33,7 +34,8 @@ function [data_posterior_est, data_prior_est, n_var] = ecg_den_time_domain_gp(da
 %       any amplitude unit).
 %   peaks: R-peak impulse train (1 x samples; 1 at the R-peaks, 0
 %       elsewhere), common to all ECG channels.
-%   params: Structure of algorithm parameters (all fields optional):
+%   params (optional): Structure of algorithm parameters (all fields
+%       optional; omitted or []: all defaults):
 %       params.BEAT_AVG_METHOD: Beat averaging method, 'MEAN' (default, with
 %           a warning), 'MEDIAN' or 'BEST-BEAT' (see robust_weighted_average).
 %       params.NOISE_VAR_EST_METHOD: Noise variance estimation method from
@@ -73,6 +75,10 @@ function [data_posterior_est, data_prior_est, n_var] = ecg_den_time_domain_gp(da
 %   - Where two or more overlapping estimates all have zero intrinsic
 %     variance, the prior is their mean and the posterior equals the prior.
 %   - An undefined NOISE_VAR_EST_METHOD is an error.
+%   - Where the signal and noise variances are both zero (s_var + n_var = 0:
+%     a flat or all-zero channel, a noise-free periodic record, a single
+%     beat), the posterior is the prior (the average beat, which equals the
+%     data there), instead of 0/0.
 %
 % Example:
 %   % Denoise a noisy ECG (channels x samples) with known R-peaks, using
@@ -95,12 +101,22 @@ function [data_posterior_est, data_prior_est, n_var] = ecg_den_time_domain_gp(da
 %   2026: Default percentile p of NOISE_VAR_EST_METHOD 'PERCENTILE' is 50
 %       (percent: the median of the STDs); it was 0.5, the 0.5th percentile
 %       (almost the minimum STD), since prctile takes percent.
+%   2026 (v5.1.0): Where the estimated signal and noise variances are both
+%       zero (a flat channel, a noise-free periodic record, a single beat)
+%       the posterior is the prior; it was NaN (0/0). params may be omitted
+%       or empty (it was required although all its fields are optional).
+%       The results plot (params.plotresults) drew the noisy ECG twice, so
+%       its legend named the curves wrongly.
 %
 % Authors:
 %   Reza Sameni, 2021-2026
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
+
+if nargin < 3 || isempty(params)
+    params = struct;
+end
 
 if ~isfield(params, 'NOISE_VAR_EST_METHOD') % noise variance estimation method
     params.NOISE_VAR_EST_METHOD = 'MIN'; % Min variance across average beat, by default
@@ -278,7 +294,12 @@ for ch = 1 : size(data, 1)
 
     % MAP (posterior mean) estimate of each sample for a Gaussian ECG
     % sample N(prior, s_equiv_vars) in additive Gaussian noise N(n_mean, n_var)
-    data_posterior_est(ch, :) = (s_equiv_vars .* (x - params.n_mean) + n_var * data_prior_est(ch, :)) ./ (s_equiv_vars + n_var);
+    % (the prior where both variances are zero, instead of 0/0)
+    den = s_equiv_vars + n_var;
+    zero_den = den == 0;
+    den(zero_den) = 1;
+    data_posterior_est(ch, :) = (s_equiv_vars .* (x - params.n_mean) + n_var * data_prior_est(ch, :)) ./ den;
+    data_posterior_est(ch, zero_den) = data_prior_est(ch, zero_den);
 
     if isfield(params, 'plotresults')
         if params.plotresults == true
@@ -314,9 +335,8 @@ for ch = 1 : size(data, 1)
             set(gca, 'fontsize', 16)
 
             figure
-            plot(x)
-            hold on
             plot(x, 'linewidth', 2)
+            hold on
             plot(data_prior_est(ch, :), 'linewidth', 2)
             plot(data_posterior_est(ch, :), 'linewidth', 2)
             grid

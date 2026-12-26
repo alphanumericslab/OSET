@@ -61,7 +61,7 @@ def peak_det_pan_tompkins(ecg_data, fs, ecg_polarity=None, qrs_width=None, refra
     (low-pass 1, high-pass 1, derivative in signal units per second, integrator a mean), so the outputs do not
     depend on fs; the paper's gains (36, 32, 1/8T) only scale the signals and the thresholds alike.
 
-    Differences from the real-time detector of the paper (offline use): the thresholds learnt over the first
+    Differences from the real-time detector of the paper (offline use): the thresholds learned over the first
     2 s are applied from the first sample, so the beats of the learning period are detected too; the filter
     delays are compensated, so the outputs line up with the input; and each detection is moved to the R peak,
     the extremum of the band-passed signal (with the QRS polarity) within the integration window of the
@@ -196,7 +196,7 @@ def peak_det_pan_tompkins(ecg_data, fs, ecg_polarity=None, qrs_width=None, refra
     d_d = 2 * s
     # Moving-window integrator over N samples (150 ms: 30 samples at 200 Hz).
     N = max(1, mround(mwi_width * fs))
-    h_mwi = (N - 1) - (N - 1) // 2  # samples of the window after its centre (the compensated delay)
+    h_mwi = (N - 1) - (N - 1) // 2  # samples of the window after its center (the compensated delay)
 
     # Filter with zero initial conditions. The band-pass has a zero DC gain, so removing the first sample only
     # removes the start-up transient of a non-zero baseline. The record is extended by its last value so that

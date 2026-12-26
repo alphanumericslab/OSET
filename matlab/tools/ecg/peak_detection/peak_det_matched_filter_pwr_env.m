@@ -42,9 +42,11 @@ function [rr_interval_corrected, rr_interval_differences, matched_peaks_indexes,
 %
 % Outputs:
 %   rr_interval_corrected: RR intervals in samples, with the outliers
-%       replaced by their smoothed values; row vector of length K-1.
+%       replaced by their smoothed values; row vector of length K-1 (1 x 0
+%       when fewer than two peaks are detected).
 %   rr_interval_differences: raw RR intervals in samples (differences of the
-%       peak indexes); row vector of length K-1.
+%       peak indexes); row vector of length K-1 (1 x 0 when fewer than two
+%       peaks are detected).
 %   matched_peaks_indexes: sample indexes (1-based) of the K detected peaks;
 %       row vector.
 %   smoothed_matched_output: power envelope of the matched filter output,
@@ -77,6 +79,8 @@ function [rr_interval_corrected, rr_interval_differences, matched_peaks_indexes,
 %       'NON-CAUSAL': the smoothed power is clipped at zero before the square
 %       root (the envelope could be complex).
 %   2026: A column-vector x errored in 'CAUSAL' mode; x is now read as a row.
+%   2026 (v5.1.0): With fewer than two detected peaks the RR outputs are
+%       empty (1 x 0) (it errored with "Window length must be greater than 0.").
 %
 % Authors:
 %   Reza Sameni, 2006-2026
@@ -123,6 +127,11 @@ matched_peaks_indexes = find(matched_peaks);
 % RR-interval correction: intervals far from their trimmed-filter smoothed
 % value (missed or extra beats) are replaced by it
 rr_interval_differences = diff(matched_peaks_indexes);
+if numel(matched_peaks_indexes) < 2 % no RR interval
+    rr_interval_differences = zeros(1, 0);
+    rr_interval_corrected = zeros(1, 0);
+    return
+end
 if length(rr_interval_differences) < PP_diff_wlen
     PP_diff_wlen = length(rr_interval_differences);
 end

@@ -6,10 +6,10 @@ filter of `sqi_fetal_band_energy` are described in [README_noise.md](README_nois
 ## The calibrations of the Bayesian fusion
 
 `oset.ecg.delineation.ecg_delineate_fusion_bayes` (the default of `oset.ecg.delineation.ecg_delineate_12lead`; from
-the ecg-diagnosis project, 2026, R104 and R107) is calibrated to the ground truth the user picks
+the ecg-diagnosis project, 2026) is calibrated to the reference the user selects
 (`bayes_reference`): for each delineator and point it learns the bias and error covariance against that
 reference. One file per reference ships here, each with the layout `{"description", "points", "references":
-{<reference>: ...}}`; a user's own calibration (refitted with `ecg_delineate_fusion_bayes_fit` on records labelled
+{<reference>: ...}}`; a user's own calibration (refitted with `ecg_delineate_fusion_bayes_fit` on records labeled
 by their annotators) is passed as `bayes_calibration`.
 
 | Reference | File | Ground truth | Use it for |
@@ -38,18 +38,17 @@ The training-errors file holds the same `provenance`, the record ids of the fit 
 in the order of the fit, the records that failed, one error per record, method and point (ms; null where the
 method or the reference has no point), and for 12SL the per-record alignments.
 
-**Provenance.** The methods, the third method of each wave and the fit procedure come from the ecg-diagnosis
-delineation benchmark (R104, R107; ecg-diagnosis 6f4ef07). The values were refitted in OSET (migration step 4b, after the
-step-3c merge) from the training errors of the delineators at `oset_commit`, on the training lists only: 12SL on
+**Origin.** The methods, the third method of each wave and the fit procedure come from the ecg-diagnosis
+delineation benchmark. The values were refitted in OSET from the training errors of the delineators at `oset_commit`, on the training lists only: 12SL on
 `benchmarks/config/sources/ptbxl_tune_ids.json` (the 400 records of `ptbxl_legacy` "tune"), the cardiologists on the
-LUDB tuning half (`ludb_split("tune")`, seed 96). These are the lists of the record-level PTB-XL split kept by OSET
-decision 26; no test or validation record is read by the fit. Against the earlier calibration
-(fitted at ecg-diagnosis 6f4ef07, whose errors predate later delineator fixes), the training errors changed on one
+LUDB tuning half (`ludb_split("tune")`, seed 96). These are the lists of the record-level PTB-XL split of the benchmarks;
+no test or validation record is read by the fit. Against the earlier calibration
+(fitted in the ecg-diagnosis project, whose errors predate later delineator fixes), the training errors changed on one
 PTB-XL record (730) and two LUDB records (64, 116). The weights changed most at the 12SL P onset: ours 0.426 ->
 0.666, wavedet 0.331 -> 0.334, third 0.243 -> 0. That third method (C_pon_none) is nearly collinear with ours
 (error correlation 0.998), so one changed record was enough to give it a negative unconstrained weight.
 
-The third methods are kept as stored (ecg-diagnosis RQ-945, interim). The benchmark's selection rule, rerun with the
+The third methods are kept as stored, for the time being. The benchmark's selection rule, rerun with the
 current delineators on the tuning records, would pick C_pon_knee for the 12SL P wave (14.743 against 14.755 ms, a
 0.01 ms tie) and keep every other choice.
 
@@ -100,7 +99,7 @@ cardiologists it uses the per-beat points against the across-lead marks, the med
   https://physionet.org/content/ptb-xl-plus/1.0.1/, `features/12sl_features.csv`: `P_On_Global`, `P_Off_Global`,
   `QRS_On_Global`, `QRS_Off_Global`, `T_Off_Global`, and the R amplitudes and R-peak times per lead for the
   alignment).
-- **Licence:** both databases are released under the Creative Commons Attribution 4.0 International licence
+- **License:** both databases are released under the Creative Commons Attribution 4.0 International license
   (CC BY 4.0; the `LICENSE.txt` files of both PhysioNet releases). Use of this calibration should cite both papers.
 - **Split:** the 400 PTB-XL tuning records listed in
   [benchmarks/config/sources/ptbxl_tune_ids.json](../../../../benchmarks/config/sources/ptbxl_tune_ids.json) (the
@@ -125,7 +124,7 @@ cardiologists it uses the per-beat points against the across-lead marks, the med
   Access 2020;8:186181-186190, doi:10.1109/ACCESS.2020.3029211; https://physionet.org/content/ludb/1.0.1/): 200
   records of 10 s, 12 leads at 500 Hz, with the onset, peak and end of every P, QRS and T wave marked by
   cardiologists in every lead.
-- **Licence:** the Open Data Commons Attribution License, ODC-By 1.0 (the `LICENSE.txt` of the PhysioNet release,
+- **License:** the Open Data Commons Attribution License, ODC-By 1.0 (the `LICENSE.txt` of the PhysioNet release,
   headed "ODC Attribution License (ODC-By)"). Use of this calibration should cite the LUDB paper.
 - **Split:** the tuning half: the 200 record names sorted, shuffled with `numpy.random.default_rng(96)`, the first
   100 (`ludb_split("tune")` of the regeneration script); the other 100 records are held out for testing.
@@ -164,16 +163,17 @@ same files).
   interval: robust bias and SD, trimmed at 3 robust SDs, the SD floored at the sampling floor of an interval, Ts /
   sqrt(3) at the lowest sampling rate of the training data (1.155 ms for 12SL, 2.309 ms for the cardiologists). The
   full covariance needs at least 10 trimmed complete units per free entry (150 for the five methods): 12SL has them
-  and is in covariance mode; the cardiologists' calibration has 113 to 142 and is univariate, so its weights assume
-  independent methods.
+  and is in covariance mode; the cardiologists' calibration has 113 to 142 and is univariate: its covariance is
+  diagonal (the individual variances, with all cross-covariances set to zero), so its weights are the
+  inverse-variance weights.
 - **Content:** aggregate parameters only, as for the point fusion. The training-values file holds, in unit order,
   the database and record of every unit (the public ids of the databases), the reference intervals and every
-  method's intervals (ms; null where not given), and the provenance. No signal and no patient-level value other
+  method's intervals (ms; null where not given), and the `provenance` field. No signal and no patient-level value other
   than these intervals is stored.
-- **Provenance:** `provenance` records `oset_commit` (the commit whose code produced the training values, after the
+- **Origin:** the field `provenance` records `oset_commit` (the commit whose code produced the training values, after the
   refit of the point fusion; marked `+dirty` if the code had uncommitted changes), the datasets, the split lists and
   the NumPy, SciPy and Python versions of the run (NumPy 2.5.5, SciPy 1.18.1, Python 3.15.2).
-- **Licences:** as for the point fusion: PTB-XL and PTB-XL+ CC BY 4.0, LUDB ODC-By 1.0; QTDB is under the Open Data
+- **Licenses:** as for the point fusion: PTB-XL and PTB-XL+ CC BY 4.0, LUDB ODC-By 1.0; QTDB is under the Open Data
   Commons Attribution License v1.0 (Laguna et al., Comput Cardiol 1997;24:673-676,
   https://physionet.org/content/qtdb/1.0.0/).
 - **Regeneration:** `python -m benchmarks.ecg_fiducial_points.features_calibrate --reference 12sl|cardiologists` (from

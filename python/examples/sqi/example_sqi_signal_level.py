@@ -92,7 +92,7 @@ print("beat SNR (dB), degraded " + " ".join(f"{v:5.1f}" for v in np.ravel(snr_ba
 
 # %% [markdown]
 # ## The degraded leads
-# Each panel shows one degraded lead (colour) drawn over the original (black), with the value of the check that
+# Each panel shows one degraded lead (color) drawn over the original (black), with the value of the check that
 # flags it before and after the degradation, and its beat SNR: the point is that each recording problem is
 # caught by the check made for it.
 # %%
@@ -156,7 +156,7 @@ y2[(t2 >= off2_start) & (t2 < off2_end)] = 0.0
 print(f"lead II: {n2} samples, fs = {fs2:g} Hz, clean power {p_signal:.0f} uV^2 (rms {np.sqrt(p_signal):.0f} uV)")
 
 # The degraded segments, for the shading of the figures
-# start, end (s), label, colour (RGB), opacity: the noise steps darker as the SNR falls
+# start, end (s), label, color (RGB), opacity: the noise steps darker as the SNR falls
 segments = [(s0, s1, f"noise {snr:g} dB", (0.839, 0.153, 0.157), 0.08 + 0.08 * k)
             for k, (s0, s1, snr) in enumerate(noise_steps)]
 segments += [(jump_at, jump_end, "baseline jump", (1.000, 0.498, 0.055), 0.2),
@@ -183,7 +183,7 @@ plt.show()
 
 # %% [markdown]
 # *Figure: the degraded lead over 60 s; the shaded segments are where the degradations were injected (red:
-# noise, darker as the SNR falls; orange: the baseline jump; grey: the lead off). What to look for: at 30 dB
+# noise, darker as the SNR falls; orange: the baseline jump; gray: the lead off). What to look for: at 30 dB
 # the noise is hardly visible, at 0 dB the beats are buried.*
 #
 # ## The checks as time series
@@ -192,7 +192,7 @@ plt.show()
 # 1000 uV/s (Philips' 10 mm/s at 10 mm/mV); at most 16 strokes per second (the Philips muscle-artifact
 # criterion); a 300-ms window is flat when its range is at most 10 uV. The beat SNR needs several beats: it
 # is measured in sliding 4-s windows (about four beats) stepped by 1 s, at the R-peaks of the clean lead
-# (`peak_det_likelihood`), and drawn at the window centres; its dashed line at 10 dB (beat power ten times the
+# (`peak_det_likelihood`), and drawn at the window centers; its dashed line at 10 dB (beat power ten times the
 # beat-to-beat residual power) is a reading aid, not a standard. The strokes are drawn on a log scale (a
 # count of 0 drawn at 1), and the beat SNR down to -10 dB.
 # %%

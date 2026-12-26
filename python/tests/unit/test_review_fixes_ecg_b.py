@@ -79,7 +79,7 @@ def test_matched_filter_mn_aligned_for_even_template():
 
 
 def test_matched_filter_column_input():
-    # item 211: a column x gives the same result as a row x (mirrors the MATLAB test)
+    # a column x gives the same result as a row x (mirrors the MATLAB test)
     h = np.exp(-0.5 * ((np.arange(21) - 10) / 2.0) ** 2)
     x = np.zeros(1000)
     for p in (109, 409, 709):
@@ -104,7 +104,7 @@ def test_atrial_activity_spectrum_column_channel():
 
 
 def test_qrst_cancel_template_column_lead():
-    # bug 17: an n x 1 column was read as n channels of one sample (nothing cancelled)
+    # bug 17: an n x 1 column was read as n channels of one sample (nothing canceled)
     fs = 500.0
     x = _gaussian_train(fs, 5000, [1000, 2000, 3000, 4000], 6.0)
     pos = [1000, 2000, 3000, 4000]
@@ -182,7 +182,7 @@ def test_eeg_read_bdf_full_header_widths(tmp_path):
 
 
 def test_strip_viewer_average_beat_axis_centred():
-    # bug 31: the centre sample (R-peak) of the average-beat axis was at -0.5 sample
+    # bug 31: the center sample (R-peak) of the average-beat axis was at -0.5 sample
     fs = 250.0
     x, _ = ecg_like(250, 12, 1.2)
     fig = ecg_strip_viewer_multichannel(np.vstack([x, 0.6 * x]), fs, None, 0, 0, 3, 0, 10, "")

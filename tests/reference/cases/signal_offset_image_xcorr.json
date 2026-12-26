@@ -1,0 +1,125 @@
+{
+  "function": "signal_offset_image_xcorr",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "offset_ref_700"
+        },
+        {
+          "input": "offset_x_890"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "time_offset",
+          "compare": "exact"
+        },
+        {
+          "name": "amp_offset",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "amp_offset_mean",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "no_blur_coarse",
+      "args": [
+        {
+          "input": "offset_ref_700"
+        },
+        {
+          "input": "offset_x_890"
+        },
+        128,
+        0
+      ],
+      "outputs": [
+        {
+          "name": "time_offset",
+          "compare": "exact"
+        },
+        {
+          "name": "amp_offset",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "amp_offset_mean",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "amp_range",
+      "args": [
+        {
+          "input": "offset_ref_700"
+        },
+        {
+          "input": "offset_x_890"
+        },
+        256,
+        1,
+        [
+          -0.2,
+          2
+        ]
+      ],
+      "outputs": [
+        {
+          "name": "time_offset",
+          "compare": "exact"
+        },
+        {
+          "name": "amp_offset",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "amp_offset_mean",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "num_levels",
+      "args": [
+        {
+          "input": "offset_ref_700"
+        },
+        {
+          "input": "offset_x_890"
+        },
+        1
+      ],
+      "outputs": [
+        {
+          "name": "time_offset",
+          "compare": "exact"
+        },
+        {
+          "name": "amp_offset",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "amp_offset_mean",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ],
+      "expect_error": true,
+      "error_match": "num_levels must be an integer"
+    }
+  ]
+}

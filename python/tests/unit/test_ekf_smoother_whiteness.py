@@ -78,7 +78,7 @@ def test_ekf_smoother_whiteness_flags_a_heart_rate_change():
 
 
 def test_ekf_smoother_kernel_across_the_phase_wrap():
-    # A kernel centred at pi - 0.05 rad (width 0.3 rad) straddles the beat boundary. With the ECG observation
+    # A kernel centered at pi - 0.05 rad (width 0.3 rad) straddles the beat boundary. With the ECG observation
     # ignored (huge R) and a perfectly observed phase, the filtered amplitude integrates the model: it must be the
     # Gaussian kernel of the wrapped phase distance, beat after beat. The 2006 rem(theta - theta_i, 2*pi) cut the
     # kernel at the wrap, so z climbed by about the kernel amplitude (500 uV) at every beat.
@@ -129,7 +129,7 @@ def _ecg_den_ekf_smoother_2006(Y, X0, P0, Q, R, Wmean, Vmean, Inits, innov_wlen_
         th = x[0] + w * dt
         if th > np.pi:
             th -= 2 * np.pi
-        d = np.mod(th - tetai + np.pi, 2 * np.pi) - np.pi
+        d = np.mod(x[0] - tetai + np.pi, 2 * np.pi) - np.pi  # at theta(k), as the current model (v5.1.0)
         return np.array([th, x[1] - dt * np.sum(w * alphai / bi ** 2 * d * np.exp(-d ** 2 / (2 * bi ** 2)))])
 
     def linearize(x):

@@ -9,7 +9,9 @@ function [values, ranking] = sqi_rank_rpeak_amplitude(x, peaks)
 %   index (best first). The variance is in squared signal units, so the
 %   channels should have a common scale (e.g. the normalized components of
 %   an ICA such as JADE). A channel with fewer than two R peaks has the
-%   index NaN (the sample variance needs two values) and is ranked last.
+%   index NaN (the sample variance needs two values) and is ranked last,
+%   and so does a channel without energy (all zeros) or containing a NaN
+%   sample.
 %
 % Syntax:
 %   [values, ranking] = sqi_rank_rpeak_amplitude(x, peaks)
@@ -31,6 +33,9 @@ function [values, ranking] = sqi_rank_rpeak_amplitude(x, peaks)
 %       wrapper.
 %   2026: A channel with fewer than two R peaks has the index NaN and is
 %       ranked last (a single peak gave the variance 0, ranked first)
+%   2026 (v5.1.0): A channel without energy (all zeros) or with a NaN sample
+%       gets the index NaN and is ranked last (an all-zero channel had the
+%       variance 0 and was ranked best)
 %
 % Authors:
 %   Fahimeh Jamshidian Tehrani, 2020
@@ -44,13 +49,14 @@ ind = zeros(1, CH);
 % Variance of the samples of each channel at its own R peaks (NaN for
 % fewer than two peaks: the sample variance needs two values)
 for ch = 1 : CH
-    if nnz(peaks{ch}) < 2
+    % (also NaN for a dead channel or a NaN sample: a variance of 0 would rank it best)
+    if nnz(peaks{ch}) < 2 || ~(sum(x(ch, :).^2) > 0)
         ind(ch) = NaN;
     else
         ind(ch) = var(x(ch, find(peaks{ch}))); %#ok<FNDSB>
     end
 end
 
-% Ranking (ascending)
+% Ranking (ascending; a NaN index is ranked last)
 [values, ranking] = sort(ind);
 end

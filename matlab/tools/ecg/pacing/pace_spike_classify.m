@@ -34,6 +34,20 @@ function [chamber, beat_of_spike, beat_paced] = pace_spike_classify(spikes, r_pe
 %   onset) no spike can be told to lie inside the QRS, and the rule does not
 %   apply.
 %
+%   With the QRS offsets (qrs_offsets, optional) the rule covers the whole
+%   QRS: a spike more than after_ms after the R peak of a beat and not after
+%   that beat's QRS offset (a stimulus in the S wave of a wide QRS) is
+%   attached to no beat either. Without them (the default) such a spike is
+%   attached to the next beat when that beat follows within max_lead_ms, and
+%   is called atrial when its QRS onset is more than v_lead_ms away.
+%
+%   A spike inside a QRS (by either rule) has the timing of a ventricular
+%   stimulus that did not capture the beat it lies in (pseudo-fusion).
+%   in_qrs_chamber names its chamber: 'unknown' (default; no source reviewed
+%   prints the rule, so the reading that claims least) or 'ventricular'.
+%   Either way the spike is attached to no beat and the beat is not paced by
+%   it.
+%
 % Syntax:
 %   [chamber, beat_of_spike, beat_paced] = pace_spike_classify(spikes, r_peaks, fs)
 %   [chamber, beat_of_spike, beat_paced] = pace_spike_classify(..., Name=Value)
@@ -59,12 +73,24 @@ function [chamber, beat_of_spike, beat_paced] = pace_spike_classify(spikes, r_pe
 %      Default: 10
 %   bv_ms: Ventricular spikes at most this far apart (ms) are biventricular.
 %      Default: 50
+%   qrs_offsets: 1-based QRS offset sample of each beat, one per R peak (NaN
+%      where unknown). A spike more than after_ms after the R peak of a beat
+%      and not after its QRS offset lies inside that QRS and is attached to
+%      no beat. Default: [] (all unknown: such a spike is attached to the
+%      next beat, if within max_lead_ms).
+%   in_qrs_chamber: Chamber given to a spike that lies inside the QRS of a
+%      beat (attached to no beat by the rules above): 'unknown' (default) or
+%      'ventricular' (a ventricular stimulus that did not capture,
+%      pseudo-fusion). The beat is not paced by it in either case
+%      (beat_of_spike NaN, beat_paced unchanged). Any other value is an error
+%      (pace_spike_classify:in_qrs_chamber).
 %
 % Outputs:
 %   chamber: 1 x spikes cell array of char, per spike: 'atrial',
 %      'ventricular', 'biventricular' or 'unknown'.
 %   beat_of_spike: 1 x spikes, the 1-based beat each spike belongs to, NaN
-%      for none (also for a spike inside the QRS of a beat).
+%      for none (also for a spike inside the QRS of a beat, whatever
+%      in_qrs_chamber).
 %   beat_paced: 1 x beats cell array of char, per beat: '' (no spike),
 %      'atrial', 'ventricular', 'av', 'biventricular' (biventricular, with or
 %      without an atrial spike) or 'unknown' (spikes of unknown chamber only).
@@ -90,6 +116,13 @@ function [chamber, beat_of_spike, beat_paced] = pace_spike_classify(spikes, r_pe
 %       onset, not more than after_ms after its R peak) is attached to no
 %       beat (unknown chamber); it was attached to the next beat, where it
 %       was called atrial whenever RR < max_lead_ms.
+%   2026 (v5.1.0): New optional input qrs_offsets: a spike after the R peak
+%       and not after the QRS offset of a beat is attached to no beat
+%       (without it, the default, nothing changes: such a spike is attached
+%       to the next beat).
+%   2026 (v5.1.0): New optional input in_qrs_chamber ('unknown' default, or
+%       'ventricular'): the chamber of a spike inside a QRS (pseudo-fusion);
+%       the spike stays attached to no beat.
 %
 % Authors:
 %   Reza Sameni, 2026: Python version and MATLAB port
@@ -107,6 +140,13 @@ arguments
     opts.max_lead_ms (1,1) double = 400.0
     opts.after_ms (1,1) double = 10.0
     opts.bv_ms (1,1) double = 50.0
+    opts.qrs_offsets {mustBeNumeric} = []
+    opts.in_qrs_chamber {mustBeTextScalar} = 'unknown'
+end
+in_qrs_chamber = char(opts.in_qrs_chamber);
+if ~any(strcmp(in_qrs_chamber, {'unknown', 'ventricular'}))
+    error('pace_spike_classify:in_qrs_chamber', 'in_qrs_chamber ''%s'' is not ''unknown'' or ''ventricular''', ...
+        in_qrs_chamber);
 end
 qrs_onsets = opts.qrs_onsets;
 v_lead_ms = opts.v_lead_ms;
@@ -129,6 +169,14 @@ if isempty(qrs_onsets)
 else
     q = double(qrs_onsets(:).');
 end
+if isempty(opts.qrs_offsets)
+    off = nan(1, nb);
+else
+    off = double(opts.qrs_offsets(:).');
+    if numel(off) ~= nb
+        error('pace_spike_classify:qrs_offsets', 'qrs_offsets must have one value per R peak');
+    end
+end
 % Samples per ms; the reference point of a beat is its QRS onset, else its R peak.
 ms = fs / 1000.0;
 ref = r;
@@ -140,7 +188,8 @@ beat_of_spike = nan(1, ns); % NaN: no beat
 % the spike by at most max_lead_ms. The search starts on the R peaks (increasing; a reference point never lies
 % after its R peak), then steps over the beats whose QRS onset is still too early. A beat stepped over has its QRS
 % onset more than after_ms before the spike and its R peak at most after_ms before it: the spike lies inside that
-% beat's QRS and is attached to no beat.
+% beat's QRS and is attached to no beat. So is a spike after the R peak of the previous beat that is not after
+% that beat's QRS offset, when the offset is given.
 for j = 1 : ns
     s = spikes(j);
     k = search_sorted_left(r, s - after_ms * ms);
@@ -148,7 +197,11 @@ for j = 1 : ns
     while k <= nb && ref(k) < s - after_ms * ms % QRS onset more than after_ms before the spike
         k = k + 1;
     end
-    if k == k0 && k <= nb && ref(k) - s <= max_lead_ms * ms
+    if (k0 > 1 && s <= off(k0 - 1)) || k ~= k0 % late inside the QRS of the previous beat, or inside the QRS of
+        chamber{j} = in_qrs_chamber;           % a beat stepped over: no beat; chamber as asked
+        continue
+    end
+    if k <= nb && ref(k) - s <= max_lead_ms * ms
         beat_of_spike(j) = k;
     end
 end

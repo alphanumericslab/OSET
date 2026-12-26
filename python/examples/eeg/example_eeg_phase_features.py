@@ -186,7 +186,7 @@ plt.show()
 # its distance to the unit circle in a random direction (the filters stay stable), every pair of
 # zeros rotates on the unit circle by a quarter of its angular distance to the passband edge, and
 # the gain keeps the DC gain of the design. The magnitude (left) and phase (middle) responses of
-# 100 perturbed prototypes (grey) and of the design (black) differ by little, mostly in the
+# 100 perturbed prototypes (gray) and of the design (black) differ by little, mostly in the
 # transition band; the zero-pole plot (right) zooms on z = 1, where the poles cluster (the band is
 # narrow: 0.5 Hz is 0.006 of the sampling rate). Filtering forward and backward squares the
 # magnitude response and cancels the phase response.
@@ -259,7 +259,7 @@ plt.show()
 # %% [markdown]
 # ## Figure 4: the ensemble of instantaneous frequencies
 # Each of the 101 filters gives an analytic signal of the 11 Hz band (shift to 0 Hz, zero-phase
-# filtering, shift back) and an instantaneous frequency (grey, top). The Z-PPP estimate is the
+# filtering, shift back) and an instantaneous frequency (gray, top). The Z-PPP estimate is the
 # frequency of the ensemble average of the unwrapped phases (black); the standard deviation of the
 # ensemble at each sample (bottom) is close to zero where the envelope is large and peaks in the LAAS
 # epochs (shaded): there, filters that are equally valid give different frequencies. The ensemble
@@ -287,7 +287,7 @@ ax[0].plot(t[1:], IF_ens.T, color="0.75", linewidth=0.5)
 ax[0].plot(t[1:], IF_mean, "k", linewidth=1.5)
 ax[0].set_ylim(f0 - 4, f0 + 4)
 ax[0].set_ylabel("Frequency (Hz)")
-ax[0].set_title(f"Instantaneous frequency of the {pertnum + 1} filters (grey) and of the ensemble average phase (black)")
+ax[0].set_title(f"Instantaneous frequency of the {pertnum + 1} filters (gray) and of the ensemble average phase (black)")
 ax[1].plot(t[1:], IF_sd, "k")
 ax[1].set_yscale("log")
 ax[1].set_ylabel("SD (Hz)")
@@ -301,7 +301,7 @@ plt.show()
 
 # %% [markdown]
 # ## Figure 5: the sensitivity to the filter width
-# The instantaneous frequency of the 11 Hz band by the conventional estimator (grey) and by Z-PPP
+# The instantaneous frequency of the 11 Hz band by the conventional estimator (gray) and by Z-PPP
 # with 20 perturbed filters (black), from `phase_features_single_ch`, for three filter widths: `WS`
 # = 1, 0.5 and 2 Hz (passbands of $\pm$0.5, $\pm$0.25 and $\pm$1 Hz). The conventional frequency
 # changes with the filter: its spikes appear at different times and with different sizes for each
@@ -437,7 +437,7 @@ ch_a = rec2["data"][rec2["channel_names"].index("Fz")]
 ch_b = rec2["data"][rec2["channel_names"].index("Pz")]
 f_mu = 12                                      # the alpha/mu band (Hz)
 t2 = np.arange(len(ch_a)) / fs2
-w_plv = 2 * round(0.125 * fs2) + 1             # 250-ms PLV windows, centred (odd number of samples)
+w_plv = 2 * round(0.125 * fs2) + 1             # 250-ms PLV windows, centered (odd number of samples)
 env_a = phase_est_trad(ch_a, fs2, WS, f_mu, None)[2][f_mu - 1]
 env_b = phase_est_trad(ch_b, fs2, WS, f_mu, None)[2][f_mu - 1]
 PD_trad = phase_features_multi_ch("Trad", ch_a, ch_b, fs2, f_mu, WS, None, None, Th)[4]

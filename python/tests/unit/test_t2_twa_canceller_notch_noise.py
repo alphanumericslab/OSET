@@ -3,7 +3,7 @@ matlab/tests/unit/test_t2_twa_canceller_notch_noise.m.
 
 - 180 ecg_gen_twa: the Markov state is drawn on every beat also with twa_off, so twa_off gives the
   same beats as with alternans for the same seed, without the T-wave scaling.
-- 186 event_canceller: cumulative subtraction; overlapping events are all cancelled.
+- 186 event_canceller: cumulative subtraction; overlapping events are all canceled.
 - 190 notch_filter_kalman_adaptive: optional observation variance R; R = var(x) makes the filter
   scale-invariant (the default since item 175 (4), with Qbar = 1e-6*var(x); defaults='legacy' keeps
   the former R = 1).
@@ -95,7 +95,7 @@ def _mains(scale):
 
 
 def test_notch_adaptive_default_r_is_var_x_legacy_one():
-    # default R = var(x) and Qbar = 1e-6*var(x) (item 175, 4); defaults='legacy': R = 1 and
+    # default R = var(x) and Qbar = 1e-6*var(x); defaults='legacy': R = 1 and
     # Qbar = 1e-4*max(abs(x))**2, the former defaults
     x, fs = _mains(1.0)
     v = np.var(x, ddof=1)
@@ -156,7 +156,7 @@ def test_colored_noise_stationary_with_power_law_spectrum(beta):
     oset_rng(5)
     X = np.array([colored_noise_gen(1.0, L, 1.0, beta) for _ in range(M)])
     m, v = X.mean(axis=0), X.var(axis=0)
-    # ensemble mean ~0 at both ends and at the centre (was about 0.4 (beta 1) and 1 (beta 2) at the ends)
+    # ensemble mean ~0 at both ends and at the center (was about 0.4 (beta 1) and 1 (beta 2) at the ends)
     for seg in (slice(0, 20), slice(L // 2 - 10, L // 2 + 10), slice(L - 20, L)):
         assert np.mean(np.abs(m[seg])) < 0.1
     # variance without dips (was about 0.56 or less at one sample)

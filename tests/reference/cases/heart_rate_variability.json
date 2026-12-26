@@ -1,0 +1,38 @@
+{
+  "function": "heart_rate_variability",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "alias_synthetic",
+      "args": [
+        {
+          "input": "hrv_synthetic_times"
+        },
+        {
+          "input": "hrv_synthetic_sinus"
+        },
+        [],
+        [],
+        0.004,
+        {
+          "input": "hrv_synthetic_pvc"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "windows": "cell"
+          }
+        }
+      ]
+    }
+  ]
+}

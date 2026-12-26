@@ -2,7 +2,7 @@ function [skw, m, sd] = skew(data, flag)
 % skew - Skewness, mean and standard deviation of each row (channel) of a data matrix.
 %
 %   The skewness of channel c is the third central moment over the cube of the
-%   standard deviation, both with the 1/T (biased) normalisation:
+%   standard deviation, both with the 1/T (biased) normalization:
 %       g1 = m3 / m2^(3/2),  m_k = (1/T) sum_t (x(t) - mean(x))^k,
 %   computed over the non-NaN samples of the channel. It is 0 for a symmetric
 %   distribution, positive for a long right tail and negative for a long left
@@ -31,7 +31,7 @@ function [skw, m, sd] = skew(data, flag)
 %       around its mean (e.g. a channel of 0.1 values).
 %   m: Mean vector (N x 1), units of data (NaN samples not ignored).
 %   sd: Standard deviation vector (N x 1), units of data, with the 1/(T - 1)
-%       normalisation of std (NaN samples not ignored).
+%       normalization of std (NaN samples not ignored).
 %
 % Notes:
 %   The statistics are always taken along the second dimension: a column

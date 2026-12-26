@@ -2,49 +2,61 @@
 
 ## The results
 
-- **The reference.** The human annotations (LUDB, QTDB, EDB, MIT-BIH; who made them: [below](#who-made-the-references))
-  come first; GE 12SL and Uni-G (PTB-XL+) are algorithms, so their benchmarks measure concordance. They place the
+- **The reference** is the measurement an error is calculated against. LUDB, QTDB, EDB and MIT-BIH provide human
+  annotations for the tasks listed here (who made them: [below](#who-made-the-references)). For interval
+  measurements on PTB-XL, the PTB-XL+ tables report agreement with two programs, GE 12SL and the University of Glasgow Program (Uni-G), separately:
+  they are algorithms, so those benchmarks measure concordance. The PTB-XL diagnostic statements are not a
+  reference of these pages. The **comparison method** (the reference row of a table) is the algorithm against
+  which a difference in error is computed: in the PTB-XL QT rows GE 12SL or Uni-G is the reference and an OSET
+  method is the comparison method. The references place the
   boundaries by different conventions (L, X, G: see the
   [fiducial page](ecg-fiducial-points/README.md#1-the-references-disagree)); a method calibrated to one shows an
   offset against another.
 - **Data use.** *Validation (seen)*: records used while the methods were developed. *Cross-fitted*: each record is
   scored by a calibration fitted on the other folds. *Validation, not used for calibration*: PTB-XL fold 9. *Test*:
   PTB-XL fold 10, scored once (the locked test), its numbers only in the [fiducial page, Section 8](ecg-fiducial-points/README.md#8-the-locked-test-pre-registered), beside validation.
-- **Mean ± SD of the error** (method − reference) is the primary pair. Every SD names its level: **over beats**
-  (LUDB, QTDB: one error per reference beat), **over records** (PTB-XL: one global value per record) or **over
-  episode peaks** (EDB). The leaderboards add the within-record and between-record SDs; beside them the robust bias
-  and robust SD (over record medians), the RMS (RMS² = mean² + SD²) and the MAE.
-- **Limits of agreement.** The Bland–Altman lines of a figure are the bias and mean ± 1.96 SD of the points drawn;
+- **Mean ± SD of the error** (method − reference) is the pair these pages show first; the reports' headline
+  tables give the robust bias and robust SD. Every SD names its observation: **over beats** (LUDB, QTDB: the SD
+  of the beat-level errors, one error per reference beat), **over records** (PTB-XL: one global value per record)
+  or **over episode peaks** (EDB). "Over beats" names the observations, not the resampling unit: confidence
+  intervals resample records, keeping the beats of a record together. The leaderboards add the within-record and
+  between-record SDs; beside them the **robust bias** (the median over records of each record's median error),
+  the **robust SD** (1.4826 × the median absolute deviation of those record medians), the RMS (RMS² = mean² +
+  SD²) and the MAE.
+- **Limits of agreement.** The Bland–Altman lines of a figure are the bias and the bias ± 1.96 SD of the scored
+  records (peaks on EDB), the points outside the axes included, so they equal the mean and SD of the tables;
   the captions add the repeated-measures limits over beats (Bland and Altman 2007, several observations per
   subject) with their 95 % CIs.
-- **Differences.** Each row gives the measured result and its evidence, nothing more: the paired difference against the reference row with its 95 % CI (Holm-adjusted for the ΔRMS within a table). Where the CI excludes 0 the text says *lower by X [a, b]*; otherwise *no difference detected (X [a, b])*. There is no minimal relevant difference and no threshold: the reader judges relevance. Where the CIs include 0 the row names the tied methods and the factor that picks one (the tie-break); a row without a paired test is *descriptive, no recommendation*. The robust bias moves in whole samples (2 ms at 500 Hz on LUDB), which is why its CI can touch the estimate. **Bold** marks a paired 95 % CI against the reference row that excludes 0 on the lower side; for the ΔRMS, the only Δ with a Holm p, the Holm-adjusted p within the database's table is also below 0.05. Nothing else is implied.
-- **Why every number carries a CI.** An ECG parameter, from a human or an algorithm, is an estimate valid only
+- **Differences.** Each paired comparison uses the observations available for both methods. Δ is the method's score minus the score of the comparison method (the reference row of the table), with its 95 % CI. Where the CI excludes 0 the text gives the size of the change and the interval of that size, *lower by 7.5 ms (95 % CI 6.1 to 8.9 ms)* for Δ = -7.5 ms; otherwise it gives the signed difference, *no difference detected (Δ = +0.7 ms, 95 % CI -3.2 to +6.5 ms)*: an interval that includes 0 leaves the direction unresolved and does not show that the methods are equivalent. The rule sets no minimum effect size for practical importance: the reader judges relevance. Where the intervals include 0 the row lists those methods and states how one was selected (the fastest in this run without an optional dependency); a row without a paired comparison is *descriptive, no recommendation*. The robust bias moves in whole samples (2 ms at 500 Hz on LUDB), which is why its CI can touch the estimate. **Bold** indicates that the entire 95 % CI of the paired difference against the reference row favors the method: a lower error, or a higher sensitivity or positive predictive value. One rule for every statistic (ΔRMS, ΔSD, Δ|robust bias|, Δrobust SD, ΔSe). The intervals are not adjusted for the number of comparisons: each is a 95 % interval for its own difference, so among many comparisons a few marked differences are expected by chance (about one in twenty of the comparisons with no true difference).
+- **Uncertainty in the estimates.** An ECG parameter, from a human or an algorithm, is an estimate valid only
   within the model and estimation scheme that produced it, and is reported with its confidence interval
   ([Fattahi & Sameni 2022](https://doi.org/10.1109/TSP.2022.3182113)); these pages follow that rule.
-- **Resampling.** 4000 bootstrap resamples, seed 0, unit
-  record; the paired tests use the same resampled records.
+- **Resampling.** 4000 bootstrap resamples, seed 0. The
+  resampling unit is the record; the patient-clustered tables (labeled as such) resample
+  patients, and the noise stress tests resample (record, segment) units. A paired comparison uses the same
+  resampled units for both methods.
 
-**Evidence grades.** **A**: a paired 95 % CI on the same records supports the row. **B**: validation numbers only (no paired CI supports the choice, e.g. a tie decided by the tie-break). **C**: not scored in this run.
+**Evidence grades.** **A**: a paired 95 % CI on the same records supports the row. **B**: validation numbers only (no paired CI supports the choice, e.g. the fastest of several methods whose intervals include 0). **C**: not scored in this run.
 
 ## The figures
 
-- **One fixed colour per method**, the same on every page, from one 8-colour palette (blue, orange, aqua, yellow,
-  magenta, green, violet, red; checked for colour-vision deficiency; benchmarks/common/style.py): OSET per-beat
+- **One fixed color per method**, the same on every page, from one 8-color palette (blue, orange, aqua, yellow,
+  magenta, green, violet, red; checked for color-vision deficiency; benchmarks/common/style.py): OSET per-beat
   median blue, ecg-kit wavedet orange, OSET fusion (12SL) green, OSET fusion (human annotations) violet, OSET
-  wavedet red, NeuroKit2 DWT aqua, OSET average beat yellow, ECGDeli magenta; further methods are grey and differ by
-  marker. The references (12SL, Uni-G, the human annotations and the inter-observer band) are neutral greys and
-  black. No panel has more than eight coloured series, and no two series of a panel share colour and marker (a
+  wavedet red, NeuroKit2 DWT aqua, OSET average beat yellow, ECGDeli magenta; further methods are gray and differ by
+  marker. The references (12SL, Uni-G, the human annotations and the inter-observer band) are neutral grays and
+  black. No panel has more than eight colored series, and no two series of a panel share color and marker (a
   build check).
 - **Marker fill is the family and the record set.** Filled: an OSET method; hollow with a thicker edge: an external
-  method (ecg-kit, ECGDeli, NeuroKit2); hollow on a dashed bar: a calibrated variant (its base method's colour);
+  method (ecg-kit, ECGDeli, NeuroKit2); hollow on a dashed bar: a bias-corrected variant (its base method's color);
   half-filled: the same method on another record set (the cross-fitted LUDB records); faded: the paired 95 % CI
-  includes 0. Four colours are pale on white, so a method is always **named in text** (the y axis of an
-  error-interval chart, a direct label or the legend), never by colour alone.
+  includes 0. Four colors are pale on white, so a method is always **named in text** (the y axis of an
+  error-interval chart, a direct label or the legend), never by color alone.
 - **The error-interval (forest) chart** is the lead figure of each page: one panel per measure, each on its own
   scale; per method a dot at the mean error, a thick bar for ± 1 SD and thin caps for the 95 % CI of the mean. The
-  grey band is the reference disagreement (two human annotators on QTDB; Uni-G against 12SL on PTB-XL). A row far off
+  gray band is the reference disagreement (two human annotators on QTDB; Uni-G against 12SL on PTB-XL). A row far off
   the scale is clipped at the edge with its mean ± SD written there. The fusion has the largest filled marker; a
-  *calibrated* single method (the method minus a per-point offset fitted on the other folds, the fair contrast for
+  *bias-corrected* single method (the method minus its per-point bias, estimated on the other folds, the fair contrast for
   the fusion) is hollow with a dashed bar.
 - **One quantity per axis.** No axis carries two measures, and no claim compares or averages different measures.
 - **Titles and captions.** Each figure's assertion title is printed above it and its caption below; the images
@@ -52,15 +64,15 @@
   overlap; none leaves the canvas or crosses a line or marker) when it is built.
 - **Not available in this run.** A figure, table or section whose data the run does not hold is left out with that
   note; nothing is drawn from invented values.
-- Bias–SD planes, the full method sets and the paired ΔRMS charts are in each page's LEADERBOARD.md.
+- Bias–SD planes, the full method sets and the paired ΔRMS charts are in the full method comparison of each page.
 
 ## How differences are reported
 
-Every comparison is reported as the paired difference (method − reference row) with its 95 % percentile bootstrap CI over records, and, where several pairs are shown, with Holm's correction within the table and the family size stated. A CI that excludes 0 is reported as "lower (or higher) by X [a, b]", otherwise as "no difference detected (X [a, b])". No minimal relevant difference is defined and no floor gates a result; the words better, relevant, clinically meaningful and negligible are not used. Bold marks a CI that excludes 0 after Holm's adjustment and nothing more. The CSE 2σ tolerances are descriptive context (the share within tolerance, the ECDF markers), never a threshold for a claim. The sample quantisation (Ts/√6 for a point, Ts/√3 for an interval) is quoted only where it explains the width of a CI.
+Every comparison is reported as the paired difference (method − reference row) with its 95 % percentile bootstrap CI over records (over patients where a patient has several records), in the unit of the measure; the two methods are compared on the same resampled records. A CI that excludes 0 is reported as "lower (or higher) by X (95 % CI a to b)", the size of the change with the interval of that size, both endpoints positive; otherwise as "no difference detected (Δ = X, 95 % CI a to b)", signed. No p value is printed and none is adjusted. The rule sets no minimum effect size, and the sampling floor is descriptive only; the words better, relevant, clinically meaningful and negligible are not used. Bold marks a CI that lies entirely on the favorable side of 0; an interval that includes 0 leaves the direction unresolved. The intervals are not adjusted for the number of comparisons: each is a 95 % interval for its own difference, so among many comparisons a few marked differences are expected by chance (about one in twenty of the comparisons with no true difference). Where several pairs are shown the number of comparisons is stated. The CSE 2σ tolerances are descriptive context (the share within tolerance, the ECDF markers), never a threshold for a claim. The sample quantization (Ts/√6 for a point, Ts/√3 for an interval) is quoted only where it explains the width of a CI. On a measure quantized to the sampling grid (a median of errors that are whole samples, e.g. a robust bias in steps of 2 ms at 500 Hz) an interval can end exactly at 0 or be a single value such as [+2.0, +2.0]; it is read by the same rule (marked only when it excludes 0), and a zero is printed without a minus sign.
 
 ## Who made the references
 
-Every reference is called *human annotations* on these pages, whoever made it; this table quotes what each database's source says about it, attributed.
+The references of LUDB, QTDB, EDB and MIT-BIH are called *human annotations* on these pages; GE 12SL and Uni-G are named as programs. This table quotes what each database's source says about it, attributed.
 
 | Database | Who made the reference, as the source states it |
 |---|---|
@@ -73,9 +85,9 @@ Every reference is called *human annotations* on these pages, whoever made it; t
 ## Data use and the test set
 
 > [!IMPORTANT]
-> **Tuned on these records.** OSET's methods were tuned and selected on LUDB, QTDB, EDB, MIT-BIH DS1 and PTB-XL records of the legacy lists; the external methods were not tuned on any of them. This favours OSET on every number that is not a test number.
+> **Tuned on these records.** OSET's methods were tuned and selected on LUDB, QTDB, EDB, MIT-BIH DS1 and PTB-XL records of the legacy lists; the external methods were not tuned on any of them. Performance estimates for OSET on those records may therefore be optimistic. In cross-fitting, each held-out fold is excluded from the calibration that scores it; this cannot undo earlier use of the records in method development. The locked test (PTB-XL fold 10) is a separate analysis, scored once.
 
-Training, validation and the unseen test set, per database, never mixed. **Training**: records used to fit or tune a method; **validation**: records the numbers on these pages come from; **unseen test set**: records held out of every fit, tuning and choice, scored once. A database without an unseen test set gives validation numbers only, never test numbers. Subjects are given where the database names them (PTB-XL: patients).
+Training, validation and the unseen test set, per database, reported separately: the databases are never pooled, and an unseen test set shares no record with training or validation. **Training**: records used to fit or tune a method; **validation**: records the numbers on these pages come from; **unseen test set**: records held out of every fit, tuning and choice, scored once. A database without an unseen test set gives validation numbers only, never test numbers. Subjects are given where the database names them (PTB-XL: patients).
 
 | Database | Reference | In the database | Training (fit or tuning) | Validation | Unseen test set |
 |---|---|---|---|---|---|
@@ -104,8 +116,12 @@ The legacy PTB-XL lists of ecg-diagnosis (400 tuning, 500 held-out and 1000 end-
 
 ## Protocol in brief
 
-The full protocol is [PROTOCOL.md](PROTOCOL.md) (protocol version 2). Each reference beat is matched one to one to a method beat within 150 ms; errors are method − reference; every interval is a 95 % percentile interval of the record bootstrap (4000 resamples, seed 0); each method is compared with the reference row on the same resampled records, with Holm's correction within a table. The databases are never merged.
+See also [the full protocol](PROTOCOL.md) (protocol version 3). Each reference beat is matched one to one to a method beat within 150 ms; errors are method − reference; every interval is a 95 % percentile interval of the record bootstrap (4000 resamples, seed 0); each method is compared with the reference row on the same resampled records. The seed is fixed, so a rebuild from the same run prints the same intervals and the same marks. The intervals are not adjusted for the number of comparisons: each is a 95 % interval for its own difference, so among many comparisons a few marked differences are expected by chance (about one in twenty of the comparisons with no true difference). The databases are never merged.
+
+## Where the numbers come from
+
+Every number on the pages comes from the archived run 20261224T162447Z_93b9d5c; no method is run to build them. The marks (bold cells, faded markers, the counts of marked differences) are decided from the paired intervals by the rule of protocol version 3. Each per-benchmark report under `results/LATEST/` scores the stored method outputs of that run, and the pages read the score tables of those reports (14 benchmarks, 10394 score rows): every estimate, interval, paired difference, reference row and stratum on a page is the one its report prints. The 12-lead delineators ran with `cluster_exclude_incomplete=False`: a beat cut by the start or end of the record is clustered and delineated like the others. The function leaves such beats out by default, so pass this argument to reproduce the numbers with OSET v5.1.0. The post-hoc analyses of the pages (the bias-corrected single methods, the fusion against each method, the spread decomposition, the patient-clustered intervals) are computed from the run's per-beat tables by the same protocol.
 
 ## How the pages are made
 
-From the public folder of the repository: `python -m benchmarks.common.pages --run RUN_DIR` regenerates every page, table and figure from one run folder of the archive (`python -m benchmarks.run_all --from-archive RUN_DIR` does it after regenerating the reports). Figures are 7.2 in wide (double column) at 300 dpi; `--pdf` writes a vector PDF beside each PNG (not committed). The build checks every figure for text collisions, texts crossing lines or markers, colour clashes and the number of coloured series, every Markdown table for its cell count, and every image for a page that shows it.
+From the public folder of the repository: `python -m benchmarks.common.pages --run RUN_DIR` regenerates every page, table and figure from one run folder of the archive (`python -m benchmarks.run_all --from-archive RUN_DIR` does it after regenerating the reports). Figures are 7.2 in wide (double column) at 300 dpi; `--pdf` writes a vector PDF beside each PNG (not committed). The build checks every figure for text collisions, texts crossing lines or markers, color clashes and the number of colored series, every Markdown table for its cell count, and every image for a page that shows it.

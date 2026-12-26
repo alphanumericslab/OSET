@@ -1,6 +1,6 @@
 % The ECG chapter of the OSET user's manual, second part: features, modeling, rhythm,
-% morphology, pacing and phase (subpackages oset.ecg.features, modeling, rhythm, morphology,
-% pacing and phase; MATLAB folders matlab/tools/ecg/<subpackage>/). It continues
+% morphology, pacing, phase and ECG images (subpackages oset.ecg.features, modeling, rhythm,
+% morphology, pacing, phase and image; MATLAB folders matlab/tools/ecg/<subpackage>/). It continues
 % chapters/ecg.tex, which holds the \chapter. The signature listings are checked against
 % the code by check_manual.py.
 
@@ -31,8 +31,8 @@ The functions fall into three groups:
   \code{ecg\_frontal\_axis} and the \code{vcg\_*} functions): one quantity of one lead or one
   loop, with its unit fixed by the help (amplitudes in the unit of the signal, areas in that
   unit times ms, slopes in that unit per ms, timings in ms, angles in degrees).
-\item \textbf{The measurement set of a 12-lead ECG}, \code{ecg\_features\_12lead} (Python;
-  \cref{sec:ecg-features-12lead}), built on the primitives and on the 12-lead delineation and
+\item \textbf{The measurement set of a 12-lead ECG}, \code{ecg\_features\_12lead}
+  (\cref{sec:ecg-features-12lead}), built on the primitives and on the 12-lead delineation and
   detectors.
 \end{itemize}
 
@@ -76,7 +76,7 @@ The functions fall into three groups:
 \code{ecg\_polarity} & Polarity of each lead of a multilead ECG from the sign of its skewness
   after baseline removal \\
 \code{ecg\_qrs\_wave\_labels} & Split of a QRS complex (or a P or T wave) of one lead into its
-  deflections at the crossings of a reference level, labelled Q, R, S, R', S', \ldots \cite{ecgdiagnosis2026} \\
+  deflections at the crossings of a reference level, labeled Q, R, S, R', S', \ldots \cite{ecgdiagnosis2026} \\
 \code{ecg\_reference\_level} & Reference level of an ECG lead (the baseline an amplitude, area or
   wave split is measured against) \cite{ecgdiagnosis2026} \\
 \code{ecg\_snr\_features} & Beat signal-to-noise ratio (SNR) features of a single-lead ECG
@@ -100,8 +100,12 @@ The functions fall into three groups:
 \code{extract\_ecg\_features\_multileads} & Multilead (electrical axis) features of one ECG
   record, saved as a CSV file \\
 \code{heart\_rate\_fragmentation} & Alias of \code{hrf} (same arguments and outputs) \\
+\code{heart\_rate\_variability} & Alias of \code{hrv} (same arguments and outputs) \\
 \code{hrf} & Heart rate fragmentation (HRF) indexes of a beat series: PIP, IALS, PSS and PAS
   \cite{costa2017heart,costa2024software} \\
+\code{hrv} & Heart rate and heart rate variability (HRV) of a beat series: time domain, Poincar\'e
+  plot, spectral powers, acceleration and deceleration capacities, entropies, detrended
+  fluctuations and turbulence \cite{taskforce1996heart,shaffer2017overview} \\
 \code{load\_and\_preprocess\_ecg} & Read an ECG record (WFDB, or an OSET MAT-file record) in
   microvolts and order its leads for feature extraction \\
 \code{preprocess\_ecg\_leads\_for\_leadwise\_features} & ECG preprocessing for the lead-wise
@@ -255,7 +259,11 @@ the record length (s), the number of beats, RMSSD and SDNN (ms), the median, mea
 5th percentile heart rates (bpm) and four heart rate fragmentation indexes. The fragmentation
 indexes are those of \code{hrf} (reported by \code{ecg\_hrv\_features} as fractions, the
 percentages of \code{hrf} divided by 100), which can also be called on a series of beat times
-directly; \code{heart\_rate\_fragmentation} is an alias of \code{hrf}.
+directly; \code{heart\_rate\_fragmentation} is an alias of \code{hrf}. The complete set of HRV
+measures of a series of beat times (time domain, spectrum, entropies, \ldots, with beat labels
+and sliding windows) is given by \code{hrv}, of which \code{heart\_rate\_variability} is an alias.
+Use \code{ecg\_hrv\_features} for a feature vector with its own rejection of the outliers, and
+\code{hrv} for an HRV analysis.
 
 \apientry{ecg\_hrv\_features}{HRV and heart rate fragmentation features}
 \langlabel{MATLAB}
@@ -314,14 +322,104 @@ passes its arguments to \code{hrf}).
   compared in whole steps, so that equal intervals give exactly zero increments. Default: none
   (the times are used as given).
 \end{params}
-\returns{PIP (\%, the percentage of inflection points among the analysed beats), IALS (the
+\returns{PIP (\%, the percentage of inflection points among the analyzed beats), IALS (the
 inverse of the average length of the acceleration and deceleration segments, 1 per NN interval),
 PSS (\%, NN intervals in short segments of fewer than 3 intervals), PAS (\%, NN intervals in
 alternation segments of at least 4 intervals) and \code{info}, the counts behind the indexes
 (MATLAB struct, Python dict).}
 \references{\cite{costa2017heart,costa2024software}}
 
-The example below, from the notebook \file{python/notebooks/ecg/tutorial\_heart\_rate.ipynb}, computes
+\apientry{hrv}{Heart rate variability measures}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[metrics, info] = hrv(beat_times, is_sinus, nn_min, nn_max, time_step, is_pvc, params)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+hrv(beat_times, is_sinus=None, nn_min=None, nn_max=None, time_step=None, is_pvc=None, params=None)
+\end{lstlisting}
+Heart rate variability is defined on the normal-to-normal (NN) intervals, between two successive
+sinus beats \cite{taskforce1996heart}. An RR interval is accepted as an NN interval when both of its
+beats are sinus beats, it lies strictly inside $(\code{nn\_min}, \code{nn\_max})$ and the optional
+\code{interval\_mask} accepts it. A rejected interval breaks the sequence of accepted NN intervals:
+it is neither replaced by an interpolated value nor removed so that its neighbors join, and no
+successive difference, template, box or anchor spans the gap.
+
+The default spectral estimator is the least-squares (Lomb--Scargle) periodogram, which uses the
+accepted intervals at their original midpoint times and needs no resampling
+\cite{lomb1976least,scargle1982studies,moody1993spectral}. The FFT, Welch and Burg estimators
+require an uninterrupted series (they return NaN when a rejected interval interrupts it) and
+interpolate it linearly to obtain uniformly spaced samples (\code{resample}, 4\,Hz). The
+interpolation attenuates the high frequencies (by about 23\,\% of the power at 0.25\,Hz for
+75\,bpm), so use the same estimator when comparing recordings.
+
+The power of a band is reported only when the record is long enough for it. The rule is that of the
+Task Force \cite{taskforce1996heart}: ``the recording should last for at least 10 times the
+wavelength of the lower frequency bound of the investigated component'', i.e.\ at least
+\code{min\_band\_cycles} (10) periods of the lower edge of the band: 67\,s for HF (0.15\,Hz), 250\,s
+for LF (0.04\,Hz) and 3031\,s (about 50\,min) for VLF (0.0033\,Hz). The rule gives no duration for
+ULF, whose lower edge is 0\,Hz; \code{hrv} requires the same number of periods of its upper edge
+(3031\,s), which is this implementation's reading (the Task Force assesses ULF on 24-h recordings).
+In addition the upper edge of a band must be at most half the mean heart rate (in beats per second).
+For \code{'welch'} the duration is that of a block (\code{welch\_seconds}), not of the record. The
+default block is 300\,s, the segment that the Task Force standardizes for short-term recordings
+(``in order to standardize different studies investigating short-term HRV, 5 min recordings of a
+stationary system are preferred'' \cite{taskforce1996heart}), so that LF and HF are reported on
+records of 5 minutes and longer; blocks of 120\,s give HF only (LF needs at least 250\,s). A record
+shorter than 1.5 blocks (with the default overlap of one half) holds a single block, and
+\code{'welch'} is then one periodogram with a Hann window. A band that is not reported is
+NaN; \code{lf\_hf}, \code{lf\_nu} and \code{hf\_nu} need both LF and HF. \code{total\_power} is the
+power from 0\,Hz to the upper edge of HF, i.e.\ the variance of the NN intervals below 0.4\,Hz (the
+total power of a short-term recording in the Task Force report); it is reported when HF is, and
+includes the power below the bands that are not reported, so it is not the sum of the reported
+bands. The previous, weaker condition (one period of the \emph{upper} edge of the band) is obtained
+with \code{min\_band\_cycles = 1} and \code{band\_cycles\_edge = 'upper'}.
+
+The anchors of the deceleration and acceleration capacities are the NN intervals that are longer or
+shorter than the one before by at most \code{prsa\_max\_change}: 0.05 (5\,\%), the limit of
+\cite{bauer2006deceleration}, which excludes artifacts and ectopic beats; 0.2 is used in
+\cite{vest2018open}.
+\code{heart\_rate\_variability} is an alias with the same arguments and outputs (MATLAB:
+\code{heart\_rate\_variability(beat\_times, varargin)}, which passes its arguments to \code{hrv}).
+\begin{params}
+\item[beat\_times] Beat (R-peak) times (s), strictly increasing, at least two (a vector of any
+  orientation); or sample indexes, with \code{params.time\_unit = 'samples'} and \code{params.fs}
+  (Hz).
+\item[is\_sinus] True (1) for a normal sinus beat, false (0) for any other beat, one value per
+  beat. Default: every beat that is not in \code{is\_pvc}.
+\item[nn\_min, nn\_max] NN intervals (s) outside the open interval $(\code{nn\_min},
+  \code{nn\_max})$ are excluded. Defaults: 0.3\,s and 1.8\,s, as in \code{hrf}.
+\item[time\_step] Time resolution of the beat times (s), e.g.\ $1/f_s$ of the ECG they come from,
+  to which the times are rounded. Default: none (the times are used as given).
+\item[is\_pvc] True (1) for a ventricular premature beat, one value per beat, used by the heart
+  rate turbulence. Default: no PVC (the turbulence is then NaN).
+\item[params] The settings that differ from the defaults (MATLAB struct, Python dict); it can also
+  be the second argument when no beat labels are given. The main ones: \code{method} (\code{'lomb'};
+  or \code{'fft'}, \code{'welch'}, \code{'burg'}, \code{'none'}), \code{bands} (the edges of the ULF,
+  VLF, LF and HF bands: 0, 0.0033, 0.04, 0.15 and 0.4\,Hz), \code{interval\_mask} (one flag per RR
+  interval, false to reject it), \code{window} and \code{increment} (s, sliding windows: 0, no window,
+  and 30\,s), \code{thresholds} (ms, of the pNNx: 20 and 50), \code{tolerance} (of the
+  entropies: 0.15, a fraction of SDNN), \code{min\_band\_cycles} (10) and \code{band\_cycles\_edge}
+  (\code{'lower'} or \code{'upper'}): the periods of the band edge that a record must hold for the
+  power of the band to be reported, and \code{prsa\_max\_change} (0.05): the largest relative change
+  of an anchor of the capacities. The help lists all of them with their units and defaults.
+\end{params}
+\returns{\code{metrics}, the measures of the record (NaN when a measure cannot be estimated), and
+\code{info}, the intermediate results: RR intervals, accepted intervals, spectral density, the metrics
+of each window (\code{info.windows}), the settings used, \ldots{} (MATLAB structs, Python dicts). The
+main measures are: \code{avnn}, \code{sdnn}, \code{rmssd}, \code{sdann}, \code{sdnni} (ms),
+\code{pnn50} (\%, relative to the number of successive differences \cite{mietus2002pnnx}) and the heart
+rate \code{hr\_mean} (bpm); \code{sd1}, \code{sd2} of the Poincar\'e plot (ms)
+\cite{brennan2001existing}; \code{ulf}, \code{vlf}, \code{lf}, \code{hf}, \code{total\_power}
+(ms\textsuperscript{2}), \code{lf\_hf}, \code{lf\_nu} and \code{hf\_nu} (\%); the acceleration and
+deceleration capacities \code{ac}, \code{dc} (ms) \cite{bauer2006phase,bauer2006deceleration}; the
+entropies \code{apen}, \code{sampen}, \code{mse} (nats)
+\cite{pincus1991approximate,richman2000physiological,costa2002multiscale}; the detrended fluctuation
+exponents \code{alpha1}, \code{alpha2} \cite{peng1995quantification}; and the turbulence onset
+\code{to} (\%) and slope \code{ts} (ms per NN interval) \cite{schmidt1999heart,bauer2008heart}.}
+\references{\cite{taskforce1996heart,shaffer2017overview}}
+
+The first example below, from the notebook \file{python/notebooks/ecg/tutorial\_heart\_rate.ipynb}, computes
 the fragmentation indexes of two minutes of the sample record \code{ecg\_0005} (250\,Hz, mV;
 \cref{chap:datasets}), with the bounds of the PhysioNet README, (0.3, 1.5)\,s, passed explicitly
 and the time resolution $1/f_s$. In Python, \code{load\_sample} is the loader of the examples, in
@@ -356,6 +454,36 @@ pip, ials, pss, pas, info = hrf(idx / fs, None, 0.3, 1.5, 1 / fs)
 print(f"PIP {pip:.1f} %, IALS {ials:.3f}, PSS {pss:.1f} %, PAS {pas:.1f} %")
 \end{lstlisting}
 
+The second example gives the variability of the same beats. The record has a premature beat, whose
+two intervals are inside the default bounds; they are rejected because they differ by more than
+20\,\% from the median of the intervals around them. With them RMSSD is 63\,ms, without them 10\,ms:
+wrong or ectopic intervals must be excluded before reading any HRV measure. The two minutes hold
+10 periods of the lower edge of HF (67\,s) but not of LF (250\,s): \code{metrics.hf} is reported,
+\code{metrics.lf} and \code{metrics.lf\_hf} are NaN. The notebook
+\file{python/notebooks/ecg/example\_heart\_rate\_variability.ipynb} goes through all the measures.
+
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=example]
+rr = diff(beat_times);                          % RR intervals (s)
+accepted = abs(rr ./ movmedian(rr, 11) - 1) <= 0.2; % 20 % around the local median
+params = struct('interval_mask', accepted);
+[metrics, info] = hrv(beat_times, [], [], [], 1 / fs, [], params);
+fprintf('SDNN %.1f ms, RMSSD %.1f ms, HF %.0f ms^2\n', metrics.sdnn, metrics.rmssd, metrics.hf);
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=example]
+import numpy as np
+from scipy.ndimage import median_filter
+
+from oset.ecg.features import hrv
+
+beat_times = idx / fs                           # beat times (s)
+rr = np.diff(beat_times)                        # RR intervals (s)
+accepted = np.abs(rr / median_filter(rr, 11) - 1) <= 0.2  # 20 % around the local median
+metrics, info = hrv(beat_times, None, None, None, 1 / fs, None, {"interval_mask": accepted})
+print(f"SDNN {metrics['sdnn']:.1f} ms, RMSSD {metrics['rmssd']:.1f} ms, HF {metrics['hf']:.0f} ms^2")
+\end{lstlisting}
+
 % ------------------------------------------------------------------------------------------
 \subsection{The measurement set of a 12-lead ECG}
 \label{sec:ecg-features-12lead}
@@ -367,7 +495,7 @@ print(f"PIP {pip:.1f} %, IALS {ials:.3f}, PSS {pss:.1f} %, PAS {pas:.1f} %")
 \end{lstlisting}
 \langlabel{Python}
 \begin{lstlisting}[language=Python,style=signature]
-ecg_features_12lead(ecg, fs, lead_names, *, delineation=None, delineate_params=None, global_intervals='global_points', detections=None, run_detectors=True, atrial_peaks=None, atrial_activity=None, atrial_cycle_ms=None, p_absent_in_af_flutter=True, priors=None, prior_pick='latest', rr_regular_tol_ms=DET.RR_CONSISTENT_MS, pp_regular_tol_ms=DET.PP_CONSISTENT_MS, pr_constant_tol_ms=DET.PR_CONSTANT_MS, pattern_max_period=DET.PATTERN_MAX_PERIOD, qrs_notch_min_dip_uv=None, qrs_notch_min_peaks=DET.NOTCH_MIN_PEAKS, jpoint_dynamic_change_uv=None, pta_transient_change_uv=None, p_configuration_amp_change_uv=None, p_configuration_dur_change_ms=None, fuse_features=False, reference='12sl', feature_calibration=None, gate_ms=40.0, fused_method='ours', wavedet='required', return_info=False)
+ecg_features_12lead(ecg, fs, lead_names, *, delineation=None, delineate_params=None, global_intervals='global_points', detections=None, run_detectors=True, atrial_peaks=None, atrial_activity=None, atrial_cycle_ms=None, p_absent_in_af_flutter=True, priors=None, prior_pick='latest', rr_regular_tol_ms=DET.RR_CONSISTENT_MS, pp_regular_tol_ms=DET.PP_CONSISTENT_MS, pr_constant_tol_ms=DET.PR_CONSTANT_MS, pattern_max_period=DET.PATTERN_MAX_PERIOD, qrs_notch_min_dip_uv=None, qrs_notch_min_peaks=DET.NOTCH_MIN_PEAKS, jpoint_dynamic_change_uv=None, pta_transient_change_uv=None, p_configuration_amp_change_uv=None, p_configuration_dur_change_ms=None, fuse_features=False, reference='12sl', feature_calibration=None, gate_ms=40.0, fused_method='ours', wavedet='required', return_info=False, ptf_monophasic='whole_p')
 \end{lstlisting}
 In MATLAB the options are name-value pairs of the same names and defaults
 (\code{ecg\_features\_12lead(ecg, fs, leads, global\_intervals='lead\_extremes')}), the features a
@@ -413,13 +541,18 @@ delineation, and their outputs enter the dict.
   delineators of the feature calibration with \code{fusion\_blue} (\cref{chap:generic}): each
   method's interval is corrected by its training bias and the corrected intervals are combined
   with non-negative minimum-variance weights; default \code{False}.
-\item[reference] \code{"12sl"} (default) or \code{"cardiologists"}: the ground truth of the
+\item[reference] \code{"12sl"} (default) or \code{"cardiologists"}: the calibration reference of the
   shipped calibrations of the point fusion and of the feature fusion
   (\code{feature\_calibration} gives another one).
 \item[gate\_ms] Outlier gate of the feature fusion (ms; default 40\,ms; \code{None}: no gate).
 \item[wavedet] \code{"required"} (default) or \code{"exclude"}: whether the wavedet-based
   methods of the delineation and of the feature fusion are run (\cref{sec:ecg-wavedet}).
 \item[return\_info] \code{True} to also return the information dict (with the fusion weights).
+\item[ptf\_monophasic] \code{"whole\_p"} (default) or \code{"zero"}: the P terminal force
+  (\code{P\_terminal\_force\_uVms}, \textmu V$\times$ms), depth (\textmu V) and duration (ms) in
+  V1 of an entirely negative P wave. \code{"whole\_p"} takes the whole wave as its terminal
+  negative component (depth $\times$ duration); \code{"zero"} gives 0, the convention of the
+  programs that report a terminal force for biphasic $+/-$ P waves only.
 \end{params}
 \returns{The dict \code{\{name: float, or str for a label\}}; a per-lead feature is named
 \code{"<name>[<lead>]"} and the unit is in the name: \code{\_ms} (ms), \code{\_uV} (\textmu V),
@@ -529,7 +662,11 @@ print(f_pts["rhythm"], f_pts["J_wave_kind[V2]"], f_pts["ST_shape[V2]"])
 folder, and writes CSV files. \code{load\_and\_preprocess\_ecg} reads the record in microvolts
 with its leads in a given order; \code{extract\_ecg\_features\_leadwise} delineates every lead
 (with \code{ecg\_delineate\_lsim}) and computes the lead-wise features; and
-\code{extract\_ecg\_features\_multileads} computes the electrical axes. The paired example is
+\code{extract\_ecg\_features\_multileads} computes the electrical axes. The default filter settings
+are for records sampled above 200\,Hz: the notch frequency \code{f\_notch} (60\,Hz) and the upper band
+edges (\code{high\_pass\_fre\_leadwise}, 100\,Hz) must be below \code{fs}/2, otherwise each record is
+reported with an error that names the setting and skipped; give lower values for lower sampling
+rates. The paired example is
 \file{matlab/examples/ecg/example\_script\_extract\_features.m} and
 \file{python/examples/ecg/example\_script\_extract\_features.py}.
 
@@ -541,14 +678,19 @@ The subpackage \code{oset.ecg.modeling} (\file{matlab/tools/ecg/modeling}) model
 as a sum of Gaussian kernels in the cardiac phase domain and generates synthetic signals:
 \begin{itemize}
 \item \textbf{Beat fitting.} \code{ecg\_beat\_fitter\_gmm} fits the kernels (amplitudes
-  $\alpha_i$ in the unit of the beat, widths $b_i$ and centres $\theta_i$ in rad) from given
+  $\alpha_i$ in the unit of the beat, widths $b_i$ and centers $\theta_i$ in rad) from given
   initial values; \code{ecg\_beat\_fitter\_gmm\_auto} and
   \code{ecg\_beat\_fitter\_gmm\_auto\_segments} choose the initial kernels automatically;
-  \code{ecg\_beat\_fitter\_gmm\_optimize} starts from kernels centred at given samples; and
+  \code{ecg\_beat\_fitter\_gmm\_optimize} starts from kernels centered at given samples, with each
+  parameter bounded around its start (the amplitudes within $\pm 2$ times the peak absolute
+  amplitude of the beat, so that the fit does not depend on the amplitude unit, the widths and
+  centers within $\pm 2$\,rad; optional inputs \code{amp\_bound}, \code{width\_bound},
+  \code{center\_bound} and the initial width \code{init\_width}, 0.01\,rad); and
   \code{ecg\_beat\_fitter\_gmm\_gui} is the interactive fitter. The guide
   \file{docs/ecg-beat-fitter/README.md} describes them. \code{gaus\_fit}, \code{gaus\_val} and
   \code{gaus\_grad} fit and evaluate sums of Gaussians on a time axis (used by the QT-interval
-  estimators of \cref{sec:ecg-fiducial-points}).
+  estimators of \cref{sec:ecg-fiducial-points}); \code{gaus\_fit\_log\_poly} fits one kernel
+  in closed form.
 \item \textbf{Synthetic ECG.} \code{ecg\_gen\_from\_phase} and \code{ecg\_gen\_gmm} evaluate the
   Gaussian model on a phase signal; \code{ecg\_gen\_stochastic}, \code{ecg\_gen\_warping},
   \code{ecg\_gen\_twa} and \code{ecg\_gen\_inv\_t\_wave} generate stochastic beats (beat-wise
@@ -561,6 +703,8 @@ as a sum of Gaussian kernels in the cardiac phase domain and generates synthetic
 \item \textbf{VCG construction.} \code{vcg\_construction} estimates the Frank X, Y, Z leads from
   ECG leads, by least squares through their lead vectors or by a published 12-lead transform
   (inverse Dower \cite{edenbrandt1988vectorcardiogram}, Kors \cite{kors1990reconstruction}, quasi-orthogonal) or a given matrix.
+\item \textbf{Electrodes and leads.} \code{ecg\_electrode\_to\_lead\_matrix} gives the matrix
+  from the electrode potentials to the leads of the standard ECG, and its pseudo-inverse.
 \end{itemize}
 
 \begin{xltabular}{\linewidth}{@{}lL@{}}
@@ -583,7 +727,9 @@ as a sum of Gaussian kernels in the cardiac phase domain and generates synthetic
 \code{ecg\_beat\_fitter\_gmm\_gui} & Interactive fit of a sum of Gaussian kernels to an ECG beat
   in the cardiac phase domain \cite{mcsharry2003dynamical,sameni2007nonlinear} \\
 \code{ecg\_beat\_fitter\_gmm\_optimize} & Fit Gaussian kernels in the phase domain, starting from
-  kernels centred at given samples \cite{mcsharry2003dynamical} \\
+  kernels centered at given samples \cite{mcsharry2003dynamical} \\
+\code{ecg\_electrode\_to\_lead\_matrix} & Matrix from the electrode potentials to the leads
+  of the standard ECG \cite{kligfield2007recommendations} \\
 \code{ecg\_gen\_from\_phase} & Synthetic ECG from a cardiac phase signal using a Gaussian mixture
   model \cite{mcsharry2003dynamical,sameni2007multichannel} \\
 \code{ecg\_gen\_gmm} & Synthetic ECG from a phase signal using a Gaussian mixture model \cite{mcsharry2003dynamical,sameni2007multichannel} \\
@@ -597,6 +743,8 @@ as a sum of Gaussian kernels in the cardiac phase domain and generates synthetic
   templates \cite{mcsharry2003dynamical,sameni2007multichannel} \\
 \code{findknots} & Knots of an ECG segment for spline or polynomial fitting \cite{fattahi2022cramer} \\
 \code{gaus\_fit} & Fit a sum of Gaussian kernels to data (maximum likelihood or Bayesian) \cite{fattahi2022cramer} \\
+\code{gaus\_fit\_log\_poly} & Closed-form fit of one Gaussian kernel, from a parabola fitted to
+  the logarithm of the samples \cite{caruana1986fast,guo2011simple} \\
 \code{gaus\_grad} & Gradient of a sum of Gaussian kernels with respect to their parameters \cite{fattahi2022cramer} \\
 \code{gaus\_val} & Values of a sum of Gaussian kernels at given time samples \cite{fattahi2022cramer} \\
 \code{gaussian\_mixture\_model} & Sum of Gaussian kernels evaluated on a time or phase axis \cite{mcsharry2003dynamical,sameni2007multichannel} \\
@@ -635,13 +783,45 @@ sets of initial kernels (uniformly spaced and randomly shifted) and keeping the 
 \item[maxitr] Number of random trials of each randomized candidate set.
 \end{params}
 \returns{\code{params} $[\alpha_{1..L}, b_{1..L}, \theta_{1..L}]$ (amplitudes in the unit of
-\code{ecg\_mean}, widths and centres in rad), the \code{model} of the smoothed beat, its error
+\code{ecg\_mean}, widths and centers in rad), the \code{model} of the smoothed beat, its error
 \code{error\_pct} (percent, $100\,\overline{(y - \mathit{model})^2}/\overline{y^2}$), the initial
 kernel positions \code{indexes} (1-based in MATLAB) and the candidate set \code{method}
 (0 to 13; 14 if \code{stopth} was not reached).}
 \references{\cite{mcsharry2003dynamical,sameni2007nonlinear}}
 The random shifts use the random number generator: seed it beforehand (\code{rng(seed)} in
 MATLAB, \code{oset.\_compat.rng(seed)} in Python) for reproducible and identical results.
+
+\apientry{gaus\_fit\_log\_poly}{Closed-form fit of one Gaussian kernel}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+p = gaus_fit_log_poly(t, x, threshold, num_iter)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+gaus_fit_log_poly(t, x, threshold=0.2, num_iter=5)
+\end{lstlisting}
+The logarithm of a Gaussian kernel is a parabola, so a linear least-squares fit of the
+logarithm of the samples gives the amplitude, width and center of the kernel without an
+initial guess. The regression is weighted by the squared samples and repeated
+(\code{num\_iter} regressions in all) with the squared values of the fitted kernel as weights;
+it uses the consecutive samples around the peak that exceed \code{threshold} times the peak.
+\code{x} holds the samples of one positive or negative wave on a zero baseline, at the times
+\code{t} (any time and amplitude units); its polarity is that of the sample of largest
+magnitude.
+\returns{\code{p}, the amplitude $a$ (units of \code{x}, signed), the width $b$ (standard
+deviation) and the center $c$ (units of \code{t}), as the parameters of \code{gaus\_val}; NaN
+when fewer than three samples exceed the threshold or the samples are not concave.}
+\references{\cite{caruana1986fast,guo2011simple}}
+\raises{If \code{t} and \code{x} differ in length, or \code{threshold} or \code{num\_iter} is
+out of range.}
+
+The estimate is biased when the wave stands on an offset or overlaps another wave. It is a
+fast estimate of a well-sampled wave, or the starting point of \code{gaus\_fit}.
+
+The example \file{matlab/examples/ecg/example\_gaus\_fit\_log\_poly.m} (and
+\file{python/examples/ecg/example\_gaus\_fit\_log\_poly.py}) fits the T wave of the sample
+record \code{ecg\_0005} in closed form, on the average beat and on every beat, refines the fit
+with \code{gaus\_fit} and measures the error of the estimated T-peak time in simulated noise.
 
 \apientry{ecg\_gen\_from\_phase}{Synthetic ECG from a cardiac phase signal}
 \langlabel{MATLAB}
@@ -655,7 +835,7 @@ ecg_gen_from_phase(params, phase)
 \begin{params}
 \item[params] The kernel parameters: a vector $[\alpha, b, \theta]$ of length $3L$ for $L$
   kernels, or a structure (MATLAB) or dict (Python) with the fields \code{alpha} (amplitudes, in
-  the unit of the output), \code{b} (widths, rad) and \code{theta} (centres, rad).
+  the unit of the output), \code{b} (widths, rad) and \code{theta} (centers, rad).
 \item[phase] Cardiac phase signal (rad, in $[-\pi, \pi]$), e.g. from \code{phase\_calculator}
   (\cref{sec:ecg-phase}).
 \end{params}
@@ -663,7 +843,7 @@ ecg_gen_from_phase(params, phase)
 \references{\cite{mcsharry2003dynamical,sameni2007multichannel}}
 The model is $x(n) = \sum_k \alpha_k \exp(-d_k(n)^2 / (2 b_k^2))$ with the phase distance fully
 wrapped, $d_k(n) = \mathrm{mod}(\phi(n) - \theta_k + \pi, 2\pi) - \pi$: it is $2\pi$-periodic in
-the phase, so a kernel centred near $\pm\pi$ (e.g.\ a wide T-wave kernel) continues across the
+the phase, so a kernel centered near $\pm\pi$ (e.g.\ a wide T-wave kernel) continues across the
 beat boundary and the synthetic ECG is continuous at the phase wrap. \code{ecg\_beat\_fitter\_gmm}
 fits the same model.
 
@@ -686,7 +866,7 @@ typical values of McSharry et al.\ are not defaults).
 \item[fs] Sampling frequency of the tachogram (Hz; not necessarily an integer).
 \item[hr\_mean, hr\_std] Mean and standard deviation of the heart rate (bpm); typical 60 and
   1\,bpm.
-\item[f\_lf, f\_hf] Centre frequencies of the LF and HF lobes (Hz); typical 0.1 and 0.25\,Hz.
+\item[f\_lf, f\_hf] Center frequencies of the LF and HF lobes (Hz); typical 0.1 and 0.25\,Hz.
 \item[c\_lf, c\_hf] Standard deviations (spectral widths) of the lobes (Hz); typical 0.01\,Hz.
 \item[lf\_hf\_ratio] Ratio of the LF to the HF power (dimensionless); typical 0.5.
 \end{params}
@@ -705,12 +885,12 @@ and Python give identical tachograms.
 \begin{lstlisting}[language=Python,style=signature]
 vcg_loop_alignment(vcg, centers, seg_len, max_shift, reference=None, proper_rotation=False)
 \end{lstlisting}
-Each loop segment $Y$ is modelled as $\alpha Q Y_R J_\tau$ plus noise: a reference loop $Y_R$ shifted
+Each loop segment $Y$ is modeled as $\alpha Q Y_R J_\tau$ plus noise: a reference loop $Y_R$ shifted
 by $\tau$ samples, rotated by the orthonormal matrix $Q$ (the orthogonal Procrustes solution for
 each shift) and scaled by $\alpha$; the shift with the smallest residual is kept.
 \begin{params}
 \item[vcg] VCG, $L \times T$ ($L \ge 2$, e.g.\ the Frank leads; any amplitude unit, e.g.\ mV).
-\item[centers] Segment centres, e.g.\ the R-peaks (sample indexes, 1-based in MATLAB, 0-based in
+\item[centers] Segment centers, e.g.\ the R-peaks (sample indexes, 1-based in MATLAB, 0-based in
   Python; any orientation).
 \item[seg\_len] Segment length $N$ (samples), e.g.\ the QRS duration times \code{fs}.
 \item[max\_shift] Largest time shift $\Delta$ (samples, $\ge 0$); shifts $-\Delta, \dots, \Delta$
@@ -724,8 +904,9 @@ each shift) and scaled by $\alpha$; the shift with the smallest residual is kept
 \code{vcg}); \code{tau}, the shifts (samples); \code{alpha}, the scales (unitless); \code{Q}, the
 matrices ($L \times L \times K$); \code{residual}, the fit residuals (unit of \code{vcg});
 \code{theta}, the rotation angles (rad) and \code{euler}, the angles about X, Y and Z (rad, $3
-\times K$), NaN unless $\det Q = +1$ and $L = 3$. A segment whose window leaves the record is NaN
-in every output.}
+\times K$), NaN unless $\det Q = +1$ and $L = 3$. A segment whose window leaves the record, or for
+which no shift gives a finite residual (e.g.\ an all-zero reference), is NaN in every output; a shift
+at which the reference samples are all zero is skipped.}
 \references{\cite{sornmo1998vectorcardiographic,astrom2000vectorcardiographic,bailon2006robust,kabsch1976solution}}
 
 \apientry{vcg\_construction}{Vectorcardiogram from ECG leads}
@@ -752,6 +933,34 @@ vcg_construction(ecg, lead_names, lead_vectors=None, plot_flag=None, method='lea
 \returns{The VCG, $3 \times$ samples: Frank X (left positive), Y (inferior positive) and Z
 (posterior positive), in the unit of \code{ecg}.}
 \references{\cite{burger1948heart,frank1956accurate,dower1980deriving,edenbrandt1988vectorcardiogram,kors1990reconstruction,kors1992thesis,vondrak2022statistical}}
+
+\apientry{ecg\_electrode\_to\_lead\_matrix}{Electrode-to-lead matrix of the standard ECG}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[A, A_pinv] = ecg_electrode_to_lead_matrix(num_leads)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_electrode_to_lead_matrix(num_leads=12)
+\end{lstlisting}
+The leads of the standard ECG are linear combinations of the potentials of the electrodes RA,
+LA, LL and V1 to V6: the Einthoven leads (I = LA $-$ RA, II = LL $-$ RA, III = LL $-$ LA), the
+Goldberger augmented leads and the precordial leads, relative to the Wilson central terminal.
+\code{num\_leads} selects the lead set, in this order: 2 (I, II), 3 (I, II, III), 6 (I, II,
+III, aVR, aVL, aVF), 8 (I, II, V1--V6) or 12 (the default: I, II, III, aVR, aVL, aVF, V1--V6).
+\returns{The electrode-to-lead matrix $A$ (\code{num\_leads} $\times$ 3 for 2, 3 and 6 leads,
+with the electrode columns RA, LA, LL; \code{num\_leads} $\times$ 9 for 8 and 12 leads, with
+the columns RA, LA, LL, V1--V6; dimensionless), and its pseudo-inverse $A^{+}$, which maps
+the leads to the electrode potentials relative to their average (the rows of $A$ sum to zero,
+so a potential common to all the electrodes is not seen in the leads).}
+\references{\cite{kligfield2007recommendations}}
+\raises{If \code{num\_leads} is not 2, 3, 6, 8 or 12.}
+
+$A P A^{+}$, with $P$ a permutation of the electrodes, maps a correctly recorded ECG to the
+ECG that exchanged electrodes would have given: the example
+\file{matlab/examples/ecg/example\_ecg\_electrode\_swap.m} (and
+\file{python/examples/ecg/example\_ecg\_electrode\_swap.py}) simulates exchanges of the limb
+electrodes on the sample record \code{ecg\_0006}.
 
 The example below, shortened from \file{matlab/examples/modeling/example\_ecg\_gen\_rr\_tachogram.m}
 and \file{python/examples/modeling/example\_ecg\_gen\_rr\_tachogram.py}, generates a tachogram,
@@ -890,18 +1099,22 @@ functions:
 \endhead
 \code{atrial\_activity\_12lead} & Atrial activity of a delineated 12-lead ECG: every atrial
   event, the type of atrial activity, its cycle and the P-wave class \cite{fatemi2016overview,joglar2024acc,everett2001assessment,bollmann2006analysis,martinez2004wavelet,dash2009automatic,cse1985recommendations,philips2025dxl} \\
-\code{atrial\_activity\_spectrum} & Dominant frequency and organisation index of the atrial
+\code{atrial\_activity\_spectrum} & Dominant frequency and organization index of the atrial
   activity of a QRS-T-cancelled multilead ECG, per channel \cite{everett2001frequency,bollmann2006analysis} \\
 \code{atrial\_event\_select} & The atrial events (P waves) of a record with discrete atrial
   activity, chosen among the candidates of an atrial peak detector \cite{fatemi2016overview,kusumoto2019acc} \\
 \code{atrial\_peak\_detect} & Atrial peaks (P, flutter or fibrillatory waves) of a multilead ECG
-  whose QRS-T complexes have been cancelled \cite{ecgdiagnosis2026,bollmann2006analysis,martinez2004wavelet} \\
+  whose QRS-T complexes have been canceled \cite{ecgdiagnosis2026,bollmann2006analysis,martinez2004wavelet} \\
 \code{atrial\_rhythm\_march} & The regular atrial rhythm (`marching out' the P waves) that best
   explains a set of detected atrial events \cite{fatemi2016overview,kusumoto2019acc} \\
 \code{av\_conduction\_pattern} & The relation between the atrial events (P-wave onsets) and the
   QRS complexes of a record \cite{kusumoto2019acc,barold2024mobitz,barold2001second,drezner2017international,fatemi2016overview,minnesota2003code,philips2025dxl} \\
 \code{beat\_class\_rhythm} & Class of every beat of a record (dominant, premature, escape,
-  fusion, paced, \ldots) from its QRS shape and timing \cite{welchallyn2016means,philips2025dxl,fatemi2016overview,drezner2017international,zeppenfeld2022esc,barold2024mobitz} \\
+  fusion, paced, \ldots) from its QRS shape and timing. The beat after a premature beat is
+  not tested for lateness when its pause is compensatory or shorter: the interval from the
+  beat before the premature beat to it is at most two reference RR intervals times
+  \code{compensatory\_pause\_tol} (a ratio, default 1.2; \code{Inf} exempts it whatever the
+  pause and 0 never, the two rules of OSET 5.0.0) \cite{welchallyn2016means,philips2025dxl,fatemi2016overview,drezner2017international,zeppenfeld2022esc,barold2024mobitz} \\
 \code{ecg\_rate} & Rate (beats or events per minute) from intervals in ms, or from a list of
   event times by count \cite{ecgdiagnosis2026} \\
 \code{hr\_calculation} & Average heart rate (beats per minute) of an ECG segment from detected
@@ -963,7 +1176,7 @@ rr_intervals_ecg = hr_smoother_conditional_z_score(ecg_rpeaks_index, thr_max, th
 hr_smoother_conditional_z_score(ecg_rpeaks_index, thr_max=None, thr_fast_max=None, max_lag=None)
 \end{lstlisting}
 Missed or false R peaks give RR intervals that are about a multiple or a fraction of their
-neighbours. Intervals that deviate from a moving median by more than \code{thr\_max} (relative,
+neighbors. Intervals that deviate from a moving median by more than \code{thr\_max} (relative,
 default 0.5) are replaced by it; if any were, a pass with a shorter window and
 \code{thr\_fast\_max} (default 0.4) follows, then a z-score test (5 moving standard deviations).
 The gaps are filled by linear interpolation; the number of intervals is preserved.
@@ -981,6 +1194,10 @@ The gaps are filled by linear interpolation; the number of intervals is preserve
 \begin{lstlisting}[language=Matlab,style=signature]
 out = atrial_activity_12lead(delineation, fs, opts)
 \end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+atrial_activity_12lead(delineation, fs, *, pacing=None, band_hz=(1.0, 15.0), rel_th=0.35, noise_k=2.5, abs_th_uv=15.0, refractory_ms=150.0, mask_post_ms=40.0, merge_ms=60.0, flutter_rate_bpm=(220.0, 400.0), flutter_oi_min=0.65, flutter_oi_locked_min=0.9, flutter_rel_power_min=0.05, pp_constant_tol_pct=10.0, rr_irregular_tol_ms=120.0, p_sync_min=0.5, local_p_noise_k=1.5, p_consistent_corr=0.8, p_consistent_share=0.8, discrete_min_p=3, repeat_tol_pct=15.0, repeat_share=0.7, self_window_ms=120.0, p_self_consistent_corr=0.7, p_self_consistent_share=0.7, fib_requires_irregular_rr=True, af_nrmssd_min=0.1, af_coupled_share_max=0.7, rr_min_nn=4, discrete_min_p_share=0.5, flutter_half_corr_min=0.5, flutter_half_band_hz=(3.0, 15.0), flutter_cycle_corr_min=0.65, march=True, hide_pre_ms=20.0, hide_t_ms=450.0, march_pp_range_ms=(300.0, 2000.0), march_rr_stat='median', af_coupled_tol_ms=40.0, rr_cluster_gap_ms=80.0, rr_max_clusters=2, rr_pattern_share=0.8, rr_pattern_min_share=0.25, select_p=True, select_corr_min=None, select_pr_range_ms=(80.0, 400.0), select_pr_tol_ms=40.0, select_edge_ms=0.0, select_hidden_corr_min=0.85, select_rhythm_corr_min=0.6, marched_consistent_rhythm_corr=True, select_fill=True, select_fill_edge_ms=100.0, select_default_qrs_ms=100.0, local_p_mask_guard_s=0.02, local_p_onset_max_s=0.08, local_p_onset_frac=0.3, repeat_base_ratio=1.5, af_coupled_pr_max_ms=400.0, rr_pattern_min_rr=4, flutter_half_min_beats=4, hide_lead_in_s=0.05, select_fill_extend_s=0.04, peak_flutter_min_waves=4, p_class_min_uv=20.0, p_notch_params=None, p_axis_vary_deg=60.0, p_axis_percentiles=(10, 90), p_corr_lag_ms=20.0, min_atrial_events=3, march_select_rr_stat='mean')
+\end{lstlisting}
 Cancels the QRS-T complexes, detects the atrial events on the residual, marches them, analyses
 the atrial spectrum and selects the P waves of the beats. It returns every atrial event (P, F or
 f wave, conducted or not), the type of atrial activity (\code{'discrete\_p'},
@@ -991,7 +1208,13 @@ of \code{ecg\_delineate\_12lead} on an ECG in \textmu V; \code{fs} is in Hz. The
 of \code{pacing\_analysis\_12lead}, and the detection parameters with their units in the names
 (\code{band\_hz}, \code{abs\_th\_uv}, \code{refractory\_ms}, \ldots); the Python function has
 the same positional arguments and the same options, listed by
-\code{help(oset.ecg.rhythm.atrial\_activity\_12lead)}.
+\code{help(oset.ecg.rhythm.atrial\_activity\_12lead)}. The events on the marched atrial rhythm
+are kept when its cycle is shorter than the RR statistic \code{march\_select\_rr\_stat} by
+more than \code{pp\_constant\_tol\_pct} (\%): \code{'mean'} by default, the reading of `more
+P waves than QRS complexes' that keeps the blocked P waves of a Wenckebach sequence, or
+\code{'median'} (the behavior of OSET 5.0.0, robust to one pause). \code{march\_rr\_stat}
+(\code{'median'} by default) is the statistic of the `marched' evidence of discrete atrial
+activity.
 \returns{A structure (MATLAB) or dict (Python) with a fixed set of fields.}
 \references{\cite{fatemi2016overview,joglar2024acc,everett2001assessment,bollmann2006analysis,martinez2004wavelet,dash2009automatic,cse1985recommendations,philips2025dxl}}
 
@@ -999,6 +1222,10 @@ the same positional arguments and the same options, listed by
 \langlabel{MATLAB}
 \begin{lstlisting}[language=Matlab,style=signature]
 out = rhythm_analysis_12lead(delineation, fs, opts)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+rhythm_analysis_12lead(delineation, fs, *, atrial, beats, pr_range_ms=(80.0, 400.0), pr_tol_ms=20.0, pp_tol_pct=10.0, rr_irregular_tol_ms=120.0, dissociation_range_ms=80.0, ratio_share=0.8, sinus_p_positive_leads=('II',), sinus_arrhythmia_pp_pct=10.0, sinus_arrhythmia_pp_ms=160.0, sinus_arrhythmia_rule='either', march_edge_ms=100.0, march_rr_stat='median', tachy_bpm=100.0, wide_qrs_ms=120.0, flat_p_uv=25.0, sync_tol_ms=40.0, pause_pp_ratio=1.8, no_p_share=0.15, coupled_share=0.9, coupled_pr_range_ms=40.0, rr_cluster_gap_ms=80.0, chaotic_dominant_share=0.5, chaotic_min_corr=0.8, chaotic_min_beats=5, tdp_min_beats=5, tdp_modulation=2.0, psvt_rate_bpm=140.0, psvt_abrupt_ratio=1.25, bidirectional_axis_deg=90.0, twa_uv=47.0, twa_share=0.8, twa_min_beats=8, capture_rr_ratio=0.9, pp_skip_ratio=1.5, v_run_min_beats=3, blocked_pause_ratio=1.25, blocked_prev_ratio_min=0.85, blocked_t_from_ms=200.0, blocked_t_to_ms=520.0, blocked_t_before_next_ms=160.0, blocked_residual_ratio=1.5, blocked_residual_min_uv=40.0, blocked_premature_pp_ratio=0.8, blocked_conduct_ms=350.0, blocked_min_beats=4, p_residual_window_ms=100.0, min_p_events=3)
 \end{lstlisting}
 Combines the atrial activity and the beat classes into the rhythm: sinus origin, the rhythm label
 (\code{rhythm}: \code{'sinus'}, \code{'sinus\_arrhythmia'}, \code{'ectopic\_atrial'}, \ldots),
@@ -1015,7 +1242,8 @@ ECG in \textmu V). The Python function takes the same arguments as keyword argum
 
 The first example, after the notebook \file{python/notebooks/ecg/tutorial\_heart\_rate.ipynb}, computes
 the heart rate of two minutes of \code{ecg\_0005} (250\,Hz) with a power-envelope window of 60
-samples (240\,ms) and the robust RR series of its likelihood-based R peaks.
+samples (240\,ms) and the RR series of its likelihood-based R peaks, with the outlying
+intervals replaced (\code{hr\_smoother\_conditional\_z\_score}).
 
 \langlabel{MATLAB}
 \begin{lstlisting}[language=Matlab,style=example]
@@ -1129,10 +1357,21 @@ their durations in ms, as their names say.
 \code{qrs\_delta\_wave} & Delta-wave (slurred initial QRS upstroke) test on one lead of an
   average beat \cite{ge2019marquette,surawicz2009aha,fitzpatrick1994new,drezner2017international} \\
 \code{qrs\_wave\_segments} & Split the QRS complex of an average beat into its deflections
-  against the QRS-onset level, labelled Q, R, S, R', S', \ldots \cite{kligfield2007recommendations} \\
-\code{rs\_interval} & The RS complex of one QRS and its RS interval, from the QRS onset to the
-  nadir of the S wave \cite{brugada1991new} \\
-\code{st\_segment\_shape} & Shape of the ST segment of one lead of an average beat \cite{antzelevitch2016joa,tikkanen2011early,thygesen2019fourth,drezner2017international,fatemi2016overview} \\
+  against the QRS-onset level, labeled Q, R, S, R', S', \ldots \cite{kligfield2007recommendations} \\
+\code{rs\_interval} & The RS complex of one QRS and its RS interval (ms), from the onset of
+  the R wave to the nadir (deepest point) of the S wave. By default (\code{rs\_definition}
+  \code{'brugada'}) the definition of Brugada et al.\ (doi:10.1161/01.CIR.83.5.1649): only a
+  complex that begins with an R wave followed by an S wave is an RS complex; QR, QRS (qRS), QS,
+  monophasic R and rSR' complexes are not, and give no interval (NaN).
+  \code{rs\_definition} \code{'any\_r\_then\_s'} gives the behavior of version 5.0.0: any first
+  positive wave followed by an S wave, measured from the QRS onset (the Q wave included) \cite{brugada1991new} \\
+\code{st\_segment\_shape} & Shape of the ST segment of one lead of an average beat: slope,
+  curvature, course after the J point and the right-precordial shape \code{brugada}
+  (\code{'coved'}, \code{'saddleback'}, \code{'other'}). Both shapes need a J elevation of at
+  least \code{brugada\_min\_elev\_uV} (50\,\textmu V); \code{coved\_min\_elev\_uV} (\textmu V;
+  empty or \code{None} by default, the same value) sets the coved floor alone, and
+  \code{saddleback\_needs\_positive\_t} (default true) can be switched off to accept a
+  saddle-back with a negative or flat T \cite{antzelevitch2016joa,tikkanen2011early,thygesen2019fourth,drezner2017international,fatemi2016overview} \\
 \code{t\_wave\_morphology} & Shape descriptors of the T wave of one lead of an average beat \cite{rautaharju2009aha,drezner2017international,thygesen2019fourth} \\
 \code{terminal\_qrs\_notch\_slur} & End-QRS notch (J wave) or slur on the downslope of the
   terminal R wave, with its Jo and Jp amplitudes \cite{macfarlane2015early,antzelevitch2016joa} \\
@@ -1147,7 +1386,7 @@ out = ecg_morphology_qrs_12lead(delineation, fs, opts)
 \end{lstlisting}
 \langlabel{Python}
 \begin{lstlisting}[language=Python,style=signature]
-ecg_morphology_qrs_12lead(delineation, fs, *, qrs_window='union', delta_params=None, waves_params=None, notch_params=None, jwave_params=None, epsilon_params=None, delta_onset='global', beat_delta_min_leads=3, broad_r_ms=70.0, broad_s_ms=40.0, monophasic_neg_uv=50.0, equiphasic_tol=0.2, transition_tol=0.1, terminal_ms=40.0, tall_rs_uv=5000.0, tall_rs_min_leads=3, bizarre_reading='brugada1991', bizarre_rs_interval_ms=100.0, delta_confidence_step_pct=10.0, plateau_is_slur=True, beat_delta_pad_ms=50.0)
+ecg_morphology_qrs_12lead(delineation, fs, *, qrs_window='union', delta_params=None, waves_params=None, notch_params=None, jwave_params=None, epsilon_params=None, delta_onset='global', beat_delta_min_leads=3, broad_r_ms=70.0, broad_s_ms=40.0, monophasic_neg_uv=50.0, equiphasic_tol=0.2, transition_tol=0.1, terminal_ms=40.0, tall_rs_uv=5000.0, tall_rs_min_leads=3, bizarre_reading='brugada1991', bizarre_rs_interval_ms=100.0, delta_confidence_step_pct=10.0, plateau_is_slur=True, beat_delta_pad_ms=50.0, bizarre_rs_definition='brugada')
 \end{lstlisting}
 Segments the QRS complex of every lead into Q, R, S, R' and S' waves and finds delta waves,
 notches and slurs, J waves (\code{J\_wave\_kind}: \code{'notch'}, \code{'slur'} or
@@ -1160,6 +1399,13 @@ the terminal QRS axis.
 \item[broad\_r\_ms, broad\_s\_ms, terminal\_ms, \ldots] Durations (ms) and amplitudes
   (\code{monophasic\_neg\_uv}, \code{tall\_rs\_uv}, \textmu V) of the detections; name-value
   arguments in MATLAB.
+\item[bizarre\_rs\_interval\_ms, bizarre\_rs\_definition] The bizarre QRS (\code{QRS\_bizarre}) of
+  Brugada et al.\ \cite{brugada1991new}: no RS complex in any of V1--V6, or the longest RS
+  interval of V1--V6 above \code{bizarre\_rs\_interval\_ms} (default 100\,ms).
+  \code{bizarre\_rs\_definition} is the \code{rs\_definition} of \code{rs\_interval}:
+  \code{'brugada'} (default; QR, QRS, QS, monophasic R and rSR' complexes are not RS complexes,
+  and the interval runs from the onset of the R wave to the nadir of the S wave) or
+  \code{'any\_r\_then\_s'} (the behavior of version 5.0.0).
 \end{params}
 \returns{A structure (MATLAB) or dict (Python) with a fixed set of fields; per-lead values in the
 order of \code{leads}.}
@@ -1176,9 +1422,17 @@ ecg_morphology_st_t_12lead(delineation, fs, *, qrs_window='union', st_params=Non
 \end{lstlisting}
 Gives the ST shape and slope (\code{ST\_shape}), the T-wave morphology (polarity, notches,
 peaking, tall or prominent T waves, with \code{tall\_t\_uv} and \code{prominent\_t\_uv} in
-\textmu V) and secondary ST-T changes.
+\textmu V) and secondary ST-T changes. \code{ST\_morphology} (V1--V3 and their high positions)
+is the shape of the ST segment, \code{'coved'}, \code{'saddleback'} or \code{'other'}
+(\code{st\_segment\_shape}), not the Brugada type: a coved ST exists below 2\,mm (type 3,
+\cite{antzelevitch2016joa}), so the label needs only the J elevation
+\code{brugada\_min\_elev\_uV} (50\,\textmu V). The type 1 criterion, a coved ST with a J
+elevation of at least 2\,mm, is the caller's test of the lead's ST-J level (\code{STJ\_uV} of
+\code{ecg\_features\_12lead}, at least 200\,\textmu V) beside the shape. In OSET 5.0.0 the
+label itself needed 200\,\textmu V; \code{st\_params} with \code{coved\_min\_elev\_uV = 200}
+gives that label.
 \returns{A structure (MATLAB) or dict (Python) with a fixed set of fields.}
-\references{\cite{rautaharju2009aha,surawicz2009aha,macfarlane2015early,thygesen2018fourth}}
+\references{\cite{rautaharju2009aha,surawicz2009aha,macfarlane2015early,thygesen2018fourth,antzelevitch2016joa}}
 
 \apientry{ecg\_morphology\_p\_12lead}{P-wave shape of a delineated 12-lead ECG}
 \langlabel{MATLAB}
@@ -1243,8 +1497,14 @@ once:
   spikes do not disturb the filters, the QRS detection and the delineation
   (\code{ecg\_delineate\_12lead} removes them by default);
 \item \code{pace\_spike\_classify} decides the chamber of each spike (atrial, ventricular,
-  biventricular) from its timing against the QRS complexes, and which beats are paced;
-\item \code{pacing\_analysis\_12lead} runs them on a delineated 12-lead ECG and adds the spike
+  biventricular) from its timing against the QRS complexes, and which beats are paced; with the
+  optional \code{qrs\_offsets} (one QRS end per beat, samples), a spike that falls inside the
+  previous beat's QRS (later than \code{after\_ms} after its R peak but not after its QRS end)
+  is attached to no beat instead of being read as an atrial stimulus of the next beat (by
+  default no offsets are used); \code{in\_qrs\_chamber} names the chamber of a spike inside a
+  QRS, \code{'unknown'} (default) or \code{'ventricular'} (pseudo-fusion);
+\item \code{pacing\_analysis\_12lead} runs them on a delineated 12-lead ECG (with the
+  delineated QRS offsets, see \code{spike\_in\_qrs}) and adds the spike
   count per lead, the right-ventricular paced rhythm and whether enough unpaced beats are
   present.
 \end{itemize}
@@ -1319,7 +1579,7 @@ out = pacing_analysis_12lead(ecg, fs, delineation, lead_names, opts)
 \end{lstlisting}
 \langlabel{Python}
 \begin{lstlisting}[language=Python,style=signature]
-pacing_analysis_12lead(ecg, fs, delineation, lead_names=None, *, amp_th_uv=250.0, min_channels=3, median_ms=10.0, merge_ms=4.0, v_lead_ms=50.0, v_lead_r_ms=120.0, max_lead_ms=400.0, after_ms=10.0, bv_ms=50.0, rv_min_paced_share=0.5, rv_min_qrs_ms=120.0, rv_negative_leads=('V1',), rv_positive_leads=('I',), min_unpaced_beats=3, min_paced_share=0.5)
+pacing_analysis_12lead(ecg, fs, delineation, lead_names=None, *, amp_th_uv=250.0, min_channels=3, median_ms=10.0, merge_ms=4.0, v_lead_ms=50.0, v_lead_r_ms=120.0, max_lead_ms=400.0, after_ms=10.0, bv_ms=50.0, rv_min_paced_share=0.5, rv_min_qrs_ms=120.0, rv_negative_leads=('V1',), rv_positive_leads=('I',), min_unpaced_beats=3, min_paced_share=0.5, spike_in_qrs='unknown')
 \end{lstlisting}
 \begin{params}
 \item[ecg] The recorded ECG given to \code{ecg\_delineate\_12lead} (leads $\times$ samples,
@@ -1330,6 +1590,13 @@ pacing_analysis_12lead(ecg, fs, delineation, lead_names=None, *, amp_th_uv=250.0
 \item[amp\_th\_uv, \ldots, bv\_ms] Spike threshold (\textmu V), sliding median and merge lengths
   (ms), spike-to-beat limits (ms) and the biventricular limit (ms; 50\,ms after Jennings et
   al.\ 2009).
+\item[spike\_in\_qrs] What a spike inside the QRS of a beat is (after its QRS onset by more than
+  \code{after\_ms}, not after its delineated QRS offset): such a stimulus did not start the
+  beat, so it is attached to no beat, with the chamber \code{'unknown'} (default) or, with
+  \code{'ventricular'}, as a ventricular stimulus without capture (pseudo-fusion); the beat
+  is not paced by it. \code{'next\_beat'} is OSET 5.0.0: the QRS offsets are not used, and a
+  spike more than \code{after\_ms} after the R peak of a wide QRS is attached to the next beat
+  (as an atrial stimulus when that beat follows within \code{max\_lead\_ms}).
 \end{params}
 \returns{A structure (MATLAB) or dict (Python) with always the same fields: whether the record
 was examined, the spikes (\code{pace\_spikes}) and their chambers, the paced beats, the spike
@@ -1499,3 +1766,146 @@ x = data - lp_filter_zero_phase(data, 0.7 / fs)
 phase, _ = phase_calculator(peak_det_local_search(x, f / fs)[0])
 ECGmean, ECGsd, meanphase, *_ = avg_beat_calculator_phase_domain(x, phase, int(fs / 2), 1)
 \end{lstlisting}
+
+% ==========================================================================================
+\section{ECG images}
+\label{sec:ecg-image}
+
+The subpackage \code{image} (\file{matlab/tools/ecg/image/}, \code{oset.ecg.image}) takes the
+image of a paper ECG (gray levels, rows $\times$ columns, or RGB, rows $\times$ columns
+$\times$ 3; dark lines on a bright background, with the grid parallel to the borders of the
+image). Its functions give the size of the grid in pixels, which sets the time and amplitude
+scales (1\,mm is 40\,ms and 0.1\,mV at the standard 25\,mm/s and 10\,mm/mV), and the trace as
+a time series \cite{shivashankara2024ecgimagekit}. The image-based estimators work on random
+patches, each \code{1/num\_tiles} of the image in each direction, after an optional removal
+of the shadows of the page (\code{blur\_fraction}) and a soft saturation of the ink density
+(\code{k\_sigma}). The patches are drawn from the random number generator of the language
+(\cref{sec:generic-random}), so the same seed gives the same result in MATLAB and Python. No
+function of the subpackage needs a MATLAB toolbox.
+
+\begin{table}[htbp]
+\centering
+\caption{The functions of \code{oset.ecg.image} (\file{matlab/tools/ecg/image})}
+\label{tab:ecg-image}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\tabhead Function & \tabhead Description \\
+\midrule
+\code{ecg\_image\_grid\_size\_paper} & Grid size of an ECG image, in pixels, from the width of
+  the paper \cite{shivashankara2024ecgimagekit} \\
+\code{ecg\_image\_grid\_size\_margdist} & Grid size of an ECG image from the marginal
+  distributions of the ink density \cite{shivashankara2024ecgimagekit} \\
+\code{ecg\_image\_grid\_size\_matched\_filter} & Candidate grid sizes of an ECG image from
+  matched filters shaped as a grid square \cite{shivashankara2024ecgimagekit} \\
+\code{ecg\_image\_grid\_size\_spectral} & Candidate grid sizes of an ECG image from the
+  average spectrum of its patches \cite{shivashankara2024ecgimagekit} \\
+\code{ecg\_image\_to\_sequence} & Time series of a trace drawn in an image: the row with the
+  most ink in every column \cite{shivashankara2024ecgimagekit} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\apientry{ecg\_image\_grid\_size\_paper}{Grid size from the width of the paper}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[coarse, fine] = ecg_image_grid_size_paper(num_columns, paper_width_mm, coarse_mm, fine_mm)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_image_grid_size_paper(num_columns, paper_width_mm, coarse_mm=5.0, fine_mm=1.0)
+\end{lstlisting}
+Returns the periods of the coarse and fine grids in pixels for an image of
+\code{num\_columns} columns that covers the full width of the paper (\code{paper\_width\_mm},
+in mm: 279.4 for US letter and 297 for A4, in landscape), without cropping or margins. It is
+the reference with which the candidate periods of \code{ecg\_image\_grid\_size\_spectral} and
+\code{ecg\_image\_grid\_size\_matched\_filter} are identified as the coarse or the fine grid.
+\references{\cite{shivashankara2024ecgimagekit}}
+\raises{If a size is not a positive finite scalar.}
+
+\apientry{ecg\_image\_grid\_size\_margdist}{Grid size from the marginal ink densities}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[period_x, period_y] = ecg_image_grid_size_margdist(img, num_tiles, num_patches, max_clusters, middle, min_prominence, blur_fraction, k_sigma)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_image_grid_size_margdist(img, num_tiles=4, num_patches=100, max_clusters=3, middle=50.0, min_prominence=0.2, blur_fraction=0.1, k_sigma=0.7)
+\end{lstlisting}
+The ink density of a patch, averaged over its rows or columns, peaks at every grid line,
+while the traces and the text are averaged out. The distances between successive peaks are
+pooled over \code{num\_patches} random patches, the peaks are clustered by amplitude (at most
+\code{max\_clusters} clusters), and the cluster with the most regular distances is taken as
+the grid: the estimate is the mean of the central \code{middle} percent of its distances.
+\returns{The distance in pixels between the vertical grid lines (\code{period\_x}, along the
+time axis) and between the horizontal grid lines (\code{period\_y}, along the amplitude
+axis); NaN if no line is found. Where both grids are visible, the estimate is normally the
+fine grid.}
+\references{\cite{shivashankara2024ecgimagekit}}
+
+\apientry{ecg\_image\_grid\_size\_matched\_filter}{Candidate grid sizes by matched filters}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[grid_sizes, prominences, sizes, power] = ecg_image_grid_size_matched_filter(img, min_size, max_size, num_tiles, num_patches, power_prctile, blur_fraction, k_sigma)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_image_grid_size_matched_filter(img, min_size=2, max_size=30, num_tiles=4, num_patches=16, power_prctile=95.0, blur_fraction=0.1, k_sigma=0.7)
+\end{lstlisting}
+Filters the ink density of random patches with zero-mean masks, each the contour of a square
+of one size from \code{min\_size} to \code{max\_size} pixels. The mean power of the strongest
+responses (above the percentile \code{power\_prctile}), as a function of the size, has local
+maxima at the grid period and at its multiples.
+\returns{The candidate grid sizes in pixels (integers, the same in both directions), by
+decreasing prominence; their prominences (dB); all the sizes tested; and the mean output
+power at these sizes (dB).}
+\references{\cite{shivashankara2024ecgimagekit}}
+
+\apientry{ecg\_image\_grid\_size\_spectral}{Candidate grid sizes from the spectrum}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[periods_x, periods_y] = ecg_image_grid_size_spectral(img, num_tiles, num_patches, min_prominence, window_sigma, average, blur_fraction, k_sigma)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_image_grid_size_spectral(img, num_tiles=5, num_patches=100, min_prominence=1.0, window_sigma=0.3, average='median', blur_fraction=0.1, k_sigma=0.7)
+\end{lstlisting}
+Averages (\code{average}: \code{'median'} or \code{'mean'}) the two-dimensional power spectra
+of Gaussian-windowed random patches, so that the peaks of the grid remain while the traces
+and the text, which change from one patch to another, are attenuated.
+\returns{The candidate distances in pixels between the vertical grid lines
+(\code{periods\_x}) and between the horizontal grid lines (\code{periods\_y}): the periods
+of the spectral peaks of at least \code{min\_prominence} dB in each direction, refined by
+parabolic interpolation, by decreasing prominence. The candidates include the harmonics of
+the grid, which can be stronger than its fundamental for thin lines: they are identified with
+the resolution of the image or with \code{ecg\_image\_grid\_size\_paper}.}
+\references{\cite{shivashankara2024ecgimagekit}}
+
+\apientry{ecg\_image\_to\_sequence}{Time series of a trace drawn in an image}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+data = ecg_image_to_sequence(img, method, wlen, dark_foreground)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+ecg_image_to_sequence(img, method='moving_average', wlen=3, dark_foreground=True)
+\end{lstlisting}
+For the image of a single trace, with the grid removed or lighter than the trace: the ink
+density is smoothed over neighboring pixels, as chosen by \code{method}
+(\code{'max\_finder'}: no smoothing; \code{'moving\_average'}, the default, and
+\code{'hor\_smoothing'}, with a window of \code{wlen} pixels, an odd number;
+\code{'all\_left\_right\_neighbors'}; \code{'combined\_all\_neighbors'}), and the row of the
+maximum of each column is taken as the amplitude of the trace at that column.
+\returns{The height of the trace above the bottom row of the image, in pixels, one value per
+column. Divide it by the number of pixels per mV, and the column index by the number of
+pixels per second, for physical units.}
+\references{\cite{shivashankara2024ecgimagekit}}
+\raises{For an unknown method, an even or nonpositive window, and an image that is constant,
+not two-dimensional or with NaN.}
+
+Every column gives a value, also where the trace is missing. Where the trace is steep, one
+column holds many rows of ink and the highest of the rows of largest density is returned.
+The example \file{matlab/examples/ecg/example\_ecg\_image\_digitization.m} (and
+\file{python/examples/ecg/example\_ecg\_image\_digitization.py}) draws lead II of the sample
+record \code{ecg\_0009} on a standard grid, estimates the grid size with the four functions,
+extracts the trace and aligns it with the original signal by
+\code{signal\_offset\_image\_xcorr} (\cref{sec:generic-other}).

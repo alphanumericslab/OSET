@@ -70,7 +70,7 @@ tc.verifyTrue(all(max(c(1:2, 3:4), [], 2) > 0.9)); tc.verifySize(cv, [1 3*d.N]);
 end
 
 function test_spectral_component_analysis_dft_band_bins(tc)
-% matlab_issues item 135: the band fl = fu = k/L is DFT bin k (it was bin k - 1)
+% the band fl = fu = k/L is DFT bin k (it was bin k - 1)
 L = 1000; k = 50; s1 = sin(2*pi*k*(0 : L-1)/L);
 rng(1); x = [randn(1, L); s1];
 y = sca_dft(x, k/L, k/L);

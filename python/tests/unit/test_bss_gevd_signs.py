@@ -1,4 +1,4 @@
-"""Deterministic signs of the GEVD-based component analyses (matlab_issues item 140): sca_nsca,
+"""Deterministic signs of the GEVD-based component analyses: sca_nsca,
 sca_bp, sca_dft, sca_ma (default and legacy=True) and notch_filter_sca call gevd_spd with
 fix_signs=True, so the entry of largest magnitude of each row of W is positive, W differs from the
 unsigned decomposition only by row signs, y = W x and A = pinv(W). Same tests in

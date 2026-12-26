@@ -4,7 +4,7 @@ ecg_morphology_qrs_12lead and ecg_morphology_st_t_12lead.
 
 The detections are compared with the outputs of the original ecg-diagnosis code (the detection part of the
 delineation document of ecg_diagnosis.delineate.build) stored in tests/reference/ecg_diagnosis_data/ecg_detections/
-(see PROVENANCE.txt there) for the sample records ecg_0006 and ecg_0007 (10 s), ecg_0006 with pace spikes added
+(see ORIGIN.txt there) for the sample records ecg_0006 and ecg_0007 (10 s), ecg_0006 with pace spikes added
 and a synthetic 12-lead ECG at a non-integer fs: labels, flags, counts and samples exactly, numbers within
 NUM_RTOL (the filters' rounding differs slightly between NumPy/SciPy versions).
 
@@ -64,7 +64,7 @@ def test_cases_present():
 
 
 # OSET departures from the stored ecg-diagnosis outputs, by design (2026-12-22 review, item 162): R_notched_or_slurred
-# is a notched or slurred R of any width; in ecg-diagnosis it equalled R_broad_notched_slurred (unchanged).
+# is a notched or slurred R of any width; in ecg-diagnosis it equaled R_broad_notched_slurred (unchanged).
 def _oset_departures(ours, ref):
     ref = copy.deepcopy(ref)
     for lead, d in ref.get("lead_detections", {}).items():

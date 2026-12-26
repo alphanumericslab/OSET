@@ -1,4 +1,4 @@
-"""Normalization of the PiCA matrices (matlab_issues item 212): pica_matrices,
+"""Normalization of the PiCA matrices: pica_matrices,
 pica_matrices_double_peaks and pica average their covariances over the reference samples of each
 rhythm (A and B over NN1, AA over NN2; sample estimates of the expectations of the PiCA definition),
 and legacy=True returns the former sums. Mirrored by matlab/tests/unit/test_pica_normalization.m.

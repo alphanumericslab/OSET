@@ -1,4 +1,4 @@
-function [outs, fails] = delineate_12lead_per_beat_outs(x, fs, pos, width, center, rr, rr_next, delineator, sv)
+function [outs, fails, idx] = delineate_12lead_per_beat_outs(x, fs, pos, width, center, rr, rr_next, delineator, sv)
 % delineate_12lead_per_beat_outs - Delineate every beat alone, on the average beat's axis.
 %
 %   Used by ecg_delineate_per_beat_median and the per-beat median mode of
@@ -8,11 +8,13 @@ function [outs, fails] = delineate_12lead_per_beat_outs(x, fs, pos, width, cente
 %   beat. Each beat is cut with the average beat's window and alignment, so its points
 %   are on the same axis as the average beat's, and delineated by
 %   ecg_delineate_avg_beat. Beats whose window leaves the record are skipped. A beat
-%   whose delineation raises has no points (it counts as a beat without the waves);
-%   its reason is kept in fails.
+%   whose delineation raises has no points and no entry in outs; its reason is kept
+%   in fails, and the caller passes numel(fails) to
+%   delineate_12lead_merge_beat_points, where such a beat counts as a beat without
+%   the waves.
 %
 % Syntax:
-%   [outs, fails] = delineate_12lead_per_beat_outs(x, fs, pos, width, center, rr, rr_next, delineator, sv)
+%   [outs, fails, idx] = delineate_12lead_per_beat_outs(x, fs, pos, width, center, rr, rr_next, delineator, sv)
 %
 % Inputs:
 %   x: Filtered leads, leads x samples (uV)
@@ -30,14 +32,18 @@ function [outs, fails] = delineate_12lead_per_beat_outs(x, fs, pos, width, cente
 %       the beats delineated, in the order of pos
 %   fails: 1 x f cell array of the error texts of the beats whose delineation
 %       raised ('<identifier>: <message>', at most 200 characters)
+%   idx: 1 x k indices in pos (1-based) of the beats of outs
 %
 % Notes:
 %   The Python version (per_beat_outs) returns a dict {beat index: output};
 %   this port returns the outputs of the delineated beats only, in the order
-%   of pos.
+%   of pos, and their indices in idx.
 %
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project)
+%   2026 (v5.1.0): rr_ms passed to ecg_delineate_avg_beat by position; the help
+%       says how a failed beat is counted
+%   2026 (v5.1.0): the output idx
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -47,7 +53,7 @@ function [outs, fails] = delineate_12lead_per_beat_outs(x, fs, pos, width, cente
 
 [~, c] = delineate_12lead_defaults(); % c.error_text_chars caps the failure texts
 n = size(x, 2);
-outs = {}; fails = {};
+outs = {}; fails = {}; idx = zeros(1, 0);
 for j = 1 : numel(pos)
     a = fix(pos(j)) - fix(center) + 1;   % first sample of the beat's window (1-based)
     % A beat whose window leaves the record cannot be cut on the average beat's axis.
@@ -55,8 +61,9 @@ for j = 1 : numel(pos)
         continue
     end
     try
-        outs{end + 1} = ecg_delineate_avg_beat(x(:, a : a + width - 1), fs, center, delineator, ...
-            rr_ms=rr, sv_leads=sv, next_ms=rr_next); %#ok<AGROW>
+        outs{end + 1} = ecg_delineate_avg_beat(x(:, a : a + width - 1), fs, center, rr, delineator, ...
+            sv_leads=sv, next_ms=rr_next); %#ok<AGROW>
+        idx(end + 1) = j; %#ok<AGROW>
     catch err
         % A beat that cannot be delineated counts as not having the points;
         % its reason is kept (truncated) for the diagnostics.

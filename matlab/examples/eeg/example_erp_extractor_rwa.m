@@ -129,7 +129,7 @@ fprintf('%d target and %d non-target trials; P300 from %.1f (channel %d) to %.1f
 % The RWA weight of trial $k$ is $w_k = (1/\sigma_k^2) / \sum_j (1/\sigma_j^2)$, with $\sigma_k^2$ the
 % variance of the trial's residual around the mean of the trials (computed here from the stacked
 % trials, as `robust_weighted_average` does). The image shows the target trials of the channel of
-% largest P300, sorted by weight (largest weight at the top; colour scale clipped at the 95th
+% largest P300, sorted by weight (largest weight at the top; color scale clipped at the 95th
 % percentile of the amplitudes, so that the artifact trial saturates), and below it the three averages.
 X = squeeze(stacked_targets(ch, :, :));  % trials x samples
 s2 = var(X - mean(X, 1), [], 2);         % residual variance of each trial
@@ -215,7 +215,7 @@ title(sprintf('P300 amplitude: RWA target minus non-target, mean over %g-%g ms',
 grid on; box on
 
 function cmap = redblue_map()
-% blue-white-red colour map (as matplotlib's RdBu_r)
+% blue-white-red color map (as matplotlib's RdBu_r)
 n = 128;
 r = [linspace(0, 1, n), ones(1, n)]';
 g = [linspace(0, 1, n), linspace(1, 0, n)]';

@@ -17,7 +17,9 @@ Besides the development lists, it writes:
   ecg-diagnosis tuning, held-out and end-to-end lists) is left out of all three pools, and a record is eligible
   only with its 500 Hz record and GE 12SL's global QRS onset, QRS end and T end (PTB-XL+). Test, validation and
   training are every eligible record of their pools. The sha256 of each list (``config.list_sha256``) goes into
-  protocol.json's frozen_lists by hand: a benchmark refuses a list that does not match it.
+  protocol.json's frozen_lists by hand: a benchmark refuses a list that does not match it. The test list was
+  scored once on 2026-12-25 and is spent; the stored file records it (``test_locked`` false, ``spent``, ``history``),
+  and a rebuild keeps that state (``keep_use_state``) and refuses to change the lists of a spent split.
 * ``ludb_crossfit.json``, the 5-fold record-level cross-fitting of the LUDB records (protocol.json, crossfit): the
   record names sorted, permuted with numpy default_rng(seed), the i-th record of the permutation in fold
   (i mod 5) + 1.
@@ -37,7 +39,7 @@ from benchmarks.common.config import CONFIG, SPLITS
 from benchmarks.ecg_fiducial_points.scoring import qtdb_reference
 
 SOURCES = CONFIG / "sources"
-PTBXL_TEST_FOLD = 10            # strat_fold of the fresh locked PTB-XL test list (PTB-XL's recommended test fold)
+PTBXL_TEST_FOLD = 10            # strat_fold of the PTB-XL v2 test list (PTB-XL's recommended test fold; scored once, spent)
 PTBXL_VAL_FOLD = 9              # strat_fold of the by-patient validation list (PTB-XL's recommended validation fold)
 PTBXL_TUNE_FOLDS = (1, 2, 3, 4, 5, 6, 7, 8)     # strat_folds of the by-patient tuning list
 PTBXL_LIST_N = 500              # count: records drawn for the by-patient validation list and the locked test list
@@ -77,9 +79,42 @@ def dumps(obj, level=0):
     return json.dumps(obj)
 
 
-def write(name, obj):
-    SPLITS.mkdir(parents=True, exist_ok=True)
-    (SPLITS / f"{name}.json").write_text(dumps(obj) + "\n")
+#: the fields of a stored split that record its use: a rebuild keeps them once a list of the split is spent
+USE_STATE = ("test_locked", "spent", "history", "data_use")
+
+
+def keep_use_state(obj, stored):
+    """`obj` (a rebuilt split) with the data-use state of the `stored` one, when the stored split has a spent list
+    (its ``spent`` field is not empty): ``test_locked``, ``spent``, ``history`` and ``data_use`` are carried over, so
+    a rebuild never turns a scored list back into a locked, unscored one. The rebuilt lists must then equal the
+    stored ones (ValueError otherwise: the scores of a spent list belong to the stored records). A split without a
+    spent list is returned as rebuilt."""
+    if not stored or not stored.get("spent"):
+        return obj
+    if obj.get("lists") != stored.get("lists"):
+        diff = sorted(k for k in set(obj.get("lists", {})) | set(stored.get("lists", {}))
+                      if obj.get("lists", {}).get(k) != stored.get("lists", {}).get(k))
+        raise ValueError(f"the rebuilt lists {diff} differ from the stored split, whose lists {stored['spent']} are "
+                         "spent (scored): a spent split is not rebuilt with other records")
+    out = dict(obj)
+    for k in USE_STATE:
+        if k in stored:
+            out[k] = stored[k]
+    return out
+
+
+def write(name, obj, folder=None):
+    """Write the split `name` into `folder` (default config/splits/), keeping the use state of a stored split with
+    a spent list (keep_use_state)."""
+    folder = SPLITS if folder is None else folder
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{name}.json"
+    stored = json.loads(path.read_text()) if path.is_file() else None
+    try:
+        obj = keep_use_state(obj, stored)
+    except ValueError as e:
+        raise SystemExit(f"{path.name}: {e}") from None
+    path.write_text(dumps(obj) + "\n")
 
 
 def annotated(db, seed, extra):

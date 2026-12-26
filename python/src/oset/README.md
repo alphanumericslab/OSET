@@ -44,9 +44,12 @@ Other modules:
   `generic.noise.biosignal_noise_gen`, MATLAB wavelet filters).
 - Private modules (`_*.py`) next to the functions that use them.
 - `ecg/peak_detection/` is the location of the ECG peak detectors. OSET v5 is the first official
-  Python release (the earlier `oset` 0.1 package was an unannounced preview): the package has no
-  deprecated names or import paths (only MATLAB keeps deprecated wrappers, in
-  `../../../matlab/tools/deprecated/`).
+  Python release (the earlier `oset` 0.1 package was an unannounced preview): the package has one
+  deprecated name, `oset.ecg.heart_rate_fragmentation0` (also in `oset.ecg.features`; the earlier
+  heart rate fragmentation implementation, in `ecg/features/_deprecated.py`, kept with a
+  `DeprecationWarning` so that earlier results can be reproduced; use `hrf`), and no other
+  deprecated names, aliases or former import paths (MATLAB keeps the deprecated wrappers of the
+  renamed functions, in `../../../matlab/tools/deprecated/`).
 
 ## Adding a function
 

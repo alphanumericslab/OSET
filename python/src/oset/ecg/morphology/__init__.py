@@ -1,6 +1,6 @@
 """ECG wave morphology of average beats: QRS waves, notches and slurs, delta wave, J wave, ST and T shapes, P notches, precordial transition, RS interval and epsilon wave (oset.ecg.morphology).
 
-MATLAB counterparts: matlab/tools/ecg/morphology/ (none yet: Python only, see docs/language_gaps.csv). The functions are also available as oset.ecg.<name>.
+MATLAB counterparts: matlab/tools/ecg/morphology/. The functions are also available as oset.ecg.<name>.
 
 The Open-Source Electrophysiological Toolbox
 https://github.com/alphanumericslab/OSET

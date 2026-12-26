@@ -1,5 +1,5 @@
 {
-  "note": "Variables of the paired examples that must agree (MATLAB name -> Python name). MATLAB outputs are saved into tests/reference/examples/ by the reference generator tests/reference/example_reference.m; python/tests/test_examples.py compares them. Every example starts from MATLAB's default random state (rng('default') / oset.generic.random.rng(0)); examples marked \"random\": true use MATLAB randn (not reproducible in NumPy), so their MATLAB draws are saved with the reference and replayed in Python (oset._compat.replay_random). Optional keys 'matlab' and 'python' give the paths of the two scripts, relative to the repository root. An optional \"rtol_vars\" gives per-variable tolerances (with a \"partial\" note when a variable only agrees approximately).",
+  "note": "Variables of the paired examples that must agree (MATLAB name -> Python name). MATLAB outputs are saved into tests/reference/examples/ by the reference generator tests/reference/example_reference.m; python/tests/test_examples.py compares them. Every example starts from MATLAB's default random state (rng('default') / oset.generic.random.rng(0)); examples marked \"random\": true use MATLAB randn (not reproducible in NumPy), so their MATLAB draws are saved with the reference and replayed in Python (oset._compat.replay_random). Optional keys 'matlab' and 'python' give the paths of the two scripts, relative to the repository root. An optional \"rtol_vars\" gives per-variable tolerances (with a \"partial\" note when a variable only agrees approximately). Every example that exists in both languages is listed (python/tests/test_examples.py checks it): with the variables compared, or with empty \"vars\" and a \"reason\" when nothing can be compared (an example that only plots or writes files).",
   "examples": [
     {
       "example": "modeling/example_ecg_gen_twa1",
@@ -938,6 +938,896 @@
         "same_record": "same_record"
       },
       "rtol": 0
+    },
+    {
+      "example": "ecg/example_heart_rate_variability",
+      "vars": {
+        "rr": "rr",
+        "lf_hf": "lf_hf",
+        "win_hr": "win_hr",
+        "win_rmssd": "win_rmssd",
+        "nonlinear": "nonlinear"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "bss/example_periodic_components",
+      "vars": {
+        "f_peaks": "f_peaks",
+        "f_src": "f_src",
+        "thoracic": "thoracic",
+        "x": "x",
+        "x_maternal": "x_maternal",
+        "x_res": "x_res",
+        "y_am": "y_am",
+        "y_m": "y_m",
+        "y_wden": "y_wden",
+        "z": "z"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "bss/example_spectral_components",
+      "vars": {
+        "A_bp": "A_bp",
+        "A_dft": "A_dft",
+        "A_ma": "A_ma",
+        "A_n": "A_n",
+        "A_p": "A_p",
+        "f": "f",
+        "first5": "first5",
+        "pxx": "pxx",
+        "win": "win",
+        "y_sn_band": "y_sn_band"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "ecg/example_12lead_fusion",
+      "vars": {
+        "avg": "avg",
+        "common": "common",
+        "tb": "tb",
+        "wmat": "wmat"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "ecg/example_acoustic_peak_detection",
+      "vars": {
+        "env": "env",
+        "hr": "hr",
+        "hr_smoothed": "hr_smoothed",
+        "in_z": "in_z",
+        "sat": "sat",
+        "sat_bp": "sat_bp",
+        "shown": "shown",
+        "tp": "tp",
+        "x": "x",
+        "z1": "z1"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_atrial_activity",
+      "vars": {
+        "af": "af",
+        "avg": "avg",
+        "band": "band",
+        "df": "df",
+        "f": "f",
+        "f_inst": "f_inst",
+        "mask": "mask",
+        "P": "P",
+        "tpl": "tpl",
+        "two": "two"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_avg_beat_wave_bounds",
+      "vars": {
+        "avg": "avg",
+        "beats": "beats",
+        "ks": "ks",
+        "model": "model",
+        "mu": "mu",
+        "sd": "sd",
+        "tb": "tb",
+        "tk": "tk",
+        "x_ii": "x_ii",
+        "y": "y"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_ecg_axis_features",
+      "vars": {
+        "angles": "angles",
+        "data": "data",
+        "low": "low",
+        "t_r": "t_r",
+        "wave_axes": "wave_axes",
+        "ya": "ya"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "ecg/example_ecg_beat_model_denoising",
+      "vars": {
+        "noise": "noise",
+        "peaks": "peaks",
+        "prior_phase": "prior_phase",
+        "prior_time": "prior_time",
+        "s": "s",
+        "x": "x",
+        "y_phase": "y_phase",
+        "y_time": "y_time",
+        "y_wmean": "y_wmean",
+        "y_wmed": "y_wmed"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "ecg/example_ecg_delineation_12lead_methods",
+      "vars": {
+        "avg": "avg",
+        "t_ms": "t_ms",
+        "x_lead": "x_lead"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "ecg/example_ecg_feature_sets",
+      "vars": {
+        "beats_ph": "beats_ph",
+        "beats_t": "beats_t",
+        "data": "data",
+        "lag": "lag",
+        "peaks": "peaks",
+        "phase": "phase",
+        "rr": "rr",
+        "t_ms": "t_ms",
+        "x_uv": "x_uv",
+        "xx": "xx"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_ecg_features_12lead",
+      "vars": {
+        "x": "x",
+        "zoom": "zoom"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_ecg_morphology",
+      "vars": {
+        "avg": "avg",
+        "base": "base",
+        "r_uv": "r_uv",
+        "s_uv": "s_uv",
+        "t_view": "t_view",
+        "tb": "tb",
+        "y": "y"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_ecg_multilead_beat_selection",
+      "vars": {
+        "avg": "avg",
+        "avg_t": "avg_t",
+        "beats_ii": "beats_ii",
+        "beats_v2": "beats_v2",
+        "c_st": "c_st",
+        "corr": "corr",
+        "n_beats": "n_beats",
+        "n_t": "n_t",
+        "seg": "seg",
+        "tb": "tb"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_ecg_phase_and_events",
+      "vars": {
+        "data": "data",
+        "lag": "lag",
+        "mean_beat": "mean_beat",
+        "peaks": "peaks",
+        "phase": "phase",
+        "residual": "residual",
+        "stacked": "stacked",
+        "template": "template",
+        "tw": "tw",
+        "x": "x"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_ecg_smoothness_prior_denoising",
+      "vars": {
+        "d": "d",
+        "lambdas": "lambdas",
+        "noise": "noise",
+        "s": "s",
+        "s1": "s1",
+        "s2": "s2",
+        "s3": "s3",
+        "x": "x",
+        "y_adapt": "y_adapt",
+        "y_lti": "y_lti"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "ecg/example_ecg_wave_measurements",
+      "vars": {
+        "avg": "avg",
+        "lags": "lags",
+        "rr_grid": "rr_grid",
+        "x": "x",
+        "x6": "x6"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_heart_rate",
+      "vars": {
+        "beat_times": "beat_times",
+        "beats": "beats",
+        "hr_genuine": "hr_genuine",
+        "hr_ramp": "hr_ramp",
+        "in_win": "in_win",
+        "peaks": "peaks",
+        "train": "train",
+        "x": "x",
+        "z1": "z1",
+        "z2": "z2"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_lsim_building_blocks",
+      "vars": {
+        "beats_ecg": "beats_ecg",
+        "centers": "centers",
+        "obs": "obs",
+        "p_fast": "p_fast",
+        "p_full": "p_full",
+        "tb": "tb",
+        "U": "U",
+        "x": "x",
+        "X": "X",
+        "x_raw": "x_raw"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "ecg/example_multilead_peaks_and_pacing",
+      "vars": {
+        "amp": "amp",
+        "e": "e",
+        "energy": "energy"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_peak_detectors",
+      "vars": {
+        "inter": "inter",
+        "r_train": "r_train",
+        "rr_corrected": "rr_corrected",
+        "rr_raw": "rr_raw",
+        "t1": "t1",
+        "t4": "t4",
+        "template": "template",
+        "x1": "x1",
+        "x4": "x4"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_ppg_fiducials",
+      "vars": {
+        "dias_amp": "dias_amp",
+        "dias_delay": "dias_delay",
+        "dp": "dp",
+        "e": "e",
+        "ecg": "ecg",
+        "p": "p",
+        "ppg": "ppg",
+        "ppg_no_noise": "ppg_no_noise",
+        "t_ecg": "t_ecg",
+        "tt": "tt"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "ecg/example_qt_gaussian_kernels",
+      "vars": {
+        "P": "P",
+        "seg": "seg",
+        "seg60": "seg60",
+        "t2": "t2",
+        "tk": "tk",
+        "tk_j": "tk_j",
+        "tt": "tt",
+        "tw": "tw",
+        "x2": "x2",
+        "y60": "y60"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_rhythm_12lead",
+      "vars": {
+        "lead": "lead",
+        "ptp": "ptp",
+        "sqi": "sqi",
+        "tt": "tt"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_rhythm_measures",
+      "vars": {
+        "dom": "dom",
+        "pp": "pp",
+        "pr2": "pr2",
+        "premature": "premature",
+        "prs": "prs",
+        "qrs": "qrs",
+        "ratio": "ratio",
+        "rr": "rr",
+        "rr_ms": "rr_ms",
+        "rr_s": "rr_s"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_vcg_features",
+      "vars": {
+        "amp": "amp",
+        "avg": "avg",
+        "lag": "lag",
+        "seg": "seg",
+        "share": "share",
+        "speed": "speed",
+        "tb": "tb",
+        "vcg": "vcg",
+        "vcg_raw": "vcg_raw",
+        "xs": "xs"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "eeg/example_eog_cancel_erp_ext_rwa",
+      "vars": {
+        "delta": "delta",
+        "Delta": "Delta",
+        "f": "f",
+        "P0": "P0",
+        "P1": "P1",
+        "p300_win": "p300_win",
+        "tt": "tt"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "eeg/example_erp_time_frequency",
+      "vars": {
+        "after": "after",
+        "amp": "amp",
+        "e_n": "e_n",
+        "e_t": "e_t",
+        "eeg0": "eeg0",
+        "freq": "freq",
+        "phase": "phase",
+        "t_trial": "t_trial",
+        "window": "window",
+        "z": "z"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "emg/example_bdf_trials",
+      "vars": {
+        "e": "e",
+        "e1": "e1",
+        "onsets_true": "onsets_true",
+        "seg": "seg",
+        "sig": "sig",
+        "te": "te",
+        "trend": "trend",
+        "w2": "w2",
+        "x_eeg": "x_eeg",
+        "x_emg": "x_emg"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "fetal-ecg/example_mecg_fecg_plot",
+      "vars": {
+        "d": "d",
+        "data": "data",
+        "hr3": "hr3",
+        "mref": "mref",
+        "s": "s",
+        "t3": "t3",
+        "testdata": "testdata",
+        "w": "w",
+        "x": "x",
+        "z": "z"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "generic/example_bandpass_filters",
+      "vars": {
+        "blocks": "blocks",
+        "direct": "direct",
+        "f_dft": "f_dft",
+        "Hk": "Hk",
+        "impulse": "impulse",
+        "w05": "w05",
+        "x": "x",
+        "x2": "x2",
+        "y_eq": "y_eq",
+        "yb": "yb"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "generic/example_baseline_outlier_filters",
+      "vars": {
+        "b_knots": "b_knots",
+        "drift": "drift",
+        "e": "e",
+        "s": "s",
+        "x": "x",
+        "xs": "xs",
+        "y_knots": "y_knots",
+        "y_med": "y_med",
+        "y_med_lp": "y_med_lp",
+        "y_out": "y_out"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "generic/example_fusion_blue",
+      "vars": {
+        "c2": "c2",
+        "common": "common",
+        "corrected": "corrected",
+        "edges": "edges",
+        "errors": "errors",
+        "fused": "fused",
+        "ok": "ok",
+        "test": "test",
+        "w": "w",
+        "w_g": "w_g"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "generic/example_linear_algebra",
+      "vars": {
+        "A": "A",
+        "B": "B",
+        "C0": "C0",
+        "C1": "C1",
+        "M": "M",
+        "P": "P",
+        "Q": "Q",
+        "Ua": "Ua",
+        "Ub": "Ub",
+        "x": "x"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "generic/example_noise_markov_generators",
+      "vars": {
+        "amps": "amps",
+        "band": "band",
+        "counts": "counts",
+        "data_states": "data_states",
+        "down": "down",
+        "f": "f",
+        "p": "p",
+        "stm": "stm",
+        "t_n": "t_n",
+        "up": "up"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "generic/example_notch_kalman_filters",
+      "vars": {
+        "a_ks": "a_ks",
+        "after": "after",
+        "ecg": "ecg",
+        "noisy": "noisy",
+        "ref": "ref",
+        "s": "s",
+        "we": "we",
+        "wq": "wq",
+        "x": "x",
+        "y1": "y1"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "generic/example_signal_statistics",
+      "vars": {
+        "A": "A",
+        "beat": "beat",
+        "bw": "bw",
+        "f0": "f0",
+        "kurt": "kurt",
+        "q": "q",
+        "r": "r",
+        "x": "x",
+        "xc": "xc",
+        "y_sat": "y_sat"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "generic/example_subspace_mapping",
+      "vars": {
+        "A": "A",
+        "B": "B",
+        "e1": "e1",
+        "e2": "e2"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "io/example_mat_v4_html_report",
+      "vars": {
+        "mtype": "mtype",
+        "p2p": "p2p",
+        "same": "same",
+        "val": "val"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "modeling/example_ecg_beat_kernel_fit",
+      "vars": {
+        "data": "data",
+        "ecg_mean": "ecg_mean",
+        "ecg_sd": "ecg_sd",
+        "mix": "mix",
+        "model": "model",
+        "model_opt": "model_opt",
+        "mph": "mph",
+        "peaks": "peaks",
+        "phase": "phase",
+        "x": "x"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "modeling/example_ecg_gen_noisy",
+      "vars": {
+        "f": "f",
+        "H": "H",
+        "R0": "R0"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "modeling/example_ecg_gen_twa2",
+      "vars": {
+        "bn": "bn",
+        "mean_a": "mean_a",
+        "mean_b": "mean_b",
+        "phi": "phi",
+        "seg_t": "seg_t",
+        "st_ex": "st_ex",
+        "t_mask": "t_mask",
+        "win": "win",
+        "x": "x",
+        "zoom": "zoom"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "sqi/example_sqi_fetal_channels",
+      "vars": {
+        "A_m": "A_m",
+        "f_src": "f_src",
+        "heat": "heat",
+        "m_train": "m_train",
+        "view": "view",
+        "W_m": "W_m",
+        "x": "x",
+        "x_res": "x_res",
+        "y_m": "y_m",
+        "zoom": "zoom"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "sqi/example_sqi_indexes",
+      "vars": {
+        "clean": "clean",
+        "degraded": "degraded",
+        "flat": "flat",
+        "peaks1": "peaks1",
+        "peaks2": "peaks2",
+        "seg": "seg",
+        "shown": "shown",
+        "spiky": "spiky",
+        "unit_noise": "unit_noise",
+        "x": "x"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "sqi/example_sqi_signal_level",
+      "vars": {
+        "flat": "flat",
+        "flat2": "flat2",
+        "noise_steps": "noise_steps",
+        "slope": "slope",
+        "slope2": "slope2",
+        "snr_bad": "snr_bad",
+        "snr_starts": "snr_starts",
+        "snr_x": "snr_x",
+        "strokes": "strokes",
+        "strokes2": "strokes2"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "generic/example_sliding_lag_correlation",
+      "vars": {
+        "y": "y",
+        "corr": "corr",
+        "lag": "lag"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "generic/example_modal_analysis_ar",
+      "vars": {
+        "x": "x",
+        "f_ar": "f_ar",
+        "f_ls": "f_ls",
+        "tau_ls": "tau_ls",
+        "hr": "hr",
+        "f_hr": "f_hr"
+      },
+      "rtol": 1e-06,
+      "random": true
+    },
+    {
+      "example": "bss/example_sobi",
+      "vars": {
+        "G_amuse": "G_amuse",
+        "G_sobi": "G_sobi",
+        "y": "y",
+        "lag_mean": "lag_mean"
+      },
+      "rtol": 1e-06,
+      "random": true
+    },
+    {
+      "example": "bss/example_component_similarity",
+      "vars": {
+        "reference": "reference",
+        "S_xcorr": "S_xcorr",
+        "S_spec": "S_spec",
+        "S_cov": "S_cov",
+        "M": "M"
+      },
+      "rtol": 1e-06
+    },
+    {
+      "example": "modeling/example_doppler_gen_cw",
+      "vars": {
+        "x": "x",
+        "f_doppler": "f_doppler",
+        "x_leak": "x_leak",
+        "v_est": "v_est",
+        "v_est_clean": "v_est_clean"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_ecg_electrode_swap",
+      "vars": {
+        "A": "A",
+        "A_pinv": "A_pinv",
+        "leads_la_ra": "leads_la_ra",
+        "leads_ra_ll": "leads_ra_ll",
+        "consistency": "consistency"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_ecg_derived_respiration",
+      "vars": {
+        "heart_rate": "heart_rate",
+        "ecg_syn": "ecg_syn",
+        "resp_syn": "resp_syn",
+        "corr_syn": "corr_syn",
+        "resp_leads": "resp_leads",
+        "resp_pc1": "resp_pc1",
+        "explained": "explained",
+        "signs": "signs",
+        "rate": "rate",
+        "rate_median": "rate_median"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "generic/example_bp_features",
+      "vars": {
+        "bp": "bp",
+        "sbp": "sbp",
+        "dbp": "dbp",
+        "err_sbp": "err_sbp",
+        "err_dbp": "err_dbp",
+        "err_map": "err_map",
+        "err_pp": "err_pp"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "generic/example_eda_features",
+      "vars": {
+        "eda": "eda",
+        "eda_lp": "eda_lp",
+        "amp_est": "amp_est",
+        "rise_est": "rise_est",
+        "t_onset": "t_onset",
+        "t_mid": "t_mid"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "ecg/example_ecg_image_digitization",
+      "vars": {
+        "period_x": "period_x",
+        "period_y": "period_y",
+        "grid_sizes": "grid_sizes",
+        "power": "power",
+        "periods_x": "periods_x",
+        "periods_y": "periods_y",
+        "height": "height",
+        "ecg_digitized": "ecg_digitized",
+        "time_offset": "time_offset",
+        "amp_offset": "amp_offset",
+        "amp_offset_mean": "amp_offset_mean",
+        "err_uv": "err_uv"
+      },
+      "rtol": 1e-08
+    },
+    {
+      "example": "bss/example_component_matching_greedy",
+      "vars": {
+        "reference": "reference",
+        "P_ref": "P_ref",
+        "S": "S",
+        "permutation": "permutation",
+        "similarity_of_pairs": "similarity_of_pairs",
+        "S_matched": "S_matched",
+        "flip": "flip"
+      },
+      "rtol": 1e-06
+    },
+    {
+      "example": "generic/example_state_space_filter_ekf",
+      "vars": {
+        "y": "y",
+        "freq_filter": "freq_filter",
+        "freq_smooth": "freq_smooth",
+        "freq_filter_sd": "freq_filter_sd",
+        "freq_smooth_sd": "freq_smooth_sd",
+        "rmse_filter": "rmse_filter",
+        "rmse_smooth": "rmse_smooth",
+        "rmse_gap": "rmse_gap"
+      },
+      "rtol": 1e-06,
+      "random": true
+    },
+    {
+      "example": "generic/example_state_space_identify_em",
+      "vars": {
+        "x": "x",
+        "H": "H",
+        "R": "R",
+        "loglik": "loglik",
+        "s_em": "s_em",
+        "s_oracle": "s_oracle",
+        "rmse_em": "rmse_em",
+        "rmse_oracle": "rmse_oracle"
+      },
+      "rtol": 1e-06,
+      "random": true
+    },
+    {
+      "example": "generic/example_exponential_fit_sliding",
+      "vars": {
+        "x": "x",
+        "rate_causal": "rate_causal",
+        "fit_causal": "fit_causal",
+        "rate_centered": "rate_centered",
+        "fit_centered": "fit_centered",
+        "rate_short": "rate_short",
+        "tau_fast_est": "tau_fast_est",
+        "tau_slow_est": "tau_slow_est"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "ecg/example_gaus_fit_log_poly",
+      "vars": {
+        "t_wave": "t_wave",
+        "noise_sd": "noise_sd",
+        "p_closed": "p_closed",
+        "p_ls": "p_ls",
+        "p_beats": "p_beats",
+        "sd_center": "sd_center",
+        "bias_center": "bias_center"
+      },
+      "rtol": 0.0001,
+      "random": true
+    },
+    {
+      "example": "generic/example_signal_align_xcorr",
+      "vars": {
+        "x_aligned": "x_aligned",
+        "y_aligned": "y_aligned",
+        "lag": "lag",
+        "corr": "corr",
+        "lag_as_is": "lag_as_is",
+        "corr_as_is": "corr_as_is",
+        "lag_inverted": "lag_inverted",
+        "corr_inverted": "corr_inverted",
+        "y_al2": "y_al2"
+      },
+      "rtol": 1e-08,
+      "random": true
+    },
+    {
+      "example": "generic/example_resample_sliding_median",
+      "vars": {
+        "t_hr": "t_hr",
+        "hr": "hr",
+        "hr_median": "hr_median",
+        "t_grid": "t_grid",
+        "count": "count",
+        "hr_linear": "hr_linear"
+      },
+      "rtol": 1e-08
     }
   ]
 }

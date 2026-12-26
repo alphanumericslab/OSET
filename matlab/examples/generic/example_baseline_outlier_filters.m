@@ -34,7 +34,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 
@@ -134,7 +134,7 @@ subplot(211); plot(t, xs, 'color', 0.7*[1 1 1]); hold on
 plot(t, y_med, 'LineWidth', 1);
 xlim([0 3]); grid; xlabel('time (s)'); ylabel('uV');
 legend('ECG with spikes', 'outlier\_filter\_median', 'Location', 'southwest');
-title('Spike removal: the spikes (grey) are replaced by local medians, the QRS complexes are kept');
+title('Spike removal: the spikes (gray) are replaced by local medians, the QRS complexes are kept');
 subplot(212); plot(t, y_out(:).' - y_knots, t, y_med(:).' - y_knots, 'LineWidth', 1);
 xlim([0 3]); grid; xlabel('time (s)'); ylabel('uV');
 legend('outlier\_filter', 'outlier\_filter\_median', 'Location', 'southwest');

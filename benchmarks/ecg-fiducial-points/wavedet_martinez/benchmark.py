@@ -13,7 +13,7 @@ standard databases. IEEE Trans Biomed Eng 2004;51(4):570-581, section IV):
 - Records and beats: every QTDB record with q1c and every beat q1c labels (3623), not a split: this is a check of the
   implementation against a published result, not a ranking.
 - Delineator: oset.ecg.delineation.ecg_delineate_wavedet, single lead, beat by beat over the whole record, on each of
-  the two leads; variants 'faithful_raw' (the ecg-kit behaviour, params.faithful, on the signal as recorded),
+  the two leads; variants 'faithful_raw' (the ecg-kit behavior, params.faithful, on the signal as recorded),
   'faithful' (the same after the benchmark's median baseline removal) and 'port' (the reimplementation's defaults
   with the OSET corrections, after the baseline removal).
   The R peaks are given (the record's reference beat annotations), since wavedet's QRS detector is not
@@ -71,7 +71,7 @@ SPECS = {v["key"]: v for v in config.methods()["wavedet_variants"]}
 ECGKIT = {"ecgkit_wavedet": "faithful_raw", "ecgkit_wavedet_baseline": "faithful"}
 EXTERNAL_SPECS = {m["key"]: m for m in config.methods()["external_delineators"] if m["key"] in ECGKIT}
 VARIANTS = {k: v["label"] for k, v in SPECS.items()}
-REPRODUCING = "faithful_raw"    # the variant compared with the paper: the ecg-kit behaviour on the signal as recorded
+REPRODUCING = "faithful_raw"    # the variant compared with the paper: the ecg-kit behavior on the signal as recorded
 LEADS = ("best", "lead 1", "lead 2")
 LEAD_LABEL = {"best": "best of two", "lead 1": "lead 1", "lead 2": "lead 2"}
 MARTINEZ = MARTINEZ_2004
@@ -277,7 +277,7 @@ def main(argv=None):
         rr = Rows()
         for rec in recs:
             o = out[rec]
-            # A failed record keeps its reference beats: every point is a miss (review 8538c64, item 70).
+            # A failed record keeps its reference beats: every point is a miss.
             if "error" in o:
                 failed.setdefault(v, []).append(rec)
                 o = {"fs": QTDB_FS, "r": [], "leads": []}
@@ -301,7 +301,7 @@ def main(argv=None):
     refs = {r: qtdb_reference(r, "q1c") for r in recs}
     n_beats = sum(len(b) for b in refs.values())
     n_points = {k: sum(1 for b in refs.values() for x in b if k in x) for k in FIDS}
-    # One table per variant: the paper beside the better lead and each lead alone (item 127).
+    # One table per variant: the paper beside the better lead and each lead alone.
     res = []
     for v, vlab in variants.items():
         tab = []
@@ -354,7 +354,7 @@ def main(argv=None):
                           "to check the implementation against the published result.")
     md += framework.summary(head, None, len(variants), "Three runs of OSET's wavedet reimplementation against the "
                             "published table, with the paper's protocol (every q1c beat, the channel with less error); "
-                            "the first uses the ecg-kit behaviour (params.faithful) on the signal as recorded. The "
+                            "the first uses the ecg-kit behavior (params.faithful) on the signal as recorded. The "
                             "reference design and implementation of wavedet are those of its authors and of ecg-kit "
                             "(https://github.com/marianux/ecg-kit): these are the scores of a reimplementation for "
                             "OSET inspired by the ecg-kit code and the authors' published papers, not of wavedet, and "

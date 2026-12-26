@@ -34,7 +34,7 @@
 % J_\tau)^T$ (the orthogonal Procrustes solution, [1], eqs. 12-15) and $\alpha = \mathrm{tr}((\tilde
 % Y_R J_\tau)^T Q^T Y) / \|\tilde Y_R J_\tau\|_F^2$ ([1], eq. 16); the $\tau$ with the smallest
 % residual $\|Y - \alpha Q \tilde Y_R J_\tau\|_F$ is kept ([1], eq. 17). The toolbox function
-% `vcg_loop_alignment` implements this estimator: it cuts the windows around given centres (here,
+% `vcg_loop_alignment` implements this estimator: it cuts the windows around given centers (here,
 % the R-peaks), aligns every window with the reference and returns, per beat, the aligned loop,
 % $\hat\tau$, $\hat\alpha$, $\hat Q$, the residual, the rotation angle $\theta$ of $\hat Q$ and its
 % angles about the X, Y and Z axes. The noise performance of the estimator is studied in [2] and [3].
@@ -158,9 +158,9 @@ xlabel(ax, 'time (s)');
 % [1] (the reference recomputed from the aligned loops) is not used.
 %
 % On this record no unconstrained $\hat Q$ is a reflection, so the two fits coincide. In the legacy
-% version of this example, the segments were centred on small local maxima of vx rather than on the
+% version of this example, the segments were centered on small local maxima of vx rather than on the
 % R-peaks, and 77 of its 104 unconstrained $\hat Q$ had $\det Q = -1$: the best orthonormal fit
-% between dissimilar segments was a reflection. The shift is quantised to the sampling period: at
+% between dissimilar segments was a reflection. The shift is quantized to the sampling period: at
 % 1 kHz, $\hat\tau$ takes only a few values, and [1] notes in its abstract that 1 kHz is too low a
 % sampling rate for an accurate time synchronization.
 [aligned, tau, alpha, Q, residual] = vcg_loop_alignment(vcg, rpeaks, seg_len, max_shift);
@@ -185,7 +185,7 @@ fprintf(['tau from %.0f to %.0f ms; alpha from %.3f to %.3f; theta median %.2f d
 % face-on.
 %
 % *Figure: the QRS loops of all the beats, before (top) and after (bottom) the alignment.* Same
-% axis limits and equal scaling in every panel (every axis spans the same range, centred on the
+% axis limits and equal scaling in every panel (every axis spans the same range, centered on the
 % loops). At this scale the bundle of loops is thin, before and after; the next figure zooms in.
 rv = rpeaks(valid);
 before = zeros(3, seg_len, numel(rv));
@@ -331,14 +331,14 @@ linkaxes(findobj(gcf, 'Type', 'axes'), 'x');
 % 4 Hz, its mean is removed, and its periodogram is computed with a Hann window. The series are
 % sampled once per beat, so only frequencies below half the mean heart rate (dashed line) are
 % meaningful. The frequency of the largest peak of each series in the band 0.1 to 0.5 Hz is printed.
-% The respiratory frequency is taken as the peak of the mean of the normalised spectra of
+% The respiratory frequency is taken as the peak of the mean of the normalized spectra of
 % $\varphi_x$, $\varphi_y$, $\varphi_z$ and $\alpha$. It is consistent with a respiratory rate, but
 % without a respiration reference it is not verified on this record. The rotation angle $\theta$ is
 % left out: it is a magnitude ($\theta \ge 0$), so a rotation that swings to both sides once per
 % breath makes $\theta$ oscillate twice per breath. That frequency, about 0.71 Hz, is above half the
 % heart rate, and the once-per-beat sampling folds it to the heart rate minus it, about 0.26 Hz.
 %
-% *Figure: spectra of the per-beat parameters.* Each spectrum is normalised to its maximum. The
+% *Figure: spectra of the per-beat parameters.* Each spectrum is normalized to its maximum. The
 % angles about the X and Y axes, the scale and the shift share a peak near 0.36 Hz (about 21 breaths
 % per minute). $\theta$ and $\varphi_z$ peak near 0.26 Hz, and the RR series (bottom right, for
 % comparison) peaks at a lower frequency.
@@ -382,7 +382,7 @@ for s = 1 : numel(series)
     xline(ax, f_resp, 'Color', [0.84 0.15 0.16], 'LineWidth', 1);
     xline(ax, 0.5 / mean(rr), '--', 'Color', [0.5 0.5 0.5], 'LineWidth', 1);
     xlim(ax, [0 0.7]); ylim(ax, [-0.05 1.05]);
-    ylabel(ax, [series_names{s} ' (normalised)'], 'Interpreter', 'none');
+    ylabel(ax, [series_names{s} ' (normalized)'], 'Interpreter', 'none');
     grid(ax, 'on');
     if s == 1, title(ax, 'band searched (green), respiratory peak (red), half the mean heart rate (dashed)'); end
     if s == 4 || s == 8, xlabel(ax, 'frequency (Hz)'); end
@@ -395,7 +395,7 @@ end
 %
 % *Figure: 30 s of the per-beat parameters (dots) and their respiratory component (line).* The scale
 % and the angle about the X axis follow their respiratory component closely, with about one cycle
-% every three beats. The angles about the Y and Z axes follow it less, and the shift, quantised to
+% every three beats. The angles about the Y and Z axes follow it less, and the shift, quantized to
 % 1 ms, only loosely.
 resp_half_band = 0.05; % Hz
 zoom = [0.0, 30.0]; % s
@@ -433,6 +433,6 @@ linkaxes(findobj(gcf, 'Type', 'axes'), 'x');
 % A single beat as the reference instead of the average, or the multipass alignment of [1]
 % (Sec. II-B); the legacy segmentation (peaks of vx above 1 ADC unit, 70-sample segments), to see
 % the reflections of the unconstrained fit appear and the proper-rotation fit avoid them; the P or T
-% loops instead of the QRS loop (another `seg_len` and other centres); a record upsampled before the
-% alignment, to refine the quantised shift; the per-beat series of another record (ecg_0009 is
+% loops instead of the QRS loop (another `seg_len` and other centers); a record upsampled before the
+% alignment, to refine the quantized shift; the per-beat series of another record (ecg_0009 is
 % another record of the same subject), as features to compare.

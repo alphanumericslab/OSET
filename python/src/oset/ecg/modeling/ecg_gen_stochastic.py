@@ -5,6 +5,8 @@ Revision History:
     2022: First release
     2023: Renamed from the deprecated version SingleChannelECGGeneratorStochastic
     2026: Python port
+    2026 (v5.1.0): The first sample is the Gaussian mixture at the initial phase also for N = 1 (it was
+        assigned inside the integration loop, which does not run for N = 1, and was returned as 0)
 
 Authors:
     Reza Sameni, 2022-2026
@@ -70,9 +72,9 @@ def ecg_gen_stochastic(N, fs, *args):
         Beat-wise width deviation, as a fraction (factor uniform in
         1 +/- delta_b/2, clipped at 0).
     theta : array_like
-        Centres of the kernels (length L, radians).
+        Centers of the kernels (length L, radians).
     delta_theta : float
-        Beat-wise centre deviation, as a fraction (factor uniform in
+        Beat-wise center deviation, as a fraction (factor uniform in
         1 +/- delta_theta/2).
     theta0 : float
         Initial phase in radians.
@@ -88,7 +90,7 @@ def ecg_gen_stochastic(N, fs, *args):
     -----
     - The first beat uses the nominal parameters; random deviations start at
       the first phase wrap.
-    - The centre deviations are relative to theta_k, so a kernel at
+    - The center deviations are relative to theta_k, so a kernel at
       theta_k = 0 (e.g. the R-wave) is never shifted.
     - The ECG is integrated from its derivative, without the baseline
       restoring term of the McSharry model: the waveform is continuous across
@@ -130,13 +132,12 @@ def ecg_gen_stochastic(N, fs, *args):
     phi[0] = theta0
     da, dth, db = alpha, theta, b
     n = len(alpha)
+    # Initial value: the Gaussian mixture at the initial phase
+    ecg[0] = kernel_sum(da, db, wrap(theta0 - dth))
     # Forward-Euler integration of the phase and of the derivative of the Gaussian mixture
     for i in range(N - 1):
-        # Wrapped phase distances to the kernel centres
+        # Wrapped phase distances to the kernel centers
         dtheta = wrap(phi[i] - dth)
-        # Initial value: the Gaussian mixture at the initial phase
-        if i == 0:
-            ecg[0] = kernel_sum(da, db, dtheta)
         # d(ecg)/dt = -sum_k w alpha_k / b_k^2 d_k exp(-d_k^2 / (2 b_k^2))
         ecg[i + 1] = ecg[i] - dt * kernel_derivative_sum(w, da, db, dtheta)
         phi[i + 1] = phi[i] + w * dt

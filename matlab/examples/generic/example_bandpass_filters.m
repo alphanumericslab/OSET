@@ -43,7 +43,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 
@@ -71,13 +71,13 @@ spec_db = @(y) 20*log10(abs(fft(y(:).'))/N + eps);   % dB (a.u.)
 
 %% Band-pass and low-pass filters (1-40 Hz)
 % bp_filter_dft_varlen applies a rectangular DFT mask between 1 and 40 Hz with a DFT of 2^14 points
-% (zero-padded); bp_filter_dft_windowed weights the band 1-39 Hz (centre 20 Hz, width 38 Hz) by a
-% Hamming window (full gain at the centre of the band only: the QRS complexes are attenuated);
+% (zero-padded); bp_filter_dft_windowed weights the band 1-39 Hz (center 20 Hz, width 38 Hz) by a
+% Hamming window (full gain at the center of the band only: the QRS complexes are attenuated);
 % lp_filter_zero_phase_2nd is a second-order low-pass run forward and backward (zero phase) at 40 Hz;
 % butterworth_filter_zero_phase is a Butterworth band-pass 1-40 Hz of order 4 run forward and backward
 % (sosfiltfilt).
 %
-% What to look for: the input (grey) and the outputs over 2 s, the two DFT-domain filters in the middle
+% What to look for: the input (gray) and the outputs over 2 s, the two DFT-domain filters in the middle
 % panel and the two recursive filters in the bottom one. The DFT filters remove the baseline wander and
 % the 50 Hz ripple; the windowed one also shrinks the QRS complexes; the Butterworth band-pass keeps a
 % faint ripple; the low-pass keeps the baseline wander (it has no low cutoff) and part of the ripple.
@@ -178,7 +178,7 @@ title('Extracted 50 Hz components: they follow the added interference (dashed); 
 %
 % What to look for: left, the whole magnitude spectrum before and after (logarithmic frequency axis):
 % the equalizer is not a notch, it smooths the magnitude of every bin, over the whole spectrum; the
-% narrow 50 Hz line, far above its neighbours, is the most reduced. Right, a zoom on 30-70 Hz.
+% narrow 50 Hz line, far above its neighbors, is the most reduced. Right, a zoom on 30-70 Hz.
 x2 = rec.data(1, N+1:2*N);
 x2 = x2 - mean(x2);
 eq_params = struct('diff_order_or_filter_coefs', 2, 'lambda', 10);  % second-order differences; moderate smoothing
@@ -199,7 +199,7 @@ nexttile([1 2]);
 plot(f_dft, sx, 'Color', 0.6*[1 1 1]); hold on;
 plot(f_dft, sy, 'r');
 xlim([30 70]);
-title('30-70 Hz: the 50 Hz line is reduced towards its neighbourhood');
+title('30-70 Hz: the 50 Hz line is reduced toward its neighborhood');
 for a_ = [ax1, gca]
     ylim(a_, [-60 10]); grid(a_, 'on');
     xlabel(a_, 'frequency (Hz)'); ylabel(a_, 'magnitude (dB re 1 a.u.)');

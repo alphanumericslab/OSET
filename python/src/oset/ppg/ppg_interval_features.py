@@ -45,14 +45,14 @@ def ppg_interval_features(data, ecg_rpeaks_index, fs, flag_post_processing=0):
     """Pulse timing features of a PPG: mean, RMSSD and SD of four beat-wise intervals.
 
     Detects the PPG fiducial points of every beat with ``fiducial_det_ppg`` (the ECG
-    R-peaks define the beats) and summarises four beat-wise intervals of the pulse wave:
+    R-peaks define the beats) and summarizes four beat-wise intervals of the pulse wave:
 
     - onset to systolic peak (rise time): sys_peak[k] - onset[k];
     - systole: dicrotic notch minus onset, d_notch[k] - onset[k];
     - diastole: next onset minus dicrotic notch, onset[k+1] - d_notch[k];
     - pulse interval: onset[k+1] - onset[k].
 
-    Each interval series is summarised by its mean, its root mean square of successive
+    Each interval series is summarized by its mean, its root mean square of successive
     differences (RMSSD, beat-to-beat variability) and its standard deviation (SD, overall
     variability).
 
@@ -67,7 +67,7 @@ def ppg_interval_features(data, ecg_rpeaks_index, fs, flag_post_processing=0):
     fs : float
         Sampling frequency in Hz (any positive real value).
     flag_post_processing : int, optional
-        Passed to ``fiducial_det_ppg``: 0 (default) or 1 (regularises the distance of each
+        Passed to ``fiducial_det_ppg``: 0 (default) or 1 (regularizes the distance of each
         fiducial point to the systolic peak across beats). None takes the default.
 
     Returns
@@ -93,7 +93,7 @@ def ppg_interval_features(data, ecg_rpeaks_index, fs, flag_post_processing=0):
        of beats).
     3. Over the available (non-NaN) intervals: mean; RMSSD = sqrt(mean(d**2)), where d are
        the differences of successive intervals that are both available (no difference
-       across a missing beat); SD = standard deviation (N - 1 normalisation).
+       across a missing beat); SD = standard deviation (N - 1 normalization).
 
     A feature is NaN when it has no data: no available interval (mean), fewer than two (SD)
     or no pair of successive available intervals (RMSSD); in particular every feature is NaN

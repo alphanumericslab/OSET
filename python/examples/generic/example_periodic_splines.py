@@ -236,7 +236,7 @@ print(f"ECG template: {int(impulses.sum())} beats, residual RMS {1000 * np.std(r
 
 # %% [markdown]
 # ### Figure 5: all the beats in phase, and the template
-# What to look for: the samples of all 59 beats (grey) fall close to one curve when drawn against
+# What to look for: the samples of all 59 beats (gray) fall close to one curve when drawn against
 # the phase. The periodic-spline template (blue) runs through their middle, including the QRS
 # complex at 0 rad and the T wave; the residual is 40 uV RMS against an ECG RMS of 242 uV. The
 # spread is widest after the T wave, where the linear phase does not follow the changes of the QT

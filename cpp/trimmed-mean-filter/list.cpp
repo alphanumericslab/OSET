@@ -6,6 +6,9 @@
 %   2023: Renamed from deprecated version List.cpp
 %   2024: Added max/min finding
 %   2026-12-24: wmedian (the weighted sum of order statistics) reads at most the m given weights
+%   2026 (v5.1.0): NaN samples are sorted last (the order of the MATLAB and NumPy sort), so the
+%       list stays totally ordered when the window holds a NaN (formerly a NaN was never moved and
+%       the order statistics of every window containing it were wrong)
 %
 % Reza Sameni, 2022-2023 The Open-Source Electrophysiological Toolbox
 % https://github.com/alphanumericslab/OSET
@@ -13,6 +16,7 @@
 */
 
 #include<stdio.h>
+#include <cmath>
 //#include <fstream>
 //#include <iostream>
 //using namespace std;
@@ -89,12 +93,21 @@ int list::insert(double data, int data_index)
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////
+// Strict order of the list: ascending values, NaN after every number (the order of the MATLAB
+// and NumPy sort). A plain a > b is false for every comparison with NaN and would leave the
+// list unsorted.
+static inline bool sorts_after(double a, double b)
+{
+	return (std::isnan(a) && !std::isnan(b)) || a > b;
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////
 int list::resort(void)
 {
 	int i,temp;
 	
 	// Moving forward in the list
-	while(itmlist[write_pointer].to > -1 && itmlist[write_pointer].value > itmlist[itmlist[write_pointer].to].value)
+	while(itmlist[write_pointer].to > -1 && sorts_after(itmlist[write_pointer].value, itmlist[itmlist[write_pointer].to].value))
 	{
 		temp = itmlist[write_pointer].to;
 		if(itmlist[temp].to > -1)
@@ -111,7 +124,7 @@ int list::resort(void)
 		itmlist[temp].to = write_pointer;
 	}
 	// Moving backward in the list
-	while(itmlist[write_pointer].from > -1 && itmlist[write_pointer].value < itmlist[itmlist[write_pointer].from].value)
+	while(itmlist[write_pointer].from > -1 && sorts_after(itmlist[itmlist[write_pointer].from].value, itmlist[write_pointer].value))
 	{
 		temp = itmlist[write_pointer].from;
 		if(itmlist[temp].from > -1)

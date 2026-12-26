@@ -63,7 +63,7 @@ end
 
 function test_tangent_line_poly_and_model_curve(tc)
 x = gauss_wave(600, 300, 20, 30, 100, 5);
-% for a Gaussian the tangent at the inflection meets the level two widths from the centre
+% for a Gaussian the tangent at the inflection meets the level two widths from the center
 tb = tangent_baseline_bound(x, 1000, 300, 150, 550, pol=1, side='right', level=5);
 tc.verifyEqual(tb, 360, 'AbsTol', 0.5);
 tl = tangent_baseline_bound(x, 1000, 300, 150, 550, pol=1, side='left', level=5);

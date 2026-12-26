@@ -15,7 +15,7 @@ function [Tr_sig, loc] = sig_trend(sig)
 %   [Tr_sig, loc] = sig_trend(sig)
 %
 % Inputs:
-%   sig: Input signal (vector, at least two samples; any amplitude unit).
+%   sig: Input signal (vector, at least three samples; any amplitude unit).
 %
 % Outputs:
 %   Tr_sig: Trend values, one per (maximum, minimum) pair (units of sig).
@@ -46,6 +46,9 @@ function [Tr_sig, loc] = sig_trend(sig)
 % Revision History:
 %   2018: First release (ERP_Connectivity_EMG_Analysis toolbox).
 %   2026: Included in OSET.
+%   2026 (v5.1.0): At least three samples are required (the help said two; a
+%       two-sample input stopped inside findpeaks): explicit error
+%       sig_trend:length.
 %
 % Authors:
 %   Esmaeil Seraj, Karthiga Mahalingam, 2018
@@ -61,6 +64,10 @@ else
     if isscalar(sig)
         error('***input has to be a double vector or matrix***')
     end
+end
+% A local extremum needs a sample on each side
+if numel(sig) < 3
+    error('sig_trend:length', 'sig_trend: sig must have at least three samples');
 end
 
 % Local maxima and minima, paired in order (adjacent extrema alternate)

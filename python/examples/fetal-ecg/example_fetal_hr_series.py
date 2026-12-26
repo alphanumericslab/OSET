@@ -3,7 +3,7 @@ conditional median filter.
 
 The fetal heart rate (FHR) is the most widely used clinical information of the fetal ECG. It is
 obtained from the fetal R-peaks, which are harder to detect than adult R-peaks (low amplitude, high
-heart rate around 2-2.5 Hz, residual maternal ECG and artefacts). This example compares three R-peak
+heart rate around 2-2.5 Hz, residual maternal ECG and artifacts). This example compares three R-peak
 detectors on a fetal ECG extracted from an abdominal recording:
 
 * a matched filter (`peak_det_matched_filter`) with a template cut from the signal itself;

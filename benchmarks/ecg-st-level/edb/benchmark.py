@@ -4,7 +4,7 @@
     python -m benchmarks.ecg_st_level.edb [--methods all] [--workers N] [--limit N] [--no-cache] [--out DIR]
                                           [--allow-dirty]
 
-Protocol (benchmarks/PROTOCOL.md, protocol_version 2; the parameters in config/protocol.json, st_level):
+Protocol (benchmarks/PROTOCOL.md, protocol_version 3; the parameters in config/protocol.json, st_level):
 - Records: every EDB record (config/splits/edb.json, list "validation": 90 two-hour, two-lead records at 250 Hz).
   The ecg-diagnosis project chose its baseline filter and its ST reading on these very peaks (its delineation
   results, Section 4.6 and Table 11), so the numbers are "validation (records seen during development)"; no fresh
@@ -21,7 +21,7 @@ Protocol (benchmarks/PROTOCOL.md, protocol_version 2; the parameters in config/p
   "quad") and references ("mean": the 10 ms before the QRS onset; "pr_line": a line fitted on the PR segment), or
   a per-lead ST feature of oset.ecg.features.ecg_features_12lead on the same delineation (ST80_uV: J + 80 ms at
   every rate; STJ_uV, ST_J40_uV and STJ_iso_uV, other instants: context rows). benchmarks.ecg_st_level.raw.
-- The method's ST deviation of a peak: the reading of the annotated lead in the 10 s window centred on the peak
+- The method's ST deviation of a peak: the reading of the annotated lead in the 10 s window centered on the peak
   annotation minus its reading in the record's baseline window, the first 30 s (the headline; the database's
   reference interval) or the first 10 s (the ecg-diagnosis test; an appendix), at the same instant after J.
 - Error: method deviation − reference deviation (µV), one per peak. A peak whose window fails or whose reading is
@@ -31,8 +31,8 @@ Protocol (benchmarks/PROTOCOL.md, protocol_version 2; the parameters in config/p
   the ecg-diagnosis test), Pearson's r and the coverage, each with its 95 % record-bootstrap interval (4000
   resamples, seed 0; the record, not the episode, is resampled). Paired comparisons with the reference row
   (config/protocol.json, st_level.reference_row: the per-beat median with the EDB reading) on the peaks both give;
-  Holm within each table, Benjamini-Hochberg across the report's tables; bold only when the paired 95 % interval
-  excludes 0 after Holm adjustment within its table. Two rows with identical errors on every peak are reported as
+  each difference in µV with its 95 % interval, not adjusted for the number of comparisons; bold only when that
+  interval excludes 0 on the side of a lower error. Two rows with identical errors on every peak are reported as
   one.
 - Floor: the reference resolution, 50 µV steps (a rounding error of SD 50 / √12 = 14.4 µV).
 
@@ -55,6 +55,7 @@ from benchmarks.common import (
     models,
     report,
     runner,
+    stats,
     style,
 )
 from benchmarks.ecg_fiducial_points import methods as M
@@ -228,14 +229,13 @@ def appendix_rows(ev, twins, rows):
         out.append([label(m, twins), measure.stat_cell(r, "mean"), measure.stat_cell(r, "rms", ".1f"),
                     measure.stat_cell(r, "mae", ".1f"), measure.cell(r["median_abs"], None, ".1f"),
                     measure.cell(q.get("d_rbias"), q.get("d_rbias_ci")), measure.cell(q.get("d_rsd"), q.get("d_rsd_ci")),
-                    measure.cell(q.get("d_sd"), q.get("d_sd_ci")), measure.cell(q.get("d_rms"), q.get("d_rms_ci")),
-                    measure.cell(q.get("p_holm"), None, ".4f"), measure.cell(q.get("q_bh"), None, ".4f")])
+                    measure.cell(q.get("d_sd"), q.get("d_sd_ci")), measure.cell(q.get("d_rms"), q.get("d_rms_ci"))])
     return out
 
 
 APPX_HEAD = ["Method", f"Mean ({UNIT}) [95 % CI]", f"RMS ({UNIT}) [95 % CI]", f"MAE ({UNIT}) [95 % CI]",
              f"Median absolute error ({UNIT})", f"Δ absolute robust bias ({UNIT}) [95 % CI]", f"Δrobust SD ({UNIT}) [95 % CI]",
-             f"ΔSD ({UNIT}) [95 % CI]", f"ΔRMS ({UNIT}) [95 % CI]", "p Holm (ΔRMS)", "q BH (ΔRMS)"]
+             f"ΔSD ({UNIT}) [95 % CI]", f"ΔRMS ({UNIT}) [95 % CI]"]
 
 
 def by_direction(raws, peaks, m, base):
@@ -282,7 +282,7 @@ def figures(folder, ev, twins, rows):
         style.save(fig, fd, "agreement")
         out.append(("agreement", ("ST deviation at the peaks of the EDB ST episodes against the cardiologists' "
                                   "(baseline: the first 30 s): scatter (left) and Bland-Altman (right) per method; "
-                                  "bias and 95 % limits of agreement with their record-bootstrap intervals; grey "
+                                  "bias and 95 % limits of agreement with their record-bootstrap intervals; gray "
                                   f"band ±1.96 × the reference resolution floor ({step / SQRT12:.1f} {UNIT}).")))
     show = [m for m in rows if m not in twins and ev[m]["err"]]
     if show:
@@ -297,7 +297,7 @@ def figures(folder, ev, twins, rows):
         style.save(fig, fd, "forest")
         out.append(("forest", ("Robust bias (median of the per-record median errors) and robust SD (1.4826 × MAD "
                                "of the record medians) of every method, with their 95 % record-bootstrap intervals; "
-                               "colour: the delineator (the same in every section of the benchmarks).")))
+                               "color: the delineator (the same in every section of the benchmarks).")))
         dl = [m for m in show if SPECS[m]["reading"].get("source") == "st_level_model"
               and SPECS[m]["reading"]["model"] == "sample" and SPECS[m]["reading"]["reference"] == "mean"]
         fig = style.ecdf_grid([("|error| of the ST deviation, EDB reading", [
@@ -339,8 +339,8 @@ def chapter(folder, ev, twins, rows, figs, n_recs, n_peaks, n_axis, limit):
             if limit else "")
     blocks = {
         "headline": "\n".join([(f"Data use: {DATA_USE}. Baseline: the record's first 30 s. Bold: the paired 95 % "
-                               "interval against the reference row excludes 0 after Holm adjustment within its table "
-                               f"(benchmarks/PROTOCOL.md).{note}"), "", head, "", *twin_note(twins),
+                               "interval against the reference row excludes 0 on the side of a lower error, unadjusted "
+                               f"for the number of comparisons (benchmarks/PROTOCOL.md).{note}"), "", head, "", *twin_note(twins),
                                (f"Full tables: [report]({rel}/report.md), [appendix]({rel}/appendix.md), "
                                f"[scores.csv]({rel}/scores.csv), LaTeX: [headline]({rel}/tables/headline.tex).")]),
         "figures": "\n".join(line for name, cap in figs if name in ("forest", "agreement")
@@ -384,7 +384,7 @@ def main(argv=None):
         archive_values(raws, peaks, rows, base)
         results[base] = (ev, twins)
         tables.append(cmp)
-    n_tests, chance = measure.bh_across(tables)
+    n_tests, chance = measure.count_tests(tables)
     folder = report.run_dir(APP, BENCH, args.out or None)
     ev, twins = results["base"]
     figs = figures(folder, ev, twins, rows)
@@ -400,7 +400,7 @@ def main(argv=None):
     md = _report(prov, args, rows, results, raws, peaks, recs, n_axis, vals, off_grid, figs, n_tests, chance,
                  time.time() - t0, folder, tex)
     appendix = _appendix(results, rows)
-    (folder / "appendix.md").write_text(appendix)
+    (folder / "appendix.md").write_text(stats.unsigned_zero(appendix))
     meta = metadata.build(APP, BENCH, [R.DB], rows, split={"edb": "edb/validation"}, argv=argv,
                           extra={"st_level": config.protocol()["st_level"], "limit": args.limit,
                                  "peaks": n_peaks, "axis_shift_peaks": n_axis,
@@ -439,7 +439,7 @@ def _report(prov, args, rows, results, raws, peaks, recs, n_axis, vals, off_grid
     info = data.db_info(R.DB)
     n_peaks = sum(len(v) for v in peaks.values())
     lines = [f"# {TITLE}", "", (f"OSET {prov}, {metadata.today()}. Protocol: benchmarks/PROTOCOL.md (protocol_version "
-             f"{config.protocol()['protocol_version']}); {config.REVIEW}; this benchmark's protocol is in the module "
+             f"{config.protocol()['protocol_version']}); this benchmark's protocol is in the module "
              "docstring of `benchmarks/ecg-st-level/edb/benchmark.py`."), ""]
     lines += ["## Summary", "", (f"The ST deviation at the peak of every ST episode of the European ST-T database "
               f"({n_peaks} peaks in {sum(1 for v in peaks.values() if v)} of {len(recs)} records), as OSET reads it "
@@ -477,10 +477,11 @@ def _report(prov, args, rows, results, raws, peaks, recs, n_axis, vals, off_grid
     lines += methods_section(folder)
     lines += ["## Results", "", (f"Errors: method − cardiologists (µV), one per peak; the record is the bootstrap "
               f"unit (B = {config.protocol()['bootstrap']['resamples']}, seed {config.protocol()['bootstrap']['seed']}). "
-              f"Paired comparisons with {SPECS[ref]['label']} on the peaks both give; Holm within each table, "
-              f"Benjamini-Hochberg across the two baseline tables ({n_tests} tests, {chance:.1f} expected below α = "
-              f"{config.protocol()['alpha']} by chance). Bold: the paired 95 % interval excludes 0 after Holm "
-              "adjustment within its table (Δ abs. robust bias, Δrobust SD, ΔSD pooled). LaTeX: "
+              f"Paired comparisons with {SPECS[ref]['label']} on the peaks both give: each difference in µV with its "
+              "95 % interval. Bold: that interval excludes 0 on the side of a lower error (Δ abs. robust bias, "
+              "Δrobust SD, ΔSD pooled). The intervals are not adjusted for the number of comparisons: of the "
+              f"{n_tests} comparisons of one statistic in the two baseline tables, {chance:.1f} are expected to "
+              "exclude 0 by chance alone when no method differs. LaTeX: "
               f"[tables/{tex}](tables/{tex})."), ""]
     notes = [f"**Identical outputs**: {label(m)} = {label(t)} on every peak (reported once)." for m, t in twins.items()]
     for base, desc in BASELINES.items():
@@ -495,13 +496,13 @@ def _report(prov, args, rows, results, raws, peaks, recs, n_axis, vals, off_grid
                                                    "Peak windows read at J + 60 ms (rate > 120 bpm)",
                                                    "Records failed"], diagnostics(raws, peaks, rows, recs),
                                                   [None, "d", "d", "d", "d"]), "",
-              ("The full tables (mean, RMS, MAE and every paired difference with its Holm and BH values): "
+              ("The full tables (mean, RMS, MAE and every paired difference with its 95 % interval): "
               "[appendix.md](appendix.md)."), ""]
     lines += ["## Figures", ""]
     for name, cap in figs:
         lines += report.figure_md(name, cap)
     lines += ["## Comparison with the ecg-diagnosis test", "", ("The ecg-diagnosis project scored the same 368 peaks "
-              "(its delineation results, Section 4.6 and Table 11): its delineation tool, a 10 s window centred on "
+              "(its delineation results, Section 4.6 and Table 11): its delineation tool, a 10 s window centered on "
               "each peak against the record's first 10 s, each window read at J + 80 ms (J + 60 ms above 120 bpm) by "
               "its own rate, reported as pooled mean ± SD, trimmed SD (central 90 %) and r (0.5 Hz high-pass, one "
               "sample against the 10 ms before the QRS onset: +13 ± 74 µV, trimmed SD 49 µV, r 0.958, n 368). Here "

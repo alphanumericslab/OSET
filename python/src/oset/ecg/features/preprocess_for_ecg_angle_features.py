@@ -5,6 +5,8 @@ median/mean baseline removal and zero-phase band-pass filtering.
 Revision History:
     2026: First release (ECG feature extraction, MATLAB)
     2026: Python implementation
+    2026 (v5.1.0): A band edge at or above the Nyquist frequency fs/2 raises a ValueError that names it (between
+        fs/2 and fs the filter ran with an aliased cut-off and a warning only)
 
 Authors:
     Seyedeh Somayyeh Mousavi, Reza Sameni, 2026
@@ -25,6 +27,15 @@ def _baseline_removed(x, fs, med_coeff, mean_coeff):
     preprocess_ecg_leads_for_leadwise_features."""
     km, kn = mround(med_coeff * fs), mround(mean_coeff * fs)
     return x - movmean(movmedian(x, [km, km]), [kn, kn])
+
+
+def _check_below_nyquist(fs, **frequencies):
+    """ValueError when one of the named frequencies (Hz) is not below the Nyquist frequency fs/2. Also used by
+    preprocess_ecg_leads_for_leadwise_features."""
+    for name, f in frequencies.items():
+        if not f < fs / 2:
+            raise ValueError(f"{name} = {f:g} Hz must be below the Nyquist frequency fs/2 = {fs / 2:g} Hz: "
+                             f"give a lower {name} for a record sampled at {fs:g} Hz")
 
 
 def preprocess_for_ecg_angle_features(data, fs, low_pass_fre, high_pass_fre, median_window_coff,
@@ -52,7 +63,7 @@ def preprocess_for_ecg_angle_features(data, fs, low_pass_fre, high_pass_fre, med
     low_pass_fre : float
         Lower band edge (Hz): cut-off of the lowpass filter whose output is subtracted (highpass step).
     high_pass_fre : float
-        Upper band edge (Hz): cut-off of the final lowpass filter.
+        Upper band edge (Hz): cut-off of the final lowpass filter. Both edges must be below fs/2.
     median_window_coff, mean_window_coff : float
         Half-lengths (s) of the centered moving median and moving mean windows of the baseline estimate (each
         window spans 2 * round(coff * fs) + 1 samples).
@@ -62,6 +73,11 @@ def preprocess_for_ecg_angle_features(data, fs, low_pass_fre, high_pass_fre, med
     data_filtered : ndarray
         Preprocessed ECG, leads x samples (2-D; units of data).
 
+    Raises
+    ------
+    ValueError
+        A band edge is at or above the Nyquist frequency fs/2.
+
     Examples
     --------
     Preprocessing of extract_ecg_features_multileads (0.5-40 Hz band):
@@ -69,6 +85,7 @@ def preprocess_for_ecg_angle_features(data, fs, low_pass_fre, high_pass_fre, med
     >>> y = preprocess_for_ecg_angle_features(data, fs, 0.5, 40, 0.3, 0.15)  # doctest: +SKIP
     """
     data = np.atleast_2d(np.asarray(data, dtype=float))
+    _check_below_nyquist(fs, low_pass_fre=low_pass_fre, high_pass_fre=high_pass_fre)
     out = np.zeros_like(data)
     for c in range(data.shape[0]):
         x = data[c].copy()

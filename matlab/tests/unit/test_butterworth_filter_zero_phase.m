@@ -2,7 +2,7 @@ function tests = test_butterworth_filter_zero_phase
 % Unit tests of butterworth_filter_zero_phase (mirroring python/tests/unit/test_butterworth_filter_zero_phase.py):
 % identical to the direct compat calls (scipy_butter_sos, scipy_sosfiltfilt with odd padding of
 % min(N - 1, floor(3 fs)) samples), the other padtypes, the forward-backward magnitude response |H|^2, zero phase
-% (a symmetric pulse stays centred), vectors of either orientation, short and empty records, and parameter
+% (a symmetric pulse stays centered), vectors of either orientation, short and empty records, and parameter
 % validation.
 tests = functiontests(localfunctions);
 end
@@ -77,14 +77,14 @@ tc.verifyEqual(max(abs(y(2501 : 7500))), 0.5, 'AbsTol', 1e-3);
 end
 
 function test_zero_phase_symmetric_pulse_stays_centred(tc)
-fs = tc.TestData.fs; n = 0 : 4000; c = 2000;            % pulse centre (0-based sample)
+fs = tc.TestData.fs; n = 0 : 4000; c = 2000;            % pulse center (0-based sample)
 x = exp(-0.5 * ((n - c) / 10) .^ 2);
 cases = {'lowpass', 20; 'highpass', 1; 'bandpass', [2 30]};
 for i = 1 : size(cases, 1)
     y = butterworth_filter_zero_phase(x, fs, cases{i, 2}, btype=cases{i, 1});
     [~, k] = max(y);
     tc.verifyEqual(k, c + 1);                             % lag 0 samples (1-based index)
-    tc.verifyEqual(y, fliplr(y), 'AbsTol', 1e-9);         % symmetric about the centre
+    tc.verifyEqual(y, fliplr(y), 'AbsTol', 1e-9);         % symmetric about the center
 end
 end
 
@@ -138,4 +138,24 @@ function test_integer_class_order_is_the_double_order(tc)
 % an order of an integer class: the same filter as the double (Python: a whole float order 2.0 as the int 2)
 X = tc.TestData.X;
 tc.verifyEqual(butterworth_filter_zero_phase(X, 500, 40, order=int32(2)), butterworth_filter_zero_phase(X, 500, 40, order=2));
+end
+
+function test_exact_design_cutoff_for_minus_3_db_zero_phase(tc)
+% audit 07-07 (v5.1.0): the help gives the design cutoff that puts the -3 dB point of the
+% forward-backward filter at fc exactly (on the prewarped frequency); fc/k and fc*k are its
+% approximation for fc << fs/2
+fs = 500; t = (0 : 19999)/fs; m = 5001 : 15000;
+for fc = [40 150]
+    x = cos(2*pi*fc*t);
+    for order = [1 2 4]
+        k = (sqrt(2) - 1)^(1/(2*order));
+        design = {'lowpass', fs/pi*atan(tan(pi*fc/fs)/k), fc/k; 'highpass', fs/pi*atan(tan(pi*fc/fs)*k), fc*k};
+        for b = 1 : 2
+            y = butterworth_filter_zero_phase(x, fs, design{b, 2}, btype=design{b, 1}, order=order);
+            tc.verifyEqual(sqrt(mean(y(m).^2)/mean(x(m).^2)), 1/sqrt(2), 'AbsTol', 1e-6);
+            y = butterworth_filter_zero_phase(x, fs, design{b, 3}, btype=design{b, 1}, order=order);
+            tc.verifyGreaterThan(abs(sqrt(mean(y(m).^2)/mean(x(m).^2)) - 1/sqrt(2)), 1e-3);
+        end
+    end
+end
 end

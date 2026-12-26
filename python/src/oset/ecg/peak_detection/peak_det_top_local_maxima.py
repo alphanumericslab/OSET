@@ -23,7 +23,7 @@ def peak_det_top_local_maxima(x, half_win_len, number):
     """Impulse train of the largest local maxima of the absolute value of a signal.
 
     A sample is a local maximum of ``|x|`` if it equals the maximum of ``|x|``
-    over the window of +/- ``half_win_len`` samples centred on it (clipped at
+    over the window of +/- ``half_win_len`` samples centered on it (clipped at
     the record edges). The local maxima are sorted by amplitude and the
     ``number`` largest ones are marked. Working on ``|x|`` makes the search
     independent of the polarity, so that, for example, the ``number``

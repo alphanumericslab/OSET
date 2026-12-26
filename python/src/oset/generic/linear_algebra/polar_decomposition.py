@@ -25,7 +25,7 @@ def polar_decomposition(A, mode=None):
         A = Q P   (right mode, P = (A^H A)^(1/2))
         A = P Q   (left mode,  P = (A A^H)^(1/2))
 
-    the matrix analogue of z = exp(i theta) |z|. The factors are obtained from
+    the matrix analog of z = exp(i theta) |z|. The factors are obtained from
     the SVD A = U S V^H: Q = U V^H (the same in both modes) and P = V S V^H
     (right) or P = U S U^H (left). Q is the unitary (for real A, orthogonal)
     matrix nearest to A in the Frobenius norm, e.g. the pure

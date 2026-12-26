@@ -20,6 +20,9 @@ Revision History:
         -LEGACY methods.
     2026: 'GEVD' computed with gevd_spd (regularized Bavg): defined and in [-1, 1] for linearly
         dependent channels (12-lead ECG).
+    2026 (v5.1.0): A flat channel (e.g. all zeros), a channel with a NaN sample or with fewer than
+        two detected R-peaks gets a NaN index and is ranked last in either ranking mode (it was
+        ranked first in 'descend' mode, and the default 'STACKED_BEATS' method raised an error).
 
 Authors:
     Reza Sameni, 2019-2023
@@ -39,12 +42,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.linalg import eigh
 
-from oset._compat import mround, sort_rank
+from oset._compat import mround
 from oset.ecg.peak_detection.peak_det_local_search import peak_det_local_search
 from oset.ecg.phase.synchronous_phase_samples import synchronous_phase_samples
 from oset.generic.events.event_stacker import event_stacker
 from oset.generic.linear_algebra._gevd import gevd_spd
-from oset.sqi._common import as_matrix, check_ranking_mode
+from oset.sqi._common import as_matrix, check_ranking_mode, rank_nan_last
 
 
 def _leading_share(eigs):
@@ -112,11 +115,16 @@ def sqi_pseudo_periodicity(x, ff, fs, method=None, num_peak_det_itr=None, rankin
     -------
     index : ndarray
         Signal quality index of each channel (dimensionless: a share in [0, 1] or a correlation in
-        [-1, 1], see method).
+        [-1, 1], see method). NaN for a channel on which the index is undefined: a flat channel
+        (zero energy after mean removal, e.g. all zeros), a channel with a NaN sample, or one on
+        which fewer than two R-peaks are found.
     rank : ndarray of int
-        0-based channel indexes sorted by index in ranking_mode order.
+        0-based channel indexes sorted by index in ranking_mode order; the channels with a NaN
+        index are last in either order.
     """
     method = method or "STACKED_BEATS"
+    if method not in ("STACKED_BEATS", "EVD", "GEVD", "TRACE", "AUTOCORR", "GEVD-LEGACY", "TRACE-LEGACY"):
+        raise ValueError("undefined method")
     num_peak_det_itr = 1 if num_peak_det_itr is None else num_peak_det_itr
     ranking_mode = check_ranking_mode(ranking_mode, "descend")
     x = as_matrix(x)
@@ -127,9 +135,17 @@ def sqi_pseudo_periodicity(x, ff, fs, method=None, num_peak_det_itr=None, rankin
     # (omit_close_peaks off)
     omit_close_peaks = method not in ("GEVD-LEGACY", "TRACE-LEGACY")
     for i in range(x.shape[0]):
+        # A flat channel (no energy about its mean) or a NaN sample: no rhythm to measure
+        if not np.sum(x[i] ** 2) > 0:
+            index[i] = np.nan
+            continue
         # R-peaks detected on channel i set the rhythm at which all methods measure the repetition
         peaks, peak_indexes = peak_det_local_search(x[i], ff / fs, None, num_peak_det_itr, None,
                                                     omit_close_peaks)
+        # Fewer than two R-peaks: no pair of consecutive beats, the index is undefined
+        if len(peak_indexes) < 2:
+            index[i] = np.nan
+            continue
         if plot_results:
             tt = np.arange(x.shape[1]) / fs
             plt.figure()
@@ -164,7 +180,7 @@ def sqi_pseudo_periodicity(x, ff, fs, method=None, num_peak_det_itr=None, rankin
         elif method == "TRACE-LEGACY":  # pre-2026 'TRACE'
             index[i] = np.trace(A) / np.trace(B)
         elif method == "STACKED_BEATS":
-            # Beats of one mean RR interval (made odd for a centred window); leading eigenvalue
+            # Beats of one mean RR interval (made odd for a centered window); leading eigenvalue
             # share of their Gram matrix
             width = int(mround(np.mean(np.diff(peak_indexes))))
             if width % 2 == 0:
@@ -173,4 +189,5 @@ def sqi_pseudo_periodicity(x, ff, fs, method=None, num_peak_det_itr=None, rankin
             index[i] = _leading_share(np.linalg.eigvalsh(stacked @ stacked.T))
         else:
             raise ValueError("undefined method")
-    return index, sort_rank(index, ranking_mode)
+    # Rank the channels; an undefined (NaN) index is ranked last in either order
+    return index, rank_nan_last(index, ranking_mode)

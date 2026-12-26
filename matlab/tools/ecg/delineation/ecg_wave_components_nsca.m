@@ -48,8 +48,9 @@ function out = ecg_wave_components_nsca(x, r_peaks, windows, opts)
 %   Every field name of windows is a field of out: a wave skipped (window []
 %   or empty) or without enough active samples maps to [] (the field set is
 %   fixed). The component is scaled by max|a|: it is its back-projection
-%   a y in the lead where that is largest (the units of x, so that amplitude
-%   thresholds on the largest lead keep their meaning).
+%   a y in the lead where its mixing weight is largest in magnitude, up to the
+%   sign of that weight (the units of x, so that amplitude thresholds on the
+%   largest lead keep their meaning).
 %
 % References:
 %   R. Sameni, C. Jutten, M.B. Shamsollahi, A deflation procedure for
@@ -62,6 +63,9 @@ function out = ecg_wave_components_nsca(x, r_peaks, windows, opts)
 %   2026: A keep that is not finite raises an error (it gave an empty subspace)
 %   2026: Calls nsca (nonstationary_component_analysis renamed; its shared GEVD regularizes a
 %       rank-deficient covariance; results unchanged otherwise)
+%   2026 (v5.1.0): a keep that is not an integer from 0 to the number of leads is the error
+%       ecg_wave_components_nsca:keep (a larger one stopped with an indexing error and a negative
+%       one returned zeros); help: the component is the back-projection up to the sign of the weight
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -87,6 +91,11 @@ if ~ismatrix(x)
     error('ecg_wave_components_nsca:input', 'x must be leads x samples');
 end
 [nl, n] = size(x);
+% The number of components kept is a count from 0 to the number of leads.
+if ~isempty(keep) && (keep ~= fix(keep) || keep < 0 || keep > nl)
+    error('ecg_wave_components_nsca:keep', 'keep must be an integer from 0 to the number of leads (%d), got %g', ...
+        nl, keep);
+end
 r = fix(double(r_peaks(:)));
 % Fewest active samples (count): twice the number of leads, so that the epoch covariance has full rank.
 if isempty(min_samples)
@@ -118,8 +127,8 @@ for q = 1 : numel(names)
     end
     % Generalized eigendecomposition (epoch covariance against the record's); components in descending order.
     [y, W, A, ~, ~, lam] = nsca(x, idx, every);
-    % First component, scaled by its largest mixing weight: its back-projection in the lead where that is largest
-    % (the units of x).
+    % First component, scaled by the largest magnitude of its mixing weights (max|a|): its back-projection, up to
+    % sign, in the lead where that weight is largest (the units of x).
     col = A(:, 1);
     s = struct('y', y(1, :) * max(abs(col)), 'w', W(1, :), 'a', col.', 'eig', lam(:).');
     % Subspace filter: the leads rebuilt from the first keep components only.

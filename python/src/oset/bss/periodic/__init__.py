@@ -1,4 +1,4 @@
-"""Periodic component analysis (PiCA), AMUSE and the PiCA matrices (oset.bss.periodic).
+"""Periodic component analysis (PiCA), AMUSE, SOBI and the PiCA matrices (oset.bss.periodic).
 
 MATLAB counterparts: matlab/tools/bss/periodic/. The functions are also available as oset.bss.<name>.
 
@@ -12,6 +12,7 @@ from .periodic_component_analysis import periodic_component_analysis
 from .pica import pica
 from .pica_matrices import pica_matrices
 from .pica_matrices_double_peaks import pica_matrices_double_peaks
+from .sobi import sobi
 
 __all__ = [
     "amuse",
@@ -20,4 +21,5 @@ __all__ = [
     "pica",
     "pica_matrices",
     "pica_matrices_double_peaks",
+    "sobi",
 ]

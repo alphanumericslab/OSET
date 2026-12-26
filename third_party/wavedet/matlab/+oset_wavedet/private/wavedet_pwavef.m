@@ -32,7 +32,7 @@ function out = wavedet_pwavef(w, time, intervalo, pos, samp1, ultimo_anot, fs, p
 %         samples), Pscale (WT scale) and Ptipo (1 upright, 0 inverted, 4
 %         biphasic +/-, 5 biphasic -/+); NaN where not found
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

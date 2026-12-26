@@ -120,7 +120,7 @@ def av_conduction_pattern(p_onsets, qrs_onsets, fs, eligible=None, pr_range_ms=(
         Atria and ventricles are dissociated only when fewer than this share of the beats have
         their last-P-to-R within half the dissociation range of its median. Default 0.7.
     pp_constant : bool, optional
-        The caller's judgement of a constant P rate (e.g. robust to a P wave hidden in a QRS);
+        The caller's judgment of a constant P rate (e.g. robust to a P wave hidden in a QRS);
         default: the PP range within `pp_tol_pct` of the mean PP.
 
     Returns

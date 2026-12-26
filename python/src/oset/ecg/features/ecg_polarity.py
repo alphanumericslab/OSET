@@ -5,6 +5,8 @@ to identify the QRS deflection sign or polarity-inverted leads.
 Revision History:
     2021: First release (MATLAB)
     2026: Python implementation
+    2026 (v5.1.0): A single lead given as a column (n x 1) is read as one lead, as in MATLAB (it was read as n
+        one-sample leads and the filter raised an error)
 
 Authors:
     Reza Sameni, 2021-2026
@@ -33,16 +35,17 @@ def ecg_polarity(ecg, fs):
     Parameters
     ----------
     ecg : array_like
-        Multilead ECG, leads x samples (a vector is one lead), a few seconds or more so that several beats are
-        included.
+        Multilead ECG, leads x samples (a vector is one lead: 1-D, 1 x n or n x 1), a few seconds or more so
+        that several beats are included.
     fs : float
         Sampling frequency (Hz).
 
     Returns
     -------
     polarity : ndarray of bool or bool
-        True for a positive and False for a negative polarity, per lead (a single bool for a vector); a zero
-        skewness counts as positive, a constant lead gives NaN skewness and False.
+        True for a positive and False for a negative polarity, per lead (a single bool for a 1-D input, an
+        array of one element for a 1 x n or n x 1 input); a zero skewness counts as positive, a constant lead
+        gives NaN skewness and False.
 
     Examples
     --------
@@ -52,6 +55,8 @@ def ecg_polarity(ecg, fs):
     >>> ecg[~pol] = -ecg[~pol]  # doctest: +SKIP
     """
     ecg = np.asarray(ecg, dtype=float)
+    if ecg.ndim == 2 and ecg.shape[1] == 1:
+        ecg = ecg.T  # a single lead given as a column is processed as a row (as MATLAB)
     # Skewness of the residual after an aggressive 3 Hz baseline removal: its sign follows the dominant QRS
     # deflection.
     return skew(ecg - lp_filter_zero_phase(ecg, 3.0 / fs))[0] >= 0

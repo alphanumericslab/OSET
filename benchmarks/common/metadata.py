@@ -7,7 +7,7 @@ application leaderboards aside, since every run rewrites them) unless it
 is given ``--allow-dirty``; such a run is marked "+dirty" with the sha256 of the diff in its header and metadata.
 Every run records the sha256 of the shipped calibrations (config/protocol.json, shipped_calibrations) it used.
 
-``require_clean`` also starts (or joins) the run's archive (``archive.begin``); the provenance functions are taped
+``require_clean`` also starts (or joins) the run's archive (``archive.begin``); the run-record functions are taped
 (``archive.taped``), so a report regenerated from the archive (``--from-archive``) names the commit, the date and
 the environment of the run that made its numbers, not those of the replay.
 
@@ -85,20 +85,25 @@ def oset_commit():
 
 @archive.taped("metadata.diff_hash", per_benchmark=True)
 def diff_hash():
-    """sha256 (first 12 characters) of the uncommitted diff of python/src and benchmarks (results, leaderboards and
-    the chapters' generated files aside)."""
+    """sha256 (first 12 characters) of the uncommitted diff of python/src and benchmarks, the files a run or the
+    page build writes aside (the same files ``_is_result`` leaves out of the dirty flag: results, leaderboards, the
+    chapters, the generated pages of the root and of each application, and their figure folders), so that
+    regenerating the pages does not change the hash."""
     skip = (":(exclude)benchmarks/*/*/results", f":(exclude)benchmarks/*/{LEADERBOARD}",
             f":(exclude)benchmarks/*/{CHAPTER}", f":(exclude)benchmarks/{CHAPTER}",
-            f":(exclude)benchmarks/ecg-*/{CHAPTER_FIGURES}")
+            f":(exclude)benchmarks/{CHAPTER_FIGURES}",
+            *(f":(exclude)benchmarks/{p}" for p in PAGES_ROOT),
+            *(f":(exclude)benchmarks/*/{p}" for p in PAGES_APP),
+            *(f":(exclude)benchmarks/ecg-*/{d}" for d in (CHAPTER_FIGURES, PAGES_FIGURES)))
     d = _git("diff", "HEAD", "--", *CODE_DIRS, *skip) or ""
     u = _git("ls-files", "--others", "--exclude-standard", "--", *CODE_DIRS, *skip) or ""
     return hashlib.sha256((d + u).encode()).hexdigest()[:DIFF_HASH_CHARS]
 
 
 def require_clean(allow_dirty):
-    """Exit with a message on a dirty tree unless `allow_dirty`; returns the provenance string of the header. Starts
+    """Exit with a message on a dirty tree unless `allow_dirty`; returns the run-record string of the header. Starts
     (or joins) the run's archive (archive.begin; the calling benchmark is found from the call stack). A replay
-    (--from-archive) is never refused: its numbers are those of the archived run, whose provenance it prints."""
+    (--from-archive) is never refused: its numbers are those of the archived run, whose run record it prints."""
     archive.begin()
     h, dirty = oset_commit()
     if dirty and not allow_dirty and not archive.replaying():
@@ -164,7 +169,7 @@ def build(application, benchmark, dbs, methods, split=None, extra=None, argv=Non
     from benchmarks.common import config
     h, dirty = oset_commit()
     return {"application": application, "benchmark": benchmark, "date": today(),
-            "oset_commit": h + dirty, "diff_sha256": diff_hash() if dirty else None, "review": config.REVIEW,
+            "oset_commit": h + dirty, "diff_sha256": diff_hash() if dirty else None, 
             "protocol": config.protocol(), "method_set": file_record(config.CONFIG / "methods.json"),
             "command": " ".join([f"python -m benchmarks.{application.replace('-', '_')}.{benchmark}",
                                  *(argv if argv is not None else sys.argv[1:])]),

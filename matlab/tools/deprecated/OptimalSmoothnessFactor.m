@@ -6,8 +6,7 @@ function [penalty_factor, cc, ee, L_curveC, L_curveE] = OptimalSmoothnessFactor(
 %   other modes are the same as optimal_smoothness_factor.
 %
 % Revision History:
-%   2026: Calls optimal_smoothness_factor with legacy = true (matlab_issues
-%       item 71).
+%   2026: Calls optimal_smoothness_factor with legacy = true.
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET

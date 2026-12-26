@@ -79,7 +79,7 @@ def ecg_snr_features(data, R_peaks_indexes, increasing_beat_length, Pre_Rpeak_se
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)
-            # Beat length from the median RR interval, made odd so the window has a centre sample
+            # Beat length from the median RR interval, made odd so the window has a center sample
             beat_length = mround(increasing_beat_length * np.median(np.diff(R)))
             if not np.isfinite(beat_length):  # fewer than two R-peaks: no RR interval
                 raise ValueError("no RR interval")

@@ -49,10 +49,10 @@ function [pi_0_ehmm , coupling_tetha_ehmm ,  transition_ehmm  ,ehmm_gmm_para, in
 %       every joint state; the last channel varies fastest.
 %
 % Source:
-%   From the chmm-lsim-karimi-toolbox of Sajjad Karimi (a MATLAB toolbox for
+%   From the chmm-lsim-matlab-toolbox of Sajjad Karimi (a MATLAB toolbox for
 %      HMMs, CHMMs and LSIMs in multichannel data processing, modeling and
 %      classification;
-%      https://github.com/sajjadkarimi91/chmm-lsim-karimi-toolbox), file
+%      https://github.com/sajjadkarimi91/chmm-lsim-matlab-toolbox), file
 %      chmm/chmm_cartesian_product.m; included in OSET with the author's
 %      permission (confirmed 2026-12-22), with an OSET help header and a
 %      Python port. The rest of the toolbox is kept in
@@ -70,6 +70,9 @@ function [pi_0_ehmm , coupling_tetha_ehmm ,  transition_ehmm  ,ehmm_gmm_para, in
 %
 % Revision History:
 %   2026: Included in OSET (code unchanged; OSET help and comments)
+%   2026 (v5.1.0): Help only (code unchanged): the source toolbox is cited under its present
+%       name and address, chmm-lsim-matlab-toolbox (the repository was renamed; the former
+%       address is dead)
 %
 % Authors:
 %   Sajjad Karimi

@@ -1,5 +1,5 @@
 function w = ecg_qrs_wave_labels(ecg, fs, onset, offset, opts)
-% ecg_qrs_wave_labels - Split a QRS complex (or a P or T wave) into labelled deflections (Q, R, S, R', ...).
+% ecg_qrs_wave_labels - Split a QRS complex (or a P or T wave) into labeled deflections (Q, R, S, R', ...).
 %
 %   Splits the QRS complex (or a P or T wave) of one ECG lead into its
 %   deflections by the crossings of a reference level, labels them Q, R, S,
@@ -18,7 +18,7 @@ function w = ecg_qrs_wave_labels(ecg, fs, onset, offset, opts)
 %      least min_dur_ms and its area is at least min_area (all default 0: every deflection
 %      counts). Which smallest deflection counts differs between manuals, so the caller sets
 %      these.
-%   3. Neighbouring deflections of one sign separated only by pieces that do not count are
+%   3. Neighboring deflections of one sign separated only by pieces that do not count are
 %      one wave (a notched R is one R).
 %   4. join=true adds a piece that does not count to the wave before it (leading pieces to
 %      the first wave), so the waves tile the complex; join=false keeps each wave's own
@@ -29,11 +29,10 @@ function w = ecg_qrs_wave_labels(ecg, fs, onset, offset, opts)
 %      back is the signal rising (or falling) into a deviated J point and ST segment that the
 %      QRS window ends on, not a wave; with join=true it joins the wave before it.
 %   6. Naming (QRS): the first positive wave is R, a negative wave before it Q, after it S;
-%      later waves R', S', R'', S''. A complex without a positive wave is named as in
-%      ecg-diagnosis: the first negative wave qs_as ("QS", "Q" or "S"), any later one S',
-%      S'', ... (e.g. "QS", "S'" for a notched QS that splits in two). No published source
-%      names the later negative parts of such a complex; this is the ecg-diagnosis
-%      convention.
+%      later waves R', S', R'', S''. A complex without a positive wave is one negative
+%      wave, named qs_as ("QS", "Q" or "S"): the negative lobes of a notched QS are one wave
+%      by rule 3 (a notch that does not count as a positive wave does not split it), so such
+%      a complex has no S'.
 %   R and R', S and S', P and P' are distinct waves and are never merged. Primes are the
 %   character U+2032 (char(8242)).
 %
@@ -71,7 +70,7 @@ function w = ecg_qrs_wave_labels(ecg, fs, onset, offset, opts)
 %     Default 0.
 %   min_dur_ms: Smallest duration (ms) of a deflection that counts. Default 0.
 %   min_area: Smallest area (amplitude unit x ms) of a deflection that counts. Default 0.
-%   join: Add pieces that do not count to the neighbouring wave (true, default) or leave
+%   join: Add pieces that do not count to the neighboring wave (true, default) or leave
 %     them out.
 %   qs_as: 'QS' (default), 'Q' or 'S': name of the single negative wave of a QRS without a
 %     positive wave.
@@ -115,6 +114,9 @@ function w = ecg_qrs_wave_labels(ecg, fs, onset, offset, opts)
 %
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project)
+%   2026 (v5.1.0): Rule 6 of the help: a complex without a positive wave is one wave named
+%       qs_as (the help described a "QS", "S'" naming of a notched QS that rule 3 never
+%       produces); the unreachable naming branch removed, results unchanged
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -338,15 +340,9 @@ function names = name_qrs(parts, qs_as, prime)
 % QRS names in time order (rule 6 of the help).
 n = size(parts, 1);
 names = cell(1, n);
-% No positive wave: the first negative wave is qs_as, the later ones S', S'', ...
+% No positive wave: one negative wave (neighboring negative pieces are one wave, rule 3), named qs_as.
 if ~any(parts(:, 1) > 0)
-    for i = 1 : n
-        if i == 1
-            names{i} = qs_as;
-        else
-            names{i} = ['S', repmat(prime, 1, i - 1)];
-        end
-    end
+    names(:) = {qs_as};
     return
 end
 % The n-th positive wave is R with n - 1 primes; a negative wave before the first R is Q, after it S with as many

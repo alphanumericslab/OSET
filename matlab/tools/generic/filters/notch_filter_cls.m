@@ -32,13 +32,15 @@ function y = notch_filter_cls(x, ff, gamma)
 %   y = notch_filter_cls(x, ff, gamma)
 %
 % Inputs:
-%   x: Input signal, channels x samples (N samples, N >= 3). Any amplitude unit.
+%   x: Input signal, vector or matrix (channels x samples; N samples,
+%       N >= 3). A vector in any orientation is one channel, and the
+%       output has the orientation of the input. Any amplitude unit.
 %   ff: Powerline (mains) frequency divided by the sampling frequency.
 %   gamma: Regularization factor (positive scalar, dimensionless), the weight of the
 %       oscillator constraint; it sets the notch width (see above).
 %
 % Outputs:
-%   y: Denoised signal after powerline cancellation (channels x samples). Units of x.
+%   y: Denoised signal after powerline cancellation, same size as x. Units of x.
 %
 % Notes:
 %   Due to the N x N linear system solved, this method is only
@@ -64,12 +66,19 @@ function y = notch_filter_cls(x, ff, gamma)
 %   2024: First release.
 %   2026: The diagnostic SVD of H and the per-sample filter response plot
 %       are kept as commented-out blocks (options in Python).
+%   2026 (v5.1.0): A column vector is one channel, processed along its
+%       length and returned as a column (it stopped with a dimension error).
 %
 % Authors:
 %   Reza Sameni, 2024-2026
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
+
+% A vector in any orientation is one channel: a column is processed along its length and returned
+% as a column
+col_in = iscolumn(x) && ~isscalar(x);
+if col_in, x = x.'; end
 
 N = size(x, 2); % the signal length in time
 
@@ -81,6 +90,7 @@ H = toeplitz([1 ; zeros(N-3, 1)], [1, -2*cos(2*pi*ff), 1, zeros(1, N-3)]);
 
 % Interference estimate (I + gamma*H'*H)^-1 * x per channel, subtracted from the data
 y = x - ((eye(N) + gamma*(H'*H)) \ x')';
+if col_in, y = y.'; end
 
 % Diagnostic (not run): SVD of H; s are the eigenvalues of H'*H
 %{

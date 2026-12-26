@@ -8,8 +8,9 @@ Revision History:
         generalized eigenvalue decomposition gevd_spd (B regularized when it is not positive
         definite; results unchanged otherwise).
     2026: Deterministic signs of the periodic components (the entry of largest magnitude of each
-        row of W is positive), so that MATLAB and Python give identical results (matlab_issues
-        item 140).
+        row of W is positive), so that MATLAB and Python give identical results.
+    2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
+        removed; the text states each change.
 
 Authors:
     Reza Sameni, 2019-2026

@@ -11,7 +11,9 @@ function [values, ranking] = sqi_rank_pseudo_periodicity(x, peaks)
 %   average beat. A channel whose beats repeat closely has a small index, so the
 %   channels are ranked by increasing index. The index is in the squared
 %   unit of x: channels of comparable scale (e.g. normalized components of a
-%   source separation) should be compared.
+%   source separation) should be compared. A channel whose index is
+%   undefined (a channel without energy, i.e. all zeros, or containing a NaN
+%   sample) gets NaN and is ranked last.
 %
 % Syntax:
 %   [values, ranking] = sqi_rank_pseudo_periodicity(x, peaks)
@@ -24,14 +26,19 @@ function [values, ranking] = sqi_rank_pseudo_periodicity(x, peaks)
 %      samples, ones at the R-peaks, zeros elsewhere; at least two peaks).
 %
 % Outputs:
-%   values: Index values of the channels, sorted (best first): the mean squared
-%      deviation of the beats from their robust average, in squared units of x.
+%   values: Index values of the channels, sorted (best first; NaN last): the
+%      mean squared deviation of the beats from their robust average, in
+%      squared units of x. NaN for a channel without energy (all zeros) or
+%      with a NaN sample.
 %   ranking: Channel numbers in the same order (best first).
 %
 % Revision History:
 %   2020: First release
 %   2026: Renamed from SQI1 (snake_case); SQI1 remains as a deprecated
 %       wrapper. Calls robust_weighted_average (formerly RWAverage).
+%   2026 (v5.1.0): A channel without energy (all zeros) or with a NaN sample
+%       gets the index NaN and is ranked last (an all-zero channel had the
+%       index 0 and was ranked best)
 %
 % Authors:
 %   Fahimeh Jamshidian Tehrani, 2020
@@ -43,6 +50,11 @@ function [values, ranking] = sqi_rank_pseudo_periodicity(x, peaks)
 [CH, ~] = size(x);
 ind = zeros(1, CH);
 for ch = 1 : CH
+    % A dead channel (no energy) or a NaN sample: the index is undefined (not a perfect 0)
+    if ~(sum(x(ch, :).^2) > 0)
+        ind(ch) = NaN;
+        continue
+    end
     Peakloc = find(peaks{ch});
     T = mean(diff(Peakloc));
     % Beats of one mean RR interval: winL - 1 samples before to winL samples after each peak
@@ -75,6 +87,6 @@ for ch = 1 : CH
     ind(ch) = mean(mean((RWAmatrix - ones(size(RWAmatrix, 1), 1) * mk).^2));
 end
 
-% Ranking (ascending: the smallest deviation is the best)
+% Ranking (ascending: the smallest deviation is the best; a NaN index is ranked last)
 [values, ranking] = sort(ind);
 end

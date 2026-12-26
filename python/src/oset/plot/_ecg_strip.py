@@ -27,7 +27,7 @@ def reference_beats(x, fs, width_factor):
 
     The R-peaks are detected with ``peak_det_likelihood`` (default parameters). Each beat is cut
     out around its R-peak (``event_stacker``, zero-padded at the signal edges) with a window of
-    ``width_factor`` times the median RR interval, made odd so that the R-peak is the centre
+    ``width_factor`` times the median RR interval, made odd so that the R-peak is the center
     sample; the ensemble is averaged with ``robust_weighted_average`` (weights inversely
     proportional to each beat's residual variance about the mean, or about the sample-wise
     median for the robust weighted median).
@@ -55,7 +55,7 @@ def reference_beats(x, fs, width_factor):
     # (rounded) window is that of MATLAB
     gaps = np.diff(np.concatenate([[1], peak_indexes + 1, [len(x)]]))
     width = int(mround(width_factor * np.median(gaps)))
-    if width % 2 == 0:  # odd, so that the R-peak is the centre sample
+    if width % 2 == 0:  # odd, so that the R-peak is the center sample
         width += 1
     stacked, _ = event_stacker(x, peak_indexes, width)
     rwa = robust_weighted_average(stacked)

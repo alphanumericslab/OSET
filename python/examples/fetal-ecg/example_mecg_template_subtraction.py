@@ -86,10 +86,11 @@ plt.show()
 # QRS complex and its surroundings; the legacy window) is cut out of every channel, and the three
 # templates are built from these windows.
 #
-# **Figure: the aligned maternal beats of channel 2 and the templates.** The beats (grey) follow
-# the average template (black) closely around the R-peak; their spread is the beat-to-beat
-# variability that a fixed template cannot follow. The single-beat template (red, dashed) carries
-# the noise of that one beat.
+# **Figure: the aligned maternal beats of channel 2 and the templates.** Left, the full maternal beats (P,
+# QRS and T waves) with the template window shaded; right, this window with the templates. The beats (gray)
+# follow the average template (black) closely around the R-peak; their spread is the beat-to-beat
+# variability that a fixed template cannot follow. The single-beat template (red, dashed) carries the noise
+# of that one beat.
 # %%
 before_peak, after_peak = 31, 31  # samples
 w = np.arange(-before_peak, after_peak + 1)
@@ -97,17 +98,25 @@ beats = np.stack([data[:, k + w] for k in I])  # beats x channels x window sampl
 p = I[1]  # the maternal beat used as the single-beat template (MATLAB beat 2)
 mtemplates = data[:, p + w]
 avg_template = beats.mean(axis=0)
-plt.figure(figsize=(10, 5))
-plt.plot(1000 * w / fs, beats[:, ch].T, color="0.7", linewidth=1)
-plt.plot([], [], color="0.7", label=f"aligned maternal beats ({len(I)})")
-plt.plot(1000 * w / fs, avg_template[ch], "k", linewidth=2.5, label="average template")
-plt.plot(1000 * w / fs, mtemplates[ch], "r--", linewidth=1.5, label="single-beat template (beat 2)")
-plt.xlabel("time from the maternal R-peak (ms)")
-plt.ylabel("amplitude (a.u.)")
-plt.title("Maternal beats of channel 2, aligned on the R-peaks")
-plt.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0))
-plt.grid(True)
-plt.tight_layout()
+wb = np.arange(-round(0.25 * fs), round(0.45 * fs) + 1)  # samples: a full maternal beat
+full_beats = np.stack([x[k + wb] for k in I if k + wb[0] >= 0 and k + wb[-1] < N])
+fig, axs = plt.subplots(1, 2, figsize=(14, 5), sharey=True)
+axs[0].plot(1000 * wb / fs, full_beats.T, color="0.7", linewidth=1)
+axs[0].plot(1000 * wb / fs, full_beats.mean(axis=0), "k", linewidth=2.5)
+axs[0].axvspan(1000 * w[0] / fs, 1000 * w[-1] / fs, color="tab:blue", alpha=0.1, linewidth=0)
+axs[0].set_title("Full maternal beats and their average (shaded: the template window)")
+axs[1].plot(1000 * w / fs, beats[:, ch].T, color="0.7", linewidth=1)
+axs[1].plot([], [], color="0.7", label=f"aligned maternal beats ({len(I)})")
+axs[1].plot(1000 * w / fs, avg_template[ch], "k", linewidth=2.5, label="average template")
+axs[1].plot(1000 * w / fs, mtemplates[ch], "r--", linewidth=1.5, label="single-beat template (beat 2)")
+axs[1].set_title("The template window: beats and templates")
+axs[1].legend(loc="upper left", bbox_to_anchor=(1.0, 1.0))
+for ax in axs:
+    ax.set_xlabel("time from the maternal R-peak (ms)")
+    ax.set_ylabel("amplitude (a.u.)")
+    ax.grid(True)
+fig.suptitle("Maternal beats of channel 2, aligned on the R-peaks")
+fig.tight_layout()
 plt.show()
 
 # %% [markdown]
@@ -185,10 +194,12 @@ plt.show()
 
 # %% [markdown]
 # ## A fetal beat under a maternal QRS complex
-# **Figure: the maternal beat closest to a fetal R-peak, 150 ms on each side.** In the channel
-# (grey) the fetal beat is hidden by the maternal QRS complex; after the subtraction it appears at
-# the fetal R-peak (dashed line). The single-beat template leaves the largest maternal residual
-# around it; the steps at about 124 ms are the ends of the template window.
+# **Figure: the maternal beat closest to a fetal R-peak.** Top, 2.4 s of the channel and of the residual,
+# with the maternal and the fetal R-peaks; bottom, the shaded 150 ms on each side of the maternal R-peak,
+# with the residuals of the three templates. In the channel (gray) the fetal beat is hidden by the maternal
+# QRS complex; after the subtraction it appears at the fetal R-peak (dashed line). The single-beat template
+# leaves the largest maternal residual around it; the steps at about 124 ms are the ends of the template
+# window.
 # %%
 dist = np.array([np.min(np.abs(F - k)) for k in I])
 k = I[int(np.argmin(dist))]  # the maternal R-peak with the closest fetal R-peak
@@ -196,17 +207,29 @@ f = F[int(np.argmin(np.abs(F - k)))]
 print(f"Maternal R-peak at {t[k]:.2f} s, fetal R-peak {1000 * (f - k) / fs:.0f} ms from it")
 h = int(np.floor(0.15 * fs + 0.5))  # 150 ms in samples (rounded half up, as MATLAB round)
 zz = np.arange(k - h, k + h + 1)
-plt.figure(figsize=(12, 5))
-plt.plot(1000 * (zz - k) / fs, x[zz], color="0.6", linewidth=2.5, label="abdominal channel 2")
+wide = np.arange(max(k - round(1.2 * fs), 0), min(k + round(1.2 * fs), N - 1) + 1)  # several beats
+fig, axs = plt.subplots(2, 1, figsize=(14, 9))
+axs[0].plot(1000 * (wide - k) / fs, x[wide], color="0.6", linewidth=1.5, label="abdominal channel 2")
+axs[0].plot(1000 * (wide - k) / fs, residuals["average, scaled"][wide], color="tab:blue", linewidth=1,
+            label="residual, average, scaled template")
+top = 1.15 * np.max(np.abs(x[wide]))  # the markers are above the traces
+for rp, mk, name in ((I, "rv", "maternal R-peaks"), (F, "kv", "fetal R-peaks")):
+    rp = rp[(rp >= wide[0]) & (rp <= wide[-1])]
+    axs[0].plot(1000 * (rp - k) / fs, np.full(len(rp), top), mk, markersize=8, label=name)
+axs[0].axvspan(-150, 150, color="tab:blue", alpha=0.1, linewidth=0)
+axs[0].set_title("Maternal and fetal beats (shaded: the zoom)")
+axs[1].plot(1000 * (zz - k) / fs, x[zz], color="0.6", linewidth=2.5, label="abdominal channel 2")
 for (name, r), color in zip(residuals.items(), ("tab:orange", "tab:green", "tab:blue")):
-    plt.plot(1000 * (zz - k) / fs, r[zz], color=color, label=f"residual, {name} template")
-plt.axvline(1000 * (f - k) / fs, color="k", linestyle="--", label="fetal R-peak")
-plt.xlabel("time from the maternal R-peak (ms)")
-plt.ylabel("amplitude (a.u.)")
-plt.title("A fetal beat on a maternal QRS complex, before and after the subtraction")
-plt.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0))
-plt.grid(True)
-plt.tight_layout()
+    axs[1].plot(1000 * (zz - k) / fs, r[zz], color=color, label=f"residual, {name} template")
+axs[1].axvline(1000 * (f - k) / fs, color="k", linestyle="--", label="fetal R-peak")
+axs[1].set_title("The maternal QRS complex with the fetal beat")
+for ax in axs:
+    ax.set_xlabel("time from the maternal R-peak (ms)")
+    ax.set_ylabel("amplitude (a.u.)")
+    ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0))
+    ax.grid(True)
+fig.suptitle("A fetal beat on a maternal QRS complex, before and after the subtraction")
+fig.tight_layout()
 plt.show()
 
 # %% [markdown]

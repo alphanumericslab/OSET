@@ -72,7 +72,7 @@ After running the feature extraction codes in MATLAB and Python on the same data
 | [`results/`](./results) | Example output of the Python pipeline on the sample records (`Example_ECG_ML_Ready_Python.json`, 4.5 MB). The MATLAB output (16 MB) and the merged file (39 MB) of the staging branch are not copied (over 5 MB) |
 | [`sample_data/`](./sample_data) | Where the sample records come from (PhysioNet) and where to put them (`datasets/test-data/`) |
 
-## Status and provenance
+## Status and origin
 Under development (research code, not part of the toolbox; not tested by the OSET test suites).
 Written by Somayyeh Mousavi (Emory University, June-July 2024) and added to the OSET `staging`
 branch by Reza Sameni on 2024-08-15 ("Added AI-ML-ready data structure by Somayyeh Mousavi");

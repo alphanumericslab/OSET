@@ -11,7 +11,7 @@ Revision History:
     2019: First release
     2026: Renamed from ChannelIndex15; Python implementation. The unused threshold input
         removed (ChannelIndex15 still accepts it).
-    2026: The harmonic bands are centred on the DFT bins of the harmonics (the 0-based bin was
+    2026: The harmonic bands are centered on the DFT bins of the harmonics (the 0-based bin was
         used as a 1-based index, one bin low), the bin of harmonic h is round(h*nfft*ff/fs),
         not h*round(nfft*ff/fs); DC is excluded from the bands and from the mean spectrum and
         the Nyquist bin is included.

@@ -33,10 +33,10 @@ Ordered by the median; no value is bold (times are not ranked by the bold rule).
 | Method | Median (s) [95 % CI] | Q25 (s) | Q75 (s) | Mean (s) [95 % CI] | × Per-beat median (OSET) |
 |---|---|---|---|---|---|
 | Average beat (OSET) | 0.126 [0.110, 0.135] | 0.107 | 0.139 | 0.123 [0.116, 0.130] | 0.70 |
-| wavedet reimplementation (OSET) | 0.170 [0.160, 0.190] | 0.158 | 0.197 | 0.175 [0.166, 0.185] | 0.94 |
-| Per-beat median (OSET) | 0.181 [0.171, 0.192] | 0.168 | 0.197 | 0.181 [0.174, 0.188] | 1.00 |
-| Bayesian fusion, 12SL-trained (OSET) | 0.815 [0.768, 0.851] | 0.764 | 0.884 | 0.815 [0.777, 0.852] | 4.50 |
-| LSIM (OSET) | 16.257 [15.288, 16.516] | 14.852 | 16.710 | 15.699 [15.086, 16.277] | 89.74 |
+| wavedet reimplementation (OSET) | 0.170 [0.160, 0.192] | 0.158 | 0.197 | 0.175 [0.166, 0.185] | 0.94 |
+| Per-beat median (OSET) | 0.181 [0.172, 0.193] | 0.168 | 0.197 | 0.181 [0.174, 0.188] | 1.00 |
+| Bayesian fusion, 12SL-trained (OSET) | 0.815 [0.769, 0.855] | 0.764 | 0.884 | 0.815 [0.777, 0.852] | 4.50 |
+| LSIM (OSET) | 16.257 [15.393, 16.558] | 14.852 | 16.710 | 15.699 [15.086, 16.277] | 89.74 |
 
 ### Figures
 
@@ -51,12 +51,9 @@ Ordered by the median; no value is bold (times are not ranked by the bold rule).
 ## References
 
 1. Wagner P, et al. PTB-XL, a large publicly available electrocardiography dataset. Sci Data. 2020;7:154. https://physionet.org/content/ptb-xl/1.0.3/
-2. Benchmark review: 2026-12-20 (OSET development records), items 68-77 and 123-140.
-3. Efron B, Tibshirani RJ. An Introduction to the Bootstrap. New York: Chapman & Hall; 1993 (percentile intervals).
-4. Holm S. A simple sequentially rejective multiple test procedure. Scand J Stat. 1979;6:65-70.
-5. Benjamini Y, Hochberg Y. Controlling the false discovery rate: a practical and powerful approach to multiple testing. J R Stat Soc B. 1995;57:289-300.
-6. Bland JM, Altman DG. Statistical methods for assessing agreement between two methods of clinical measurement. Lancet. 1986;1:307-310.
-7. Goldberger AL, et al. PhysioBank, PhysioToolkit, and PhysioNet. Circulation. 2000;101:e215-e220.
+2. Efron B, Tibshirani RJ. An Introduction to the Bootstrap. New York: Chapman & Hall; 1993 (percentile intervals).
+3. Bland JM, Altman DG. Statistical methods for assessing agreement between two methods of clinical measurement. Lancet. 1986;1:307-310.
+4. Goldberger AL, et al. PhysioBank, PhysioToolkit, and PhysioNet. Circulation. 2000;101:e215-e220.
 
 ## How to reproduce
 

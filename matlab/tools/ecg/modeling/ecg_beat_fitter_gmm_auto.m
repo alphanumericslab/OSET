@@ -76,7 +76,7 @@ function [params, model, error_pct, indexes, method] = ecg_beat_fitter_gmm_auto(
 %
 % Outputs:
 %   params: Fitted parameters [alpha_1..L, b_1..L, theta_1..L] (row vector;
-%       amplitudes alpha in the unit of ecg_mean, widths b and centres theta
+%       amplitudes alpha in the unit of ecg_mean, widths b and centers theta
 %       in rad; [] if no candidate set could be tried).
 %   model: Fitted model of the smoothed beat (row vector, 1 x N; unit of
 %       ecg_mean).

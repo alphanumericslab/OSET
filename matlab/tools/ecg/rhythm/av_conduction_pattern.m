@@ -91,7 +91,7 @@ function out = av_conduction_pattern(p_onsets, qrs_onsets, fs, opts)
 %       assoc_share_min: Atria and ventricles are dissociated only when fewer
 %           than this share of the beats have their last-P-to-R within half
 %           the dissociation range of its median [0.7].
-%       pp_constant: The caller's judgement of a constant P rate (logical;
+%       pp_constant: The caller's judgment of a constant P rate (logical;
 %           e.g. robust to a P wave hidden in a QRS) [[]: the PP range within
 %           pp_tol_pct of the mean PP].
 %
@@ -370,6 +370,6 @@ end
 end
 
 function y = truthy(v)
-% truthy - True only for a non-empty, true scalar: a missing judgement ([]) counts as false.
+% truthy - True only for a non-empty, true scalar: a missing judgment ([]) counts as false.
 y = ~isempty(v) && logical(v(1));
 end

@@ -36,7 +36,7 @@ def _line_db(x, fs, f0):
     nper = int(np.floor(min(x.shape[1], 4 * fs) + 1e-9))  # samples: at most 4 s
     f, p = welch(x, fs=fs, nperseg=nper, axis=1)
     p = np.mean(p, axis=0)
-    # The line's power: the largest of the bin nearest f0 and its two neighbours (f0 may fall between bins); the
+    # The line's power: the largest of the bin nearest f0 and its two neighbors (f0 may fall between bins); the
     # background: the median of the bins 2 to 6 Hz away on either side.
     k = int(np.argmin(np.abs(f - f0)))
     near = (np.abs(f - f0) >= 2) & (np.abs(f - f0) <= 6)
@@ -61,7 +61,7 @@ def ecg_prefilter_diagnostic(x, fs, hp_cutoff=0.5, hp_order=2, mains="auto", not
     forward and backward (oset.generic.filters.notch_filter_iir, scipy's odd padding of 9 samples,
     at most one sample less than the record). With mains="auto" the mains frequency (50 or 60 Hz)
     is chosen from the Welch spectrum: a line is filtered only when its power stands out of the
-    neighbouring bins (2 to 6 Hz away) by `mains_detect_db`. Frequencies are in Hz; the signal
+    neighboring bins (2 to 6 Hz away) by `mains_detect_db`. Frequencies are in Hz; the signal
     keeps its units and shape. A vector (1-D, a row 1 x N or a column N x 1) is one channel and
     comes back in its own shape; any other matrix is channels x samples. An empty record is
     returned empty, unfiltered.
@@ -88,7 +88,7 @@ def ecg_prefilter_diagnostic(x, fs, hp_cutoff=0.5, hp_order=2, mains="auto", not
         Number of mains multiples to notch (1 = the fundamental only); multiples at or above
         the Nyquist frequency are skipped. Default 1.
     mains_detect_db : float, optional
-        With mains="auto": a line is notched when its power exceeds the neighbouring bins by
+        With mains="auto": a line is notched when its power exceeds the neighboring bins by
         this many dB. Default 10.
 
     Returns

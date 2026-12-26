@@ -1,4 +1,4 @@
-"""Post-hoc analyses of the delineation benchmarks from a run archive alone (no data read, no method run): calibrated
+"""Post-hoc analyses of the delineation benchmarks from a run archive alone (no data read, no method run): bias-corrected
 baselines, the paired fusion-against-method tables, the spread decomposition with repeated-measures limits of
 agreement, and the paired best-against-second comparison per point and reference.
 
@@ -16,19 +16,19 @@ suite's bootstrap_indices.npz of the records).
 
 Analyses:
 
-- **Calibrated baselines** (``calibrated``): every method minus a per-point offset, the robust bias (median of the
-  per-record median errors) fitted on training folds only. LUDB: the 5 record folds of the cross-fitted fusion
+- **Bias-corrected baselines** (table ``calibrated``; bias correction): every method minus its per-point bias, the
+  robust bias (median of the per-record median errors) estimated on training folds only. LUDB: the 5 record folds of the cross-fitted fusion
   (config/splits/ludb_crossfit.json), each record corrected with the offset fitted on the four other folds, the same
   cross-fit as the fusion. PTB-XL (12SL and Uni-G): the benchmark keeps no method output on the tuning list (the v2
   training pool is not delineated), so the offset is cross-fitted within the validation list by patient-grouped
   folds: the patients sorted, permuted with numpy default_rng(seed) and dealt into the folds
   (config.build_splits.fold_assignment; folds and seed of config/protocol.json, crossfit), every record of a patient
-  in its patient's fold. Per method and point: the raw and the calibrated mean, SD, robust bias, robust SD and RMS
-  with their record-bootstrap intervals; the paired calibrated − raw difference; and the paired calibrated method − fusion
+  in its patient's fold. Per method and point: the raw and the bias-corrected mean, SD, robust bias, robust SD and RMS
+  with their record-bootstrap intervals; the paired bias-corrected − raw difference; and the paired bias-corrected method − fusion
   difference for each fusion of the scenario (LUDB: the cross-fitted cardiologist-trained fusion; PTB-XL: the
   12SL-trained fusion, its refit and the cardiologist-trained fusion where the run scored them).
 - **Fusion against each method** (``fusion_vs_methods``): Δ = fusion − method, paired on the keys both score.
-- **Spread decomposition** (``spread``), on the scored list (LUDB and QTDB validation, the PTB-XL validation list):
+- **Spread decomposition** (``spread``), on the scored list (LUDB validation, the PTB-XL validation list):
   the between-record SD (of the record means) and the within-record SD (pooled over records with at least 2 errors),
   and the repeated-measures limits of agreement of Bland and Altman (2007), beats nested in records (LUDB lead by
   lead: the record's beats and leads): from the one-way analysis of variance of the errors by record, sigma_w^2 =
@@ -38,8 +38,8 @@ Analyses:
   record (PTB-XL) the within-record part is undefined and the limits are the usual ones.
 - **Best against second** (``best_vs_second``): per scenario and point, on the scored list, the methods ranked by
   their pooled RMS (methods with identical errors counted once); Δ = best − second, paired on the keys both score.
-  The pair is chosen and tested on the same records: the p values are optimistic (a pre-registration of the pair for
-  a later test list, not a test). Holm over every (scenario, point) pair of the run (the family size is printed).
+  The pair is chosen and tested on the same records: the intervals are optimistic (a pre-registration of the pair
+  for a later test list, not a test), and they are not adjusted for the number of pairs (the count is printed).
 
 - **Patient-clustered bootstrap** (``patient_bootstrap``), for every PTB-XL scenario of PATIENT_SCENARIOS (GE 12SL
   and Uni-G, the list the run scored: validation or test): the intervals of the suite with the **patients** as the
@@ -49,17 +49,18 @@ Analyses:
   record of a drawn patient counting as often as its patient is drawn; the patients are numbered in the order of
   their first record (stats.cluster_index), so with one record per patient the intervals are the record intervals.
   Per method and measure: the mean, SD, RMS, robust bias and robust SD with their 95 % intervals, and the paired
-  differences against the reference row on the same resampled patients, Holm within each (scenario, measure)
-  table, one statistic at a time (the suite's families); a method identical to an earlier one on every key is not
+  differences against the reference row on the same resampled patients with their 95 % intervals (not adjusted
+  for the number of comparisons; the count of comparisons of each table is written); a method identical to an earlier one on every key is not
   compared again. The reference row is the suite's, read from the run's scores.csv (reference_row;
-  ``suite_reference_rows``; reference_method for a run that predates the column), so the record and the patient
+  ``suite_reference_rows``; with --rescored the table of the run scored again; reference_method for a run that predates the column), so the record and the patient
   intervals share it; without a scores.csv, the benchmark's row of config/protocol.json reference_method_by_scenario
   (both its scenarios). A table without that row falls back to reference_method; every row names the row used
   (reference_row), and report.md says where the pre-registered row was not used.
 
 Statistics: benchmarks.common.stats (record bootstrap, B and seed of config/protocol.json; paired differences on the
-same resampled records); Holm within the stated family (stats.holm_family), raw and adjusted p both written; the
-wording "lower by X ms [a, b]" or "no difference detected" (stats.verdict); no minimal relevant difference.
+same resampled records, each with its 95 % interval, not adjusted for the number of comparisons; the unadjusted
+bootstrap p is written and printed nowhere); the
+wording "lower by X ms (95 % CI a to b ms)" or "no difference detected" (stats.verdict); no minimum effect size.
 
 References: Bland JM, Altman DG. Agreement between methods of measurement with multiple observations per
 individual. J Biopharm Stat 2007;17(4):571-582. doi:10.1080/10543400701329422.
@@ -82,14 +83,14 @@ from benchmarks.common import archive, config, report, stats
 from benchmarks.config.build_splits import fold_assignment
 
 APP = "ecg-fiducial-points"
-#: (benchmark, condition, scored list (split, list) or None for every record of the scenario, calibration folds)
+#: (benchmark, condition, scored list (split, list) or None for every record of the scenario, bias-correction folds)
 SCENARIOS = (("ludb_crossfit", "across_crossfit", ("ludb", "validation"), "ludb"),
              ("ludb_across", "across", ("ludb", "validation"), "ludb"),
              ("ludb_lead", "lead", ("ludb", "validation"), "ludb"),
              ("ptbxl_12sl", "12sl", None, "patient"),
              ("ptbxl_unig", "unig", None, "patient"),
              ("ptbxl_unig", "unig_points", None, "patient"))
-#: the fusions a calibrated method is compared with, per database, in this order (those the run scored)
+#: the fusions a bias-corrected method is compared with, per database, in this order (those the run scored)
 FUSIONS = {"ludb": ("bayes_cardiologists_crossfit",), "ptbxl": ("bayes", "bayes_refit_v2", "bayes_cardiologists")}
 #: the scenario that holds a fusion another scenario of the same database lacks (the cross-fitted fusion of LUDB)
 FUSION_SOURCE = {("ludb", "bayes_cardiologists_crossfit"): "across_crossfit"}
@@ -128,23 +129,39 @@ def load_scenarios(rd):
     return out
 
 
-def load_errors(rd, bench, sids):
+def load_errors(rd, bench, sids, additions=False):
     """{scenario id: {method: {key: (record, error ms)}}} of the matched pairs of benchmark `bench`, key (record,
-    reference beat, lead, point); {} when the run holds no such table."""
+    reference beat, lead, point); {} when the run holds no such table. `additions`: the methods that an addition
+    of the run scored on the same benchmark (its per-beat table ``<benchmark>+<addition>``, e.g. the fusion
+    calibrated to Uni-G) are added to the scenario; a method the run itself scored keeps the run's errors."""
     path = archive.archived_file(rd / "per_beat" / f"{APP}.{bench}{archive.TABLE_EXT}")
     out = {}
     if not path.is_file():
         return out
-    with gzip.open(path, "rt", newline="") as f:
-        for r in csv.DictReader(ln for ln in f if not ln.startswith("#")):
-            r["scenario_id"] = current_name(r["scenario_id"])
-            if r["scenario_id"] not in sids or r["matched"] != "1":
-                continue
-            e = _f(r["error_ms"])
-            if not np.isfinite(e):
-                continue
-            key = (r["record"], int(r["ref_beat"]), r["lead"], r["fiducial"])
-            out.setdefault(r["scenario_id"], {}).setdefault(r["method"], {})[key] = (r["record"], e)
+
+    def read(file, into, own):
+        with gzip.open(file, "rt", newline="") as f:
+            for r in csv.DictReader(ln for ln in f if not ln.startswith("#")):
+                sid = current_name(r["scenario_id"])
+                if not own:                             # "<app>.<benchmark>+<addition>/..." is the benchmark's scenario
+                    head, _, tail = sid.partition("/")
+                    sid = f"{head.split('+', 1)[0]}/{tail}"
+                if sid not in sids or r["matched"] != "1":
+                    continue
+                e = _f(r["error_ms"])
+                if not np.isfinite(e):
+                    continue
+                key = (r["record"], int(r["ref_beat"]), r["lead"], r["fiducial"])
+                into.setdefault(sid, {}).setdefault(r["method"], {})[key] = (r["record"], e)
+
+    read(path, out, True)
+    if additions:
+        for file in sorted((rd / "per_beat").glob(f"{APP}.{bench}+*{archive.TABLE_EXT}")):
+            more = {}
+            read(file, more, False)
+            for sid, ms in more.items():
+                for m, ev in ms.items():
+                    out.setdefault(sid, {}).setdefault(m, ev)
     return out
 
 
@@ -157,7 +174,7 @@ def by_point(errs):
 
 
 def locked_records():
-    """The record names of every locked test list of config/splits (never analysed)."""
+    """The record names of every locked test list of config/splits (never analyzed)."""
     out = set()
     for f in sorted((config.CONFIG / "splits").glob("*.json")):
         sp = json.loads(f.read_text())
@@ -192,7 +209,7 @@ def robust_bias(errs):
 
 
 def calibrate(errs, folds):
-    """({key: (record, calibrated error)}, {key: (fold, offset ms)}, {fold: offset ms}): each error minus the robust
+    """({key: (record, bias-corrected error)}, {key: (fold, offset ms)}, {fold: offset ms}): each error minus the robust
     bias fitted on the records of the other folds (a record outside the folds is left out)."""
     keyed = {}
     for key, v in errs.items():
@@ -228,11 +245,11 @@ def summary(errs, nb, seed, clusters=None):
 
 
 def paired_row(q, prefix=""):
-    """The flat fields of a stats.paired result (differences, intervals, raw and Holm-adjusted p)."""
+    """The flat fields of a stats.paired result (differences, intervals, unadjusted bootstrap p)."""
     out = {f"{prefix}common_pairs": q["n"], f"{prefix}common_records": q["records"]}
     for d in ("d_rms", "d_sd", "d_rbias", "d_rsd"):
         out[f"{prefix}{d}"], (out[f"{prefix}{d}_low"], out[f"{prefix}{d}_high"]) = q[d], q[f"{d}_ci"]
-        out[f"{prefix}{d}_p"], out[f"{prefix}{d}_p_holm"] = q.get(f"{d}_p"), q.get(f"{d}_p_holm")
+        out[f"{prefix}{d}_p"] = q.get(f"{d}_p")
     return out
 
 
@@ -293,18 +310,25 @@ def reference_row_of(bench):
     return p.get("reference_method_by_scenario", {}).get(bench, p["reference_method"]), p["reference_method"]
 
 
-def suite_reference_rows(rd, bench, scored_list):
+def suite_reference_rows(rd, bench, scored_list, rescored=None):
     """{measure: the reference row of the suite's comparisons} of benchmark `bench` in run `rd` (its scores.csv,
     column reference_row, the rows of the scored list and of its points; reference_method for a run that predates
-    the column); None when the run holds no scores.csv of the benchmark."""
-    for app in (APP, legacy_name(APP)):
-        f = rd / "results" / app / bench / "scores.csv"
-        if f.is_file():
-            break
-    else:
-        return None
+    the column); None when the run holds no scores.csv of the benchmark. `rescored`: the benchmarks folder holding
+    the reports of the run scored again from its archive; the table of that report is read in place of the run's
+    stored one, so the patient intervals share the reference row of the record intervals that the reports and the
+    pages print (a run archived under an earlier protocol version stored another row)."""
+    f = Path(rescored) / APP / bench / "results" / "LATEST" / "scores.csv" if rescored else None
+    if f is None or not f.is_file():
+        for app in (APP, legacy_name(APP)):
+            f = rd / "results" / app / bench / "scores.csv"
+            if f.is_file():
+                break
+        else:
+            return None
     out = {}
-    for r in read_csv(f):
+    with open(f, newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(line for line in fh if not line.startswith("#")))
+    for r in rows:
         if r.get("part") in (scored_list, f"points/{scored_list}"):
             out.setdefault(r["point"], r.get("reference_row") or config.protocol()["reference_method"])
     return out
@@ -313,7 +337,7 @@ def suite_reference_rows(rd, bench, scored_list):
 def patient_bootstrap(sid, scen_row, errs, recinfo, nb, seed, bench="", suite_refs=None):
     """The rows of patient_bootstrap.csv of one PTB-XL scenario of benchmark `bench`: per method and measure,
     SUMMARY_STATS with their patient-clustered intervals, and the paired differences against the reference row
-    (Holm within each measure); every row names the row used (reference_row). The row is the suite's
+    (unadjusted 95 % intervals; `comparisons`: their count in the measure's table); every row names the row used (reference_row). The row is the suite's
     (`suite_refs`, ``suite_reference_rows``: the record and the patient intervals share it), else the benchmark's
     pre-registered row (``reference_row_of``), and reference_method where the table lacks it."""
     want, default = reference_row_of(bench)
@@ -338,13 +362,12 @@ def patient_bootstrap(sid, scen_row, errs, recinfo, nb, seed, bench="", suite_re
                 fam.append(q)
                 row["_q"] = q
             rows.append(row)
-        stats.holm_family(fam)
         for row in rows[-len(ms):]:
             q = row.pop("_q", None)
             if q is not None:
                 row.update(paired_row(q, "vs_ref_"))
                 row["vs_ref_common_patients"] = q.get("clusters")
-                row["holm_family"] = len(fam)
+                row["comparisons"] = len(fam)
     return rows
 
 
@@ -370,8 +393,9 @@ def is_sealed(rd):
     return bool(archive.manifest(rd).get("sealed")) or Path(rd).parent.name == archive.SEALED
 
 
-def analyse(rd, nb, seed):
-    """Every analysis of run folder `rd`: {table name: [rows]} and the report's notes."""
+def analyse(rd, nb, seed, rescored=None):
+    """Every analysis of run folder `rd`: {table name: [rows]} and the report's notes. `rescored`: see
+    ``suite_reference_rows``."""
     scen = load_scenarios(rd)
     recinfo = {r["record"]: r for r in read_csv(rd / "records.csv")} if (rd / "records.csv").is_file() else {}
     # A sealed run scores the locked list by design: its analyses stay inside its folder of the archive (main).
@@ -392,7 +416,7 @@ def analyse(rd, nb, seed):
         errs = dict(data[bench][sid])
         bad = {(db, v[0]) for ev in errs.values() for v in ev.values()} & locked
         if bad:
-            raise SystemExit(f"{sid}: the run holds {len(bad)} records of a locked test list; not analysed")
+            raise SystemExit(f"{sid}: the run holds {len(bad)} records of a locked test list; not analyzed")
         # A fusion this scenario lacks, from the scenario of the same database that holds it (same reference beats).
         for fu in FUSIONS.get(db, ()):
             src = FUSION_SOURCE.get((db, fu))
@@ -442,16 +466,11 @@ def analyse(rd, nb, seed):
                     tables["fusion_vs_methods"].append({"scenario_id": sid, "fusion": f, "method": m, "fiducial": k,
                                                         "_q": qm})
                 cal_rows.append(row)
-            # Holm within each table: the methods of one (scenario, point), one comparison and statistic at a time.
-            stats.holm_family(raw_cal)
-            for f in fusions:
-                stats.holm_family(cal_fus[f])
-                stats.holm_family(fus_m[f])
             for row in cal_rows:
                 row.update(paired_row(row.pop("_rc"), "cal_vs_raw_"))
                 for f, qf in row.pop("_cf", {}).items():
                     row.update(paired_row(qf, f"cal_vs_{f}_"))
-                row["holm_family"] = len(raw_cal)
+                row["comparisons"] = len(raw_cal)
                 tables["calibrated"].append(row)
             # Spread, and the best against the second, on the scored list.
             sc = {m: {key: v for key, v in pts[m][k].items() if v[0] in scored_set} for m in ms}
@@ -475,21 +494,21 @@ def analyse(rd, nb, seed):
                    None)
         if sid is None:
             continue
-        data.setdefault(bench, load_errors(rd, bench, {s for s, r in scen.items()
-                                                        if r["benchmark"] == f"{APP}/{bench}"}))
-        errs = data[bench].get(sid)
+        # with the methods of the run's additions (the fusion calibrated to Uni-G is the pre-registered row there)
+        errs = load_errors(rd, bench, {s for s, r in scen.items() if r["benchmark"] == f"{APP}/{bench}"},
+                           additions=True).get(sid)
         if not errs:
             continue
         bad = {(scen[sid]["database"], v[0]) for ev in errs.values() for v in ev.values()} & locked
         if bad:
-            raise SystemExit(f"{sid}: the run holds {len(bad)} records of a locked test list; not analysed")
+            raise SystemExit(f"{sid}: the run holds {len(bad)} records of a locked test list; not analyzed")
         tables["patient_bootstrap"] += patient_bootstrap(sid, scen[sid], errs, recinfo, nb, seed, bench, suite_reference_rows(
-            rd, bench, scen[sid]["params"].get("list", "validation")))
-    # Holm over every (scenario, point) pair of the run.
-    fam = stats.holm_family([r["_q"] for r in tables["best_vs_second"]])
+            rd, bench, scen[sid]["params"].get("list", "validation"), rescored))
+    # The count of (scenario, point) pairs of the run with an interval (the comparisons made).
+    fam = sum(1 for r in tables["best_vs_second"] if all(np.isfinite(r["_q"]["d_rms_ci"])))
     for r in tables["best_vs_second"]:
         r.update(paired_row(r.pop("_q")))
-        r["holm_family"] = fam
+        r["comparisons"] = fam
     for r in tables["fusion_vs_methods"]:
         r.update(paired_row(r.pop("_q")))
     return tables, notes
@@ -527,8 +546,7 @@ def _ci(r, k, spec="+.1f"):
 
 
 def _verdict(r, prefix, d="d_rms"):
-    return stats.verdict(r.get(f"{prefix}{d}"), (r.get(f"{prefix}{d}_low"), r.get(f"{prefix}{d}_high")),
-                         r.get(f"{prefix}{d}_p_holm"))
+    return stats.verdict(r.get(f"{prefix}{d}"), (r.get(f"{prefix}{d}_low"), r.get(f"{prefix}{d}_high")))
 
 
 def report_md(rd, tables, notes, nb, seed):
@@ -537,15 +555,17 @@ def report_md(rd, tables, notes, nb, seed):
     lines = [f"# Post-hoc analyses of the delineation archive: {rd.name}", "",
              ("From the run archive alone (no data read, no method run): benchmarks/ecg-fiducial-points/"
               "archive_analyses.py (its docstring is the protocol of these analyses). Errors: method − reference "
-              f"(ms) on the pairs within the pairing tolerance; record bootstrap B = {nb}, seed {seed}; Holm within "
-              f"the stated family, α = {p['alpha']:g}; \"lower by\" / \"no difference detected\" state the "
-              "Holm-adjusted test; no minimal relevant difference."), ""]
+              f"(ms) on the pairs within the pairing tolerance; record bootstrap B = {nb}, seed {seed}; every paired "
+              "difference with its 95 % interval; \"lower by\" / \"no difference detected\" state whether that "
+              "interval excludes 0. The intervals are not adjusted for the number of comparisons (a share of "
+              f"{p['alpha']:g} of them is expected to exclude 0 by chance when no method differs); no minimal "
+              "relevant difference."), ""]
     lines += [f"- {n}" for n in notes] + ([""] if notes else [])
-    lines += ["## Calibrated baselines", "",
-              ("Each method minus its per-point offset (the robust bias fitted on the training folds only; LUDB: the "
+    lines += ["## Bias-corrected baselines", "",
+              ("Bias correction: each method minus its per-point bias (the robust bias estimated on the training folds only; LUDB: the "
                "folds of the cross-fitted fusion; PTB-XL: patient-grouped folds within the validation list, since "
-               "no method output exists on the tuning list). Δ cal − raw and Δ cal − fusion paired on the same "
-               "keys and resampled records; Holm within each (scenario, point) table, the family size given."), ""]
+               "no method output exists on the tuning list). Δ bias-corrected − raw and Δ bias-corrected − fusion paired on the same "
+               "keys and resampled records; the count of comparisons of each (scenario, point) table is given."), ""]
     rows = []
     for r in tables["calibrated"]:
         fus = [c[len("cal_vs_"):-len("_d_rms")] for c in r if c.startswith("cal_vs_") and c.endswith("_d_rms")
@@ -553,16 +573,17 @@ def report_md(rd, tables, notes, nb, seed):
         rows.append([r["scenario_id"], r["method"], r["fiducial"], _ci(r, "raw_rms", ".1f"),
                      _ci(r, "cal_rms", ".1f"), _ci(r, "raw_robust_bias"), _ci(r, "cal_robust_sd", ".1f"),
                      _verdict(r, "cal_vs_raw_"),
-                     "; ".join(f"{f}: {_verdict(r, f'cal_vs_{f}_')}" for f in fus) or "–", r["holm_family"]])
-    lines += [report.table(["Scenario", "Method", "Point", "RMS raw (ms) [95 % CI]", "RMS calibrated (ms) [95 % CI]",
-                            "Robust bias raw (ms)", "Robust SD calibrated (ms)", "Calibrated − raw, ΔRMS (Holm)",
-                            "Calibrated − fusion, ΔRMS (Holm)", "Holm family"], rows, [None] * 9 + ["d"]), ""]
-    lines += ["## Fusion against each method", "", ("Δ = fusion − method (raw errors), paired on the keys both score; "
-              "Holm within each (scenario, point, fusion) table."), ""]
+                     "; ".join(f"{f}: {_verdict(r, f'cal_vs_{f}_')}" for f in fus) or "–", r["comparisons"]])
+    lines += [report.table(["Scenario", "Method", "Point", "RMS raw (ms) [95 % CI]", "RMS bias-corrected (ms) [95 % CI]",
+                            "Robust bias raw (ms)", "Robust SD bias-corrected (ms)", "Bias-corrected − raw, ΔRMS in words",
+                            "Bias-corrected − fusion, ΔRMS in words", "Comparisons in the table"], rows,
+                           [None] * 9 + ["d"]), ""]
+    lines += ["## Fusion against each method", "", ("Δ = fusion − method (raw errors), paired on the keys both score, "
+              "with its 95 % interval (unadjusted)."), ""]
     rows = [[r["scenario_id"], r["fusion"], r["method"], r["fiducial"], r["common_records"], _ci(r, "d_rms", "+.2f"),
              _verdict(r, "")] for r in tables["fusion_vs_methods"]]
     lines += [report.table(["Scenario", "Fusion", "Method", "Point", "Records", "ΔRMS (ms) [95 % CI]",
-                            "ΔRMS (Holm)"], rows, [None, None, None, None, "d", None, None]), ""]
+                            "ΔRMS in words"], rows, [None, None, None, None, "d", None, None]), ""]
     lines += ["## Spread decomposition and repeated-measures limits of agreement", "",
               ("On the scored list: between-record SD (of the record means), within-record SD (pooled), and the "
                "limits of agreement of Bland and Altman (2007) with beats nested in records, beside the naive "
@@ -573,17 +594,18 @@ def report_md(rd, tables, notes, nb, seed):
     lines += [report.table(["Scenario", "Method", "Point", "Errors / records", "Between-record SD (ms)",
                             "Within-record SD (ms)", "Lower limit (ms)", "Upper limit (ms)", "Naive limits (ms)"],
                            rows, [None] * 9), ""]
-    fam = tables["best_vs_second"][0]["holm_family"] if tables["best_vs_second"] else 0
+    fam = tables["best_vs_second"][0]["comparisons"] if tables["best_vs_second"] else 0
     lines += ["## Best against second", "",
               (f"Per scenario and point, on the scored list, the two methods of smallest pooled RMS; Δ = best − "
-               f"second on the keys both score. Holm over the {fam} pairs of this run. Chosen and tested on the "
-               "same records: optimistic p values (the pair to test on a later test list)."), ""]
+               f"second on the keys both score, with its 95 % interval, not adjusted for the {fam} pairs of this run. "
+               "Chosen and tested on the same records: optimistic intervals (the pair to test on a later test "
+               "list)."), ""]
     rows = [[r["scenario_id"], r["fiducial"], r["best"], r["second"], r["candidates"], r["common_records"],
-             _ci(r, "d_rms", "+.2f"), r["d_rms_p"], r["d_rms_p_holm"], _verdict(r, "")]
+             _ci(r, "d_rms", "+.2f"), _verdict(r, "")]
             for r in tables["best_vs_second"]]
     lines += [report.table(["Scenario", "Point", "Best", "Second", "Candidates", "Records", "ΔRMS (ms) [95 % CI]",
-                            "p", "p (Holm)", "ΔRMS (Holm)"], rows,
-                           [None, None, None, None, "d", "d", None, ".4f", ".4f", None]), ""]
+                            "ΔRMS in words"], rows,
+                           [None, None, None, None, "d", "d", None, None]), ""]
     used = {}
     for r in tables["patient_bootstrap"]:
         used.setdefault(r["scenario_id"], set()).add(r["reference_row"])
@@ -602,8 +624,8 @@ def report_md(rd, tables, notes, nb, seed):
               (f"The suite's intervals with the patients as the resampled units ({PATIENT_UNIT_TEXT}; B = {nb}, seed "
                f"{seed}, percentile intervals): a sensitivity beside the record intervals of the reports, whose "
                "highlight rule stays the record bootstrap's. ΔRMS = method − reference row (the suite's row of the "
-               "benchmark, below; column reference_row) on the same resampled patients, Holm within each (scenario, "
-               f"measure) table. Every column: {PATIENT_TABLE}."), ""] + ref_lines + ([""] if ref_lines else [])
+               "benchmark, below; column reference_row) on the same resampled patients, with its 95 % interval "
+               f"(unadjusted). Every column: {PATIENT_TABLE}."), ""] + ref_lines + ([""] if ref_lines else [])
     rows = [[r["scenario_id"], r["method"], r["fiducial"], f"{r.get('patients', '–')} / {r.get('records', '–')}",
              _ci(r, "mean"), _ci(r, "sd", ".1f"), _ci(r, "robust_bias"), _ci(r, "robust_sd", ".1f"),
              _ci(r, "vs_ref_d_rms", "+.2f") if "vs_ref_d_rms" in r else "reference row" if not r["identical_to"]
@@ -612,7 +634,7 @@ def report_md(rd, tables, notes, nb, seed):
     lines += [report.table(["Scenario", "Method", "Measure", "Patients / records", "Mean (ms) [95 % CI, patients]",
                             "SD (ms) [95 % CI, patients]", "Robust bias (ms) [95 % CI, patients]",
                             "Robust SD (ms) [95 % CI, patients]", "ΔRMS vs reference row (ms) [95 % CI, patients]",
-                            "ΔRMS (Holm, patients)"], rows, [None] * 10), ""]
+                            "ΔRMS in words (patients)"], rows, [None] * 10), ""]
     lines += ["## References", "", ("Bland JM, Altman DG. Agreement between methods of measurement with multiple "
               "observations per individual. J Biopharm Stat 2007;17(4):571-582. doi:10.1080/10543400701329422."), ""]
     return "\n".join(lines)
@@ -622,6 +644,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--run", required=True, help="the run folder of the archive")
     ap.add_argument("--out", default="", help="output folder (default RUN/analyses)")
+    ap.add_argument("--rescored", default="", help=("the benchmarks folder holding the reports of the run scored "
+                                                    "again from its archive: the reference rows of the patient "
+                                                    "bootstrap are read from those tables (default: the run's)"))
     args = ap.parse_args(argv)
     rd = Path(args.run).expanduser().resolve()
     if not (rd / "manifest.json").is_file():
@@ -632,7 +657,7 @@ def main(argv=None):
     sealed = is_sealed(rd)
     if sealed and not out.is_relative_to(rd):
         raise SystemExit(f"{rd}: a sealed run; its analyses are written inside its own folder only")
-    tables, notes = analyse(rd, nb, seed)
+    tables, notes = analyse(rd, nb, seed, args.rescored or None)
     out.mkdir(parents=True, exist_ok=True)
     for name, rows in tables.items():
         if name == "patient_bootstrap":

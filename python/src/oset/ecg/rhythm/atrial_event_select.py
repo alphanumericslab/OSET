@@ -37,10 +37,12 @@ ms; NaN marks a point that was not delineated.
 Revision History:
     2026: First release (ecg-diagnosis project, R90)
     2026: `hidden_corr_min` keeps only candidates inside `hidden` (a candidate outside it was
-        kept on that lower threshold); step 1 of the description rewritten (OSET review, RQ-942)
-    2026: Comments and help text (OSET review, item 78)
+        kept on that lower threshold); step 1 of the description rewritten
+    2026: Comments and help text
     2026: Step 3: the median PR leaves out the beats without a QRS onset (their NaN PR made the median NaN and
         silently turned step 3 off).
+    2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
+        removed; the text states each change.
 
 Authors:
     Reza Sameni, 2026

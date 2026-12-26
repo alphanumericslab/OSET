@@ -37,7 +37,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 
@@ -92,7 +92,7 @@ fprintf('beat SNR (dB), original%s\n', sprintf(' %5.1f', snr_x));
 fprintf('beat SNR (dB), degraded%s\n', sprintf(' %5.1f', snr_bad));
 
 %% The degraded leads
-% Each panel shows one degraded lead (colour) drawn over the original (black), with the value of the check that
+% Each panel shows one degraded lead (color) drawn over the original (black), with the value of the check that
 % flags it before and after the degradation, and its beat SNR: the point is that each recording problem is
 % caught by the check made for it.
 o = checks(1, :); d = checks(2, :);
@@ -158,7 +158,7 @@ y2((t2 >= off2_start) & (t2 < off2_end)) = 0.0;
 fprintf('lead II: %d samples, fs = %g Hz, clean power %.0f uV^2 (rms %.0f uV)\n', n2, fs2, p_signal, sqrt(p_signal));
 
 % The degraded segments, for the shading of the figures
-% start, end (s), label, colour (RGB), opacity: the noise steps darker as the SNR falls
+% start, end (s), label, color (RGB), opacity: the noise steps darker as the SNR falls
 segments = struct('s0', {}, 's1', {}, 'name', {}, 'color', {}, 'alpha', {});
 for k = 1 : size(noise_steps, 1)
     segments(end + 1) = struct('s0', noise_steps(k, 1), 's1', noise_steps(k, 2), ...
@@ -176,7 +176,7 @@ ylabel('lead II (uV)');
 title({'Lead II with injected degradations (shaded): growing noise, a baseline jump, a lead off', ''}, ...
     'FontWeight', 'normal');
 % Figure: the degraded lead over 60 s; the shaded segments are where the degradations were injected (red:
-% noise, darker as the SNR falls; orange: the baseline jump; grey: the lead off). What to look for: at 30 dB
+% noise, darker as the SNR falls; orange: the baseline jump; gray: the lead off). What to look for: at 30 dB
 % the noise is hardly visible, at 0 dB the beats are buried.
 
 %% The checks as time series
@@ -185,7 +185,7 @@ title({'Lead II with injected degradations (shaded): growing noise, a baseline j
 % 1000 uV/s (Philips' 10 mm/s at 10 mm/mV); at most 16 strokes per second (the Philips muscle-artifact
 % criterion); a 300-ms window is flat when its range is at most 10 uV. The beat SNR needs several beats: it
 % is measured in sliding 4-s windows (about four beats) stepped by 1 s, at the R-peaks of the clean lead
-% (peak_det_likelihood), and drawn at the window centres; its dashed line at 10 dB (beat power ten times the
+% (peak_det_likelihood), and drawn at the window centers; its dashed line at 10 dB (beat power ten times the
 % beat-to-beat residual power) is a reading aid, not a standard. The strokes are drawn on a log scale (a
 % count of 0 drawn at 1), and the beat SNR down to -10 dB.
 slope_th = 1000.0; stroke_th = 16; snr_th = 10.0; % thresholds: uV/s, strokes per s, dB

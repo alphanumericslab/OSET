@@ -26,7 +26,7 @@ function ml = wavedet_ml_rules(ml, order_rules)
 % Outputs:
 %   ml - the struct after the rules
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

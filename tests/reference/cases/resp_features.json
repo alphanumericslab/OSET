@@ -1,0 +1,83 @@
+{
+  "function": "resp_features",
+  "domain": "resp",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "resp_belt_100"
+        },
+        100,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "features",
+          "compare": "close",
+          "fields": {
+            "breath_indexes": "index",
+            "*": "close"
+          },
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "options",
+      "args": [
+        {
+          "input": "resp_belt_100"
+        },
+        100,
+        1,
+        0.3,
+        0.05,
+        4,
+        0.03,
+        4,
+        3
+      ],
+      "outputs": [
+        {
+          "name": "features",
+          "compare": "close",
+          "fields": {
+            "breath_indexes": "index",
+            "*": "close"
+          },
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "num_rounds",
+      "args": [
+        {
+          "input": "resp_belt_100"
+        },
+        100,
+        1,
+        0.25,
+        0.05,
+        5,
+        0.016,
+        6,
+        5
+      ],
+      "outputs": [
+        {
+          "name": "features",
+          "compare": "close",
+          "fields": {
+            "breath_indexes": "index",
+            "*": "close"
+          },
+          "rtol": 1e-09
+        }
+      ],
+      "expect_error": true,
+      "error_match": "num_rounds must be 1, 2 or 3"
+    }
+  ]
+}

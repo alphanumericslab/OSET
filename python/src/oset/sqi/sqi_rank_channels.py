@@ -3,7 +3,8 @@ sqi_rank_channels - Channel ranking by a weighted vote between several signal qu
 
 Each entry of the list sqis names a signal quality index (SQI) function and how to read it. The
 function is called on the channels x samples matrix x (followed by the extra arguments of the
-entry) and its first output is the index of every channel. For each entry, the channels get a
+entry) and its first output is the index of every channel, one value per channel in the channel
+order (see Voters below). For each entry, the channels get a
 rank from 1 (best) to the number of channels:
   - by default, by sorting the index: decreasing order when a higher index is better ('higher'),
     increasing order when a lower index is better ('lower'). Equal indexes keep the channel order
@@ -22,8 +23,21 @@ fetal-band energy, power fluctuations, negentropy, zero crossings, ...) was intr
 selection of fetal ECG channels in ECGChannelRanking (Sameni, 2008, MATLAB), with a fixed list of
 indexes and weights; this function takes the list and the weights as inputs.
 
+Voters: a voter must return one value per channel, in the channel order (as the sqi_* index
+functions do). The six ranking functions sqi_rank_non_gaussianity, sqi_rank_periodicity,
+sqi_rank_power_variability, sqi_rank_pseudo_periodicity, sqi_rank_rpeak_amplitude and
+sqi_rank_spectral_energy return their values sorted (best first) with the channel order as second
+output; when one of them is given by name or as the function itself, both outputs are read and
+the values are put back in the channel order before the vote. This is not done for any other
+callable (e.g. a lambda that calls one of them): the order of its output cannot be known.
+
 Revision History:
     2026: First release (generalizes ECGChannelRanking, 2008)
+    2026 (v5.1.0): The six sqi_rank_* functions that return sorted values are accepted as voters:
+        their values are put back in the channel order (the sorted values were read as if in the
+        channel order, so the scores went to the wrong channels)
+    2026 (v5.1.0): Help: the example is self-contained (it defines its synthetic signal, sampling
+        frequency and peak indexes, and imports what it calls) and runs as a doctest.
 
 Authors:
     Reza Sameni, 2008-2026
@@ -35,6 +49,11 @@ https://github.com/alphanumericslab/OSET
 import numbers
 
 import numpy as np
+
+# Ranking functions whose first output is sorted (best first), the channel order being the second
+SORTED_OUTPUT_VOTERS = ("sqi_rank_non_gaussianity", "sqi_rank_periodicity", "sqi_rank_power_variability",
+                        "sqi_rank_pseudo_periodicity", "sqi_rank_rpeak_amplitude",
+                        "sqi_rank_spectral_energy")
 
 
 def _resolve_function(name, k):
@@ -69,7 +88,10 @@ def sqi_rank_channels(x, sqis):
         name : str or callable
             SQI function, by name (a function of oset.sqi, e.g. 'sqi_negentropy') or as a
             callable, called as name(x, *args); its first output (or its only output) is the index
-            of each channel (channels values, in the unit of that SQI).
+            of each channel (channels values, in the unit of that SQI), one value per channel in
+            the channel order. The six sorted-output ranking functions (see Voters in the module
+            help) are also accepted, by name or as the function itself: their values are put
+            back in the channel order.
         args : list or tuple, optional
             Extra arguments passed after x (in the units of that SQI function, e.g. a window
             length in samples); a 1-D numeric array is taken as a list of numeric arguments.
@@ -100,8 +122,17 @@ def sqi_rank_channels(x, sqis):
     Examples
     --------
     The indexes and weights of ECGChannelRanking (2008), without its saturation test, for a signal
-    x (channels x samples) sampled at fs Hz (fs in Hz; windows of 0.2 s and 3 s, in samples):
+    x (channels x samples) sampled at fs Hz (fs in Hz; windows of 0.2 s and 3 s, in samples). Here x
+    is a synthetic three-channel record of 10 s at 250 Hz (arbitrary units): a pulse train, the same
+    with a 50 Hz interference, and a 1 Hz sinusoid:
 
+    >>> import numpy as np
+    >>> from oset.sqi import sqi_level_crossing, sqi_rank_channels
+    >>> fs = 250.0  # Hz
+    >>> t = np.arange(2500) / fs
+    >>> pulses = 0.01 * np.sin(2 * np.pi * 7.3 * t)
+    >>> pulses[100::200] += 1.0
+    >>> x = np.vstack([pulses, pulses + 0.2 * np.sin(2 * np.pi * 50 * t), 0.3 * np.sin(2 * np.pi * t)])
     >>> sqis = [
     ...     {"name": "sqi_fetal_band_energy", "args": [fs], "weight": 2, "better": "higher"},
     ...     {"name": "sqi_power_fluctuation", "args": [0.2 * fs], "weight": 1, "better": "higher"},
@@ -110,12 +141,17 @@ def sqi_rank_channels(x, sqis):
     ...     {"name": "sqi_zero_crossing", "weight": 0.5, "better": "lower"},
     ... ]
     >>> ranking, score, details = sqi_rank_channels(x, sqis)
+    >>> [int(k) for k in ranking]  # channel numbers (0-based), the best first
+    [0, 1, 2]
 
     A hard threshold entry: channels with more than 30% of samples above 0.95 times their maximum
     get the worst rank:
 
     >>> sqis.append({"name": lambda x: sqi_level_crossing(x, 0.95 * x.max(axis=1), x.max(axis=1)),
     ...              "weight": 1, "threshold": 30, "threshold_side": "above"})
+    >>> ranking, score, details = sqi_rank_channels(x, sqis)
+    >>> [int(k) for k in ranking]
+    [0, 1, 2]
     """
     x = np.asarray(x)
     if x.ndim <= 1 or (x.ndim == 2 and x.shape[1] == 1):
@@ -171,6 +207,13 @@ def sqi_rank_channels(x, sqis):
         if ind.size != n_ch:
             raise ValueError(f"SQI entry {k + 1} ({label}) returned {ind.size} values for "
                              f"{n_ch} channels.")
+        if label in SORTED_OUTPUT_VOTERS:
+            # These ranking functions return the values sorted, with the channel order as second
+            # output: put the values back in the channel order
+            order = np.asarray(out[1]).ravel().astype(int)
+            unsorted = np.empty(n_ch)
+            unsorted[order] = ind
+            ind = unsorted
         index[:, k] = ind
 
         if threshold is not None:

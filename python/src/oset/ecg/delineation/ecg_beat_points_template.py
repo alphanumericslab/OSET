@@ -5,7 +5,7 @@ matching to a delineated template beat (multilead).
 The beats of one shape cluster share the template (their median beat) whose points
 were delineated on the template itself. For each beat and each wave (P, QRS, T), the
 multilead segment of the template around the wave is matched to the beat by the
-normalised cross-correlation over a lag range; the wave's points in the beat are
+normalized cross-correlation over a lag range; the wave's points in the beat are
 the template's points shifted by the best lag. The QRS lag range is small (the
 beats are aligned on their R peaks); the P lag range is narrow too (the PR interval
 of conducted beats changes little from beat to beat; a wide range lets the match
@@ -23,6 +23,8 @@ Revision History:
     2026: First release (ecg-diagnosis project); the lag ranges and the minimum correlation are parameters
     2026: A wave for which no lag fits in the record is not matched whatever min_corr (with min_corr = -inf
         its points were written at lag 0)
+    2026 (v5.1.0): a single channel given as a column (n x 1) array is one channel, for x and template (it matched
+        no wave, silently)
 
 Authors:
     Reza Sameni, 2026
@@ -46,7 +48,7 @@ WAVES = {"p": ("p_onset", "p_peak", "p_offset"),
 
 
 def _ncc(a, b):
-    """Normalised cross-correlation of two multilead segments (channels x samples, same shape).
+    """Normalized cross-correlation of two multilead segments (channels x samples, same shape).
 
     Each channel's mean is removed, then the correlation is taken over all channels and samples together, so the
     leads with the larger deflections weigh more. Returns a float in [-1, 1]; -1.0 (the worst match) when either
@@ -66,19 +68,19 @@ def ecg_beat_points_template(x, fs, positions, template, center, template_points
 
     For each beat and wave, the template's segment from the wave's first point - `margin_ms` to its last point +
     `margin_ms` is compared with the beat at every lag within +/- `lag_ms[wave]`; the wave's points move by the lag of
-    the largest normalised cross-correlation.
+    the largest normalized cross-correlation.
 
     Parameters
     ----------
     x : array_like
-        ECG (channels x samples; any amplitude unit: the match is a normalised correlation), the
-        signal the template was built from.
+        ECG (channels x samples; any amplitude unit: the match is a normalized correlation), the
+        signal the template was built from. A vector (1-D, 1 x n or n x 1) is one channel.
     fs : float
         Sampling frequency (Hz).
     positions : array_like of int
         0-based alignment sample of every beat (the sample that corresponds to ``center``).
     template : array_like
-        Channels x samples template beat (units of x).
+        Channels x samples template beat (units of x). A vector is one channel, either orientation.
     center : int
         Alignment sample of the template.
     template_points : dict
@@ -89,7 +91,7 @@ def ecg_beat_points_template(x, fs, positions, template, center, template_points
     margin_ms : float, optional
         The matched segment extends this far beyond the wave's onset and offset (ms). Default 20.
     min_corr : float, optional
-        Minimum normalised cross-correlation (unitless) to accept a match. Default 0.6.
+        Minimum normalized cross-correlation (unitless) to accept a match. Default 0.6.
 
     Returns
     -------
@@ -100,8 +102,11 @@ def ecg_beat_points_template(x, fs, positions, template, center, template_points
         Per beat, {wave: best correlation} (-inf when no lag fits in the record); waves
         absent from the template are left out.
     """
-    x = np.atleast_2d(np.asarray(x, dtype=float))
-    tpl = np.atleast_2d(np.asarray(template, dtype=float))
+    # A vector (1-D, 1 x n or n x 1) is one channel, as in the MATLAB version.
+    x = np.asarray(x, dtype=float)
+    x = x.reshape(1, -1) if x.ndim == 1 or x.shape[1] == 1 else x
+    tpl = np.asarray(template, dtype=float)
+    tpl = tpl.reshape(1, -1) if tpl.ndim == 1 or tpl.shape[1] == 1 else tpl
     n = x.shape[1]
     # Lag ranges (ms): narrow for the R-aligned QRS and the PR-locked P wave, wider for the T wave, whose timing
     # follows the QT change with the RR.
@@ -128,7 +133,7 @@ def ecg_beat_points_template(x, fs, positions, template, center, template_points
             a = max(0, min(template_points[k] for k in given) - m)
             b = min(tpl.shape[1] - 1, max(template_points[k] for k in given) + m)
             seg = tpl[:, a:b + 1]
-            # Best lag by normalised cross-correlation; lags that put the segment outside the record are skipped.
+            # Best lag by normalized cross-correlation; lags that put the segment outside the record are skipped.
             L = ms(lags[w])
             best, bl, evaluated = -np.inf, 0, False
             for lag in range(-L, L + 1):

@@ -9,7 +9,7 @@ function c = envelope_poly_peak(env, a, b, opts)
 %   smooth hump of the polynomial, so the peak does not jump between them.
 %
 %   A polynomial of even order (default 4) is fitted by least
-%   squares (polyfit) to env(a:b), on a sample axis centred and scaled to
+%   squares (polyfit) to env(a:b), on a sample axis centered and scaled to
 %   [-1, 1] so that the powers of t stay of order 1 and the least-squares
 %   problem is well conditioned. The peak is the sample of [a, b] where the fitted
 %   polynomial is largest. The low order smooths the noise and the notch
@@ -64,7 +64,7 @@ if b - a + 1 < order + 2
     c = NaN;
     return
 end
-% Centre the sample axis and scale it to [-1, 1] so that the powers of t stay of order 1 in the fit
+% Center the sample axis and scale it to [-1, 1] so that the powers of t stay of order 1 in the fit
 % (the scale is at least 1 sample for the shortest segments).
 t = a : b;
 tc = (t - mean(t)) / max(1.0, (b - a) / 2.0);

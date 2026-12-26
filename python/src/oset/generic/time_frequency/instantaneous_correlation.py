@@ -25,7 +25,7 @@ def instantaneous_correlation(x, tau):
 
         r[t, i] = x[t - k_i] * x[t + k_i],   k_i = round(tau[i] / 2)
 
-    i.e. the instantaneous autocorrelation centred on ``t``, which is the kernel of the
+    i.e. the instantaneous autocorrelation centered on ``t``, which is the kernel of the
     Wigner-Ville distribution (its Fourier transform over the lag gives the
     time-frequency distribution). Unlike the ordinary autocorrelation it is not averaged
     over time, so it follows the local correlation structure of non-stationary
@@ -68,7 +68,7 @@ def instantaneous_correlation(x, tau):
     t = np.arange(n)
     r = np.zeros((n, len(tau)))
     for i, ti in enumerate(tau):
-        # Symmetric pair (t - h, t + h) centred on t; + m maps to the padded signal
+        # Symmetric pair (t - h, t + h) centered on t; + m maps to the padded signal
         h = int(mround(ti / 2))
         r[:, i] = xx[t - h + m] * xx[t + h + m]
     return r

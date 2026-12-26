@@ -50,7 +50,10 @@ function out = beat_classify_12lead(ecg, fs, delineation, lead_names, opts)
 %   out = beat_classify_12lead(ecg, fs, delineation, lead_names, Name=Value)
 %
 % Inputs:
-%   ecg: The recorded ECG given to ecg_delineate_12lead (leads x samples, uV),
+%   ecg: The recorded ECG given to ecg_delineate_12lead
+%       (leads x samples, uV; samples x leads is accepted when its column
+%       count, and not its row count, is the number of lead names, or of
+%       delineated leads without lead_names),
 %       for the artifact test
 %   fs: Sampling frequency (Hz)
 %   delineation: The output struct of ecg_delineate_12lead
@@ -105,6 +108,11 @@ function out = beat_classify_12lead(ecg, fs, delineation, lead_names, opts)
 %   p_corr_lag_ms: Best-lag range of the correlation of a premature beat's P
 %       wave (the second look) with the P template (ms), as p_corr_lag_ms of
 %       atrial_activity_12lead. Default: 20
+%   compensatory_pause_tol: Tolerance (unitless) of the compensatory pause
+%       that exempts the beat after a premature beat from the escape test:
+%       exempt when RR(i-1) + RR(i) <= 2 x reference RR x this
+%       (compensatory_pause_tol of beat_class_rhythm, where the default is
+%       justified; Inf: exempt whatever the pause; 0: never). Default: 1.2
 %
 % Outputs:
 %   out: Struct, always the same fields (per-beat rows over the beats of the
@@ -114,8 +122,12 @@ function out = beat_classify_12lead(ecg, fs, delineation, lead_names, opts)
 %           'ventricular_interpolated', 'fusion', 'aberrant',
 %           'junctional_escape', 'ventricular_escape', 'atrial_paced',
 %           'ventricular_paced', 'av_paced', 'biventricular_paced' or
-%           'unclassified'
-%       usable: 1 x beats logical
+%           'unclassified'. An incomplete beat of the delineation
+%           (beat_labels 0, listed in its incomplete_beats: a beat the record
+%           does not wholly contain) is 'unclassified': its shape was not
+%           judged. It still counts as a beat in the RR intervals of its
+%           neighbors
+%       usable: 1 x beats logical; an incomplete beat is not usable
 %       qrs_onset, qrs_offset: 1 x beats, the QRS points used (1-based samples,
 %           record axis; a missing onset filled from the cluster; NaN missing)
 %       qrs_ms, pr_ms: 1 x beats QRS duration and PR interval (ms; NaN
@@ -165,15 +177,23 @@ function out = beat_classify_12lead(ecg, fs, delineation, lead_names, opts)
 % Revision History:
 %   2026: First release (Python, ecg-diagnosis project); MATLAB port
 %   2026: A quality that marks no lead present makes every beat unusable
-%       (every lead was counted as present; RQ-953); with leads present but
+%       (every lead was counted as present); with leads present but
 %       no independent one, the artifact share is taken over the present
-%       leads (RQ-955)
+%       leads
 %   2026: p_corr_lag_ms exposed as a parameter (was a module constant),
 %       default unchanged; the premature RR ratio 0.9 is empirical, its
-%       vendor citation removed (ecg-diagnosis RQ-949, R74)
+%       vendor citation removed
 %   2026: p_premature_ratio, the PP-ratio limit of a premature P wave (was
 %       premature_ratio, the RR-ratio limit of premature QRS complexes);
 %       default premature_ratio, results unchanged
+%   2026 (v5.1.0): An incomplete beat of the delineation (beat_labels 0: a
+%       beat the record does not wholly contain) is 'unclassified' and not
+%       usable; compensatory_pause_tol (default 1.2) passed to
+%       beat_class_rhythm: the beat after a premature beat is exempt from the
+%       escape test only when its pause is compensatory or shorter (5.0.0: Inf
+%       for the dominant shape, 0 for a narrow other shape)
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -211,6 +231,7 @@ arguments
     opts.mains_hz double = [50.0, 60.0]
     opts.mains_q (1,1) double = 30.0
     opts.p_corr_lag_ms (1,1) double = 20.0
+    opts.compensatory_pause_tol (1,1) double = 1.2
 end
 if isempty(opts.p_premature_ratio)
     opts.p_premature_ratio = opts.premature_ratio; % one prematurity limit for P waves and QRS complexes
@@ -260,17 +281,26 @@ kw = {'premature_ratio', opts.premature_ratio, 'escape_ratio', opts.escape_ratio
     'pr_range_ms', opts.pr_range_ms, 'p_corr_min', opts.p_corr_min, 'wide_qrs_ms', opts.wide_qrs_ms, ...
     'wide_delta_ms', opts.wide_delta_ms, 'pr_tol_ms', opts.pr_tol_ms, 'interp_sum_ratio', opts.interp_sum_ratio, ...
     'fusion_pr_ms', opts.fusion_pr_ms, 'pac_marked_ratio', opts.pac_marked_ratio, ...
-    'pac_pr_delta_ms', opts.pac_pr_delta_ms};
+    'pac_pr_delta_ms', opts.pac_pr_delta_ms, 'compensatory_pause_tol', opts.compensatory_pause_tol};
+% An incomplete beat (no shape cluster: the record does not wholly contain it) is unclassified
+incomplete = false(1, nb);
+if numel(v.labels) == nb
+    incomplete = reshape(v.labels < 1, 1, []);
+end
 [cls, info] = beat_class_rhythm(bi.r, v.fs, dominant, 'qrs_ms', bi.qrs_ms, 'pr_ms', bi.pr_ms, ...
     'p_corr', bi.p_corr, 'paced', paced, 'atrial', activity, 'p_clear', bi.p_clear, kw{:});
+cls(incomplete) = {'unclassified'};
 % Second look for the P waves of premature beats classed junctional; classify again when one is found
 [bi, found] = beat12_premature_p(v, a, bi, cls, p);
 if ~isempty(found)
     [cls, info] = beat_class_rhythm(bi.r, v.fs, dominant, 'qrs_ms', bi.qrs_ms, 'pr_ms', bi.pr_ms, ...
         'p_corr', bi.p_corr, 'paced', paced, 'atrial', activity, 'p_clear', bi.p_clear, kw{:});
+    cls(incomplete) = {'unclassified'};
 end
-% Usable flag: cluster correlation and artifact in the 1-s window of each beat
-out = struct('beat_class', {reshape(cls, 1, [])}, 'usable', beat12_usable(v, pacing, opts.quality, p), ...
+% Usable flag: cluster correlation and artifact in the 1-s window of each beat; an incomplete beat is not usable
+usable = beat12_usable(v, pacing, opts.quality, p);
+usable(incomplete) = false;
+out = struct('beat_class', {reshape(cls, 1, [])}, 'usable', usable, ...
     'qrs_onset', bi.qrs_onset, 'qrs_offset', bi.qrs_offset, 'qrs_ms', bi.qrs_ms, 'pr_ms', bi.pr_ms, ...
     'p_corr', bi.p_corr, 'p_clear', logical(bi.p_clear), 'premature_p_found', found, 'info', info);
 end

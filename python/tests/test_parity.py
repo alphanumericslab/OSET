@@ -2,7 +2,7 @@
 
 import numpy as np
 import pytest
-from reference import compare, decode_arg, golden, load_cases, resolve
+from reference import compare_outputs, decode_arg, expected_error, golden, load_cases, resolve
 
 from oset._compat import replay_random
 
@@ -14,9 +14,9 @@ CASES = load_cases()
 def test_parity(case):
     func = resolve(case.python)
     args = [decode_arg(a) for a in case.args]
-    if case.expect_error:
-        with pytest.raises((ValueError, IndexError)):
-            func(*args)
+    if case.expect_error:  # a ValueError or IndexError whose message matches the case's "error_match"
+        problem = expected_error(case, func, args)
+        assert problem is None, problem
         return
     ref = golden(case)
     if case.random is None:
@@ -27,7 +27,5 @@ def test_parity(case):
                 *(ref.get(f"rng_{k}") for k in ("rand", "randn", "randi"))) as rr:
             res = func(*args)
         assert not rr.left, f"MATLAB random draws not consumed: {rr.left}"
-    res = res if isinstance(res, tuple) else (res,)
-    problems = [msg for o, r in zip(case.outputs, res)
-                if o["compare"] != "skip" and (msg := compare(r, ref[f"out_{o['name']}"], o))]
+    problems = compare_outputs(case, res, ref)
     assert not problems, "; ".join(problems)

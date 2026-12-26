@@ -1,6 +1,6 @@
 % The ECG chapter of the OSET user's manual (first part: overview, R-peak detection,
 % delineation, beats and denoising). The sections on features, modeling, rhythm, morphology,
-% pacing and phase continue the chapter in chapters/ecg-analysis.tex. The signature listings
+% pacing, phase and ECG images continue the chapter in chapters/ecg-analysis.tex. The signature listings
 % are the function lines of the MATLAB files and the Python signatures, as check_manual.py
 % prints them (--print-signature NAME).
 \chapter{Electrocardiogram (ECG)}
@@ -30,14 +30,16 @@ every subfolder on the path and the functions are called by name.
   processes and wavelets (\cref{sec:ecg-denoising}) \\
 \code{features} & intervals, amplitudes, areas, slopes, axes, HRV and heart rate
   fragmentation, feature-extraction runners (\cref{sec:ecg-features}) \\
-\code{modeling} & sum-of-Gaussians beat fitting, synthetic ECG and VCG generation
-  (\cref{sec:ecg-modeling}) \\
+\code{modeling} & sum-of-Gaussians beat fitting, synthetic ECG and VCG generation, VCG
+  construction and the electrode-to-lead matrix (\cref{sec:ecg-modeling}) \\
 \code{rhythm} & heart rate, atrial activity, AV conduction, beat classes and runs of beats \\
 \code{morphology} & wave morphology of average beats (QRS waves, notches and slurs, delta and
   J waves, ST and T shapes) \\
 \code{pacing} & pacemaker stimuli: detection, removal and classification \\
 \code{phase} & ECG phase calculation, phase shifting and phase-domain sampling
   (\cref{sec:ecg-phase}) \\
+\code{image} & images of paper ECGs: size of the grid and extraction of the trace
+  (\cref{sec:ecg-image}) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -121,7 +123,7 @@ public databases is in \cref{chap:benchmarks}.
 peak_det_local_search(x, ff, flag=None, num_rounds=None, hr_update_fraction=None, omit_close_peaks=None)
 \end{lstlisting}
 Every sample that is the maximum (or minimum) of \code{x} within a window of about one expected
-beat period, centred on it, is an R peak (\code{peak\_det\_simple}). With
+beat period, centered on it, is an R peak (\code{peak\_det\_simple}). With
 \code{num\_rounds} $> 1$, the expected rate is re-estimated from the detected peaks and the
 detection is repeated, which adapts a rough initial rate to the heart rate of the record. The
 MATLAB optional inputs are, in order, those of the Python function.
@@ -185,7 +187,7 @@ envelope of the first \code{NUM\_EIG\_COMPONENTS} components (\code{'EIG-ENV'}).
 peak_det_likelihood_long_recs(data, fs, seg_len_time=None, pad_len_time=None, peak_detector_params=None)
 \end{lstlisting}
 Runs \code{peak\_det\_likelihood} segment by segment, each segment of \code{seg\_len\_time}
-seconds padded with \code{pad\_len\_time} seconds of the neighbouring samples, so that its
+seconds padded with \code{pad\_len\_time} seconds of the neighboring samples, so that its
 thresholds follow the changes of amplitude and noise of a long record. The outputs are those of
 \code{peak\_det\_likelihood}, on the whole record.
 
@@ -209,7 +211,7 @@ The example \file{matlab/examples/ecg/example\_peak\_detection.m} (Python twin
 \file{python/examples/ecg/example\_peak\_detection.py}) runs the local search, the modified
 Pan-Tompkins detector and a matched filter on the single-lead sample record \code{ecg\_0001}
 (1000\,Hz), then on a 15\,min Holter ECG (\code{ecg\_0005}, lead 2), where they disagree on six
-beats (an artefact spike, low-amplitude beats in noise, an artefact between two beats), and on
+beats (an artifact spike, low-amplitude beats in noise, an artifact between two beats), and on
 large T waves (\code{ecg\_0004}); each disagreement is explained by how the detector works. The
 other single-lead detectors (\code{peak\_det\_simple}, \code{peak\_det\_amp\_threshold},
 \code{peak\_det\_adaptive\_hr}, \code{peak\_det\_pan\_tompkins},
@@ -262,7 +264,7 @@ The tutorial \file{matlab/examples/ecg/example\_peak\_det\_likelihood.m} (Python
 the method step by step: the candidates and the vote on the 12 leads of \code{ecg\_0006} (PTB-XL),
 the long-record detection on the 15\,min Holter ECG \code{ecg\_0005} scored against its 30
 annotated beats within 150\,ms (Se and PPV of 100\,\% on both leads), the sensitivity and positive
-predictive value under baseline wander, muscle artefact, electrode motion and mains noise from
+predictive value under baseline wander, muscle artifact, electrode motion and mains noise from
 12 to $-6$\,dB, and the effect of the main parameters. A minimal version: the R peaks of each lead
 of \code{ecg\_0005} (250\,Hz, 15\,min, from the QT Database), in segments of 10\,s with 1\,s of
 padding, and the heart rate in beats per minute.
@@ -447,7 +449,12 @@ recordings and exercise or stress tests.
 with \code{P\_score} (0 to 1), \code{beat\_quality\_score}, \code{beat\_snr} (dB) and
 \code{index\_clustering}, and \code{rpeak\_bp\_lower\_cutoff\_hz}, the high-pass cutoff (Hz) of
 the internal R-peak detection (NaN when the R peaks are given); \code{EXITFLAG}, with \code{status} (\code{'succeeded'} or
-\code{'failed'}) and \code{message}.}
+\code{'failed'}) and \code{message}. With fewer than 4 R peaks the function returns before
+the beat clustering: \code{status} is \code{'succeeded'} and every point except R is NaN. A
+record that reaches the clustering needs more beats: the number of R peaks minus 2 must exceed
+\code{max(2, max\_clusters)}, and a later stage can still fail. A constant record without given
+R peaks fails in the R-peak detection. A failed run returns the status \code{'failed'} with NaN
+points. Check \code{status}, \code{message} and the points you need before using the result.}
 \references{\cite{karimi2023tractable}}
 
 \begin{note}
@@ -486,7 +493,9 @@ to 500\,ms), and removal of the outliers (QT intervals outside \code{shortest\_q
 \end{params}
 \returns{\code{fiducials}, per channel: \code{R\_peaks}, \code{QT\_ML} (s), the Q and T onsets
 and ends of the ML fits (s, relative to each R peak), and their \code{\_BYS} counterparts with
-Bayesian estimation.}
+Bayesian estimation. The prior of the Bayesian fits is estimated over the beats: with fewer
+than two beats with an ML fit the \code{\_BYS} values are NaN, and a channel without R peaks
+gives empty outputs.}
 \references{\cite{fattahi2022cramer,gollob2011short,sagie1992improved}}
 In MATLAB the fits use \code{lsqnonlin} (Optimization Toolbox), in Python SciPy's
 \code{least\_squares}; they agree on well-posed fits, and unbounded fits of beats that one
@@ -565,7 +574,9 @@ signal, in one call. It came to \oset{} from the ecg-diagnosis project (2026), a
     (\code{ecg\_delineate\_fusion\_bayes}) of this delineator, wavedet and a third configuration
     per wave, each corrected by its training bias and weighted by the minimum-variance (BLUE)
     weights of its training error covariance; a method more than \code{bayes\_gate\_ms} = 40\,ms
-    from the median of the corrected estimates is left out;
+    from the median of the corrected estimates is left out. A method whose weight for a point
+    is zero in the calibration still runs and counts in that median, and takes part in the
+    fusion of the point when another method is left out or failed;
   \end{itemize}
 \item the P wave of the average beat counts only when the dominant beats' P waves are
   time-locked to it (\code{wave\_synchrony\_index} $\ge$ \code{p\_sync\_min} = 0.5);
@@ -574,18 +585,19 @@ signal, in one call. It came to \oset{} from the ecg-diagnosis project (2026), a
 \item on paced beats, a QRS onset found up to \code{paced\_onset\_max\_ms} = 40\,ms before a
   removed pace spike is moved to the spike.
 \end{enumerate}
-The fusion is calibrated to the ground truth chosen with \code{bayes\_reference}:
-\code{'12sl'} (the default: the global points of the GE 12SL program on 400 PTB-XL records \cite{wagner2020ptbxl,strodthoff2023ptbxlplus},
-for measurements read against device conventions) or \code{'cardiologists'} (the LUDB \cite{kalyakulina2020ludb}
-cardiologists' marks taken across the 12 leads). The calibrations ship with \oset{} (in
+\code{bayes\_reference} selects the calibration reference of the fusion. The default,
+\code{'12sl'}, uses the global fiducial points measured by the GE 12SL program on 400 PTB-XL
+records \cite{wagner2020ptbxl,strodthoff2023ptbxlplus} (for measurements read against device
+conventions). The \code{'cardiologists'} option uses the LUDB \cite{kalyakulina2020ludb}
+cardiologists' annotations combined across the 12 leads. The calibrations ship with \oset{} (in
 \file{python/src/oset/data}); a calibration refitted on other annotations
 (\code{ecg\_delineate\_fusion\_bayes\_fit}) is passed with \code{bayes\_calibration}. When
 \code{fiducial\_source} is left at its default and another parameter differs from those the
 calibration was fitted with, the record is delineated by \code{'per\_beat\_median'} and the
 reason is kept in \code{info.fallback}; an explicit \code{'bayes'} with such parameters is an
 error. The calibrations were fitted at 500\,Hz on the 12 standard leads: at another sampling
-frequency the function warns. The fusion runs three delineators, so it costs about four times
-the per-beat median alone.
+frequency the function warns. The fusion runs three delineators, so it takes longer than the
+per-beat median alone.
 
 \apientry{ecg\_delineate\_12lead}{Fiducial points of a 12-lead ECG}
 \langlabel{MATLAB}
@@ -594,7 +606,7 @@ out = ecg_delineate_12lead(ecg, fs, lead_names, opts)
 \end{lstlisting}
 \langlabel{Python}
 \begin{lstlisting}[language=Python,style=signature]
-ecg_delineate_12lead(ecg, fs, lead_names, *, fiducial_source=None, hp_cutoff_hz=0.5, baseline_method='highpass', baseline_lp_hz=0.5, baseline_median_ms=200, baseline_median2_ms=600, mains='auto', remove_pace_spikes=True, pace_spike_half_width_ms=10.0, paced_onset_at_spike=True, paced_onset_max_ms=40.0, paced_spike_extra_ms=100.0, rpeak_search_ms=100.0, rpeak_refractory_ms=200.0, rpeak_min_energy_frac=0.02, rpeak_gap_factor=1.6, cluster_corr=0.9, cluster_amp_ratio=2.0, cluster_width_tol_ms=None, cluster_tie_beats=1, avg_kind='median', avg_pre_ms=500.0, avg_post_ms=700.0, avg_post_rr_margin_ms=60.0, delineator_params=None, global_points='multilead', global_curve_leads='independent', t_end_global='per_beat', wavedet_params=None, wavedet_slr_leads=None, bayes_reference='12sl', bayes_calibration=None, bayes_gate_ms=40.0, wavedet='required', beat_min_corr=0.6, beat_lag_ms=None, beat_p_min_corr_other=0.8, p_sync_min=0.5)
+ecg_delineate_12lead(ecg, fs, lead_names, *, fiducial_source=None, hp_cutoff_hz=0.5, baseline_method='highpass', baseline_lp_hz=0.5, baseline_median_ms=200, baseline_median2_ms=600, mains='auto', remove_pace_spikes=True, pace_spike_half_width_ms=10.0, paced_onset_at_spike=True, paced_onset_max_ms=40.0, paced_spike_extra_ms=100.0, rpeak_search_ms=100.0, rpeak_refractory_ms=200.0, rpeak_min_energy_frac=0.02, rpeak_gap_factor=1.6, cluster_corr=0.9, cluster_amp_ratio=2.0, cluster_width_tol_ms=None, cluster_tie_beats=1, avg_kind='median', avg_pre_ms=500.0, avg_post_ms=700.0, avg_post_rr_margin_ms=60.0, delineator_params=None, global_points='multilead', global_curve_leads='independent', t_end_global='per_beat', wavedet_params=None, wavedet_slr_leads=None, bayes_reference='12sl', bayes_calibration=None, bayes_gate_ms=40.0, wavedet='required', beat_min_corr=0.6, beat_lag_ms=None, beat_p_min_corr_other=0.8, p_sync_min=0.5, cluster_exclude_incomplete=True)
 \end{lstlisting}
 In MATLAB the options are name-value pairs of the same names
 (\code{ecg\_delineate\_12lead(ecg, fs, leads, fiducial\_source='average')}).
@@ -618,8 +630,19 @@ In MATLAB the options are name-value pairs of the same names
 \item[bayes\_reference] \code{'12sl'} (default) or \code{'cardiologists'}.
 \item[bayes\_calibration] A calibration (struct or dict, or the path of its JSON file); default
   the shipped calibration of \code{bayes\_reference}.
-\item[bayes\_gate\_ms] Outlier gate of the fusion (ms). Default 40.
+\item[bayes\_gate\_ms] Outlier gate of the fusion (ms): empty (\code{None}; no gate) or a
+  finite number $>0$. Default 40.
 \item[wavedet] \code{'required'} (default) or \code{'exclude'} (\cref{sec:ecg-wavedet}).
+\item[cluster\_exclude\_incomplete] True (default): a beat that the record does not wholly
+  contain is \emph{incomplete} and its shape is not judged. A beat is incomplete when its
+  clustering window (60\,ms before to 80\,ms after the R peak, plus the 10\,ms lag search of
+  \code{beat\_clustering\_correlation}) leaves the record, or enters a run at the start or the
+  end of the recorded ECG in which every lead is constant (a flat tail that cuts the last QRS).
+  It gets no cluster (\code{beat\_labels} 0 in MATLAB, $-1$ in Python), is not dominant, enters
+  no average beat and has no beat points, and is listed in \code{incomplete\_beats}; its R peak
+  stays in \code{r\_peaks}, so the RR intervals and the rate do not change. False: every beat
+  is clustered, as in OSET 5.0.0, where a QRS cut by the end of the record could start a
+  cluster of its own.
 \end{params}
 The other options set the filters (\code{baseline\_method}, \code{baseline\_lp\_hz},
 \code{baseline\_median\_ms}, \code{baseline\_median2\_ms}), the pace spikes
@@ -631,14 +654,18 @@ clusters (\code{cluster\_*}), the global points (\code{global\_points},
 points (\code{beat\_min\_corr}, \code{beat\_lag\_ms}, \code{beat\_p\_min\_corr\_other},
 \code{p\_sync\_min}); their units and defaults are in the help of the function.
 \returns{\code{out}, a struct (MATLAB) or dict (Python): \code{leads}, \code{r\_peaks},
-\code{beat\_labels}, \code{dominant}, \code{beat\_lags}, \code{avg\_beat} (\textmu V) and
+\code{beat\_labels}, \code{dominant}, \code{beat\_lags}, \code{incomplete\_beats} (the R peaks,
+in samples, of the beats the record does not wholly contain), \code{avg\_beat} (\textmu V) and
 \code{avg\_center}, the final global points \code{global\_points} (on the axis of the average
 beat), the points of the delineator before the fusion \code{own\_points}, the points of every
 lead \code{lead\_points} and of every beat \code{beat\_points} (record axis), the same points in
 the delineator's naming \code{named\_points}, the filtered leads \code{ecg\_filtered} (\textmu V),
 and \code{info} (the method run, the fallback, the fusion weights and the methods failed,
-gated out or excluded, the RR interval in ms, the pace spikes, the dropped leads and the full
-parameters).}
+gated out or excluded, the points of every dominant beat before the per-beat median merges them,
+\code{per\_beat\_points} (beats $\times$ leads $\times$ points, in samples of the average beat's axis,
+NaN where a beat lacks the point), the RR interval in ms, the pace spikes, the dropped leads, the full
+parameters, \code{mains\_hz}, the mains frequency notched (Hz; empty or \code{None} without a
+notch) and \code{curves}, the curves the average beat was delineated on).}
 \references{\cite{kligfield2007recommendations,surawicz2009aha,martinez2004wavelet,karimi2024lsimdeli,wagner2020ptbxl,strodthoff2023ptbxlplus}}
 \raises{MATLAB \code{ecg\_delineate\_12lead:input} and \code{ecg\_delineate\_12lead:param},
 Python \code{ValueError} (a \code{ParamError}) for invalid inputs and parameters;
@@ -738,12 +765,12 @@ wavedet, the wavelet-based delineator of Mart\'inez, Almeida, Olmos, Rocha and L
 Trans Biomed Eng 2004;51(4):570--581) \cite{martinez2004wavelet}, is included as a reimplementation for \oset{} inspired by the ecg-kit code and the authors'
 published papers, made for \oset{}'s own comparisons (the 12-lead delineation fusion and the
 delineation benchmarks), with only the corrections those comparisons needed, each switchable
-(\code{params.faithful} = true restores ecg-kit's behaviour); it is not meant as an alternative to,
+(\code{params.faithful} = true restores ecg-kit's behavior); it is not meant as an alternative to,
 or a replacement for, ecg-kit, whose repository (\url{https://github.com/marianux/ecg-kit}) holds
 the original code. The reference design and implementation of wavedet are those of its authors and
 of ecg-kit; this reimplementation is not a standard or reference implementation of wavedet, and
 the results obtained with it, including the benchmark scores of \cref{chap:benchmarks}, are
-those of this reimplementation, not of wavedet. Its licence, the GPL-2.0, is not \oset{}'s: the port is kept in
+those of this reimplementation, not of wavedet. Its license, the GPL-2.0, is not \oset{}'s: the port is kept in
 \file{third\_party/wavedet} as a package of its own (MATLAB package \code{oset\_wavedet},
 Python package \code{oset-wavedet}, imported as \code{oset\_wavedet}), so that an installation
 of \oset{} without it holds no GPL-2.0 code (\cref{chap:third-party,sec:wavedet-licence}). It is
@@ -806,7 +833,7 @@ the optional \code{params} and the name-value option \code{leads}.
 \item[fs] Sampling frequency (Hz).
 \item[ecg\_rpeaks\_index] R-peak samples (required), increasing.
 \item[params] Overrides of the defaults of the port; \code{faithful} = true turns every fix off
-  (the behaviour of the original).
+  (the behavior of the original).
 \item[leads] The rows of \code{data} to delineate. Default all.
 \end{params}
 \returns{The multilead marks (\code{Pon}, \code{P}, \code{Poff}, \code{QRSon}, \code{R},
@@ -924,11 +951,11 @@ beats averaged at each sample.}
 \apientry{beat\_clustering\_correlation}{QRS-shape clusters of the beats of a multilead ECG}
 \langlabel{MATLAB}
 \begin{lstlisting}[language=Matlab,style=signature]
-[labels, lags, corr] = beat_clustering_correlation(x, fs, peaks, opts)
+[labels, lags, corr, incomplete] = beat_clustering_correlation(x, fs, peaks, opts)
 \end{lstlisting}
 \langlabel{Python}
 \begin{lstlisting}[language=Python,style=signature]
-beat_clustering_correlation(x, fs, peaks, pre_ms=60.0, post_ms=80.0, corr_threshold=0.9, amp_ratio=2.0, max_lag_ms=10.0, width_tol_ms=None, width_frac=0.2, tie_beats=1, premature_ratio=0.9, tie_min_beats=3)
+beat_clustering_correlation(x, fs, peaks, pre_ms=60.0, post_ms=80.0, corr_threshold=0.9, amp_ratio=2.0, max_lag_ms=10.0, width_tol_ms=None, width_frac=0.2, tie_beats=1, premature_ratio=0.9, tie_min_beats=3, exclude_incomplete=True, edge_signal=None, return_incomplete=False)
 \end{lstlisting}
 Greedy template matching by correlation: each beat is the concatenation over the leads of its
 QRS window (\code{pre\_ms} = 60\,ms before to \code{post\_ms} = 80\,ms after the R peak), and
@@ -937,9 +964,20 @@ within a lag of $\pm$\code{max\_lag\_ms} (10\,ms) and an amplitude (norm) ratio 
 \code{amp\_ratio}, when the correlation is at least \code{corr\_threshold} (unitless, 0.9);
 otherwise they start a new cluster. The clusters are numbered by size; near ties of cluster sizes
 (bigeminy) go to the cluster whose beats are not premature, then to the narrower one.
+
+A beat that the record does not wholly contain is \emph{incomplete}: its window with the lag
+search (\code{pre\_ms} + \code{max\_lag\_ms} before to \code{post\_ms} + \code{max\_lag\_ms}
+after the R peak) leaves the record, or enters a run at the start or the end of the record in
+which every lead is constant (a flat tail that cuts the last QRS; the run is looked for on
+\code{edge\_signal}, by default \code{x}: give the recorded ECG when \code{x} was filtered).
+With \code{exclude\_incomplete} (default true) such a beat gets no cluster and enters no
+template; \code{exclude\_incomplete = false} clusters every beat, as OSET 5.0.0 did. No
+threshold is involved.
 \returns{\code{labels}, the cluster of every beat (1 is the dominant cluster in MATLAB, 0 in
-Python), \code{lags}, the lag of the best match (samples), and \code{corr}, the correlation of
-every beat with its cluster template.}
+Python; 0 in MATLAB and $-1$ in Python for an incomplete beat), \code{lags}, the lag of the
+best match (samples; 0 for an incomplete beat), \code{corr}, the correlation of every beat with
+its cluster template (NaN for an incomplete beat), and \code{incomplete}, true for the
+incomplete beats (the fourth output in MATLAB; in Python with \code{return\_incomplete=True}).}
 \references{\cite{kligfield2007recommendations,ge2019marquette}}
 
 \subsection{Example: clusters and average beats of a 12-lead ECG}
@@ -1048,10 +1086,10 @@ delayed), and a zero-phase notch at the mains frequency, detected from the promi
   twice this order). Default 2.
 \item[mains] \code{'auto'} (default: 50 or 60\,Hz when a line stands out), a frequency (Hz), or
   empty / \code{None} (no notch).
-\item[notch\_q] Quality factor of the notch (centre frequency over bandwidth). Default 30.
+\item[notch\_q] Quality factor of the notch (center frequency over bandwidth). Default 30.
 \item[harmonics] Number of mains multiples to notch (1: the fundamental only). Default 1.
 \item[mains\_detect\_db] With \code{'auto'}, a line is notched when its power exceeds the
-  neighbouring bins by this many dB. Default 10.
+  neighboring bins by this many dB. Default 10.
 \end{params}
 \returns{\code{y}, the filtered signal (same size and units as \code{x}), and \code{info}, with
 the cut-off and the mains frequency applied, the measured line prominence (dB) and a one-line

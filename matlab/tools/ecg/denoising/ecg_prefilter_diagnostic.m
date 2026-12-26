@@ -16,7 +16,7 @@ function [y, info] = ecg_prefilter_diagnostic(x, fs, opts)
 %   (notch_filter_iir, scipy's odd padding of 9 samples, at most one sample
 %   less than the record). With mains 'auto' the mains frequency (50 or
 %   60 Hz) is chosen from the spectrum: a line is filtered only when its
-%   power stands out of the neighbouring bins by mains_detect_db.
+%   power stands out of the neighboring bins by mains_detect_db.
 %   Frequencies are in Hz; the signal keeps its units and shape. A vector (a
 %   row 1 x N or a column N x 1) is one channel and comes back in its own
 %   shape; any other matrix is channels x samples. An empty record is
@@ -50,7 +50,7 @@ function [y, info] = ecg_prefilter_diagnostic(x, fs, opts)
 %           only); multiples at or above the Nyquist frequency are skipped.
 %           Default 1.
 %       'mains_detect_db': With mains 'auto', a line is notched when its
-%           power exceeds the neighbouring bins by this many dB. Default 10.
+%           power exceeds the neighboring bins by this many dB. Default 10.
 %
 % Outputs:
 %   y: Filtered signal, same size and units as x.

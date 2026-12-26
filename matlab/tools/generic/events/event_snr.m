@@ -14,10 +14,10 @@ function [snr_median, snr_mean, mean_beat, median_beat, stacked_beats, noise_mea
 %   shift) does not count as noise. Two templates are used:
 %   - without running_avg_len, one template for all events: the robust
 %     weighted mean and the robust weighted median of robust_weighted_average
-%     (inverse residual-variance weighting, initialised by the plain mean
+%     (inverse residual-variance weighting, initialized by the plain mean
 %     and the plain median of the events, respectively);
 %   - with running_avg_len, a template per event: the running mean and the
-%     running median over running_avg_len consecutive events (centred
+%     running median over running_avg_len consecutive events (centered
 %     window, with one more event before than after for an even length;
 %     shrunk at the first and last events; NaNs ignored), which follows
 %     slow changes of the event morphology. The signal power is
@@ -60,7 +60,7 @@ function [snr_median, snr_mean, mean_beat, median_beat, stacked_beats, noise_mea
 %     by event_stacker; the padding counts as residual and lowers their SNR.
 %
 % Example:
-%   % Beat-by-beat SNR of an ECG over 0.6 s windows centred on the R-peaks:
+%   % Beat-by-beat SNR of an ECG over 0.6 s windows centered on the R-peaks:
 %   snr_md = event_snr(ecg, r_peaks, 2*round(0.3*fs) + 1);
 %   % Same with running templates over 10 beats:
 %   snr_md_running = event_snr(ecg, r_peaks, 2*round(0.3*fs) + 1, 10);

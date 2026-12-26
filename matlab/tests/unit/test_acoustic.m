@@ -19,7 +19,7 @@ tc.verifyEqual(hr_s, 60 / 0.9 * ones(size(hr_s)), 'RelTol', 0.08);
 end
 
 function test_pcg_recommended_setting(tc)
-% item 202: synthetic PCG (S1 at 50 Hz and S2 at 80 Hz, 15 ms Gaussian bursts, fs = 2000 Hz). The
+% synthetic PCG (S1 at 50 Hz and S2 at 80 Hz, 15 ms Gaussian bursts, fs = 2000 Hz). The
 % default 'WAVELET' band (about 2-8 Hz, the SCG/Doppler setting) misses beats; the recommended
 % 'CUSTOM' 25-150 Hz Butterworth band-pass of the help finds every beat
 rng(1);
@@ -72,7 +72,7 @@ tc.verifyError(@() peak_det_acoustic(x, fs, qm), 'peak_det_acoustic:matchedFilte
 end
 
 function test_matched_filter_aligned_with_the_events(tc)
-% item 44: 'MATCHED' filters with the time-reversed template and compensates the filter delay:
+% 'MATCHED' filters with the time-reversed template and compensates the filter delay:
 % an asymmetric (chirp) template at known positions, non-integer fs, odd and even template lengths
 fs = 512.3; n = round(20 * fs);
 rr = 0.8 + 0.2 * abs(sin(0 : 24));
@@ -97,7 +97,7 @@ end
 end
 
 function test_inst_params_without_plots_and_single_peak(tc)
-% item 44: compute_inst_params gives the six instantaneous outputs without figures (the values of
+% compute_inst_params gives the six instantaneous outputs without figures (the values of
 % plot_inst_freq); the envelope is real and non-negative; a single peak gives hr = NaN (errored)
 rng(7);
 fs = 500; n = 10 * fs; t = (0 : n - 1) / fs;

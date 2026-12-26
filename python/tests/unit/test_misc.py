@@ -83,7 +83,7 @@ def test_warping():
 
 
 def test_warping_transform_local_coordinates():
-    # matlab_issues item 195: the weights are computed in local coordinates; with absolute indexes
+    # the weights are computed in local coordinates; with absolute indexes
     # the rows summed to 1 only within 1.4e-7 (order 4), 1.6e-6 (order 6), 1.3e-5 (order 8). The
     # last row is excluded (accumulated round-off of t, documented)
     for order, tol in ((2, 1e-14), (4, 1e-13), (6, 1e-12), (8, 1e-11)):
@@ -103,7 +103,7 @@ def test_spectral_tools():
     x = np.sin(2 * np.pi * 50 * t) + 0.01 * np.random.default_rng(0).standard_normal(2000)
     r = relative_spectral_power(x, fs, [50, 120], 30)
     assert r[0, 0] > 0.9 and r[0, 1] < 0.05
-    # item 39: all eight square-law terms; mean and range over the interior (no 2|f - f0| bias)
+    # all eight square-law terms; mean and range over the interior (no 2|f - f0| bias)
     n = np.arange(20000)
     for f_true, mean_ref in ((50.3, -0.2981), (51, -0.9981), (55, -4.9970)):
         d = ifm_correlator(np.sin(2 * np.pi * f_true / 1000 * n), 50 / 1000, 5 / 1000, 3)
@@ -112,7 +112,7 @@ def test_spectral_tools():
         assert np.all(np.abs(d - mean_ref) < 0.005)  # range about mean_ref +- 0.004
     A, f0, *_ = instantaneous_signal_params(x, fs, 101, np.ones(101), 0)
     assert abs(np.median(f0[200:]) - 50) < 10 and A.shape == x.shape
-    # open item 23: real cube root of the frequency skewness in both modes (negative third moment)
+    # real cube root of the frequency skewness in both modes (negative third moment)
     x2 = np.sin(2 * np.pi * 200 * t) + 0.3 * np.sin(2 * np.pi * 25 * t)
     c = instantaneous_signal_params(x2, fs, 101, np.ones(101), 0, 0)[3]
     nc = instantaneous_signal_params(x2, fs, 101, np.ones(101), 0, 1)[3]
@@ -121,7 +121,7 @@ def test_spectral_tools():
 
 
 def test_instantaneous_signal_params_odd_window_and_flag():
-    # item 105: DFT bin frequencies k*fs/wlen, right for odd window lengths too: a sine on bin 10
+    # DFT bin frequencies k*fs/wlen, right for odd window lengths too: a sine on bin 10
     # gives f0 = 10*fs/wlen (for wlen = 101 it gave 10*(fs/2)/51 = 98.04 Hz instead of 99.01 Hz)
     fs = 1000.5
     for wlen in (100, 101):
@@ -130,7 +130,7 @@ def test_instantaneous_signal_params_odd_window_and_flag():
         for flag in (0, 1):
             f0 = instantaneous_signal_params(x, fs, wlen, np.ones(wlen), 0, flag)[1]
             np.testing.assert_allclose(f0[f0 > 0], f_bin, rtol=1e-9)
-    # item 116: a flag other than 0 or 1 is an error (it returned zeros)
+    # a flag other than 0 or 1 is an error (it returned zeros)
     with pytest.raises(ValueError, match="flag must be 0"):
         instantaneous_signal_params(x, fs, 101, np.ones(101), 0, 2)
 
@@ -138,7 +138,7 @@ def test_instantaneous_signal_params_odd_window_and_flag():
 def test_misc_numeric():
     np.testing.assert_allclose(mean_percentile(np.arange(1.0, 101).reshape(100, 1), 0, 100), 50.5)
     np.testing.assert_array_equal(mean_percentile([3.0, 1, 2, 100], 10, 90), [3, 1, 2, 100])  # item 108
-    assert np.isnan(linear_warp(np.arange(4.0), 1)).all()  # item 113: L = 1 has no endpoint mapping
+    assert np.isnan(linear_warp(np.arange(4.0), 1)).all()  # L = 1 has no endpoint mapping
     with pytest.raises(ValueError):
         linear_warp(np.array([5.0]), 3)  # a single sample cannot be interpolated, as MATLAB
     with pytest.raises(ValueError):
@@ -173,7 +173,7 @@ def test_spatio_temp_innovs_flt_designer_shapes_white_noise():
 
 
 def test_spatio_temp_innovs_flt_designer_central_taps():
-    # items 103 and 104: the central filter_len taps of the spectral_len-point impulse response,
+    # the central filter_len taps of the spectral_len-point impulse response,
     # symmetric; for an even filter_len the unpaired first tap is zero (no cos(w/2) factor)
     from scipy.signal import lfilter
 
@@ -185,7 +185,7 @@ def test_spatio_temp_innovs_flt_designer_central_taps():
               "innovation_filter_type": "LINEAR_PHASE", "plot_results": False, "fs": 1.0}
     for filter_len in (129, 65, 64, 200, 201):
         h, _A, _Sm, S_median, *_ = spatio_temp_innovs_flt_designer(x, {**params, "filter_len": filter_len})
-        h_full = np.fft.fftshift(np.real(np.fft.ifft(np.sqrt(S_median[0]))))  # lags -64..64
+        h_full = np.fft.fftshift(np.real(np.fft.ifft(np.sqrt(2 * np.pi * S_median[0]))))  # lags -64..64
         h_full = (h_full + h_full[::-1]) / 2
         K = (filter_len - 1) // 2
         pad = np.zeros(max(K - 64, 0))
@@ -200,7 +200,7 @@ def test_spatio_temp_innovs_flt_designer_central_taps():
 
 
 def test_spatio_temp_innovs_flt_designer_no_plot_by_default():
-    # item 111: plot_results defaults to False (no figure unless requested)
+    # plot_results defaults to False (no figure unless requested)
     import matplotlib.pyplot as plt
     from scipy.signal import lfilter
 
@@ -221,3 +221,17 @@ def test_spatio_temp_innovs_flt_designer_no_plot_by_default():
     with pytest.raises(ValueError, match="fs"):
         spatio_temp_innovs_flt_designer(x, {**no_fs, "plot_results": True})
     np.testing.assert_array_equal(spatio_temp_innovs_flt_designer(x, no_fs)[0][0], h[0])
+
+
+def test_relative_spectral_power_reads_a_vector_in_any_orientation():
+    # v5.1.0: a column (N, 1) is one channel, as (N,) and (1, N); it was read as N channels of one sample
+    fs = 500
+    t = np.arange(2000) / fs
+    x = np.sin(2 * np.pi * 50 * t) + 0.1 * np.sin(2 * np.pi * 7 * t)
+    ref = relative_spectral_power(x, fs, [50, 120], 30)
+    assert ref.shape == (1, 2)
+    for shaped in (x[None, :], x[:, None]):
+        np.testing.assert_array_equal(relative_spectral_power(shaped, fs, [50, 120], 30), ref)
+    two = relative_spectral_power(np.vstack([x, 2 * x]), fs, [50, 120], 30)  # channels x samples is unchanged
+    assert two.shape == (2, 2)
+    np.testing.assert_allclose(two[1], ref[0], rtol=1e-12)

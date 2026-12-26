@@ -40,7 +40,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 
@@ -105,8 +105,8 @@ for k = 1 : L
 end
 
 % What to look for: each kernel shapes one wave of the beat, and their sum (red) follows the mean
-% beat (black) closely; the grey band is the beat-to-beat standard deviation of each phase bin.
-% (The times in ms are the kernel centres at the median RR interval.)
+% beat (black) closely; the gray band is the beat-to-beat standard deviation of each phase bin.
+% (The times in ms are the kernel centers at the median RR interval.)
 [ph, order] = sort(meanphase(:)');
 mn = ECGmean(order); mn = mn(:)'; sd = ECGsd(order); sd = sd(:)';
 figure('Units', 'inches', 'Position', [1 1 14 5]);

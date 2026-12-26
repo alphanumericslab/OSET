@@ -106,7 +106,7 @@ def mixture_and_ica(A, B, DIP_m, DIP_f, noises, ratios):
 
 def plot_ranked_ics(s, I, e, e_max, fs, tw, title):
     """The ICs s in the order I (most fetal-like first) over the time window tw (s); the ICs with a
-    fit residual e < e_max (the fetal ICs) in red, the others in gray; each panel labelled with its
+    fit residual e < e_max (the fetal ICs) in red, the others in gray; each panel labeled with its
     rank, IC number and e; the number of fetal ICs is added to the title."""
     t = np.arange(s.shape[1]) / fs
     keep = (t >= tw[0]) & (t <= tw[1])

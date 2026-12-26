@@ -14,7 +14,7 @@ function [y1, y2, Pbar, Phat, PSmoothed, Kgain] = KalmanARFilter(x, b, a, vararg
 %       default): arma_filter_kalman now defaults to pinv(H)*median(x) and
 %       a P0 independent of q. Outputs unchanged.
 %   2026: Passes legacy = true: arma_filter_kalman now adapts r recursively
-%       (gamma ~= 1; matlab_issues item 95). Outputs unchanged.
+%       (gamma ~= 1). Outputs unchanged.
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET

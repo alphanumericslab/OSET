@@ -1,5 +1,5 @@
 function [df_hz, oi, rel_power] = atrial_activity_spectrum(residual, fs, opts)
-% atrial_activity_spectrum - Dominant frequency and organisation index of the atrial activity per channel.
+% atrial_activity_spectrum - Dominant frequency and organization index of the atrial activity per channel.
 %
 %   Spectral analysis of the atrial activity left in a QRS-T-cancelled
 %   multilead ECG (e.g. the residual of qrst_cancel_template). Per channel:
@@ -11,8 +11,8 @@ function [df_hz, oi, rel_power] = atrial_activity_spectrum(residual, fs, opts)
 %      Hann-windowed and zero-padded to a power-of-two FFT length whose bin
 %      spacing is at most nfft_hz.
 %   3. In the analysis band band_hz, the dominant frequency (DF) is the bin
-%      of largest power, and the organisation index (OI) is the power in
-%      bands of width peak_bw_hz centred on the DF and its harmonics (up to
+%      of largest power, and the organization index (OI) is the power in
+%      bands of width peak_bw_hz centered on the DF and its harmonics (up to
 %      n_harmonics, within the band) over the total power in the band
 %      (Everett et al. 2001).
 %   A regular atrial activity (flutter waves, a fast regular atrial
@@ -32,7 +32,7 @@ function [df_hz, oi, rel_power] = atrial_activity_spectrum(residual, fs, opts)
 %   [df_hz, oi, rel_power] = atrial_activity_spectrum(residual, fs, Name=Value)
 %
 % Inputs:
-%   residual: channels x samples, the ECG with the QRS-T complexes cancelled (a vector
+%   residual: channels x samples, the ECG with the QRS-T complexes canceled (a vector
 %       is one channel, in either orientation).
 %   fs: sampling frequency (Hz).
 %   Name-Value options (defaults in brackets):
@@ -49,7 +49,7 @@ function [df_hz, oi, rel_power] = atrial_activity_spectrum(residual, fs, opts)
 % Outputs:
 %   df_hz: 1 x channels, dominant frequency per channel (Hz), NaN when the channel has
 %       no power in the band.
-%   oi: 1 x channels, organisation index per channel (0-1, unitless), NaN when the
+%   oi: 1 x channels, organization index per channel (0-1, unitless), NaN when the
 %       channel has no power in the band.
 %   rel_power: 1 x channels, band power of the residual over that of original on the
 %       unmasked samples (NaN without original, or when original has no power in
@@ -71,7 +71,7 @@ function [df_hz, oi, rel_power] = atrial_activity_spectrum(residual, fs, opts)
 %   Everett TH, Kok LC, Vaughn RH, Moorman JR, Haines DE. Frequency domain algorithm
 %   for quantifying atrial fibrillation organization to increase defibrillation
 %   efficacy. IEEE Trans Biomed Eng 2001;48(9):969-978. doi:10.1109/10.942586
-%   (organisation index: DF and harmonic peak areas over the total area).
+%   (organization index: DF and harmonic peak areas over the total area).
 %   Bollmann A, Husser D, Mainardi L, Lombardi F, Langley P, Murray A, Rieta JJ,
 %   Millet J, Olsson SB, Stridh M, Sornmo L. Analysis of surface electrocardiograms in
 %   atrial fibrillation: techniques, research, and clinical applications. Europace
@@ -80,7 +80,7 @@ function [df_hz, oi, rel_power] = atrial_activity_spectrum(residual, fs, opts)
 %
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project); help text and
-%       comments synchronised with the reviewed Python version
+%       comments synchronized with the reviewed Python version
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -151,7 +151,7 @@ for c = 1 : nch
     end
     k = ib(kn);
     df_hz(c) = f(k);
-    % Organisation index: in-band power within peak_bw_hz / 2 of the DF and its harmonics over the total band power;
+    % Organization index: in-band power within peak_bw_hz / 2 of the DF and its harmonics over the total band power;
     % harmonics whose band lies wholly above the analysis band are not counted.
     num = 0;
     for h = 1 : o.n_harmonics
@@ -180,7 +180,7 @@ end
 
 function P = power_spectrum(v, nfft)
 % power_spectrum - One-sided power spectrum |X(f)|^2 of v zero-padded to nfft
-% points, bins 0 .. nfft/2 (unnormalised: only power ratios are used; equal to
+% points, bins 0 .. nfft/2 (unnormalized: only power ratios are used; equal to
 % abs(numpy.fft.rfft(v, nfft)).^2 of the Python reference).
 X = fft(v, nfft);
 P = abs(X(1 : floor(nfft/2) + 1)).^2;

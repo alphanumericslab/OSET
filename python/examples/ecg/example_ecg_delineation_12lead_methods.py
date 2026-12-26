@@ -16,7 +16,7 @@ grouping, the average beat of the dominant beats) and then one of five delineato
   record with the R peaks of the chain, its per-beat marks merged as medians;
 * `"lsim"`: LSIM-Deli (`ecg_delineate_lsim`; Karimi and Sameni), a latent structure influence model
   (coupled hidden Markov models) run on each lead, the global point of a beat being the median over the
-  leads; its initialisation is random, so the random state of OSET is set before it;
+  leads; its initialization is random, so the random state of OSET is set before it;
 * `"bayes"` (the default): a Bayesian fusion of the per-beat median, wavedet and a third configuration,
   each corrected by its bias and weighted by the minimum-variance (BLUE) weights of its errors against
   a reference, here the default: the global points of GE's 12SL program on 400 PTB-XL records.
@@ -81,14 +81,14 @@ print(f"{len(leads)} leads ({', '.join(leads)}), {ecg_mv.shape[1] / fs:.0f} s at
 # %% [markdown]
 # ## The five delineators
 # The same chain is run five times, changing only `fiducial_source`; every other parameter keeps its
-# default. LSIM draws its initialisation from OSET's random stream, which is seeded (`rng(0)`, MATLAB's
+# default. LSIM draws its initialization from OSET's random stream, which is seeded (`rng(0)`, MATLAB's
 # start-up state) before each run, so that the MATLAB twin gives the same marks. LSIM is much slower than
 # the others (it fits a model to every lead).
 # %%
 methods = ("bayes", "per_beat_median", "average", "wavedet", "lsim")
 results = {}
 for m in methods:
-    rng(0)  # the random state of LSIM's initialisation (no effect on the other methods)
+    rng(0)  # the random state of LSIM's initialization (no effect on the other methods)
     results[m] = ecg_delineate_12lead(ecg_uv, fs, leads, fiducial_source=m)
 ref = results["bayes"]  # the chain (filtering, R peaks, average beat) is the same for all the methods
 print(f"{len(ref['r_peaks'])} beats, all of the dominant shape: {bool(np.all(ref['dominant']))}")

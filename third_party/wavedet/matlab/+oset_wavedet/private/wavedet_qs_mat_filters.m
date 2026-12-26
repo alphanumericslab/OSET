@@ -16,7 +16,7 @@ function filt = wavedet_qs_mat_filters(fs)
 %          delay, in samples, of each stage of the cascade, row). An error
 %          for a rate with no cached bank.
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

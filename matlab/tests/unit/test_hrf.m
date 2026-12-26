@@ -11,7 +11,7 @@ function nn = hand_nn()
 % and 17 (hard). Segments: 6-7 acceleration (L = 1), 7-9 flat (L = 2), 9-10,
 % 10-11, 11-12, 12-13 alternating (L = 1 each), 13-17 acceleration (L = 4).
 % The rise before beat 6 is before the first inflection point and is not
-% analysed.
+% analyzed.
 nn = [780 790 800 820 840 830 830 830 820 840 820 840 820 800 790 780 800];
 end
 
@@ -21,7 +21,7 @@ end
 
 function test_hand_worked_series(tc)
 [pip, ials, pss, pas, info] = hrf(times_of(hand_nn()), [], [], [], 0.001);
-% 8 inflection points over 8 + (0 + 1 + 0 + 0 + 0 + 0 + 3) = 12 analysed beats
+% 8 inflection points over 8 + (0 + 1 + 0 + 0 + 0 + 0 + 3) = 12 analyzed beats
 tc.verifyEqual(info.ip_index', [6 7 9 10 11 12 13 17]);
 tc.verifyEqual(info.ip_hard', logical([1 0 0 1 1 1 1 1]));
 tc.verifyEqual([info.n_ip, info.n_ip_hard, info.n_ip_soft, info.n_beats_analysed], [8 6 2 12]);

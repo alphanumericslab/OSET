@@ -52,7 +52,7 @@ function [x_denoised, baseline_reference, x_mains_cancelled, results] = ecg_stri
 %   the SNRs of all leads); below it, the denoised best lead with its
 %   R-peaks (red circles), then the heart rate (60*fs/RR, BPM, plotted at
 %   the second R-peak of each pair) on the same time axis; at the bottom
-%   left, the average beats over all beats in grey ('TIME': robust median
+%   left, the average beats over all beats in gray ('TIME': robust median
 %   and median beats against the time from the R-peak, in ms; 'PHASE':
 %   the phase-domain median and mean beats against the cardiac phase, in
 %   rad, over all samples of the best lead); at the bottom right, the
@@ -515,7 +515,7 @@ switch p.beat_avg_method
     otherwise
         error('ecg_strip_viewer_waterfall:beatAvg', 'Undefined beat averaging method');
 end
-% Time from the R-peak (ms; the R-peak is the centre sample of the odd window)
+% Time from the R-peak (ms; the R-peak is the center sample of the odd window)
 beat_time = 1000.0 * ((0 : event_width - 1) - (event_width - 1)/2) / fs;
 
 results = struct('x_raw', x_raw, 'baseline_reference', baseline_reference, ...
@@ -660,7 +660,7 @@ end
 function w = beat_width(peak_indexes, sig_len, factor)
 % beat_width - Beat window (samples): factor times the median RR interval
 % (the signal ends count as events), made odd so that the R-peak is the
-% centre sample.
+% center sample.
 w = round(factor * median(diff([1, peak_indexes, sig_len])));
 if mod(w, 2) == 0
     w = w + 1;

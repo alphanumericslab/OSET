@@ -62,7 +62,7 @@
 % maternal-synchronous average beat, relative to its value before the cancellation (about 0.1 to 0.5
 % after two iterations, printed below). Two iterations remove most, but not all, of the maternal ECG:
 % a maternal residual remains, largest on channel 4. A third iteration removes a little more. Both
-% decompositions of the cancelled data concentrate the fetal beat in two components: PiCA, which
+% decompositions of the canceled data concentrate the fetal beat in two components: PiCA, which
 % ranks the components by their periodicity with the fetal R-peaks, puts them among its first, whereas in JADE
 % they have to be found by inspection.
 %
@@ -106,7 +106,7 @@ zoom = time <= 4; % the excerpt of the figures (s)
 ab = 1; % abdominal channel 1, the channel of the figures
 blue = [0.12 0.47 0.71]; green = [0.17 0.63 0.17]; red = [0.84 0.15 0.16];
 tab = [0.12 0.47 0.71; 1.00 0.50 0.05; 0.17 0.63 0.17; 0.84 0.15 0.16; 0.58 0.40 0.74; ...
-    0.55 0.34 0.29; 0.89 0.47 0.76; 0.50 0.50 0.50]; % eight distinct colours, one per channel or component
+    0.55 0.34 0.29; 0.89 0.47 0.76; 0.50 0.50 0.50]; % eight distinct colors, one per channel or component
 
 %% The abdominal mixture
 % **Figure: the abdominal mixture with the maternal R-peaks, 0 to 4 s.** The large deflections are
@@ -206,7 +206,7 @@ same_width(axs);
 % intervals stay above 0.3 s, so two fetal beats cannot fall in one window; the default, 0.2 s, is
 % set for adult heart rates) and the settings of the maternal detection.
 %
-% **Figure: the fetal R-peaks on the cancelled abdominal channel, 0 to 4 s.** The maternal QRS
+% **Figure: the fetal R-peaks on the canceled abdominal channel, 0 to 4 s.** The maternal QRS
 % complexes (dotted lines) are gone and every fetal beat is detected.
 fref = data2(ab, :) - lp_filter_zero_phase(data2(ab, :), 1.5/fs);
 [~, ~, find_] = peak_det_likelihood(fref, fs, struct('filter_type', 'WAVELET', 'PEAK_SIGN', 'AUTO', ...
@@ -226,7 +226,7 @@ legend('channel 1 after the cancellation', 'fetal R-peaks', 'Location', 'northea
 
 %% A fetal beat under a maternal QRS
 % **Figure: the maternal beat whose QRS overlaps a fetal beat, before and after.** In the mixture
-% (grey) the fetal QRS (green line) sits on the onset of the maternal QRS (red line); after the
+% (gray) the fetal QRS (green line) sits on the onset of the maternal QRS (red line); after the
 % cancellation (blue) the maternal QRS is gone, apart from a small residual, and the fetal beat keeps
 % its amplitude: the maternal beat model removed the maternal waveform, not the fetal one.
 pairs = [];
@@ -249,7 +249,7 @@ title('A fetal beat hidden under a maternal QRS survives the cancellation');
 legend('mixture', 'after 2 iterations', 'maternal R-peak', 'fetal R-peak', 'Location', 'northeastoutside'); grid on; box on;
 
 %% Fetal components and their mean beats
-% JADE and PiCA (on the fetal R-peaks) of the cancelled data, and the fetal-synchronous mean beat of
+% JADE and PiCA (on the fetal R-peaks) of the canceled data, and the fetal-synchronous mean beat of
 % each component (fs/2 phase bins). The share of the component power that is fetal-synchronous (the
 % power of its mean fetal beat over its power) tells which components carry the fetal ECG.
 s1 = jade_r(data2) * data2;
@@ -291,7 +291,7 @@ same_width(ax(1 : 2));
 % One deflation iteration on the fetal R-peaks estimates the fetal ECG subspace, with the same
 % settings as the maternal iterations.
 %
-% **Figure: the cancelled data and the extracted fetal ECG on the abdominal channels, 0 to 4 s.**
+% **Figure: the canceled data and the extracted fetal ECG on the abdominal channels, 0 to 4 s.**
 % The second deflation keeps the fetal beats and removes most of the noise between them.
 fetal_ecg = data2 - deflation_pica_den_kf(data2, 1, fpeaks, fs, 0.7, fs, fitter, 0.5, 3);
 figure('Position', [100 100 1400 1150]);

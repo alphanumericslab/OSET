@@ -21,7 +21,7 @@ function o = detections_12lead_local_p_search(a, lo, hi, fs, k)
 %      atrial_peak_detect).
 %
 %   NaN for a window shorter than three samples (after it is kept one sample
-%   inside the record, so every candidate has two neighbours), no finite
+%   inside the record, so every candidate has two neighbors), no finite
 %   envelope noise estimate, no local maximum away from the QRS, or a largest
 %   peak failing either threshold.
 %
@@ -63,7 +63,7 @@ noise = a.info.noise;
 mask = logical(a.mask);
 n = numel(env);
 o = NaN;
-% Keep one sample on each side inside the envelope so every candidate has two neighbours for the peak test
+% Keep one sample on each side inside the envelope so every candidate has two neighbors for the peak test
 % (Python 0-based [1, n - 1)).
 lo = max(round(lo), 2);
 hi = min(round(hi), n);

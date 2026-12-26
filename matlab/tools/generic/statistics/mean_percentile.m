@@ -4,7 +4,7 @@ function mean_values = mean_percentile(data, lower_percentile, upper_percentile)
 %   For every column, the lower and upper percentiles of its samples are found
 %   (prctile, NaN samples ignored) and the samples between them, bounds
 %   included, are averaged. Discarding the tails makes the mean robust to
-%   outliers and artefacts, e.g. the mean RR interval or heart rate of a record
+%   outliers and artifacts, e.g. the mean RR interval or heart rate of a record
 %   with a few missed or false beat detections, or the average amplitude of a
 %   feature over beats with occasional noise bursts. With the range [0, 100] it
 %   is the plain mean (of the non-NaN samples).

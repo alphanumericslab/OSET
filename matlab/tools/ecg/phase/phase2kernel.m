@@ -3,10 +3,10 @@ function K = phase2kernel(phase, num_bins, sigma)
 %
 %   Represents the phase of each sample (e.g. the cardiac phase from
 %   phase_calculator) by a column of weights over num_bins uniformly spaced
-%   phase bins centred at -pi, -pi + 2*pi/num_bins, ..., pi - 2*pi/num_bins.
+%   phase bins centered at -pi, -pi + 2*pi/num_bins, ..., pi - 2*pi/num_bins.
 %   Each weight is a Gaussian function of the circular distance between the
-%   sample phase and the bin centre, so phases near -pi and pi are treated as
-%   neighbours and every column is centred at the phase of its sample. The
+%   sample phase and the bin center, so phases near -pi and pi are treated as
+%   neighbors and every column is centered at the phase of its sample. The
 %   matrix is a soft (sigma > 0) or hard (sigma = 0) phase-bin assignment,
 %   usable to pool samples of different beats by phase, e.g. for phase-domain
 %   beat averaging or as a phase-domain regression basis.

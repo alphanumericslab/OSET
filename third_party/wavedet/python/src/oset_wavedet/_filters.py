@@ -28,8 +28,8 @@ References:
     Demski A, Llamedo Soria M. ecg-kit: a Matlab toolbox for cardiovascular signal processing. J Open
     Res Softw 2016;4:e8. doi:10.5334/jors.86
 
-Licence:
-    GPL-2.0 (the licence of ecg-kit; full text in the LICENSE file of the oset-wavedet package,
+License:
+    GPL-2.0 (the license of ecg-kit; full text in the LICENSE file of the oset-wavedet package,
     third_party/wavedet/LICENSE).
 
 The Open-Source Electrophysiological Toolbox (OSET)
@@ -172,8 +172,8 @@ def _general(fs):
 
     The original designs these online with qs_filter_design.m (an equiripple differentiator iterated with
     fdesign/firpm plus a least-squares compensator: DSP System Toolbox objects with no exact SciPy counterpart).
-    Here the 250 Hz prototype impulse responses are band-limited (sinc) resampled to fs on a grid centred on
-    their centre of antisymmetry, which is what qspfilt5's interp does for 360/500/1000 Hz (correlation with
+    Here the 250 Hz prototype impulse responses are band-limited (sinc) resampled to fs on a grid centered on
+    their center of antisymmetry, which is what qspfilt5's interp does for 360/500/1000 Hz (correlation with
     those filters >= 0.9999 at scales 2-5 and 0.97 at scale 1). Below 250 Hz the sinc is narrowed to the new
     Nyquist band. The gain is irrelevant: every wavedet threshold is relative to the WT itself.
     """
@@ -181,7 +181,7 @@ def _general(fs):
     beta = min(1.0, fs / PROTOTYPE_FS_HZ)
     out = []
     for v in _prototype_250():
-        # Centre of antisymmetry of the prototype (in 250 Hz samples) and half-length of the new filter (fs samples).
+        # Center of antisymmetry of the prototype (in 250 Hz samples) and half-length of the new filter (fs samples).
         L = v.size
         c = (L - 1) / 2.0
         m = max(1, int(np.floor((L + 1) / 2.0 * fs / PROTOTYPE_FS_HZ)))  # at least 3 taps (a differentiator)
@@ -249,7 +249,7 @@ def qs_wt(x, filters, fix_delay=False):
 
     qs_wt.m:104 drops 2*delay + cant_casc output samples: with two cascaded stages the total delay is `delay` but
     the cascade has 2*delay + 1 taps, so the WT comes out one sample EARLY (fix_delay, param fix_qs_wt_delay:
-    drop 2*delay + 1 samples, so that row j is the WT centred at sample j).
+    drop 2*delay + 1 samples, so that row j is the WT centered at sample j).
     """
     x = np.asarray(x, dtype=float).ravel()
     n = x.size

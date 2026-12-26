@@ -28,8 +28,7 @@ Revision History:
     2026-12-24: A subset whose covariance is singular (or whose solve is not finite and positive) is solved through
           the bordered (KKT) system of min w' S w subject to sum(w) = 1 with a pseudo-inverse, its variance
           recomputed as w' S w, instead of being skipped: a positive semidefinite covariance with a feasible
-          zero-variance combination (two methods of errors e and -e) gets its minimum-variance weights (pre-release
-          review, item 04)
+          zero-variance combination (two methods of errors e and -e) gets its minimum-variance weights
 
 Authors:
     Reza Sameni, 2026
@@ -84,7 +83,7 @@ def _blue_weights(S, idx=None):
 
     Every subset of those methods is tried; a subset counts when its minimum-variance weights (min w' S_sub w
     subject to sum(w) = 1) are all >= -WEIGHT_EPS (unitless) and its variance is finite and >= 0. Each subset is
-    solved by np.linalg.solve (LU factorisation with partial pivoting, LAPACK gesv; the MATLAB port uses linsolve,
+    solved by np.linalg.solve (LU factorization with partial pivoting, LAPACK gesv; the MATLAB port uses linsolve,
     also LU): w = S_sub^-1 1 / (1' S_sub^-1 1), variance 1 / (1' S_sub^-1 1). When that solve fails (a singular
     S_sub: the covariance is only positive semidefinite), 1' S_sub^-1 1 is not finite and positive, or the variance
     w' S_sub w recomputed from the weights differs from 1 / (1' S_sub^-1 1) by more than CONSTRAINT_RTOL times the
@@ -134,7 +133,7 @@ def _blue_weights(S, idx=None):
 
 
 def _subset_weights(Ss):
-    """(weights, variance) minimising w' Ss w subject to sum(w) = 1 for the covariance Ss of a subset (positive
+    """(weights, variance) minimizing w' Ss w subject to sum(w) = 1 for the covariance Ss of a subset (positive
     variances on its diagonal), or None when no finite solution is found; see _blue_weights."""
     k = Ss.shape[0]
     scale = float(np.max(np.diag(Ss)))

@@ -82,7 +82,7 @@ x = g_m*xm + xf + g_n*noise;
 %% Measured heart rates
 % The R-peaks are detected on the first channel of the noise-free maternal and fetal components with
 % `peak_det_likelihood_long_recs` (`peak_det_likelihood` in 10-s segments padded with 1 s of the
-% neighbouring samples). The heart rate measured from each RR interval is compared with the
+% neighboring samples). The heart rate measured from each RR interval is compared with the
 % specified beat-wise heart rate, which checks the generator. Beat k of `vcg_gen_var_hr` lasts
 % round(60 fs / HR[k]) samples (the first beat only its fraction (pi - theta0) / (2 pi), since it
 % starts at the phase theta0), which gives the specified heart rate at every sample.
@@ -94,7 +94,7 @@ fet_hr = fs*60./diff(If);
 hr_spec_m = specified_hr(BPM_m, pi/3.1, fs, N);
 hr_spec_f = specified_hr(BPM_f, pi/3.1, fs, N);
 t = (0:N-1)/fs;
-t_rr_m = (Im(1:end-1) + Im(2:end))/2/fs - 1/fs; % RR interval centres (s; sample 1 is t = 0)
+t_rr_m = (Im(1:end-1) + Im(2:end))/2/fs - 1/fs; % RR interval centers (s; sample 1 is t = 0)
 t_rr_f = (If(1:end-1) + If(2:end))/2/fs - 1/fs;
 err_m = mat_hr - hr_spec_m(round(t_rr_m*fs) + 1);
 err_f = fet_hr - hr_spec_f(round(t_rr_f*fs) + 1);
@@ -105,7 +105,7 @@ fprintf('fetal: %d R-peaks for %d specified beats; measured - specified HR = %+.
 
 %% Results
 % **The variable heart rates.** The specified heart rates (lines) and those measured from the RR
-% intervals of the generated maternal and fetal components (dots, plotted at the centre of each RR
+% intervals of the generated maternal and fetal components (dots, plotted at the center of each RR
 % interval), in bpm against time: the generated beats follow the profiles, including their 1-bpm
 % beat-to-beat variations.
 figure('Position', [50 50 1400 600]);

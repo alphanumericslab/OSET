@@ -35,19 +35,37 @@ function [P_observ_cond_to_state,P_observ_cond_to_state_comp] = gmm_pdf_fast( P_
 %   P_observ_cond_to_state_comp - sum(M) x max(K) x T weighted contribution
 %       of every component.
 %
+% Notes:
+%   - Unused slots: every state slot up to max(M) and every component slot up
+%     to max(K) is evaluated (the outputs keep the M_c states of channel c,
+%     summed over all max(K) component slots). The slots beyond a channel's
+%     own K_c components must therefore be padded with weight 0, mean 0 and
+%     variance 1, as em_lsim and viterbi_chmm do; a variance of 0 there gives
+%     0/0 and NaN densities for that channel.
+%
 % TODO:
 %   - When every channel is one-dimensional, log(2*pi)/2 is subtracted for
 %     missing (NaN) samples too: a missing sample contributes P/sqrt(2*pi)
 %     instead of P (the multi-dimensional branch zeroes it). Same scale for
-%     all states (no effect on the posteriors), but the log-likelihood, AIC
-%     and BIC of em_lsim are biased by -0.919 per missing sample.
-%     Candidate: always use the general branch (matlab_issues item 107). Kept.
+%     all states (no effect on the posteriors), but the log-likelihood of
+%     em_lsim is lowered by 0.919 (log(2*pi)/2) per missing sample, and its
+%     AIC and BIC are raised by 1.838. Candidate: always use the general
+%     branch. Kept.
+%   - Several dimensions: the log-density of a channel is the difference of a
+%     cumulative sum over the stacked dimensions of all channels, so a very
+%     large standardized residual in one channel (an outlier or a very small
+%     variance: about 1e8 standard deviations and more) removes, by round-off,
+%     the terms of the channels stacked after it; their densities then tend to
+%     exp(-1) and to 1 instead of their own values (for a standard normal at
+%     its mean, 0.3989). Candidate: sum the log terms over each channel's own
+%     rows, with a test of invariance to the channel order. Kept (frozen LSIM
+%     family; v5.1.0 audit, item X-07).
 %
 % Source:
-%   From the chmm-lsim-karimi-toolbox of Sajjad Karimi (a MATLAB toolbox for
+%   From the chmm-lsim-matlab-toolbox of Sajjad Karimi (a MATLAB toolbox for
 %      HMMs, CHMMs and LSIMs in multichannel data processing, modeling and
 %      classification;
-%      https://github.com/sajjadkarimi91/chmm-lsim-karimi-toolbox), file
+%      https://github.com/sajjadkarimi91/chmm-lsim-matlab-toolbox), file
 %      common function/gmm_pdf_fast.m; included in OSET with the author's
 %      permission (confirmed 2026-12-22), with an OSET help header and a
 %      Python port. The rest of the toolbox is kept in
@@ -62,6 +80,15 @@ function [P_observ_cond_to_state,P_observ_cond_to_state_comp] = gmm_pdf_fast( P_
 %
 % Revision History:
 %   2026: Included in OSET (code unchanged; OSET help and comments)
+%   2026 (v5.1.0): Help only (code unchanged): padding of the unused
+%       component slots stated; TODO note on the cancellation between
+%       channels for a very large residual; the missing sample note says
+%       that the log-likelihood is lowered and AIC and BIC are raised
+%   2026 (v5.1.0): Help only (code unchanged): the source toolbox is cited under its present
+%       name and address, chmm-lsim-matlab-toolbox (the repository was renamed; the former
+%       address is dead)
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Sajjad Karimi
@@ -105,7 +132,7 @@ logSqrtDetSigma (ind_nan)=0;
 % One dimension per channel: the density is the univariate one.
 if(sum(diff(dimension_numbers_index)==1)==length(dimension_numbers_index)-1)
 
-    % TODO (matlab_issues item 107): see the help (missing samples not excluded here)
+    % TODO: see the help (missing samples not excluded here)
     d = 1;
     PDFs = P_all.*exp(-0.5*quadform - logSqrtDetSigma - d*log(2*pi)/2);
 

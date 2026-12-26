@@ -240,7 +240,7 @@ plt.show()
 # %% [markdown]
 # In scenario 1 the third coordinate (the random walk) is isolated, but the two in-plane
 # coordinates come out rotated by an angle that changes from draw to draw (their correlations
-# spread down towards 0.71): the loop alone does not fix the ICA rotation within its plane. In
+# spread down toward 0.71): the loop alone does not fix the ICA rotation within its plane. In
 # scenario 2, $y$ is matched in most draws, whereas $x$ and $z = 2\cos t$ compete for the same
 # ICA source: $z$ takes it in almost every draw, leaving $x$ with a poor match. The rows of the
 # correlation matrices spread over several ICA sources because the coordinates of a loop are not

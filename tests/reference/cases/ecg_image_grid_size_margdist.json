@@ -1,0 +1,90 @@
+{
+  "function": "ecg_image_grid_size_margdist",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "ecg_page_240x320"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "period_x",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "period_y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ],
+      "random": 1
+    },
+    {
+      "name": "options",
+      "args": [
+        {
+          "input": "ecg_page_240x320"
+        },
+        3,
+        40,
+        1,
+        80,
+        0.3,
+        {
+          "special": "nan"
+        },
+        {
+          "special": "nan"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "period_x",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "period_y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ],
+      "random": 2
+    },
+    {
+      "name": "constant_image",
+      "args": [
+        {
+          "value": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "period_x",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "period_y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ],
+      "expect_error": true,
+      "error_match": "img is constant"
+    }
+  ]
+}

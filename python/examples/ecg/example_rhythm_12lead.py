@@ -1,12 +1,12 @@
 """The 12-lead ECG analysis chain: delineation, pacing, signal quality, atrial activity, beat classes and rhythm.
 
-Six functions analyse a 12-lead ECG from the raw record to a rhythm statement, each taking the outputs
+Six functions analyze a 12-lead ECG from the raw record to a rhythm statement, each taking the outputs
 of the previous ones:
 
 * `ecg_delineate_12lead`: pre-filter, R-peaks, beat shapes, the average beat, its points (P, QRS, T
   onsets, peaks and offsets) and those of every beat;
 * `pacing_analysis_12lead`: pacemaker spikes and paced rhythms;
-* `sqi_ecg_12lead`: the signal quality of every lead (flat segments, artefacts, baseline wander, SNR);
+* `sqi_ecg_12lead`: the signal quality of every lead (flat segments, artifacts, baseline wander, SNR);
 * `atrial_activity_12lead`: the atrial activity (discrete P waves, flutter or fibrillation waves) and
   the P waves of the record;
 * `beat_classify_12lead`: the class of every beat (dominant, premature, escape, ...);
@@ -78,7 +78,7 @@ print(f"{len(d['r_peaks'])} beats; PR {(g['QRSon'] - g['Pon']) * ms:.0f} ms, QRS
 print(f"paced rhythm: {flag(pacing['RV_paced_rhythm'])}; technical problem: {quality['technical_problem']}")
 print("SNR per lead (dB):", " ".join(f"{v:.1f}" for v in quality["signal_quality_index"]))
 print(f"atrial activity: {atrial['atrial_activity']}, P waves {atrial['P_waves']}, "
-      f"organised: {flag(atrial['organized_atrial_activity'])}")
+      f"organized: {flag(atrial['organized_atrial_activity'])}")
 print("beat classes:", ", ".join(f"{k} {n}" for k, n in sorted(Counter(beats["beat_class"]).items())))
 for k in ("rhythm", "av_conduction", "AV_conduction_ratio", "RR_regular", "RR_irregular", "PVC_morphology"):
     print(f"  {k:20s} {flag(rhythm[k])}")

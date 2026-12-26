@@ -142,8 +142,9 @@ failed = struct(); failed_names = {};
 for i = 1 : numel(need)
     m = need{i};
     try
-        c2 = delineate_12lead_run(ecg, fs, leads, ...
-            delineate_12lead_bayes_method_params(cal.methods.(matlab.lang.makeValidName(m))));
+        q2 = delineate_12lead_bayes_method_params(cal.methods.(matlab.lang.makeValidName(m)));
+        q2.cluster_exclude_incomplete = p.cluster_exclude_incomplete;   % not calibrated: the caller's value
+        c2 = delineate_12lead_run(ecg, fs, leads, q2);
     catch err
         if any(strcmp(err.identifier, {'ecg_delineate_12lead:param', 'OSET:missingDependency'}))
             rethrow(err)            % a configuration error or a missing install is not a missing point

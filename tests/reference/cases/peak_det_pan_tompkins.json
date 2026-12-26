@@ -159,5 +159,8 @@
         }
       ]
     }
-  ]
+  ],
+  "unlisted_outputs": {
+    "info": "Python returns info only with the keyword return_info=True, which a parity case (positional arguments) cannot pass; the stage signals are checked by the unit tests of both languages"
+  }
 }

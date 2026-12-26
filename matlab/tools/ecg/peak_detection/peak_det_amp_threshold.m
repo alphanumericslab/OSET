@@ -8,7 +8,7 @@ function [peaks, peak_indexes] = peak_det_amp_threshold(x, ff, th, varargin)
 %   amplitude are then rejected as T-waves, P-waves or noise. The reference
 %   is the maximum, median or mean of the absolute candidate amplitudes
 %   (level). The median and mean references are less sensitive than the
-%   maximum to a single large artefact.
+%   maximum to a single large artifact.
 %
 % Syntax:
 %   [peaks, peak_indexes] = peak_det_amp_threshold(x, ff, th)
@@ -51,6 +51,10 @@ function [peaks, peak_indexes] = peak_det_amp_threshold(x, ff, th, varargin)
 %   2020: Used logical indexing for speed improvement
 %   2023: Renamed from deprecated version PeakDetection6 and combined
 %       with PeakDetection20
+%   2026 (v5.1.0): A record without candidate peak (e.g. all zeros) returns
+%       no peak for every level (unchanged here; the Python version raised an
+%       error). The half window of peak_det_simple is floor(0.5/ff) also when
+%       ff = 1/w (see peak_det_simple).
 %
 % Authors:
 %   Reza Sameni, 2006-2023
@@ -76,6 +80,11 @@ omit_close_peaks = 0;
 
 % Reject candidates below th times the reference absolute amplitude
 I = find(peaks);
+if isempty(I) && any(strcmp(level, {'MAX', 'MEDIAN', 'MEAN'}))
+    % no candidate (e.g. an all-zero record): no peak
+    peak_indexes = zeros(1, 0);
+    return
+end
 switch level
     case 'MAX'
         mx = max(abs(x(I)));

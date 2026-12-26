@@ -28,7 +28,7 @@ def test_arma_kalman_filter_denoises(ar2):
 
 
 def test_arma_kalman_filter_r_adaptation():
-    # matlab_issues item 95: with gamma != 1, r is adapted recursively (r[n+1] = gamma*r[n] + ...)
+    # with gamma != 1, r is adapted recursively (r[n+1] = gamma*r[n] + ...)
     # and tracks a step of the observation noise variance (0.25 -> 4); legacy=True keeps the
     # previous adaptation, which blends the given r and stays near it
     import warnings
@@ -62,7 +62,7 @@ def test_arma_kalman_filter_r_adaptation():
 
 
 def test_arma_kalman_filter_long_innovation_window(ar2):
-    # matlab_issues item 188: an innov_wlen longer than y is capped at len(y) (MATLAB stopped with
+    # an innov_wlen longer than y is capped at len(y) (MATLAB stopped with
     # an index error): same outputs as innov_wlen = len(y)
     y = ar2[:20]
     o = arma_filter_kalman(y, [1], [1, -1.5, 0.7], 1, 0.25, 0.9, 50)

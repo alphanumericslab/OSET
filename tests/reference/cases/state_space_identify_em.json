@@ -1,0 +1,369 @@
+{
+  "function": "state_space_identify_em",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "mixture_4ch_fixed_q",
+      "args": [
+        {
+          "input": "pica_mix_4x4000",
+          "slice": [
+            1,
+            600
+          ]
+        },
+        {
+          "value": [
+            [
+              0.9,
+              0.0
+            ],
+            [
+              0.0,
+              0.5
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1.0,
+              0.2
+            ],
+            [
+              0.5,
+              -0.4
+            ],
+            [
+              -0.3,
+              0.8
+            ],
+            [
+              0.6,
+              0.6
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1.0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1.0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1.0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1.0
+            ]
+          ]
+        },
+        15
+      ],
+      "outputs": [
+        {
+          "name": "H",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "Q",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "R",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "s",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "loglik",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "mixture_4ch_estimate_q",
+      "args": [
+        {
+          "input": "pica_mix_4x4000",
+          "slice": [
+            1,
+            600
+          ]
+        },
+        {
+          "value": [
+            [
+              0.9,
+              0.1
+            ],
+            [
+              0.0,
+              0.5
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1.0,
+              0.2
+            ],
+            [
+              0.5,
+              -0.4
+            ],
+            [
+              -0.3,
+              0.8
+            ],
+            [
+              0.6,
+              0.6
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              0.5,
+              0.1
+            ],
+            [
+              0.1,
+              2.0
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1.0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1.0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1.0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1.0
+            ]
+          ]
+        },
+        12,
+        true,
+        0.0,
+        {
+          "value": [
+            0.1,
+            -0.1
+          ]
+        },
+        5.0
+      ],
+      "outputs": [
+        {
+          "name": "H",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "Q",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "R",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "s",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "loglik",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "single_channel_stops_by_tol",
+      "args": [
+        {
+          "input": "ar2_signal",
+          "slice": [
+            1,
+            300
+          ]
+        },
+        0.9,
+        1.0,
+        1.0,
+        1.0,
+        200,
+        false,
+        0.001
+      ],
+      "outputs": [
+        {
+          "name": "H",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "Q",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "R",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "s",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "loglik",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "bad_h0",
+      "args": [
+        {
+          "input": "pica_mix_4x4000",
+          "slice": [
+            1,
+            600
+          ]
+        },
+        {
+          "value": [
+            [
+              0.9,
+              0.0
+            ],
+            [
+              0.0,
+              0.5
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1.0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1.0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1.0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1.0
+            ]
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "H",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "H0 should be N x M"
+    }
+  ]
+}

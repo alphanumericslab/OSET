@@ -8,7 +8,7 @@ function v = vcg_at(vcg, t)
 %   around t: between samples i and i + 1 (i = floor(t)),
 %   vcg(:, i) * (1 - f) + vcg(:, i + 1) * f with f = t - i. At a whole index
 %   it is that sample; at the last sample (t = n), which has no right
-%   neighbour, it is the last sample itself. No extrapolation: an index
+%   neighbor, it is the last sample itself. No extrapolation: an index
 %   outside 1..n (or NaN) is an error (vcg_at:range). The VCG window
 %   features (vcg_mean_vector, vcg_mean_spatial_velocity,
 %   vcg_rotation_index) evaluate the loop this way at their fractional
@@ -61,7 +61,7 @@ if ~(t >= 1 && t <= n)
 end
 % Interpolate between the samples on either side of t
 i = floor(t);
-% The last sample has no right neighbour: the vector is that sample.
+% The last sample has no right neighbor: the vector is that sample.
 if i == n
     v = vcg(:, i);
     return

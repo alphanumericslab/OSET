@@ -13,7 +13,7 @@ time (R peak to systolic peak) and the delay of the diastolic wave change from b
 pressure and respiration, and a respiratory baseline and white noise are added. Since every wave is known,
 the true fiducial points of every beat are known too, and the detector can be checked against them.
 
-What to look for: the detected points (coloured) against the true ones (black crosses). The dicrotic notch and
+What to look for: the detected points (colored) against the true ones (black crosses). The dicrotic notch and
 the diastolic peak are within a few ms; the onset is about 35 ms later than the true foot, by the definition of
 the detector; the systolic peak is exact without noise, but with a little noise (1% of the pulse) it is moved
 onto the upstroke in many beats. The pulse arrival time follows the beat-to-beat changes of the synthetic
@@ -85,7 +85,7 @@ for k, r in enumerate(r_ppg / fs_ppg):
 f_resp, a_resp, noise_sd = 0.25, 0.2, 0.01  # Hz, a.u., a.u.
 rng(0)
 ppg_no_noise = pulses.sum(axis=0) + a_resp * np.sin(2 * np.pi * f_resp * tt)  # a.u.: the baseline, no noise
-ppg = ppg_no_noise + noise_sd * np.sqrt(12) * (rand(1, tt.size).ravel() - 0.5)  # a.u.: the PPG analysed below
+ppg = ppg_no_noise + noise_sd * np.sqrt(12) * (rand(1, tt.size).ravel() - 0.5)  # a.u.: the PPG analyzed below
 
 true = {key: np.full(len(r_ppg), np.nan) for key in ("onset", "sys_peak", "d_notch", "dias_peak")}
 for k, r in enumerate(r_ppg):

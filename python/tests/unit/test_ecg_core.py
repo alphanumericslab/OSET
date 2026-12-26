@@ -54,7 +54,7 @@ def test_average_beats(ecg):
 
 
 def _binned(full, bins):
-    """three samples per non-empty bin k (1-based) at its centre phase, values k + [-0.1, 0, 0.1]"""
+    """three samples per non-empty bin k (1-based) at its center phase, values k + [-0.1, 0, 0.1]"""
     centres = 2 * np.pi * np.arange(bins) / bins - np.pi
     full = np.asarray(full)
     x = (np.repeat(full, 3) + np.tile([-0.1, 0, 0.1], len(full))).astype(float)
@@ -62,7 +62,7 @@ def _binned(full, bins):
 
 
 def test_avg_beat_phase_domain_empty_bins():
-    # matlab_issues item 67: empty phase bins are filled by circular linear interpolation over the
+    # empty phase bins are filled by circular linear interpolation over the
     # non-empty bins, with a warning
     import warnings
 
@@ -160,7 +160,7 @@ def test_vcg_construction():
 
 
 def test_optimal_smoothness_factor_mode1_costs_at_returned_factor():
-    # matlab_issues item 70: mode 1 (gamma = 4) returns lambda = 1/4; its costs equal those of
+    # mode 1 (gamma = 4) returns lambda = 1/4; its costs equal those of
     # mode 0 at lambda = 1/4 (cc and ee swap roles; cc is per sample)
     rng = np.random.default_rng(0)
     x, b, s = rng.standard_normal(50), 0.1 * rng.standard_normal(50), 1 + rng.random(50)

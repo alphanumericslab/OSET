@@ -1,10 +1,10 @@
 # OSET bss/periodic: MATLAB
 
-Periodic component analysis (PiCA), AMUSE and the PiCA matrices.
+Periodic component analysis (PiCA), AMUSE, SOBI and the PiCA matrices.
 
 MATLAB folder `matlab/tools/bss/periodic/`; the Python counterpart is the subpackage `oset.bss.periodic` ([python/src/oset/bss/periodic/](../../../../python/src/oset/bss/periodic/)).
 
-## Functions (6)
+## Functions (7)
 
 | Function | Description | MATLAB | Python | Examples | Match | Authors |
 |---|---|---|---|---|---|---|
@@ -14,6 +14,7 @@ MATLAB folder `matlab/tools/bss/periodic/`; the Python counterpart is the subpac
 | `pica` | Pseudo-periodic component analysis (PiCA): linear decomposition of multichannel data into components ranked by their beat-to-beat periodicity | [pica.m](../periodic/pica.m) | [x](../../../../python/src/oset/bss/periodic/pica.py) | [nb](../../../../python/notebooks/ecg/example_ecg_ica_pca_pica_components.ipynb) · [m](../../../examples/ecg/example_ecg_ica_pca_pica_components.m) | numerical (<= 1e-8) | Reza Sameni |
 | `pica_matrices` | Covariance and phase-matched lagged covariance matrices of pseudo-periodic component analysis (PiCA) | [pica_matrices.m](../periodic/pica_matrices.m) | [x](../../../../python/src/oset/bss/periodic/pica_matrices.py) | [nb](../../../../python/notebooks/ecg/example_ecg_ica_pca_pica_components.ipynb) · [m](../../../examples/ecg/example_ecg_ica_pca_pica_components.m) | numerical (<= 1e-12) | Reza Sameni |
 | `pica_matrices_double_peaks` | Covariance and phase-matched lagged covariance matrices of pseudo-periodic component analysis (PiCA) for two R-peak sequences | [pica_matrices_double_peaks.m](../periodic/pica_matrices_double_peaks.m) | [x](../../../../python/src/oset/bss/periodic/pica_matrices_double_peaks.py) | [nb](../../../../python/notebooks/bss/example_periodic_components.ipynb) · [m](../../../examples/bss/example_periodic_components.m) | numerical (<= 1e-12) | Reza Sameni |
+| `sobi` | Second-order blind identification (SOBI): blind source separation by joint diagonalization of lagged covariance matrices | [sobi.m](../periodic/sobi.m) | [x](../../../../python/src/oset/bss/periodic/sobi.py) | [nb](../../../../python/notebooks/bss/example_sobi.ipynb) · [m](../../../examples/bss/example_sobi.m) | numerical (<= 1e-8) | Reza Sameni |
 
 **Examples** links the first Python notebook (*nb*) and the first MATLAB example (*m*) that use the function; all of them are listed in the [function gallery](../../../../docs/function-gallery.md).
 

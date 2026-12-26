@@ -3,6 +3,7 @@
   "atrial_activity_12lead": {
    "args": [
     "0/r_peaks",
+    "0/incomplete_beats",
     "0/avg_center",
     "0/global_points/*",
     "0/own_points/*",
@@ -35,6 +36,7 @@
    },
    "kwargs": [
     "delineation/r_peaks",
+    "delineation/incomplete_beats",
     "delineation/avg_center",
     "delineation/global_points/*",
     "delineation/own_points/*",
@@ -153,6 +155,7 @@
   "beat_classify_12lead": {
    "args": [
     "2/r_peaks",
+    "2/incomplete_beats",
     "2/avg_center",
     "2/global_points/*",
     "2/own_points/*",
@@ -205,6 +208,7 @@
    },
    "kwargs": [
     "delineation/r_peaks",
+    "delineation/incomplete_beats",
     "delineation/avg_center",
     "delineation/global_points/*",
     "delineation/own_points/*",
@@ -355,6 +359,7 @@
   "ecg_features_12lead": {
    "args": [
     "3/r_peaks",
+    "3/incomplete_beats",
     "3/avg_center",
     "3/global_points/*",
     "3/own_points/*",
@@ -383,6 +388,7 @@
    },
    "kwargs": [
     "delineation/r_peaks",
+    "delineation/incomplete_beats",
     "delineation/avg_center",
     "delineation/global_points/*",
     "delineation/own_points/*",
@@ -412,6 +418,7 @@
   "ecg_morphology_p_12lead": {
    "args": [
     "0/r_peaks",
+    "0/incomplete_beats",
     "0/avg_center",
     "0/global_points/*",
     "0/own_points/*",
@@ -439,6 +446,7 @@
    },
    "kwargs": [
     "delineation/r_peaks",
+    "delineation/incomplete_beats",
     "delineation/avg_center",
     "delineation/global_points/*",
     "delineation/own_points/*",
@@ -462,6 +470,7 @@
   "ecg_morphology_qrs_12lead": {
    "args": [
     "0/r_peaks",
+    "0/incomplete_beats",
     "0/avg_center",
     "0/global_points/*",
     "0/own_points/*",
@@ -489,6 +498,7 @@
    },
    "kwargs": [
     "delineation/r_peaks",
+    "delineation/incomplete_beats",
     "delineation/avg_center",
     "delineation/global_points/*",
     "delineation/own_points/*",
@@ -512,6 +522,7 @@
   "ecg_morphology_st_t_12lead": {
    "args": [
     "0/r_peaks",
+    "0/incomplete_beats",
     "0/avg_center",
     "0/global_points/*",
     "0/own_points/*",
@@ -539,6 +550,7 @@
    },
    "kwargs": [
     "delineation/r_peaks",
+    "delineation/incomplete_beats",
     "delineation/avg_center",
     "delineation/global_points/*",
     "delineation/own_points/*",
@@ -690,6 +702,7 @@
   "pacing_analysis_12lead": {
    "args": [
     "2/r_peaks",
+    "2/incomplete_beats",
     "2/avg_center",
     "2/global_points/*",
     "2/own_points/*",
@@ -717,6 +730,7 @@
    },
    "kwargs": [
     "delineation/r_peaks",
+    "delineation/incomplete_beats",
     "delineation/avg_center",
     "delineation/global_points/*",
     "delineation/own_points/*",
@@ -816,6 +830,7 @@
   "rhythm_analysis_12lead": {
    "args": [
     "0/r_peaks",
+    "0/incomplete_beats",
     "0/avg_center",
     "0/global_points/*",
     "0/own_points/*",
@@ -868,6 +883,7 @@
    },
    "kwargs": [
     "delineation/r_peaks",
+    "delineation/incomplete_beats",
     "delineation/avg_center",
     "delineation/global_points/*",
     "delineation/own_points/*",
@@ -948,6 +964,7 @@
   "sqi_ecg_12lead": {
    "args": [
     "2/r_peaks",
+    "2/incomplete_beats",
     "2/avg_center",
     "2/global_points/*",
     "2/own_points/*",
@@ -980,6 +997,7 @@
    },
    "kwargs": [
     "delineation/r_peaks",
+    "delineation/incomplete_beats",
     "delineation/avg_center",
     "delineation/global_points/*",
     "delineation/own_points/*",
@@ -1249,9 +1267,17 @@
    "global_points/*": "sample",
    "global_points_extremes/*": "sample",
    "global_points_multilead/*": "sample",
+   "incomplete_beats": "sample",
    "info/clusters/*/points/*": "sample",
+   "info/curves/t_search_end": "sample",
    "info/pace_spike_ends": "sample",
    "info/pace_spikes": "sample",
+   "info/per_beat_points/average/global/*": "sample",
+   "info/per_beat_points/average/global_extremes/*": "sample",
+   "info/per_beat_points/average/leads/*/*": "sample",
+   "info/per_beat_points/beats": "position",
+   "info/per_beat_points/global": "sample",
+   "info/per_beat_points/leads": "sample",
    "lead_points/*": "sample",
    "named_points/beats/*/*": "sample",
    "named_points/extremes/*": "sample",
@@ -1274,7 +1300,13 @@
    "curves/t_search_end": "sample",
    "global/*": "sample",
    "global_extremes/*": "sample",
-   "leads/*/*": "sample"
+   "leads/*/*": "sample",
+   "per_beat_points/average/global/*": "sample",
+   "per_beat_points/average/global_extremes/*": "sample",
+   "per_beat_points/average/leads/*/*": "sample",
+   "per_beat_points/beats": "position",
+   "per_beat_points/global": "sample",
+   "per_beat_points/leads": "sample"
   },
   "ecg_delineate_wavedet": {
    "P": "sample",

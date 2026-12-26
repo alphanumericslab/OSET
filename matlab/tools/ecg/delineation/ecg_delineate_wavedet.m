@@ -17,7 +17,7 @@ function out = ecg_delineate_wavedet(varargin)
 %   for OSET inspired by the ecg-kit code and the authors' published papers,
 %   made for OSET's own comparisons (the 12-lead delineation fusion and the
 %   delineation benchmarks), with only the corrections those needed, each
-%   switchable (params.faithful = true restores ecg-kit's behaviour). It is
+%   switchable (params.faithful = true restores ecg-kit's behavior). It is
 %   not a standard or reference implementation of wavedet: results obtained
 %   with it are those of this reimplementation, not of wavedet.
 %

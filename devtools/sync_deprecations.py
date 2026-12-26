@@ -11,9 +11,11 @@ This script:
      generic pass-through wrapper);
   3. reports the rows without a replacement.
 
-The deprecated names exist only in MATLAB: OSET v5 is the first official Python release (the
-earlier oset 0.1 package was an unannounced preview), so Python has no deprecated names or
-import paths.
+The wrappers exist only in MATLAB: OSET v5 is the first official Python release (the earlier
+oset 0.1 package was an unannounced preview), so Python has no aliases of renamed functions or
+former import paths. Its only deprecated name is oset.ecg.heart_rate_fragmentation0 (the earlier
+heart rate fragmentation implementation, kept so that earlier results can be reproduced; use
+hrf), which has its row in deprecations.csv.
 
 Usage:
     python devtools/sync_deprecations.py [--old <legacy v4 tree>]

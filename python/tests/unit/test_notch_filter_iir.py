@@ -1,6 +1,6 @@
 """Unit tests of notch_filter_iir: identical to the direct scipy calls (iirnotch, filtfilt with scipy's default
 odd padding of 9 samples, at most N - 1), the forward-backward magnitude response |H|^2, zero phase (a symmetric
-pulse stays centred), vectors of either orientation, short and empty records, parameter validation, and the
+pulse stays centered), vectors of either orientation, short and empty records, parameter validation, and the
 removal of the 60 Hz line of the synthetic notch-filter test records noise_0004 and noise_0005.
 """
 
@@ -57,7 +57,7 @@ def test_frequency_response_is_the_squared_single_pass():
 
 def test_zero_phase_symmetric_pulse_stays_centred():
     n = np.arange(4001)
-    c = 2000  # pulse centre (sample)
+    c = 2000  # pulse center (sample)
     x = np.exp(-0.5 * ((n - c) / 10.0) ** 2)
     y = notch_filter_iir(x, FS, 50.0)
     assert int(np.argmax(y)) == c  # lag 0 samples

@@ -24,7 +24,7 @@ leads together. ECGDeli's own multilead points are the counterpart of that (and 
 "multilead"). Two other definitions were considered (``DEFINITIONS``): the earliest onset and the latest end over the
 12 leads' own ECGDeli points per beat (the extremes, the across-lead rule of 12SL's description), and the PTB-XL+
 "Global" columns of ``ecgdeli_features.csv`` (PRi_max, PWd_max, QRSd_max, QTi_max: the largest per-lead interval
-over the leads, PTB-XL+'s harmonised feature). The choice was made on the PTB-XL v2 **training pool**, never on a
+over the leads, PTB-XL+'s harmonized feature). The choice was made on the PTB-XL v2 **training pool**, never on a
 scored record (``python -m benchmarks.common.external.ecgdeli``: 300 records drawn with numpy default_rng(0) from
 the training list of config/splits/ptbxl_patient_v2.json, against 12SL): the median over the beats of the global
 file gave the RMS 14.0 / 35.3 / 33.2 / 56.2 ms (PR, P duration, QRS duration, QT), the extremes 50.5 / 111.0 /
@@ -210,7 +210,7 @@ def task(eid, with_extremes=True):
 
 @archive.taped("ecgdeli.provenance")
 def provenance():
-    """The provenance of the precomputed outputs (metadata.json): the PTB-XL+ version and the sha256 of the feature
+    """The source of the precomputed outputs (metadata.json): the PTB-XL+ version and the sha256 of the feature
     file (the points are read in place; their folder is named)."""
     out = {"ptbxl_plus_version": data.db_info("ptbxl_plus")["version"], "points": "/".join(FOLDER)}
     f = data.db_dir("ptbxl_plus") / "features" / "ecgdeli_features.csv"

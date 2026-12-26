@@ -46,7 +46,7 @@ from oset._optional import require_wfdbx
 #: the repository root (benchmarks/common/data.py -> ../..)
 NEW = Path(__file__).resolve().parents[2]
 #: database key -> (folder under the data root, version, terms of use, PhysioNet page), read from
-#: config/databases.json (the dataset provenance recorded in the reports and metadata)
+#: config/databases.json (the dataset sources recorded in the reports and metadata)
 DATABASES = {k: (v["folder"], v["version"], v["licence"], v["page"])
              for k, v in json.loads((NEW / "benchmarks" / "config" / "databases.json").read_text()).items()}
 #: the folder of the LUDB records within its database folder
@@ -319,8 +319,11 @@ def nstdb_info(rec):
 
 
 def nstdb_noisy_spans(fs, n):
-    """[(first, last + 1) samples] of the noisy segments of an NSTDB record of n samples (two-minute segments,
-    every four minutes from the fifth minute)."""
+    """[(first, last + 1) samples] of the whole noisy segments of an NSTDB record of n samples (two-minute segments,
+    every four minutes from the fifth minute). Only complete two-minute segments are returned: a record that ends
+    inside a noisy segment (the distributed records, 650000 samples at 360 Hz, are noisy from minute 29 to their
+    end, 65.6 s) has that partial segment left out, so the six segments of minutes 5 to 27 are scored and every
+    resampled unit has the same length."""
     out, m = [], NOISE_FIRST_MIN
     while (m + NOISE_SEGMENT_MIN) * S_PER_MIN * fs <= n:
         out.append((int(m * S_PER_MIN * fs), int((m + NOISE_SEGMENT_MIN) * S_PER_MIN * fs)))

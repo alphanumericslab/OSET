@@ -97,7 +97,7 @@ def _empty(v):
 
 def _beat_width(peak_indexes, sig_len, factor):
     """Beat window (samples): factor times the median RR interval (the signal ends count as
-    events), made odd so that the R-peak is the centre sample."""
+    events), made odd so that the R-peak is the center sample."""
     w = int(mround(factor * np.median(np.diff(np.concatenate([[0], peak_indexes, [sig_len - 1]])))))
     return w + 1 if w % 2 == 0 else w
 
@@ -181,10 +181,10 @@ def _json_value(v):
 
 def _waterfall(ax, beat_time, stacked):
     """3-D waterfall of the stacked beats: one line per beat at its beat number (1-based), the
-    segments coloured by amplitude (viridis), as MATLAB's waterfall colours its edges."""
+    segments colored by amplitude (viridis), as MATLAB's waterfall colors its edges."""
     n = stacked.shape[0]
     beat_number = np.arange(1, n + 1)[:, None] * np.ones((1, beat_time.size))
-    # One line per beat (the rows of a wireframe), then split into segments coloured by amplitude
+    # One line per beat (the rows of a wireframe), then split into segments colored by amplitude
     lc = ax.plot_wireframe(np.ones((n, 1)) * beat_time, beat_number, stacked, rstride=1, cstride=0, linewidth=1)
     segs, vals = [], []
     for k in range(n):
@@ -248,7 +248,7 @@ def ecg_strip_viewer_waterfall(x_raw, fs, f_mains, ttl="", params=None):
     1), titled with the best lead and its SNR (second title line: the SNRs of all leads); below
     it, the denoised best lead with its R-peaks (red circles), then the heart rate (60*fs/RR,
     BPM, plotted at the second R-peak of each pair) on the same time axis; at the bottom left,
-    the average beats over all beats in grey ('TIME': robust median and median beats against the
+    the average beats over all beats in gray ('TIME': robust median and median beats against the
     time from the R-peak, in ms; 'PHASE': the phase-domain median and mean beats against the
     cardiac phase, in rad, over all samples of the best lead); at the bottom right, the beat
     waterfall: the stacked beats of the best lead as a 3-D waterfall (time from the R-peak in ms
@@ -406,7 +406,7 @@ def ecg_strip_viewer_waterfall(x_raw, fs, f_mains, ttl="", params=None):
       in mode 6 this differs from the legacy ECGSmoothnessPriorsDenoiserBW only for an infinite
       first-round factor.
     - The GP filter uses the R-peaks of lead 1 for all leads.
-    - The figure is that of the MATLAB version; the waterfall is drawn as lines coloured by
+    - The figure is that of the MATLAB version; the waterfall is drawn as lines colored by
       amplitude (MATLAB's waterfall also fills each beat with a white curtain), and the font
       sizes are those of MATLAB scaled by 0.72. The JSON file writes non-finite values as null
       (as MATLAB's jsonencode) and 0-based indexes.
@@ -555,7 +555,7 @@ def ecg_strip_viewer_waterfall(x_raw, fs, f_mains, ttl="", params=None):
         ecg_var_md = ecg_var_mn.copy()
     else:
         raise ValueError("Undefined beat averaging method")
-    # Time from the R-peak (ms; the R-peak is the centre sample of the odd window)
+    # Time from the R-peak (ms; the R-peak is the center sample of the odd window)
     beat_time = 1000.0 * (np.arange(event_width) - (event_width - 1) / 2) / fs
 
     results = {

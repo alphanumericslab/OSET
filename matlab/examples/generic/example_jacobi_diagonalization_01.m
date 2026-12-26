@@ -114,7 +114,7 @@ legend('cyclic-by-row', 'classical (largest entry first)', 'eps ||A||_F', 'Locat
 grid on;
 
 %% The matrix after each sweep
-% $\log_{10}|P_{ij}|$ for A and after each cyclic sweep (shared colour scale; entries below
+% $\log_{10}|P_{ij}|$ for A and after each cyclic sweep (shared color scale; entries below
 % $10^{-16}$ are clipped).
 %
 % What to look for: the diagonal keeps the energy (it converges to the eigenvalues of A, in no

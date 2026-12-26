@@ -20,6 +20,7 @@ function [CosTheta, U, V] = subspace_principal_angles(A, B)
 %       rank).
 %   B: Matrix whose columns span the second subspace (m x n2, full column
 %       rank, n2 <= n1).
+%   A single direction is an m x 1 column (a row vector is a 1 x n matrix).
 %
 % Outputs:
 %   CosTheta: Cosines of the principal angles between the two subspaces, in
@@ -46,6 +47,8 @@ function [CosTheta, U, V] = subspace_principal_angles(A, B)
 % Revision History:
 %   2022: First release.
 %   2023: Renamed from deprecated version SubspaceAngles().
+%   2026 (v5.1.0): Python fixed to read a 1-D array as one column vector;
+%       results unchanged here.
 %
 % Authors:
 %   Reza Sameni, 2020-2023

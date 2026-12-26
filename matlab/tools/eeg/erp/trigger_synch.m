@@ -22,7 +22,11 @@ function [ensemble_eeg, synch_eeg, trigger_time_sec, time_vec, varargout] = trig
 %       one per trial; the onset of trial i is sample round(onset_time(i)*fs)
 %       (1-based). A trial with a NaN onset (no onset found by emg_onset) is
 %       skipped with a warning (trigger_synch:nanOnset) naming it; if no
-%       trial has an onset, the error trigger_synch:noOnset is raised.
+%       trial has an onset, the error trigger_synch:noOnset is raised. An
+%       EEG or EMG trial with an onset that has fewer than
+%       round(onset_time(i)*fs) + round(duration*fs) samples raises the
+%       error trigger_synch:shortTrial, which names the trial, its length
+%       and the samples needed.
 %   duration (optional): Duration kept after the onset (s); round(duration*fs)
 %       samples. Default: 2.
 %   emg (optional): Cell array of the trials of the EMG channel of interest,
@@ -45,7 +49,8 @@ function [ensemble_eeg, synch_eeg, trigger_time_sec, time_vec, varargout] = trig
 %       emg is given).
 %
 % Notes:
-%   Every trial must contain round(duration*fs) samples after its onset.
+%   Every trial must contain round(duration*fs) samples after its onset; a
+%   shorter trial is an error (it is not cut short or padded).
 %
 % Example:
 %   % Three trials at 500 Hz with onsets at 1, 1.2 and 1.1 s, 2 s kept after each
@@ -84,6 +89,9 @@ function [ensemble_eeg, synch_eeg, trigger_time_sec, time_vec, varargout] = trig
 %       at trigger_time_sec (was the sample numbers of the last trial / fs:
 %       it depended on the trial order and was offset from
 %       trigger_time_sec).
+%   2026 (v5.1.0): A trial that ends before its onset + duration raises the
+%       error trigger_synch:shortTrial naming the trial (was an index error
+%       that did not name it; the Python version cut the trial short).
 %
 % Authors:
 %   Esmaeil Seraj, Karthiga Mahalingam, 2018
@@ -141,6 +149,7 @@ trigger_time_sec = trigger_time/fs;
 post_move_time = round(duration*fs); % fs need not be an integer
 for k=1:length(keep)
     i = keep(k);
+    check_trial_length('EEG', i, numel(eeg{i}), onset_sampl(i), post_move_time);
     sampl_vec = onset_sampl(i)-trigger_time+1:onset_sampl(i)+post_move_time;
     synch_eeg{k} = eeg{i}(sampl_vec);
 end
@@ -156,10 +165,20 @@ if ~isempty(emg)
     synch_emg = cell(1, length(keep_emg));
     for k=1:length(keep_emg)
         i = keep_emg(k);
+        check_trial_length('EMG', i, numel(emg{i}), onset_sampl(i), post_move_time);
         sampl_vec = onset_sampl(i)-trigger_time+1:onset_sampl(i)+post_move_time;
         synch_emg{k} = emg{i}(sampl_vec);
     end
     varargout = {synch_emg};
 end
 
+end
+
+function check_trial_length(kind, i, n, onset, post)
+% A trial must reach onset + post samples (an index error would not name the trial)
+if onset + post > n
+    error('trigger_synch:shortTrial', ...
+        '%s trial %d has %d samples: %d are needed (%d samples after its onset at sample %d).', ...
+        kind, i, n, onset + post, post, onset);
+end
 end

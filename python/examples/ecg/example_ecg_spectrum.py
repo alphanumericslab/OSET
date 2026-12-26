@@ -60,7 +60,7 @@ from oset.generic.filters import lp_filter_zero_phase
 #
 # The CWT uses the analytic Morlet wavelet in the frequency domain, $\hat\psi(s\omega) =
 # 2 e^{-(s\omega - \omega_0)^2/2}$ for $\omega > 0$ (Torrence and Compo, 1998, without their
-# normalisation constant): a Gaussian band-pass filter centred on $\omega_0 / s$ whose relative
+# normalization constant): a Gaussian band-pass filter centered on $\omega_0 / s$ whose relative
 # bandwidth is the same at every scale $s$. The scale of the pseudo-frequency $f$ (Hz) is
 # $s = \omega_0 / (2 \pi f)$, and the peak gain 2 makes $|W|$ the amplitude of a sinusoid of frequency $f$
 # (the analytic filter keeps the positive half of its spectrum). It is computed for every scale by one
@@ -105,7 +105,7 @@ def welch_psd(x, w, noverlap, nfft, fs):
 
 def stft_psd(x, w, hop, nfft, fs):
     """Spectrogram of x: the PSD of the frames x[k*hop : k*hop + len(w)] * w ((units of x)^2/Hz,
-    frequencies x frames), the frequencies (Hz) and the frame centres (s from the start of x)."""
+    frequencies x frames), the frequencies (Hz) and the frame centers (s from the start of x)."""
     L = len(w)
     K = (len(x) - L) // hop + 1
     S = np.zeros((nfft // 2 + 1, K))

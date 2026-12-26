@@ -5,6 +5,8 @@ Revision History:
     2024: First release.
     2026: Python port (unified with the 2024 Python version); the diagnostic SVD of H and the
         per-sample filter response plot (commented out in MATLAB) are options, off by default.
+    2026 (v5.1.0): A column vector (N, 1) is one channel, processed along its length and
+        returned as a column (it raised a dimension error).
 
 Authors:
     Reza Sameni, 2024-2026
@@ -47,8 +49,9 @@ def notch_filter_cls(x, ff, gamma, return_svd=False, plot_response=False):
     Parameters
     ----------
     x : array_like
-        Input signal, 1-D (one channel) or 2-D (channels x samples); N >= 3 samples.
-        Any amplitude unit.
+        Input signal, a vector or a matrix (channels x samples); N >= 3 samples. A vector in any
+        orientation (1-D, 1 x N or N x 1) is one channel, and the output has the shape of the
+        input. Any amplitude unit.
     ff : float
         Powerline (mains) frequency divided by the sampling frequency.
     gamma : float
@@ -94,7 +97,8 @@ def notch_filter_cls(x, ff, gamma, return_svd=False, plot_response=False):
     >>> y = notch_filter_cls(ecg, 50 / 500, 1e4)  # doctest: +SKIP
     """
     x = np.asarray(x, dtype=float)
-    x2 = np.atleast_2d(x)
+    # A vector in any orientation is one channel: an (N, 1) column is processed along its length
+    x2 = x.T if x.ndim == 2 and x.shape[1] == 1 else np.atleast_2d(x)
     N = x2.shape[1]
     # Oscillator equation in Toeplitz form: (H s)_k = s_k - 2 cos(2 pi ff) s_{k+1} + s_{k+2}
     H = toeplitz(np.concatenate([[1.0], np.zeros(N - 3)]),

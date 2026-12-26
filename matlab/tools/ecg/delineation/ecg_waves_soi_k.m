@@ -37,7 +37,9 @@ function [P, Q, R, S, T] = ecg_waves_soi_k(ecg, rpeaks, r_referenced)
 %   P, Q, R, S, T: N x 3 matrices (N R-peaks, samples): the onset (column 1),
 %       peak (column 2) and offset (column 3) of the P, Q, R, S and T waves of
 %       each beat. Points outside the record, of beats too close to its
-%       ends, or of segments with fewer than three samples, are NaN.
+%       ends, or of segments with fewer than three samples, are NaN. With a
+%       single R-peak there is no RR interval, and every point except the
+%       R-peak itself is NaN.
 %
 % Example:
 %   % Segments of interest of a lead II ECG (sampling frequency fs) with
@@ -60,6 +62,8 @@ function [P, Q, R, S, T] = ecg_waves_soi_k(ecg, rpeaks, r_referenced)
 %       beat, as their search segments and the other ecg_waves_soi_*
 %       functions do (they used the RR interval before the beat); results
 %       change for irregular rhythms.
+%   2026 (v5.1.0): with a single R-peak every point except the R-peak is NaN
+%       (the missing RR interval made the search segments the whole record)
 %
 % Authors:
 %   Davood Fattahi, 2021
@@ -148,6 +152,12 @@ function k = segment_knots(ecg, s, e)
 % returned as ECG sample indexes (findknots gives 1-based indexes within the
 % segment, hence the s - 1 shift). The segment is clipped to the record; [] when
 % fewer than three samples remain, so that the caller leaves the wave as NaN.
+% A NaN limit (no RR interval: a single R-peak) is no segment; max and min
+% ignore NaN and would make it the record's end.
+if isnan(s) || isnan(e)
+    k = [];
+    return
+end
 s = max(1, s);
 e = min(length(ecg), e);
 if e - s + 1 < 3

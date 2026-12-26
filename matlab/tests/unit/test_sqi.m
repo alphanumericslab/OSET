@@ -1,5 +1,5 @@
 function tests = test_sqi
-% Signal quality indexes: behaviour on clean vs corrupted channels
+% Signal quality indexes: behavior on clean vs corrupted channels
 tests = functiontests(localfunctions);
 end
 
@@ -61,10 +61,10 @@ tc.verifyError(@() sqi_multi_matched_filter(d.x, 1.2, d.fs, 1, 3), 'sqi_multi_ma
 end
 
 function test_matched_filter_peaks_at_true_centre(tc)
-% matlab_issues item 207: Gaussian QRS complexes centred at samples 500,
+% Gaussian QRS complexes centered at samples 500,
 % 1500, ..., 4500 (fs = 1000 Hz) with the widths of the type-0 and type-1
 % templates: the R-peaks (local maxima of the envelope) are at the true
-% centres; they were one sample late (floor(L/2) alignment of the odd
+% centers; they were one sample late (floor(L/2) alignment of the odd
 % templates)
 fs = 1000; n = 1 : 5000; c = 500 : 1000 : 4500;
 for tt = [0 1]
@@ -78,7 +78,7 @@ end
 end
 
 function test_pseudo_periodicity_bounded_methods(tc)
-% matlab_issues item 134: GEVD, TRACE and AUTOCORR are in [-1, 1]; on the
+% GEVD, TRACE and AUTOCORR are in [-1, 1]; on the
 % DaISy fetal ECG record (8 leads) plus two white-noise channels, AUTOCORR
 % scores every ECG lead above the noise channels and GEVD stays finite on
 % the noise channels (GEVD-LEGACY: 684.6 and -10.8 with Python's seed).

@@ -1,18 +1,33 @@
 # R-peak detection: every detector
 
 > [!NOTE]
-> Run `20261224T162447Z_93b9d5c` (OSET commit 93b9d5c, 2026-12-24T16:24:47+00:00; test set: validation_disclosed). The rules, colours, data-use labels and caveats are on one page: [HOW-TO-READ.md](../HOW-TO-READ.md).
+> Run `20261224T162447Z_93b9d5c` (OSET commit 93b9d5c, 2026-12-24T16:24:47+00:00; test set: validation_disclosed). The rules, colors, data-use labels and caveats are explained in [How to read these pages](../HOW-TO-READ.md).
+
+## Data: training, validation and unseen test
+
+Training, validation and the unseen test set, per database, reported separately: the databases are never pooled, and an unseen test set shares no record with training or validation. **Training**: records used to fit or tune a method; **validation**: records the numbers on these pages come from; **unseen test set**: records held out of every fit, tuning and choice, scored once. A database without an unseen test set gives validation numbers only, never test numbers. Subjects are given where the database names them (PTB-XL: patients).
+
+| Database | Reference | In the database | Training (fit or tuning) | Validation | Unseen test set |
+|---|---|---|---|---|---|
+| MIT-BIH arrhythmia | human beat labels | 48 records (47 subjects) | 22 records (22 subjects), DS1, to develop OSET's R-peak detectors | 22 records (22 subjects), DS1 again, not a separate validation set | 22 records (22 subjects), DS2; reported during development by ecg-diagnosis, so not untouched, **locked** |
+| LUDB | human annotations, 12 leads | 200 records | 100 records, to fit the shipped cardiologist-trained fusion and develop OSET's delineators; 200 records in 5 folds, for the cross-fitted fusion, each fold scored by the calibration fitted on the other four | 100 records, seen during development | **none**: every record was seen during development |
+| MIT-BIH noise stress test | beats of the clean records | 12 records (2 subjects) | none set aside | 12 records (2 subjects), every noisy record, seen during development; its two clean records are in MIT-BIH DS1 | **none**: every record was seen during development |
+
+- MIT-BIH arrhythmia: DS1 and DS2 are record-disjoint (de Chazal et al. 2004); records 201 and 202 come from the same subject, 201 in DS1 and 202 in DS2.
+- LUDB: The tuning and validation halves are record-disjoint (the database does not name its subjects); the cross-fitted fusion is the only method fitted on validation records, by 5-fold cross-validation, never on the fold it scores.
 
 **Se and PPV against the SNR, every detector**
 
 ![Se and PPV against the SNR for every detector, in groups of four](figures-leaderboard/robustness_snr_all.png)
 
-*Se (top) and PPV (bottom), %, against the signal-to-noise ratio of the MIT-BIH noise stress test (2 source records, 12 noisy records, 2 leads, 360 Hz; reference: the clean records' human beat labels), every OSET detector in groups of four; marker: the score at each SNR, slightly offset in x so that the CI bars do not hide each other; bar: 95 % CI over (record, segment) units, descriptive. "clean": the records without added noise.*
+*Se (top) and PPV (bottom), %, against the signal-to-noise ratio of the MIT-BIH noise stress test (2 source records, 12 noisy records, 2 leads, 360 Hz; reference: the clean records' human beat labels), every detector the run scored (13: OSET likelihood ENV, OSET likelihood EIG, OSET likelihood EIG-ENV k=1, OSET likelihood EIG-ENV k=2, OSET 12-lead pipeline, Pan-Tompkins (OSET), Pan-Tompkins, no refractory (OSET), NeuroKit2 (neurokit), NeuroKit2 Hamilton 2002, NeuroKit2 Engelse-Zeelenberg, NeuroKit2 Christov 2004, NeuroKit2 Elgendi 2010, NeuroKit2 Kalidas 2017) in groups of four; marker: the score at each SNR, slightly offset in x so that the CI bars do not hide each other; bar: 95 % CI over (record, segment) units, descriptive. "clean": the records without added noise.*
 
 **Every detector, MIT-BIH DS1 and LUDB.** The record sets differ in their detector sets and reference rows (MIT-BIH DS1: reference row OSET 12-lead pipeline; not scored: OSET likelihood EIG-ENV k=3; MIT-BIH paced: reference row OSET 12-lead pipeline; not scored: OSET likelihood EIG-ENV k=3; LUDB: reference row OSET likelihood ENV; not scored: OSET likelihood EIG-ENV k=2).
 
 
 *MIT-BIH DS1* (data use: development (DS1); reference row: OSET 12-lead pipeline)
+
+*Robust bias: the median over records of each record's median error. Robust SD: 1.4826 × the median absolute deviation (MAD) of those record medians.*
 
 | Detector | Se (%) [95 % CI] | PPV (%) [95 % CI] | R robust bias (ms) [95 % CI] | R robust SD (ms) |
 |---|---|---|---|---|
@@ -21,14 +36,14 @@
 | OSET likelihood EIG-ENV k=1 | 99.38 [98.92, 99.74] | 99.26 [98.13, 99.95] | +2.8 [+0.0, +2.8] | 4.1 |
 | OSET likelihood EIG-ENV k=2 | 99.56 [99.25, 99.81] | 99.50 [98.88, 99.91] | +1.4 [+0.0, +2.8] | 2.1 |
 | OSET 12-lead pipeline (ref.) | 99.73 [99.48, 99.90] | 99.49 [98.83, 99.93] | +1.4 [+0.0, +2.8] | 2.1 |
-| Pan-Tompkins (OSET) | 95.65 [91.27, 99.27] | 98.80 [97.21, 99.84] | +2.8 [+0.0, +2.8] | 2.1 |
-| Pan-Tompkins, no refractory (OSET) | 95.85 [91.55, 99.49] | 98.14 [95.86, 99.69] | +2.8 [+0.0, +2.8] | 2.1 |
+| Pan-Tompkins (OSET) | 95.65 [91.27, 99.27] | 98.80 [97.21, 99.84] | +2.8 [+1.4, +2.8] | 2.1 |
+| Pan-Tompkins, no refractory (OSET) | 95.85 [91.55, 99.49] | 98.14 [95.86, 99.69] | +2.8 [+1.4, +2.8] | 2.1 |
 | NeuroKit2 (neurokit) | 97.83 [95.07, 99.74] | 99.34 [98.36, 99.91] | +0.0 [+0.0, +0.0] | 0.0 |
 | NeuroKit2 Hamilton 2002 | 96.64 [94.26, 98.32] | 93.81 [89.81, 96.84] | +50.0 [+36.1, +63.9] | 20.6 |
 | NeuroKit2 Engelse-Zeelenberg | 87.27 [78.60, 94.23] | **99.73** [99.26, 99.98] | +2.8 [+2.8, +2.8] | 0.0 |
 | NeuroKit2 Christov 2004 | 98.29 [97.04, 99.28] | 92.90 [87.99, 96.59] | +0.0 [-5.6, +2.8] | 6.2 |
 | NeuroKit2 Elgendi 2010 | 97.93 [94.66, 99.77] | 97.82 [94.25, 99.67] | +72.2 [+69.4, +75.0] | 4.1 |
-| NeuroKit2 Kalidas 2017 | 98.05 [96.47, 99.27] | 98.38 [96.08, 99.75] | +34.7 [+30.6, +36.1] | 6.2 |
+| NeuroKit2 Kalidas 2017 | 98.05 [96.47, 99.27] | 98.38 [96.08, 99.75] | +34.7 [+31.9, +36.1] | 6.2 |
 
 *MIT-BIH paced* (data use: paced records (in neither DS1 nor DS2); reference row: OSET 12-lead pipeline)
 
@@ -53,10 +68,10 @@
 | Detector | Se (%) [95 % CI] | PPV (%) [95 % CI] | R robust bias (ms) [95 % CI] | R robust SD (ms) |
 |---|---|---|---|---|
 | OSET likelihood ENV (ref.) | 100.00 [100.00, 100.00] | 100.00 [100.00, 100.00] | +4.0 [+4.0, +6.0] | 3.0 |
-| OSET likelihood EIG | 99.78 [99.32, 100.00] | 100.00 [100.00, 100.00] | +4.0 [+4.0, +5.0] | 3.0 |
-| OSET likelihood EIG-ENV k=1 | identical to OSET likelihood EIG (merged) | | | |
-| OSET likelihood EIG-ENV k=3 | identical to OSET likelihood ENV (merged) | | | |
-| OSET 12-lead pipeline | identical to OSET likelihood ENV (merged) | | | |
+| OSET likelihood EIG | 99.78 [99.32, 100.00] | 100.00 [100.00, 100.00] | +4.0 [+4.0, +5.5] | 3.0 |
+| OSET likelihood EIG-ENV k=1 | 99.78 [99.32, 100.00] | 100.00 [100.00, 100.00] | +4.0 [+4.0, +6.0] | 3.0 |
+| OSET likelihood EIG-ENV k=3 | 100.00 [100.00, 100.00] | 100.00 [100.00, 100.00] | +4.0 [+4.0, +6.0] | 3.0 |
+| OSET 12-lead pipeline | 100.00 [100.00, 100.00] | 100.00 [100.00, 100.00] | +4.0 [+4.0, +6.0] | 3.0 |
 | Pan-Tompkins (OSET) | 99.12 [97.37, 100.00] | 95.54 [92.09, 98.58] | +4.0 [+2.0, +4.0] | 3.0 |
 | Pan-Tompkins, no refractory (OSET) | 99.12 [97.37, 100.00] | 92.49 [88.16, 96.61] | +4.0 [+2.0, +4.0] | 3.0 |
 | NeuroKit2 (neurokit) | 98.13 [95.51, 99.89] | 99.89 [99.66, 100.00] | +4.0 [+2.0, +4.0] | 3.0 |

@@ -58,7 +58,7 @@ def _write_test_bdf(path, x, rec_dur, num_sam):
 
 @pytest.mark.parametrize("rec_dur", [2, 1])
 def test_eeg_read_bdf_record_duration(tmp_path, rec_dur):
-    # item 128: each record holds numSam samples per channel (the header field is per record),
+    # each record holds numSam samples per channel (the header field is per record),
     # so fs = numSam / RecDur; RecDur * numSam was correct only for 1 s records
     num_sam, num_rec = 4, 3
     k = np.arange(num_rec * num_sam)
@@ -106,19 +106,19 @@ def test_drift_removal_and_emg_onset():
 def test_single_trial_sampling_rate_and_no_onset():
     # open items 30-32
     rng = np.random.default_rng(4)
-    x = rng.standard_normal(6000)  # item 30: a single trial is averaged over trials, not over time
+    x = rng.standard_normal(6000)  # a single trial is averaged over trials, not over time
     np.testing.assert_allclose(emg_quantification([x], 1000, 1999, 1)[0],
                                emg_quantification([x, x], 1000, [1999, 1999], 1)[0], atol=1e-12)
     np.testing.assert_allclose(trigger_avg_erp([x], 500, "alpha", 4, 2)[0],
                                trigger_avg_erp([x, x], 500, "alpha", [4, 4], 2)[0], atol=1e-12)
-    eeg = [rng.standard_normal((3, 4 * 512))]  # item 31: pw_coherence at 512 Hz
+    eeg = [rng.standard_normal((3, 4 * 512))]  # pw_coherence at 512 Hz
     eeg[0][1] = eeg[0][0]
     with pytest.warns(UserWarning):
         C = pw_coherence(eeg, 512, 2, [8, 13], [-1, 1], "noplot")
     np.testing.assert_allclose(np.diag(C[0]), 1)
     assert C[0][0, 2] < 0.99  # several Welch segments: not the single-segment value 1
     _, _, fs, onset, onset_time = emg_trials_from_bdf(2, 4, 4, [1, 3], str(REF / "inputs" / "emg_trial_256hz_%d.bdf"))
-    assert fs == 256 and np.allclose(onset_time, [3.5, 4.0], atol=0.35)  # item 32: windows scaled to fs
+    assert fs == 256 and np.allclose(onset_time, [3.5, 4.0], atol=0.35)  # windows scaled to fs
     np.testing.assert_array_equal(onset_time, (onset + 1) / fs)
 
 
@@ -152,7 +152,7 @@ def test_sig_trend_and_erp_quantification():
 
 
 def test_erp_quantification_events():
-    # open item 29: two ERS bumps (10 and 5 samples) and an ERD dip after the trigger (sample 200 at
+    # two ERS bumps (10 and 5 samples) and an ERD dip after the trigger (sample 200 at
     # 100 Hz); the reference period [-1.25, -0.25] s starts at sample round(0.75 * fs) = 75
     fs, n = 100, np.arange(500)
     erp = 10 + 0.1 * (-1.0) ** n
@@ -161,7 +161,7 @@ def test_erp_quantification_events():
     erp[349:359] -= 5
     erd, ers, q = erp_quantification(erp, fs, 2, [-1.25, -0.25], 3)
     ref = erp[74:175]  # MATLAB samples 75..175
-    ref_val, s = np.mean(ref), 3 * np.std(ref, ddof=1)  # band mean +/- 3 sigma (item 57)
+    ref_val, s = np.mean(ref), 3 * np.std(ref, ddof=1)  # band mean +/- 3 sigma
     np.testing.assert_allclose(erp[0] / q[0] * 100, ref_val, rtol=1e-12)
     expected = [(np.sum(erp[e]) - (ref_val + s) * len(e)) / (len(e) + 1) for e in (n[259:269], n[299:304])]
     np.testing.assert_allclose(ers, expected, rtol=1e-12)  # no sample of the next event included
@@ -176,7 +176,7 @@ def test_erp_quantification_events():
 
 
 def test_erp_quantification_band():
-    # open item 57: the band is mean +/- cof_intv*std (N - 1) of the reference period (was
+    # the band is mean +/- cof_intv*std (N - 1) of the reference period (was
     # cof_intv*sqrt(std)); one-sample events 1 above the upper edge and 0.5 below the lower edge
     # have areas (1 - 0)/2 and 0.5/2; a sample just inside the band is no event
     fs, n = 100, np.arange(500)
@@ -194,7 +194,7 @@ def test_erp_quantification_band():
 
 @pytest.mark.parametrize("c", [1e-6, 1e3])
 def test_erp_quantification_scale_invariance(c):
-    # open item 57: scaling the ERP by c gives the same events and areas scaled by c (the old
+    # scaling the ERP by c gives the same events and areas scaled by c (the old
     # sqrt(std) band found no event at c = 1e-6 and one per sample of the ripple at c = 1e3)
     fs, n = 100, np.arange(500)
     erp = 10 + 0.1 * (-1.0) ** n
@@ -211,7 +211,7 @@ def test_erp_quantification_scale_invariance(c):
 
 def test_column_vectors_channels_and_nan_onsets(capsys):
     # matlab_issues items 118, 123, 125
-    # item 118: phase_est accepts a column vector (the result of the row); a matrix is rejected
+    # phase_est accepts a column vector (the result of the row); a matrix is rejected
     t = np.arange(2500) / 250
     x = 2 * np.cos(2 * np.pi * 10 * t)
     oset_rng(1)
@@ -222,7 +222,7 @@ def test_column_vectors_channels_and_nan_onsets(capsys):
     np.testing.assert_array_equal(f_col, f_row)
     with pytest.raises(ValueError, match="single-channel vector"):
         phase_est(np.vstack([x, x]), 250, 10, 4, 2)
-    # item 125: emg_onset takes one channel; emg_trials_from_bdf with a vector emg_ch detects the
+    # emg_onset takes one channel; emg_trials_from_bdf with a vector emg_ch detects the
     # onset on the first one
     rng = np.random.default_rng(0)
     emg = rng.standard_normal(8000) * np.where(np.arange(8000) > 5000, 10, 1)
@@ -234,7 +234,7 @@ def test_column_vectors_channels_and_nan_onsets(capsys):
     assert emg2[0].shape == (2, 6 * fs)
     np.testing.assert_array_equal(onset2, onset1)
     capsys.readouterr()
-    # item 123: a trial with a NaN onset (from emg_onset) is skipped with a warning; none left: error
+    # a trial with a NaN onset (from emg_onset) is skipped with a warning; none left: error
     rng = np.random.default_rng(4)
     a, b, c = (rng.standard_normal(6000) for _ in range(3))
     with pytest.warns(UserWarning, match="Trial 2 has no movement onset"):
@@ -295,7 +295,7 @@ def test_plv_and_connectivity():
 
 
 def test_tc_plv_refchan():
-    # item 124: the reference channel of pairofint 'all' is an input (0-based, default 5)
+    # the reference channel of pairofint 'all' is an input (0-based, default 5)
     rng = np.random.default_rng(7)
     eeg = [rng.standard_normal((7, 4 * 256)) for _ in range(2)]
 
@@ -327,7 +327,7 @@ def test_trigger_synch_and_tf_map():
         trigger_avg_tf_erp(trials, 500, [1, 1.2, 1.1], 2, "FFT")
 
 
-# item 58: window lengths in seconds, STFT power, CWT (analytic Morlet filterbank)
+# window lengths in seconds, STFT power, CWT (analytic Morlet filterbank)
 def _burst(fs, f, T=6.0, c=3.5, s=0.3):
     """Tone of f Hz with a Gaussian amplitude burst (x5 at c seconds), sampled at fs."""
     t = np.arange(round(T * fs)) / fs
@@ -457,7 +457,7 @@ def test_task_separator(tmp_path, monkeypatch):
 
 
 def test_item117_time_vec_common_with_the_onset_at_trigger_time_sec():
-    # item 117: time_vec was the sample numbers of the last trial / fs (51:1550 here)
+    # time_vec was the sample numbers of the last trial / fs (51:1550 here)
     rng = np.random.default_rng(3)
     trials = [rng.standard_normal(2000) for _ in range(3)]  # 4 s: the synchronized trials are whole
     ens, _, trig, tv = trigger_synch(trials, 500, [1, 1.2, 1.1], 2)
@@ -471,7 +471,7 @@ def test_item117_time_vec_common_with_the_onset_at_trigger_time_sec():
 
 
 def test_item120_phase_est_scale_invariant():
-    # item 120: the dither was absolute (1e-4): at a scale of 1e-5 the amplitude was 13 times too large
+    # the dither was absolute (1e-4): at a scale of 1e-5 the amplitude was 13 times too large
     from oset.eeg.phase import phase_est_tfp
 
     t = np.arange(2500) / 250
@@ -507,7 +507,7 @@ def _msc(*args):
 
 
 def test_item121_pw_coherence_bias_and_band_bins():
-    # item 121: two Welch segments per step and the mean over all the bins (about 0.54 for
+    # two Welch segments per step and the mean over all the bins (about 0.54 for
     # independent noise, 0.80 for a coherent in-band sinusoid)
     fs = 512.0
     n = int(6 * fs)
@@ -537,3 +537,14 @@ def test_item121_pw_coherence_bias_and_band_bins():
         pw_coherence(white, fs, 3, [12, 32], [-2, 2], "noplot", 0.2, 1)
     with pytest.raises(ValueError, match="seg_len"):
         pw_coherence(white, fs, 3, [12, 32], [-2, 2], "noplot", 2, 0.5)
+
+
+def test_sig_trend_needs_three_samples():
+    # audit 07-09 (v5.1.0): the help said two samples; a two-sample input raised inside findpeaks
+    with pytest.raises(ValueError, match="sig_trend: sig must have at least three samples"):
+        sig_trend([1.0, 2.0])
+    tr, loc = sig_trend([1.0, 3.0, 2.0])
+    assert tr.size == 0 and loc.size == 0
+    tr, loc = sig_trend(np.array([1.0, 3.0, 2.0, 4.0])[:, None])
+    np.testing.assert_array_equal(tr, [2.5])
+    np.testing.assert_array_equal(loc, [2])

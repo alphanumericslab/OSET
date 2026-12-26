@@ -4,6 +4,9 @@ gaus_val - Values of a sum of Gaussian kernels at given time samples.
 Revision History:
     2021: First release (MATLAB GausVal).
     2026: Renamed to gaus_val; Python port.
+    2026 (v5.1.0): A flat parameter vector given as a 2-D row or column (1 x 3K or 3K x 1) is read
+        as [a1, b1, c1, a2, ...], as in MATLAB (a column returned the first kernel only, without
+        an error, and a row raised IndexError).
 
 Authors:
     Davood Fattahi, 2021
@@ -40,7 +43,8 @@ def gaus_val(t, p):
         Time samples (vector, any orientation; any time unit, the same as the widths and centers in p).
     p : array_like
         Kernel parameters, either a 3 x K matrix with one kernel per column (rows: amplitude a
-        (any unit), width b and center c (units of t)) or the flat vector ``[a1, b1, c1, a2, b2, c2, ...]`` of length 3*K.
+        (any unit), width b and center c (units of t)) or the flat vector ``[a1, b1, c1, a2, b2, c2, ...]`` of length 3*K
+        (1-D, or a 2-D row or column).
 
     Returns
     -------
@@ -68,7 +72,9 @@ def gaus_val(t, p):
     """
     t = np.asarray(t, dtype=float).ravel()
     p = np.asarray(p, dtype=float)
-    # A flat parameter vector holds the kernels as consecutive [a, b, c] triplets
-    p = p.reshape(-1, 3).T if p.ndim == 1 else p
+    # A flat parameter vector (1-D, or a 2-D row or column) holds the kernels as consecutive
+    # [a, b, c] triplets; a 3 x 1 column is one kernel either way
+    if p.ndim == 1 or (p.ndim == 2 and 1 in p.shape and p.shape != (3, 1)):
+        p = p.reshape(-1, 3).T
     # Evaluate every kernel (one column per kernel) and sum them
     return np.sum(p[0] * np.exp(-((t[:, None] - p[2]) ** 2) / (2 * p[1] ** 2)), axis=1)

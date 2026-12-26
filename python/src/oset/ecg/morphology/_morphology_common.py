@@ -4,7 +4,7 @@ level of a beat and the split of a segment into deflections (waves) of one sign.
 
 The shape functions of oset.ecg.morphology work on one lead of an average beat in microvolts, with sample indices
 0-based. These helpers give them a common way to turn a fiducial point into a valid index, a duration in ms into a
-number of samples, to smooth a beat without shifting it (centred moving average) and to split a stretch of the beat
+number of samples, to smooth a beat without shifting it (centered moving average) and to split a stretch of the beat
 into one-signed deflections against a reference level.
 
 Revision History:
@@ -13,6 +13,11 @@ Revision History:
           split silently); the public morphology functions check their beat with beat_array
     2026: level_at gives NaN for a missing point (it raised TypeError)
     2026: beat_array accepts a 2-D row or column vector (an N x 1 beat raised "object too deep")
+    2026 (v5.1.0): smooth sums the window and divides once (it multiplied every sample by 1/w first), so the
+          average of integer-valued samples is exact and equal in MATLAB and Python; split_signed reads a sample
+          within ZERO_TOL_UV of the level as on the level (its sign was that of the round-off). WaveWindowError:
+          the ValueError of a wave window that is missing or too short (p_wave_notches, t_wave_morphology,
+          qrs_wave_segments), which the 12-lead detectors read as "lead not measured"
 
 Authors:
     Reza Sameni, 2026
@@ -26,6 +31,18 @@ from itertools import pairwise
 import numpy as np
 
 NAN_BEAT_MESSAGE = "beat contains NaN"
+#: uV: a sample of a segment within this distance of its reference level is on the level (sign 0) in split_signed.
+#: A numerical tolerance, not a physiological one: far above the round-off of a smoothed level in uV (about 1e-12)
+#: and far below any amplitude threshold
+ZERO_TOL_UV = 1e-9
+
+
+class WaveWindowError(ValueError):
+    """The wave window given to a morphology function is missing, outside the beat or too short to measure.
+
+    A ValueError (the callers that catch ValueError are not affected); the 12-lead detectors read it as "this lead
+    is not measured" and go on with the other leads.
+    """
 
 
 def beat_array(x):
@@ -89,13 +106,15 @@ def n_of(ms, fs):
 
 
 def smooth(x, fs, win_ms):
-    """Centred moving average over `win_ms` milliseconds.
+    """Centered moving average over `win_ms` milliseconds.
 
     The beat is smoothed by a rectangular (boxcar) window of `win_ms` ms, used to suppress residual noise before the
-    shape tests. The window has an odd number of samples so that it is centred and does not shift the waves; the
+    shape tests. The window has an odd number of samples so that it is centered and does not shift the waves; the
     edges are extended by reflection (without repeating the edge sample) so that the output has the length of the
-    input and the ends are not pulled towards zero. A window of 0 or 1 sample, or a signal shorter than the window,
-    returns a copy.
+    input and the ends are not pulled toward zero. A window of 0 or 1 sample, or a signal shorter than the window,
+    returns a copy. The window is summed and the sum divided once by its length, so that the average of
+    integer-valued samples (a recorded beat, a recording in integer uV) is exact and a level that falls on a
+    threshold is not decided by round-off.
 
     Parameters
     ----------
@@ -116,7 +135,7 @@ def smooth(x, fs, win_ms):
     # A window of at most one sample does not smooth.
     if w <= 1:
         return x.copy()
-    # An odd width keeps the window centred on its sample.
+    # An odd width keeps the window centered on its sample.
     if w % 2 == 0:
         w += 1
     h = w // 2
@@ -124,7 +143,7 @@ def smooth(x, fs, win_ms):
     if x.size <= 2 * h:
         return x.copy()
     xp = np.concatenate([x[h:0:-1], x, x[-2:-h - 2:-1]])  # reflection of h samples at each edge
-    return np.convolve(xp, np.ones(w) / w, mode="valid")
+    return np.convolve(xp, np.ones(w), mode="valid") / w  # sum first, one division: exact for integer samples
 
 
 def level_at(x, i, fs, half_ms=0.0):
@@ -158,10 +177,11 @@ def level_at(x, i, fs, half_ms=0.0):
 def split_signed(y, start, min_amp, drop_edge=False):
     """Split `y` (signal minus reference level) into deflections of one sign.
 
-    Pieces between zero crossings whose peak |y| is below `min_amp` do not count; neighbouring pieces of the same
+    Pieces between zero crossings whose peak |y| is below `min_amp` do not count; neighboring pieces of the same
     sign separated only by such pieces form one deflection (a small dip of the other sign does not split a wave).
     With `drop_edge`, a piece whose extreme lies on the first or last sample (it does not turn back inside the
-    segment: a level, not a wave) does not count.
+    segment: a level, not a wave) does not count. A sample within ``ZERO_TOL_UV`` (1e-9 µV) of the level is on the
+    level (sign 0): its sign would be that of the round-off of the level.
 
     Parameters
     ----------
@@ -192,6 +212,7 @@ def split_signed(y, start, min_amp, drop_edge=False):
         raise ValueError(NAN_BEAT_MESSAGE)
     # Runs of constant sign: each run ends where the sign changes (or at the end of the segment).
     s = np.sign(y)
+    s[np.abs(y) <= ZERO_TOL_UV] = 0  # on the level up to round-off
     pieces, i0 = [], 0
     for i in range(1, len(y) + 1):
         if i == len(y) or s[i] != s[i0]:

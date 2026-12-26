@@ -1,17 +1,17 @@
 # OSET user's manual
 
-The user's manual of OSET (the Open-Source Electrophysiological Toolbox), version 5.0.0, in
+The user's manual of OSET (the Open-Source Electrophysiological Toolbox), version 5.1.0, in
 LaTeX: the concepts shared by the MATLAB and Python implementations (installation, conventions,
-sample data, testing and parity), one chapter per toolbox (ECG, EEG, EMG/PPG/acoustic signals,
+sample data, testing and parity), one chapter per toolbox (ECG, EEG, EMG/PPG/blood pressure/EDA/respiration/acoustic signals,
 blind source separation, signal quality indexes, generic signal processing, input/output,
 plotting) with the main functions and paired MATLAB and Python examples, and a reference part
-(the index of every function, the licences and the third-party tools, the benchmarks, the
+(the index of every function, the licenses and the third-party tools, the benchmarks, the
 migration from version 4, the contributors and how to cite OSET).
 
 * **PDF:** [oset-user-manual.pdf](oset-user-manual.pdf), next to `oset-user-manual.tex` in this
   folder, built from these sources by the maintainer for each release.
 * **Sources:** `oset-user-manual.tex` (the main file), `preamble.tex` (the design: fonts,
-  colours, headings, listings, boxes and the macros of the manual), `chapters/*.tex` and
+  colors, headings, listings, boxes and the macros of the manual), `chapters/*.tex` and
   `oset-user-manual.bib` (the bibliography: the references of the help texts of the functions
   the manual covers, with their DOIs, and the references of the benchmark reports).
 
@@ -42,7 +42,7 @@ The build products (`.aux`, `.bbl`, `.log`, ...) are ignored by git; the PDF is 
 ## Keeping the manual in step with the code
 
 The manual describes the code, and every change of a function it covers (name, signature,
-argument order, defaults, units, options, behaviour or references) is reflected here in the same
+argument order, defaults, units, options, behavior or references) is reflected here in the same
 change. `check_manual.py` compares the manual with the code; it needs Python 3.9 or later and no
 package (it reads the code without importing it):
 

@@ -3,7 +3,7 @@ function y = saturation_tanh(x, param, varargin)
 %   Each channel is mapped through y = alpha*tanh(x/alpha), with a
 %   saturation level alpha per channel. Samples small compared to alpha
 %   pass almost unchanged (slope 1 at zero, about 1% reduction at
-%   |x| = alpha/6), while large samples are compressed smoothly towards
+%   |x| = alpha/6), while large samples are compressed smoothly toward
 %   +-alpha, which they never exceed. Unlike hard clipping, the mapping is
 %   smooth and monotonic, so it limits spikes, motion artifacts or large
 %   R-peaks before filtering or adaptive processing without creating
@@ -15,9 +15,9 @@ function y = saturation_tanh(x, param, varargin)
 %   y = saturation_tanh(x, param, mode)
 %
 % Inputs:
-%   x: Input data (any amplitude unit), a row vector or a matrix (channels x samples). A column
-%       vector is read as channels of one sample each (zero deviation in
-%       'ksigma' mode: the output is then zero).
+%   x: Input data (any amplitude unit), a vector or a matrix (channels x
+%       samples). A vector in any orientation is one channel, and the
+%       output has the orientation of the input.
 %   param: Saturation level parameter:
 %       - mode 'ksigma' (default): the factor k (dimensionless, a number of
 %         standard deviations); alpha = k times the standard deviation of each
@@ -49,12 +49,20 @@ function y = saturation_tanh(x, param, varargin)
 %       sample to every channel, or a NaN channel to the whole output); a
 %       param of another size in 'absolute' mode is an error (it stopped on
 %       an undefined variable)
+%   2026 (v5.1.0): A column vector is one channel, processed along its
+%       length and returned as a column (it was read as one-sample channels,
+%       which gave zeros in 'ksigma' mode).
 %
 % Authors:
 %   Reza Sameni, 2020-2026
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
+
+% A vector in any orientation is one channel: a column is processed along its length and returned
+% as a column
+col_in = iscolumn(x) && ~isscalar(x);
+if col_in, x = x.'; end
 
 if nargin > 2 && ~isempty(varargin{1})
     mode = varargin{1};
@@ -90,3 +98,4 @@ y = alpha_safe .* tanh(x ./ alpha_safe);
 if any(zero_alpha)
     y(zero_alpha, :) = alpha(zero_alpha) .* tanh(x(zero_alpha, :));
 end
+if col_in, y = y.'; end

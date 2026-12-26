@@ -7,7 +7,7 @@ in-band. The band energy is computed in several ways:
 
 - `sca_dft`: an ideal band selected in the Fourier domain;
 - `sca_bp`: a zero-phase bandpass filter in the time domain;
-- `sca_ma`: a multi-stage moving-average bandpass filter around a centre frequency;
+- `sca_ma`: a multi-stage moving-average bandpass filter around a center frequency;
 - `notch_filter_sca`: the power-line interference, as the components with the most energy removed by notch
   filters at the mains frequency and its harmonics;
 - `sca_nsca`: the in-band energy versus the energy over selected samples (here the first 5 s), combining SCA
@@ -71,9 +71,9 @@ def show(name, v):
 # %% [markdown]
 # ## The raw channels
 # What to look for: four of the 16 channels (amplitudes in the undocumented units of the record, a.u.) over the
-# 20 s. The channels mix the same few things in different proportions: a slow baseline wander (a few tenths
-# of a hertz; dominant in channel 14), the QRS complexes of every beat (channels 1 and 12) and high-frequency
-# noise (dominant in channel 8). The sources of interest are spread over all channels, which is why a spatial
+# 20 s. Compare the baseline variation (a few tenths of a hertz) in channel 14, the QRS complexes of every beat
+# in channels 1 and 12, and the high-frequency activity in channel 8: the channels contain the same components
+# in different proportions. The sources of interest are spread over all channels, which is why a spatial
 # filter (a linear combination of the channels) can concentrate them. (Channels 7 and 16, not shown, are
 # nearly flat: their RMS is about 0.004 a.u., against 0.03-0.3 a.u. for the others.)
 # %%
@@ -100,12 +100,12 @@ show("sca_bp:  0.05-1 Hz fraction, components 1-3", band_fraction(y_bp[:3], f_lo
 
 # %% [markdown]
 # ## QRS band around 15 Hz
-# `sca_ma` uses two moving-average stages (an even order is zero-phase) with the centre frequency 15 Hz and the
+# `sca_ma` uses two moving-average stages (an even order is zero-phase) with the center frequency 15 Hz and the
 # bandwidth 20 Hz, i.e. about 5 to 25 Hz, where the QRS complexes have most of their energy. The figure shows
 # the first component of `sca_dft` (the whole 20 s: a slow baseline wander) and the first component of
 # `sca_ma` (the first 5 s: the QRS complexes of every beat).
 # %%
-f0, bw, order = 15.0, 20.0, 2  # centre (Hz), bandwidth (Hz), number of MA stages
+f0, bw, order = 15.0, 20.0, 2  # center (Hz), bandwidth (Hz), number of MA stages
 y_ma, W_ma, A_ma = sca_ma(x, f0 / fs, bw / fs, order)
 show("sca_ma: 5-25 Hz fraction, components 1-3", band_fraction(y_ma[:3], 5.0, 25.0))
 first5 = t < 5.0  # the first 5 s, so that the beats can be seen
@@ -206,24 +206,29 @@ plt.show()
 # %% [markdown]
 # ## Removing the interference component
 # The channels are rebuilt from all the components but the last one, $x_{clean} = A_{:, 1:15} s_{1:15}$.
-# What to look for: in a 0.3-s window of channel 1, the cleaned channel (red) lies on the
-# original channel without the synthetic interference (black), whereas the contaminated one (grey) oscillates
-# around them at 50 Hz.
+# What to look for: top, three beats of channel 1; bottom, the shaded 0.3 s around one QRS complex. The
+# cleaned channel (red) lies on the original channel without the synthetic interference (black), whereas the
+# contaminated one (gray) oscillates around them at 50 Hz.
 # %%
 x_clean = A_p[:, :-1] @ s_p[:-1]
 err_db = 10 * np.log10(np.mean((x_clean - x) ** 2) / np.mean(pl ** 2))
 print(f"residual error after removing the last component: {err_db:.1f} dB relative to the added interference")
-win = (t >= 10.0) & (t < 10.3)
-plt.figure(figsize=(14, 3.6))
-plt.plot(t[win], x_pl[c_pl, win], color="0.6", lw=1.0, label="with the synthetic interference")
-plt.plot(t[win], x[c_pl, win], "k", lw=2.0, label="original channel")
-plt.plot(t[win], x_clean[c_pl, win], "r--", lw=1.2, label="cleaned (last component removed)")
-plt.xlabel("time (s)")
-plt.ylabel(f"ch {c_pl + 1} (a.u.)")
-plt.title("Removing the last component restores the channel")
-plt.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0))
-plt.grid(True)
-plt.tight_layout()
+win = (t >= 10.0) & (t < 10.3)  # the zoom, on one QRS complex
+beats3 = (t >= 9.0) & (t < 11.6)  # three beats
+fig, ax = plt.subplots(2, 1, figsize=(14, 7.2), layout="constrained")
+for a, w in zip(ax, (beats3, win)):
+    a.plot(t[w], x_pl[c_pl, w], color="0.6", lw=1.0, label="with the synthetic interference")
+    a.plot(t[w], x[c_pl, w], "k", lw=2.0, label="original channel")
+    a.plot(t[w], x_clean[c_pl, w], "r--", lw=1.2, label="cleaned (last component removed)")
+    a.set_xlim(t[w][0], t[w][-1])
+    a.set_xlabel("time (s)")
+    a.set_ylabel(f"ch {c_pl + 1} (a.u.)")
+    a.grid(True)
+ax[0].axvspan(10.0, 10.3, color="tab:blue", alpha=0.15, lw=0)
+ax[0].set_title("Three beats (shaded: the zoom)")
+ax[1].set_title("One QRS complex")
+ax[0].legend(loc="upper left", bbox_to_anchor=(1.0, 1.0))
+fig.suptitle("Removing the last component restores the channel")
 plt.show()
 
 # %% [markdown]

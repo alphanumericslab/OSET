@@ -35,7 +35,7 @@ function [peaks, peak_indexes, info] = peak_det_pan_tompkins(ecg_data, fs, ecg_p
 %   and the thresholds alike.
 %
 %   Differences from the real-time detector of the paper (offline use): the
-%   thresholds learnt over the first 2 s are applied from the first sample,
+%   thresholds learned over the first 2 s are applied from the first sample,
 %   so the beats of the learning period are detected too; the filter delays
 %   are compensated, so the outputs line up with the input; and each
 %   detection is moved to the R peak, the extremum of the band-passed
@@ -217,7 +217,7 @@ b_d([0, s, 3 * s, 4 * s] + 1) = [1, 2, -2, -1] * fs / (8 * s);
 d_d = 2 * s;
 % Moving-window integrator over N samples (150 ms: 30 samples at 200 Hz).
 N = max(1, round(mwi_width * fs));
-h_mwi = (N - 1) - floor((N - 1) / 2); % samples of the window after its centre (the compensated delay)
+h_mwi = (N - 1) - floor((N - 1) / 2); % samples of the window after its center (the compensated delay)
 
 % Filter with zero initial conditions. The band-pass has a zero DC gain,
 % so removing the first sample only removes the start-up transient of a

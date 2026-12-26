@@ -62,13 +62,17 @@ p.cluster_width_tol_ms = [];     % ms or [] (off): QRS-width condition of a clus
 % count: cluster sizes this close are near ties, given to the not premature, narrower cluster (bigeminy; GE's
 % primary beat type is the one of highest origin, GE 12SL Physician's Guide, p. 25). Added by interpretation.
 p.cluster_tie_beats = 1;
+% true: a beat the record does not wholly contain (clustering window outside the record, or in a flat run of all
+% recorded leads at the record's edge) gets no cluster, no template share and no points; false: every beat is
+% clustered (OSET 5.0.0)
+p.cluster_exclude_incomplete = true;
 p.avg_kind = 'median';           % GE prescribes a median beat (GE 12SL Physician's Guide, pp. 24-26)
 % 'per_beat_median' (each dominant beat delineated on its own, each point the median over the beats), 'average'
 % (the median beat's own points), 'wavedet', 'lsim' or 'bayes' (the fusion of several delineators)
 p.fiducial_source = 'bayes';
 % params of the caller's wavedet; the fusion's components always run with their calibrated params
 p.wavedet_params = [];
-p.bayes_reference = '12sl';      % the ground truth of the fusion's calibration: '12sl' or 'cardiologists'
+p.bayes_reference = '12sl';      % the reference of the fusion's calibration: '12sl' or 'cardiologists'
 p.bayes_calibration = [];        % []: the calibration shipped in python/src/oset/data for bayes_reference
 p.bayes_gate_ms = 40.0;          % ms: a method this far from the median of the corrected estimates is left out
 % 'required': the fusion runs its wavedet-based components (the optional package third_party/wavedet;
@@ -117,6 +121,9 @@ c.wave_points = struct('p', {{'p_onset', 'p_peak', 'p_offset'}}, 'qrs', {{'qrs_o
 c.bayes_keys = {'fiducial_source', 'bayes_reference', 'bayes_calibration', 'bayes_gate_ms', 'wavedet'};
 % params of the caller's wavedet only: the fusion's components run with their calibrated params
 c.wavedet_only_keys = {'wavedet_params', 'wavedet_slr_leads'};
+% params that are not part of the fusion's calibration: either value keeps the fusion, and its components run with
+% the caller's value (the calibrations were fitted before the param existed; it changes at most the edge beats)
+c.uncalibrated_keys = {'cluster_exclude_incomplete'};
 c.point_order = {'p_onset', 'p_peak', 'p_offset', 'qrs_onset', 'qrs_offset', 't_onset', 't_peak', 't_offset'};
 % names of the per-beat points of the external delineators (OSET's LSIM; the wavedet port) in ours
 c.ext_names = {'Pon', 'p_onset'; 'P', 'p_peak'; 'Poff', 'p_offset'; 'QRSon', 'qrs_onset'; ...

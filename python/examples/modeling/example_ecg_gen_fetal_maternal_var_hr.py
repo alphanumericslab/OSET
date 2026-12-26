@@ -71,7 +71,7 @@ x = g_m * xm + xf + g_n * noise
 # ## Measured heart rates
 # The R-peaks are detected on the first channel of the noise-free maternal and fetal components with
 # `peak_det_likelihood_long_recs` (`peak_det_likelihood` in 10-s segments padded with 1 s of the
-# neighbouring samples). The heart rate measured from each RR interval is compared with the
+# neighboring samples). The heart rate measured from each RR interval is compared with the
 # specified beat-wise heart rate, which checks the generator. Beat k of `vcg_gen_var_hr` lasts
 # round(60 fs / HR[k]) samples (the first beat only its fraction (pi - theta0) / (2 pi), since it
 # starts at the phase theta0), which gives the specified heart rate at every sample.
@@ -91,7 +91,7 @@ def specified_hr(bpm, theta0):
 
 hr_spec_m, hr_spec_f = specified_hr(BPM_m, np.pi / 3.1), specified_hr(BPM_f, np.pi / 3.1)
 t = np.arange(N) / fs
-t_rr_m, t_rr_f = (Im[:-1] + Im[1:]) / 2 / fs, (If[:-1] + If[1:]) / 2 / fs  # RR interval centres (s)
+t_rr_m, t_rr_f = (Im[:-1] + Im[1:]) / 2 / fs, (If[:-1] + If[1:]) / 2 / fs  # RR interval centers (s)
 err_m = mat_hr - hr_spec_m[np.round(t_rr_m * fs).astype(int)]
 err_f = fet_hr - hr_spec_f[np.round(t_rr_f * fs).astype(int)]
 print(f"maternal: {len(Im)} R-peaks for {len(BPM_m)} specified beats; measured - specified HR = "
@@ -102,7 +102,7 @@ print(f"fetal: {len(If)} R-peaks for {len(BPM_f)} specified beats; measured - sp
 # %% [markdown]
 # ## Results
 # **The variable heart rates.** The specified heart rates (lines) and those measured from the RR
-# intervals of the generated maternal and fetal components (dots, plotted at the centre of each RR
+# intervals of the generated maternal and fetal components (dots, plotted at the center of each RR
 # interval), in bpm against time: the generated beats follow the profiles, including their 1-bpm
 # beat-to-beat variations.
 # %%

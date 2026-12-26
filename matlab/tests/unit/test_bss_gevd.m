@@ -1,6 +1,6 @@
 function tests = test_bss_gevd
 % test_bss_gevd - unit tests of the shared generalized eigenvalue decomposition gevd_spd and of its
-%   users (matlab_issues item 132): pica mode 2 with an indefinite lagged covariance, the legacy
+%   users: pica mode 2 with an indefinite lagged covariance, the legacy
 %   option of pica, nsca and sca_*, the aliases with the long names, the deprecated PiCA and NSCA,
 %   and amuse. Same tests in python/tests/unit/test_bss_gevd.py.
 tests = functiontests(localfunctions);
@@ -43,7 +43,7 @@ function test_pica_mode_2_default(tc)
 % the default mode 2: real eigenvalues in descending order, real unit-variance components
 [x, p1, p2] = mixture();
 [y, W, A] = pica(x, p1, p2, 2);
-% matrices averaged over the reference samples of each rhythm (matlab_issues item 212)
+% matrices averaged over the reference samples of each rhythm
 [T0, T1] = synchronous_phase_samples(p1); A1 = x(:, T0) * x(:, T1)'; B = x(:, T0) * x(:, T0)';
 A1 = (A1 + A1') / 2 / numel(T0); B = B / numel(T0);
 [T0, T1] = synchronous_phase_samples(p2); A2 = x(:, T0) * x(:, T1)';
@@ -59,7 +59,7 @@ end
 
 function test_legacy_modes_identical_on_full_rank_data(tc)
 % legacy = true reproduces the default results whenever the second matrix is positive definite;
-% pica mode 0 up to the scale sqrt(NN1) of the sums (matlab_issues item 212)
+% pica mode 0 up to the scale sqrt(NN1) of the sums
 [x, p1, p2] = mixture();
 nn1 = numel(synchronous_phase_samples(p1));
 new = {call3(@() pica(x, p1)), call3(@() pica(x, p1, p2, 0))};

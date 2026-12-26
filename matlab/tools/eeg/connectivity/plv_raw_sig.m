@@ -25,8 +25,8 @@ function PLV = plv_raw_sig(meth, sig1, fs, f0, varargin)
 %   meth: Phase estimation method, 'Trad' (phase_est_trad) or 'ZPPP'
 %       (phase_est_zppp).
 %   sig1: Multichannel signal, channels x samples (at least two channels);
-%       or a single channel (1 x samples) when sig2 is given. Any amplitude
-%       unit (only the phase is used).
+%       or a single channel when sig2 is given. A vector (any orientation)
+%       is one channel. Any amplitude unit (only the phase is used).
 %   fs: Sampling frequency (Hz).
 %   f0: Frequency of interest (Hz, positive integer; f0 + WS must be below
 %       fs/2).
@@ -94,6 +94,8 @@ function PLV = plv_raw_sig(meth, sig1, fs, f0, varargin)
 %       Phase_Ex_Trad and Phase_Ex_ZPPP), which no longer print elapsed times.
 %   2026: A single-channel sig1 is an error with the optional inputs too
 %       (the 7-input call returned PLV = 1).
+%   2026 (v5.1.0): A vector sig1 of any orientation is one channel (a column
+%       was taken as one-sample channels and rejected with sig2).
 %
 % Authors:
 %   Esmaeil Seraj and Reza Sameni, 2012-2017
@@ -102,6 +104,9 @@ function PLV = plv_raw_sig(meth, sig1, fs, f0, varargin)
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
 
+if isvector(sig1)
+    sig1 = sig1(:)'; % a vector of any orientation is one channel
+end
 % optional inputs: none, all three, or all three and sig2 ([] for a default)
 if nargin<4
     error('***Not Enough Input Arguments: Please Check the Instructions***')

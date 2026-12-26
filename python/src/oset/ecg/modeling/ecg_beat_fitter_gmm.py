@@ -8,6 +8,9 @@ Revision History:
         (jacobian_sv_ratio).
     2026: Phase distance fully wrapped (mod), as in ecg_gen_from_phase, which re-synthesises the
         fitted parameters; the legacy rem cut the kernels near +-pi at the phase wrap
+    2026 (v5.1.0): The bounds lb and ub are accepted in any orientation (an n x 1 array failed
+        with a broadcasting error); a length other than 1 or that of init_params raises a clear
+        ValueError.
 
 Authors:
     Reza Sameni, 2026
@@ -63,7 +66,7 @@ def ecg_beat_fitter_gmm(ecg_beat, phase, init_params, options=None):
     Jacobian of the model. At each iteration the damped normal equations (J'J + lambda D) dp = -J'r,
     with D = diag(J'J) (Marquardt's scaling), give a step that is projected onto the box [lb, ub]. A
     step is accepted only if it lowers the sum of squared errors; otherwise lambda is multiplied by
-    10 (towards a short gradient step). After an accepted step lambda is divided by 10 (towards a
+    10 (toward a short gradient step). After an accepted step lambda is divided by 10 (toward a
     Gauss-Newton step). The iterations stop on a small relative step, a small relative cost
     decrease, the iteration limit, or when no step lowers the cost (lambda >= 1e12). The MATLAB
     version is the same algorithm and gives the same parameters.
@@ -78,8 +81,8 @@ def ecg_beat_fitter_gmm(ecg_beat, phase, init_params, options=None):
         Initial parameters [alpha_1..L, b_1..L, theta_1..L]: kernel amplitudes (units of
         ecg_beat), widths (rad) and centers (rad); length 3*L.
     options : dict, optional
-        'lb', 'ub': bounds (vectors of the length of init_params, or scalars; units of
-        init_params; default -inf, inf); 'max_iter' (200); 'tol_x' (relative step tolerance, 1e-8); 'tol_fun' (relative
+        'lb', 'ub': bounds (vectors of the length of init_params, any orientation, or scalars;
+        units of init_params; another length raises ValueError; default -inf, inf); 'max_iter' (200); 'tol_x' (relative step tolerance, 1e-8); 'tol_fun' (relative
         cost decrease tolerance, 1e-10). A missing key or None gives the default.
 
     Returns
@@ -105,7 +108,7 @@ def ecg_beat_fitter_gmm(ecg_beat, phase, init_params, options=None):
       with a negative width (same kernel as abs(b_i)); a zero width gives a non-finite Jacobian.
     - The phase distance is fully wrapped to [-pi, pi) (MATLAB ``mod``), as in
       ecg_gen_from_phase, so the fitted model is the one ecg_gen_from_phase re-synthesises: the
-      model is 2 pi-periodic in the phase, a kernel centred near +pi also covers the start of the
+      model is 2 pi-periodic in the phase, a kernel centered near +pi also covers the start of the
       beat (phase near -pi), and a center theta_i outside [-pi, pi) is the same kernel as
       theta_i + 2 pi k (k integer).
 
@@ -152,8 +155,15 @@ def ecg_beat_fitter_gmm(ecg_beat, phase, init_params, options=None):
         v = opts.get(name)
         return default if v is None or np.size(v) == 0 else v
 
-    lb = np.asarray(opt("lb", -np.inf), dtype=float) * np.ones(n_params)
-    ub = np.asarray(opt("ub", np.inf), dtype=float) * np.ones(n_params)
+    def bound(name, default):
+        # Bound as n_params values: a scalar is repeated, a vector (any orientation) used as given
+        v = np.asarray(opt(name, default), dtype=float).ravel()
+        if v.size not in (1, n_params):
+            raise ValueError(f"options['{name}'] must be a scalar or have the length of init_params ({n_params}).")
+        return v * np.ones(n_params)
+
+    lb = bound("lb", -np.inf)
+    ub = bound("ub", np.inf)
     max_iter = int(opt("max_iter", 200))
     tol_x = float(opt("tol_x", 1e-8))
     tol_fun = float(opt("tol_fun", 1e-10))
@@ -190,7 +200,7 @@ def ecg_beat_fitter_gmm(ecg_beat, phase, init_params, options=None):
         p = p_new
         r, J = _residual_jacobian(p, x, phase)
         cost = cost_new
-        lam = max(lam / 10, 1e-12)  # success: move towards Gauss-Newton
+        lam = max(lam / 10, 1e-12)  # success: move toward Gauss-Newton
         # Stop on a small relative step or a small relative cost decrease
         if np.all(np.abs(step) <= tol_x * (np.abs(p) + tol_x)) or decrease <= tol_fun * cost:
             break

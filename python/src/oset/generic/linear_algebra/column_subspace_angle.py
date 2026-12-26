@@ -8,6 +8,8 @@ Revision History:
         parallel columns).
     2026: MATLAB fixed to give NaN angles and statistics for an all-zero column, as here; results
         unchanged here
+    2026 (v5.1.0): A 1-D array is one column vector (one direction of dimension M); it was read
+        as a 1 x M matrix (M one-dimensional columns), giving 0/180/NaN angles.
 
 Authors:
     Reza Sameni, 2015-2026
@@ -37,9 +39,9 @@ def column_subspace_angle(A, B):
     Parameters
     ----------
     A : array_like
-        M x N1 matrix (N1 column vectors).
+        M x N1 matrix (N1 column vectors); a 1-D array is one column vector (M x 1).
     B : array_like
-        M x N2 matrix (N2 column vectors).
+        M x N2 matrix (N2 column vectors); a 1-D array is one column vector (M x 1).
 
     Returns
     -------
@@ -58,8 +60,11 @@ def column_subspace_angle(A, B):
     An all-zero column has no direction: its angles are NaN, and so are the
     summary statistics.
     """
-    A = np.atleast_2d(np.asarray(A, dtype=float))
-    B = np.atleast_2d(np.asarray(B, dtype=float))
+    # A 1-D array is one column (one direction), not a one-row matrix
+    A = np.asarray(A, dtype=float)
+    A = A[:, None] if A.ndim == 1 else np.atleast_2d(A)
+    B = np.asarray(B, dtype=float)
+    B = B[:, None] if B.ndim == 1 else np.atleast_2d(B)
     if A.shape[0] != B.shape[0]:
         raise ValueError("A and B should have the same number of rows")
     # Normalized inner product (cosine) of each pair of columns

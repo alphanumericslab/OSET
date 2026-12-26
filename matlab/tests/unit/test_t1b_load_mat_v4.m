@@ -1,5 +1,5 @@
 function tests = test_t1b_load_mat_v4
-% load_mat_v4: little- and big-endian level 4 MAT-files (tracker item 199)
+% load_mat_v4: little- and big-endian level 4 MAT-files
 tests = functiontests(localfunctions);
 end
 

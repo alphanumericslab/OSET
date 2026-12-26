@@ -181,7 +181,7 @@ title(sprintf('Beat SNR of the corrupted record (red: selected; Spearman score-S
 grid on
 
 function show_channels(x, I, score, t, k_sel, names, ttl, marked)
-% All channels in a 3-s window, the k_sel selected ones coloured, with score and rank per row.
+% All channels in a 3-s window, the k_sel selected ones colored, with score and rank per row.
 win = t >= 2 & t < 5;
 L1 = size(x, 1);
 order = zeros(1, L1);

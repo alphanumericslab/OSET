@@ -14,7 +14,7 @@ function varargout = arma_kalman_filter(y, b, a, varargin)
 %       default): arma_filter_kalman now defaults to pinv(H)*median(y) and
 %       a P0 independent of q. Outputs unchanged.
 %   2026: Passes legacy = true: arma_filter_kalman now adapts r recursively
-%       (gamma ~= 1; matlab_issues item 95). Outputs unchanged.
+%       (gamma ~= 1). Outputs unchanged.
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET

@@ -31,9 +31,9 @@ function [rr, S, f] = ecg_gen_rr_tachogram(N, fs, hr_mean, hr_std, f_lf, f_hf, c
 %   fs: Sampling frequency of the tachogram in Hz (need not be an integer).
 %   hr_mean: Mean heart rate in beats per minute (bpm), > 0. Typical: 60 bpm.
 %   hr_std: Standard deviation of the heart rate in bpm, >= 0. Typical: 1 bpm.
-%   f_lf: Centre frequency of the LF (Mayer-wave) lobe in Hz, in [0, fs/2).
+%   f_lf: Center frequency of the LF (Mayer-wave) lobe in Hz, in [0, fs/2).
 %       Typical: 0.1 Hz.
-%   f_hf: Centre frequency of the HF (respiratory) lobe in Hz, in [0, fs/2).
+%   f_hf: Center frequency of the HF (respiratory) lobe in Hz, in [0, fs/2).
 %       Typical: 0.25 Hz.
 %   c_lf: Standard deviation (spectral width) of the LF lobe in Hz, > 0.
 %       Typical: 0.01 Hz.
@@ -60,7 +60,7 @@ function [rr, S, f] = ecg_gen_rr_tachogram(N, fs, hr_mean, hr_std, f_lf, f_hf, c
 %     tachograms after the same seed). Bin k (k = 1, ..., floor(N/2)) gets
 %     the phase 2 pi u_k, except the Nyquist bin of an even N, which must be
 %     real: it gets the phase 0 if u_k < 0.5 and pi otherwise. The DC bin is
-%     set to zero (the mean is set afterwards).
+%     set to zero (the mean is set afterward).
 %   - Only the phases are random: the DFT amplitudes are fixed, so the
 %     periodogram of rr, 2 |DFT(rr)|^2 / (fs N) for 0 < f < fs/2, equals S
 %     times a deterministic factor close to 1 (rr_std^2 (N - 1)/N divided
@@ -154,7 +154,7 @@ rr = rr_mean + rr_std * x / sx;
 end
 
 function g = gauss(f, f0, c)
-% Unit-area Gaussian lobe (1/Hz) centred at f0 with standard deviation c (Hz).
+% Unit-area Gaussian lobe (1/Hz) centered at f0 with standard deviation c (Hz).
 g = exp(-(f - f0).^2 / (2 * c^2)) / sqrt(2 * pi * c^2);
 end
 

@@ -17,8 +17,8 @@ function [params, model, error_pct, info] = ecg_beat_fitter_gmm(ecg_beat, phase,
 %   damped normal equations (J'J + lambda*D) dp = -J'r, with D = diag(J'J)
 %   (Marquardt's scaling), give a step that is projected onto the box [lb,
 %   ub]. A step is accepted only if it lowers the sum of squared errors;
-%   otherwise lambda is multiplied by 10 (towards a short gradient step).
-%   After an accepted step lambda is divided by 10 (towards a Gauss-Newton
+%   otherwise lambda is multiplied by 10 (toward a short gradient step).
+%   After an accepted step lambda is divided by 10 (toward a Gauss-Newton
 %   step). The iterations stop on a small relative step, a small relative cost
 %   decrease, the iteration limit, or when no step lowers the cost (lambda >=
 %   1e12). The same algorithm is implemented in MATLAB and Python, so both
@@ -42,8 +42,8 @@ function [params, model, error_pct, info] = ecg_beat_fitter_gmm(ecg_beat, phase,
 %   options (optional): Structure with the fields (all optional; [] or a
 %       missing field gives the default):
 %       lb, ub: Lower and upper bounds of the parameters (vectors of the
-%           length of init_params, or scalars; units of init_params).
-%           Default: -Inf and Inf.
+%           length of init_params, rows or columns, or scalars; units of
+%           init_params; another length is an error). Default: -Inf and Inf.
 %       max_iter: Maximum number of iterations. Default: 200.
 %       tol_x: Relative parameter step tolerance. Default: 1e-8.
 %       tol_fun: Relative cost decrease tolerance. Default: 1e-10.
@@ -69,7 +69,7 @@ function [params, model, error_pct, info] = ecg_beat_fitter_gmm(ecg_beat, phase,
 %   - The phase distance is fully wrapped to [-pi, pi) (mod), as in
 %     ecg_gen_from_phase, so the fitted model is the one ecg_gen_from_phase
 %     re-synthesises: the model is 2*pi-periodic in the phase, a kernel
-%     centred near +pi also covers the start of the beat (phase near -pi),
+%     centered near +pi also covers the start of the beat (phase near -pi),
 %     and a center theta_i outside [-pi, pi) is the same kernel as
 %     theta_i + 2*pi*k (k integer).
 %
@@ -105,6 +105,9 @@ function [params, model, error_pct, info] = ecg_beat_fitter_gmm(ecg_beat, phase,
 %   2026: Phase distance fully wrapped (mod), as in ecg_gen_from_phase,
 %       which re-synthesises the fitted parameters; the legacy rem cut the
 %       kernels near +-pi at the phase wrap.
+%   2026 (v5.1.0): The bounds lb and ub are accepted as rows or columns (a
+%       column failed with an unrelated error); a length other than 1 or
+%       that of init_params gives a clear error.
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -124,8 +127,8 @@ n_params = length(p);
 if mod(n_params, 3) ~= 0
     error('init_params must have 3*L elements [alpha, b, theta].');
 end
-lb = get_option(opts, 'lb', -inf) .* ones(1, n_params);
-ub = get_option(opts, 'ub', inf) .* ones(1, n_params);
+lb = expand_bound(get_option(opts, 'lb', -inf), n_params, 'lb');
+ub = expand_bound(get_option(opts, 'ub', inf), n_params, 'ub');
 max_iter = get_option(opts, 'max_iter', 200);
 tol_x = get_option(opts, 'tol_x', 1e-8);
 tol_fun = get_option(opts, 'tol_fun', 1e-10);
@@ -164,7 +167,7 @@ while it < max_iter
     p = p_new;
     [r, J] = residual_jacobian(p, x, phase);
     cost = cost_new;
-    lambda = max(lambda / 10, 1e-12); % success: move towards Gauss-Newton
+    lambda = max(lambda / 10, 1e-12); % success: move toward Gauss-Newton
     % Stop on a small relative step or a small relative cost decrease
     if all(abs(step) <= tol_x * (abs(p) + tol_x)) || decrease <= tol_fun * cost
         break
@@ -213,6 +216,17 @@ for j = 1 : L
     end
 end
 r = model - x;
+end
+
+function v = expand_bound(v, n, name)
+% Bound as a row of n values: a scalar is repeated, a vector of n values
+% (row or column) is used as given.
+v = v(:)';
+if isscalar(v)
+    v = v .* ones(1, n);
+elseif length(v) ~= n
+    error('ecg_beat_fitter_gmm:bounds', 'options.%s must be a scalar or have the length of init_params (%d).', name, n);
+end
 end
 
 function v = get_option(opts, name, default)

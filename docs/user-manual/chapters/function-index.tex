@@ -9,7 +9,7 @@
 (\file{matlab/tools/<folder>} and \file{python/src/oset/<folder>}, with \code{/} for a
 subpackage), with the first line of its help and the languages in which it exists (\avail:
 available, \navail: not available). The deprecated names are in \cref{chap:migration}; the
-third-party entry points (\code{ecg\_delineate\_wavedet}, \code{jade\_r},
+third-party entry points (\code{ecg\_delineate\_wavedet}, \code{jade\_r}, \code{sobi},
 \code{eeg\_read\_bdf}) are \oset{} functions that call the packages of \cref{chap:third-party}.
 
 Almost every function exists in both languages. The exceptions are:
@@ -23,6 +23,8 @@ Almost every function exists in both languages. The exceptions are:
   folders); and the \code{require\_*} functions, which stop with \code{OSET:missingDependency}
   when an optional dependency is missing (their Python counterparts are private, in
   \code{oset.\_optional}).
+\item \textbf{Python only}: \code{rng} (\code{oset.generic.random}), the counterpart of MATLAB's
+  built-in \code{rng}: it seeds the MATLAB-compatible random generator of \oset{}.
 \end{itemize}
 
 \begingroup
@@ -41,7 +43,9 @@ Almost every function exists in both languages. The exceptions are:
 \endhead
 \bottomrule
 \endlastfoot
+\code{doppler\_gen\_cw} & acoustic & Baseband signal of a continuous-wave (CW) Doppler ultrasound device observing a moving reflector & \avail & \avail \\
 \code{peak\_det\_acoustic} & acoustic & Detects heart beats in acoustic cardiac signals (SCG, PCG, 1-D Doppler) for heart rate analysis & \avail & \avail \\
+\code{bp\_features} & bp & Systolic, diastolic, mean and pulse pressure trends of a continuous blood pressure waveform & \avail & \avail \\
 \code{deflation\_pica\_den\_kf} & bss/\allowbreak deflation & Cardiac (e.g. maternal ECG) signal suppression from multichannel recordings by deflation, using periodic component analysis and extended Kalman smoothing & \avail & \avail \\
 \code{deflation\_pica\_den\_wden} & bss/\allowbreak deflation & Cardiac (e.g. maternal ECG) signal suppression from multichannel recordings by deflation, using periodic component analysis and wavelet denoising & \avail & \avail \\
 \code{easi} & bss/\allowbreak ica & Adaptive blind source separation with the EASI (equivariant adaptive separation via independence) algorithm & \avail & \avail \\
@@ -56,6 +60,11 @@ Almost every function exists in both languages. The exceptions are:
 \code{pica} & bss/\allowbreak periodic & Pseudo-periodic component analysis (PiCA): linear decomposition of multichannel data into components ranked by their beat-to-beat periodicity & \avail & \avail \\
 \code{pica\_matrices} & bss/\allowbreak periodic & Covariance and phase-matched lagged covariance matrices of pseudo-periodic component analysis (PiCA) & \avail & \avail \\
 \code{pica\_matrices\_double\_peaks} & bss/\allowbreak periodic & Covariance and phase-matched lagged covariance matrices of pseudo-periodic component analysis (PiCA) for two R-peak sequences & \avail & \avail \\
+\code{sobi} & bss/\allowbreak periodic & Blind separation of temporally colored sources by SOBI (second-order blind identification) & \avail & \avail \\
+\code{component\_matching\_greedy} & bss/\allowbreak similarity & One-to-one matching of the components of two sets, by decreasing similarity & \avail & \avail \\
+\code{similarity\_autocorr\_spectral} & bss/\allowbreak similarity & Similarity of the channels of two signals, from their autocorrelations or their spectra & \avail & \avail \\
+\code{similarity\_mutual\_importance} & bss/\allowbreak similarity & Joint importance of the channel pairs of two signals, from the channel variances & \avail & \avail \\
+\code{similarity\_sync\_avg\_cov} & bss/\allowbreak similarity & Similarity of the channels of two signals, from the covariances of their stacked events & \avail & \avail \\
 \code{sca\_bp} & bss/\allowbreak spectral & Spectral component analysis (SCA) with time-domain bandpass filtering & \avail & \avail \\
 \code{sca\_dft} & bss/\allowbreak spectral & Spectral component analysis (SCA) in the Fourier domain & \avail & \avail \\
 \code{sca\_ma} & bss/\allowbreak spectral & Spectral component analysis (SCA) with a multi-stage moving-average (MA) bandpass filter & \avail & \avail \\
@@ -88,7 +97,7 @@ Almost every function exists in both languages. The exceptions are:
 \code{envelope\_poly\_peak} & ecg/\allowbreak delineation & Peak of a wave on its power envelope (a sign-free curve: the RMS over leads, or |x| of one lead) from an even-order polynomial fitted by least squares on the expected wave segment & \avail & \avail \\
 \code{half\_gaussian\_bounds} & ecg/\allowbreak delineation & Onset and offset of an ECG wave from two half-Gaussians fitted by least squares, one on either side of the wave's peak & \avail & \avail \\
 \code{lsim\_fit\_detect} & ecg/\allowbreak delineation & Detects the on/off transition of every beat segment with a two-channel latent structure influence model (LSIM) & \avail & \avail \\
-\code{model\_curve} & ecg/\allowbreak delineation & A smooth model of one side of a wave on the sample axis 1..n, NaN outside the fitted part, for the curve input of tangent\_baseline\_bound & \avail & \avail \\
+\code{model\_curve} & ecg/\allowbreak delineation & A smooth model of one side of a wave on the n samples of its curve, NaN outside the fitted part, for the curve input of tangent\_baseline\_bound & \avail & \avail \\
 \code{qt\_analysis\_gaussian\_fit} & ecg/\allowbreak delineation & QT interval of every beat and channel by Gaussian fits of the Q and T waves, by maximum likelihood (ML) and Bayesian (BYS) estimation & \avail & \avail \\
 \code{qt\_estimator\_sum\_of\_gaussians} & ecg/\allowbreak delineation & Estimates Q-T interval and related parameters using ECG data & \avail & \avail \\
 \code{qt\_int\_gaus\_fit} & ecg/\allowbreak delineation & QT interval of every beat by fitting Gaussian kernels to the Q and T waves, with fixed, RR-based or knot-based segments of interest & \avail & \avail \\
@@ -115,10 +124,10 @@ Almost every function exists in both languages. The exceptions are:
 \code{detections\_12lead\_lead\_name} & ecg/\allowbreak detections\_12lead & Standard spelling of an ECG lead name (e.g. 'AVR' -\textgreater{} 'aVR', 'MLII' -\textgreater{} 'II') & \avail & \navail \\
 \code{detections\_12lead\_local\_p\_search} & ecg/\allowbreak detections\_12lead & Local search for a P wave missed by the record-wide threshold of the atrial envelope & \avail & \navail \\
 \code{detections\_12lead\_mains\_notched} & ecg/\allowbreak detections\_12lead & Multilead ECG with the mains frequencies removed by zero-phase notch filters & \avail & \navail \\
-\code{detections\_12lead\_morph} & ecg/\allowbreak detections\_12lead & Calls a beat-morphology function, giving [] when the lead's beat contains NaN & \avail & \navail \\
+\code{detections\_12lead\_morph} & ecg/\allowbreak detections\_12lead & Calls a beat-morphology function, giving [] when the lead cannot be measured & \avail & \navail \\
 \code{detections\_12lead\_number} & ecg/\allowbreak detections\_12lead & A delineation value (or point-struct field) as an optional number, with a validity flag & \avail & \navail \\
 \code{detections\_12lead\_per\_lead} & ecg/\allowbreak detections\_12lead & Per-lead output of a detector in the order of the delineated leads & \avail & \navail \\
-\code{detections\_12lead\_qrs\_leads} & ecg/\allowbreak detections\_12lead & QRS window on the average beat of every lead whose QRS can be analysed & \avail & \navail \\
+\code{detections\_12lead\_qrs\_leads} & ecg/\allowbreak detections\_12lead & QRS window on the average beat of every lead whose QRS can be analyzed & \avail & \navail \\
 \code{detections\_12lead\_raw\_rows} & ecg/\allowbreak detections\_12lead & Rows of the recorded ECG for the leads of a delineation, in their order, NaN runs interpolated & \avail & \navail \\
 \code{detections\_12lead\_rr\_clusters} & ecg/\allowbreak detections\_12lead & Single-linkage clustering of 1-D values (e.g. RR intervals) split at gaps above a limit & \avail & \navail \\
 \code{detections\_12lead\_rr\_patterned} & ecg/\allowbreak detections\_12lead & Tests RR intervals for a repeating ('regularly irregular') pattern such as bigeminy & \avail & \navail \\
@@ -137,7 +146,7 @@ Almost every function exists in both languages. The exceptions are:
 \code{ecg\_hrv\_features} & ecg/\allowbreak features & Heart rate variability (HRV) and heart rate fragmentation features & \avail & \avail \\
 \code{ecg\_mean\_phase\_beat} & ecg/\allowbreak features & Mean ECG beat in the cardiac phase domain, as a morphology feature vector & \avail & \avail \\
 \code{ecg\_polarity} & ecg/\allowbreak features & Polarity of each lead of a multilead ECG from the sign of its skewness & \avail & \avail \\
-\code{ecg\_qrs\_wave\_labels} & ecg/\allowbreak features & Split a QRS complex (or a P or T wave) into labelled deflections (Q, R, S, R', ...) & \avail & \avail \\
+\code{ecg\_qrs\_wave\_labels} & ecg/\allowbreak features & Split a QRS complex (or a P or T wave) into labeled deflections (Q, R, S, R', ...) & \avail & \avail \\
 \code{ecg\_reference\_level} & ecg/\allowbreak features & Reference level of an ECG lead (the baseline an amplitude, area or wave split is measured against): the signal at a point, its mean or median over a segment, or the straight line between two points & \avail & \avail \\
 \code{ecg\_snr\_features} & ecg/\allowbreak features & Beat signal-to-noise ratio (SNR) features of a single-lead ECG & \avail & \avail \\
 \code{ecg\_svd\_features} & ecg/\allowbreak features & Normalized singular values of the stacked ECG beats (beat-to-beat morphology variability) & \avail & \avail \\
@@ -152,7 +161,9 @@ Almost every function exists in both languages. The exceptions are:
 \code{extract\_ecg\_features\_leadwise} & ecg/\allowbreak features & All lead-wise features of one ECG record, written to a CSV file & \avail & \avail \\
 \code{extract\_ecg\_features\_multileads} & ecg/\allowbreak features & Multilead features of one ECG record (electrical axes), written to a CSV file & \avail & \avail \\
 \code{heart\_rate\_fragmentation} & ecg/\allowbreak features & Heart rate fragmentation (HRF) indexes of a beat series: alias of hrf (same arguments and outputs; see hrf for the help) & \avail & \avail \\
+\code{heart\_rate\_variability} & ecg/\allowbreak features & Heart rate and heart rate variability (HRV) of a beat series: alias of hrv (same arguments and outputs; see hrv for the help) & \avail & \avail \\
 \code{hrf} & ecg/\allowbreak features & Heart rate fragmentation (HRF) indexes of a beat series: PIP, IALS, PSS and PAS & \avail & \avail \\
+\code{hrv} & ecg/\allowbreak features & Heart rate and heart rate variability (HRV) of a beat series & \avail & \avail \\
 \code{load\_and\_preprocess\_ecg} & ecg/\allowbreak features & Read an ECG record (WFDB, or an OSET MAT-file record) in microvolts and order its leads for feature extraction & \avail & \avail \\
 \code{preprocess\_ecg\_leads\_for\_leadwise\_features} & ecg/\allowbreak features & ECG preprocessing for the lead-wise features & \avail & \avail \\
 \code{preprocess\_for\_ecg\_angle\_features} & ecg/\allowbreak features & ECG preprocessing for the electrical axis (angle) features & \avail & \avail \\
@@ -168,11 +179,17 @@ Almost every function exists in both languages. The exceptions are:
 \code{vcg\_plane\_angle} & ecg/\allowbreak features & Angle (degrees) of a VCG vector, or of each vector of a loop, projected on a body plane & \avail & \avail \\
 \code{vcg\_rotation\_index} & ecg/\allowbreak features & Direction of rotation of a VCG loop in one plane, -100 to 100 & \avail & \avail \\
 \code{vcg\_spatial\_velocity} & ecg/\allowbreak features & Spatial velocity of a VCG loop at every sample (amplitude unit per second) & \avail & \avail \\
+\code{ecg\_image\_grid\_size\_margdist} & ecg/\allowbreak image & Grid size of an ECG image from the marginal distributions of the ink density & \avail & \avail \\
+\code{ecg\_image\_grid\_size\_matched\_filter} & ecg/\allowbreak image & Candidate grid sizes of an ECG image from matched filters shaped as a grid square & \avail & \avail \\
+\code{ecg\_image\_grid\_size\_paper} & ecg/\allowbreak image & Grid size of an ECG image, in pixels, from the width of the paper & \avail & \avail \\
+\code{ecg\_image\_grid\_size\_spectral} & ecg/\allowbreak image & Candidate grid sizes of an ECG image from the average spectrum of its patches & \avail & \avail \\
+\code{ecg\_image\_to\_sequence} & ecg/\allowbreak image & Time series of a trace drawn in an image: the row with the most ink in every column & \avail & \avail \\
 \code{ecg\_beat\_fitter\_gmm} & ecg/\allowbreak modeling & Fit a sum of Gaussian kernels in the cardiac phase domain to an ECG beat & \avail & \avail \\
 \code{ecg\_beat\_fitter\_gmm\_auto} & ecg/\allowbreak modeling & Automatic fit of Gaussian kernels in the phase domain to an ECG beat & \avail & \avail \\
 \code{ecg\_beat\_fitter\_gmm\_auto\_segments} & ecg/\allowbreak modeling & Automatic fit of Gaussian kernels to an ECG beat, with initial kernels placed by six rules on the segments between zero crossings & \avail & \avail \\
 \code{ecg\_beat\_fitter\_gmm\_gui} & ecg/\allowbreak modeling & Interactive fit of a sum of Gaussian kernels (Gaussian mixture model) to an ECG beat in the cardiac phase domain & \avail & \avail \\
 \code{ecg\_beat\_fitter\_gmm\_optimize} & ecg/\allowbreak modeling & Fit Gaussian kernels in the phase domain to an ECG beat, starting from kernels centered at given samples & \avail & \avail \\
+\code{ecg\_electrode\_to\_lead\_matrix} & ecg/\allowbreak modeling & Matrix from the electrode potentials to the leads of the standard ECG & \avail & \avail \\
 \code{ecg\_gen\_from\_phase} & ecg/\allowbreak modeling & Synthetic ECG from a cardiac phase signal using a Gaussian mixture model & \avail & \avail \\
 \code{ecg\_gen\_gmm} & ecg/\allowbreak modeling & Synthetic ECG from a phase signal using a Gaussian mixture model & \avail & \avail \\
 \code{ecg\_gen\_inv\_t\_wave} & ecg/\allowbreak modeling & Stochastic synthetic ECG with inverted T-waves & \avail & \avail \\
@@ -182,6 +199,7 @@ Almost every function exists in both languages. The exceptions are:
 \code{ecg\_gen\_warping} & ecg/\allowbreak modeling & Stochastic synthetic ECG by warping randomized phase-domain beat templates & \avail & \avail \\
 \code{findknots} & ecg/\allowbreak modeling & Knots of an ECG segment for spline or polynomial fitting & \avail & \avail \\
 \code{gaus\_fit} & ecg/\allowbreak modeling & Fit a sum of Gaussian kernels to data (maximum likelihood or Bayesian) & \avail & \avail \\
+\code{gaus\_fit\_log\_poly} & ecg/\allowbreak modeling & Closed-form fit of one Gaussian kernel, from a parabola fitted to the logarithm of the samples & \avail & \avail \\
 \code{gaus\_grad} & ecg/\allowbreak modeling & Gradient of a sum of Gaussian kernels with respect to their parameters & \avail & \avail \\
 \code{gaus\_val} & ecg/\allowbreak modeling & Values of a sum of Gaussian kernels at given time samples & \avail & \avail \\
 \code{gaussian\_mixture\_model} & ecg/\allowbreak modeling & Sum of Gaussian kernels evaluated on a time or phase axis & \avail & \avail \\
@@ -199,7 +217,7 @@ Almost every function exists in both languages. The exceptions are:
 \code{precordial\_transition} & ecg/\allowbreak morphology & Where the QRS transition lies in the precordial leads V1..V6 & \avail & \avail \\
 \code{qrs\_delta\_wave} & ecg/\allowbreak morphology & Delta-wave (slurred initial QRS upstroke) test on one lead of an average beat & \avail & \avail \\
 \code{qrs\_wave\_segments} & ecg/\allowbreak morphology & Split the QRS complex of an average beat into its waves (Q, R, S, R', S', ... or QS) & \avail & \avail \\
-\code{rs\_interval} & ecg/\allowbreak morphology & The RS complex of one QRS and its RS interval: from the QRS onset to the S nadir & \avail & \avail \\
+\code{rs\_interval} & ecg/\allowbreak morphology & The RS complex of one QRS and its RS interval: from the onset of the R wave to the S nadir & \avail & \avail \\
 \code{st\_segment\_shape} & ecg/\allowbreak morphology & Shape of the ST segment of one lead: slope, curvature, course after J, Brugada type & \avail & \avail \\
 \code{t\_wave\_morphology} & ecg/\allowbreak morphology & Shape descriptors of the T wave of one lead of an average beat & \avail & \avail \\
 \code{terminal\_qrs\_notch\_slur} & ecg/\allowbreak morphology & End-QRS notch (J wave) or slur on the downslope of the terminal R wave & \avail & \avail \\
@@ -233,7 +251,7 @@ Almost every function exists in both languages. The exceptions are:
 \code{phase\_shifter} & ecg/\allowbreak phase & Phase shifter; used for shifting the ECG phase signal & \avail & \avail \\
 \code{synchronous\_phase\_samples} & ecg/\allowbreak phase & Calculation of synchronous time instants from beat to beat given a set of R-peaks, required for the periodic component analysis (PiCA) algorithm & \avail & \avail \\
 \code{atrial\_activity\_12lead} & ecg/\allowbreak rhythm & Atrial activity of a delineated 12-lead ECG: every atrial event (P, F or f wave, conducted or not), the type of atrial activity (discrete P waves, flutter, fibrillation or none), its cycle, and the atrial detections (flutter waves, irregular atrial activity, one P morphology, varying P axis, the P-wave class) & \avail & \avail \\
-\code{atrial\_activity\_spectrum} & ecg/\allowbreak rhythm & Dominant frequency and organisation index of the atrial activity per channel & \avail & \avail \\
+\code{atrial\_activity\_spectrum} & ecg/\allowbreak rhythm & Dominant frequency and organization index of the atrial activity per channel & \avail & \avail \\
 \code{atrial\_event\_select} & ecg/\allowbreak rhythm & Select the atrial events (P waves) of a record among candidate events & \avail & \avail \\
 \code{atrial\_peak\_detect} & ecg/\allowbreak rhythm & Atrial peaks of a QRS-T-cancelled multilead ECG & \avail & \avail \\
 \code{atrial\_rhythm\_march} & ecg/\allowbreak rhythm & Regular atrial rhythm ('marching out' the P waves) through detected atrial events & \avail & \avail \\
@@ -252,6 +270,7 @@ Almost every function exists in both languages. The exceptions are:
 \code{rhythm\_repeat\_period} & ecg/\allowbreak rhythm & Smallest period (1 to max\_period) with which a beat series repeats within a tolerance & \avail & \avail \\
 \code{rhythm\_runs} & ecg/\allowbreak rhythm & Runs in per-beat sequences of an ECG record, as (first beat, length) pairs & \avail & \avail \\
 \code{rr\_interval\_series} & ecg/\allowbreak rhythm & Beat-interval series of an ECG record: RR, event and per-beat intervals (ms), RR ratios & \avail & \avail \\
+\code{eda\_features} & eda & Rising and falling segment features of an electrodermal activity (EDA) signal & \avail & \avail \\
 \code{eog\_canceller\_nsca} & eeg/\allowbreak artifacts & Removes ocular (EOG) artifacts from multichannel EEG by iterative nonstationary component analysis (NSCA) & \avail & \avail \\
 \code{plv\_phase\_seq} & eeg/\allowbreak connectivity & Pairwise phase locking value (PLV) of instantaneous phase sequences & \avail & \avail \\
 \code{plv\_raw\_sig} & eeg/\allowbreak connectivity & Phase locking value (PLV) of multichannel signals (or of two signals) at one frequency, from the raw signals & \avail & \avail \\
@@ -329,6 +348,7 @@ Almost every function exists in both languages. The exceptions are:
 \code{sig\_trend} & generic/\allowbreak filters & Signal trend from the midpoints of successive local maxima and minima & \avail & \avail \\
 \code{smoothness\_prior\_filter\_kalman} & generic/\allowbreak filters & Kalman filter, Kalman smoother and H-infinity filter of a signal with a smoothness prior (a random walk of order 'order') & \avail & \avail \\
 \code{smoothness\_prior\_filter\_tikhonov} & generic/\allowbreak filters & Smoothing by Tikhonov regularization with a smoothness prior (offline, zero-phase) & \avail & \avail \\
+\code{state\_space\_filter\_ekf} & generic/\allowbreak filters & Extended Kalman filter (EKF) and fixed-interval smoother (EKS) of a general state-space model & \avail & \avail \\
 \code{tf\_filter\_kalman} & generic/\allowbreak filters & Kalman filter and smoother of a signal modeled as the output of a transfer function driven by white noise & \avail & \avail \\
 \code{trimmed\_filter} & generic/\allowbreak filters & Sliding-window mean, median, trimmed-mean, weighted-median (L-filter), max and min filtering (pure MATLAB version of the C++/MEX trimmed\_filter in cpp/trimmed-mean-filter) & \avail & \avail \\
 \code{cartesian\_spherical\_transform} & generic/\allowbreak linear\_algebra & Transform between Cartesian and n-dimensional spherical coordinates & \avail & \avail \\
@@ -351,10 +371,15 @@ Almost every function exists in both languages. The exceptions are:
 \code{im\_para\_eqhmm} & generic/\allowbreak machine\_learning & Equivalent hidden Markov model of a latent structure influence model (LSIM to CHMM to HMM) & \avail & \avail \\
 \code{markov\_model\_next\_state\_gen} & generic/\allowbreak machine\_learning & Generate next state from current state using a state-transition matrix for first-order Markov model & \avail & \avail \\
 \code{viterbi\_chmm} & generic/\allowbreak machine\_learning & Most likely hidden state sequence of a coupled hidden Markov model (Viterbi decoding) & \avail & \avail \\
+\code{exponential\_fit\_sliding} & generic/\allowbreak modeling & Local exponential growth or decay rate of a positive signal, by log-linear regression in a sliding window & \avail & \avail \\
+\code{linear\_dynamics\_identify\_ls} & generic/\allowbreak modeling & Time-varying linear dynamics of a multichannel signal, by least squares in a sliding window & \avail & \avail \\
+\code{modal\_analysis\_ar} & generic/\allowbreak modeling & Damped oscillatory modes of a signal, from autoregressive (AR) models in a sliding window & \avail & \avail \\
 \code{polynomial\_fit} & generic/\allowbreak modeling & Polynomial fit over a signal segment using least square or pseudo-inversion & \avail & \avail \\
 \code{spatio\_temp\_innovs\_flt\_designer} & generic/\allowbreak modeling & Designs an innovations filter from ensembles of multichannel random processes & \avail & \avail \\
+\code{state\_space\_identify\_em} & generic/\allowbreak modeling & Observation matrix and noise covariances of a linear state-space model with known dynamics, by expectation-maximization (EM) & \avail & \avail \\
 \code{tvar\_identify\_kalman} & generic/\allowbreak modeling & Time variant auto-regressive (AR) model estimated by Kalman Filter and Kalman Smoother & \avail & \avail \\
 \code{tvar\_identify\_kalman\_adaptive} & generic/\allowbreak modeling & Time-varying autoregressive (TV-AR) model identification by a Kalman filter and smoother & \avail & \avail \\
+\code{bandlimited\_noise\_gen} & generic/\allowbreak noise & Generate band-limited Gaussian noise of unit variance & \avail & \avail \\
 \code{biosignal\_noise\_gen} & generic/\allowbreak noise & Generate white, colored or real (NSTDB) biosignal noise at a given SNR & \avail & \avail \\
 \code{colored\_noise\_gen} & generic/\allowbreak noise & Generate Gaussian noise with a 1/f\^{}beta power spectrum & \avail & \avail \\
 \code{approximate\_quantizer} & generic/\allowbreak quantization & Normalize data to the [-1, 1] range by a bias and a gain & \avail & \avail \\
@@ -364,13 +389,17 @@ Almost every function exists in both languages. The exceptions are:
 \code{rng} & generic/\allowbreak random & Seed the MATLAB-compatible random generator of OSET, as MATLAB's rng(seed) & \navail & \avail \\
 \code{linear\_warp} & generic/\allowbreak resampling & Linear time warping of vectors and matrices to arbitrary lengths & \avail & \avail \\
 \code{polyphase\_decimate\_causal} & generic/\allowbreak resampling & Causal polyphase FIR decimator with continuous block boundaries & \avail & \avail \\
+\code{resample\_sliding\_median} & generic/\allowbreak resampling & Resample an irregularly sampled signal on a uniform time grid, by the median of the samples in a sliding time window & \avail & \avail \\
+\code{signal\_align\_xcorr} & generic/\allowbreak resampling & Align two signals on a common time axis, at the lag of their largest correlation coefficient & \avail & \avail \\
+\code{signal\_offset\_image\_xcorr} & generic/\allowbreak resampling & Time and amplitude offsets of a signal relative to a reference, by matching waveform images & \avail & \avail \\
 \code{warping\_transform} & generic/\allowbreak resampling & Matrix that time-warps a vector to another length through matching knot points & \avail & \avail \\
 \code{fusion\_blue} & generic/\allowbreak statistics & Bias-corrected, non-negative minimum-variance (BLUE) fusion of several methods' estimates of one quantity, with an optional outlier gate & \avail & \avail \\
 \code{fusion\_blue\_fit} & generic/\allowbreak statistics & Calibration of the BLUE fusion (fusion\_blue) of several methods' estimates of one quantity, from their training errors: robust bias and SD of each method and the error covariance between the methods & \avail & \avail \\
 \code{fusion\_blue\_load} & generic/\allowbreak statistics & Read and check a calibration of the BLUE fusion (fusion\_blue): a struct or a JSON file, checked strictly against the schema of fusion\_blue\_fit & \avail & \avail \\
-\code{masked\_lag\_correlation} & generic/\allowbreak statistics & Self-similarity of a multilead signal at given lags, over the samples outside a mask: the normalised multilead correlation between the signal and itself shifted by each lag (best lag within a tolerance), computed only where neither sample is masked & \avail & \avail \\
+\code{masked\_lag\_correlation} & generic/\allowbreak statistics & Self-similarity of a multilead signal at given lags, over the samples outside a mask: the normalized multilead correlation between the signal and itself shifted by each lag (best lag within a tolerance), computed only where neither sample is masked & \avail & \avail \\
 \code{mean\_percentile} & generic/\allowbreak statistics & Column-wise mean of the data within a percentile range (trimmed mean) & \avail & \avail \\
 \code{skew} & generic/\allowbreak statistics & Skewness, mean and standard deviation of each row (channel) of a data matrix & \avail & \avail \\
+\code{sliding\_lag\_correlation} & generic/\allowbreak statistics & Largest normalized cross-correlation of two signals, and its lag, in a sliding window & \avail & \avail \\
 \code{ifm\_correlator} & generic/\allowbreak time\_frequency & Instantaneous frequency deviation by a square-law lagged-correlation (IFM) discriminator & \avail & \avail \\
 \code{instantaneous\_correlation} & generic/\allowbreak time\_frequency & Symmetric instantaneous (local) autocorrelation of a signal at given lags & \avail & \avail \\
 \code{instantaneous\_signal\_params} & generic/\allowbreak time\_frequency & Sliding-window amplitude, spectral moments, skewness and kurtosis of a signal (causal or non-causal) & \avail & \avail \\
@@ -379,7 +408,7 @@ Almost every function exists in both languages. The exceptions are:
 \code{load\_mat\_v4} & io & Read the first matrix of a MATLAB level 4 MAT-file without load() & \avail & \avail \\
 \code{read\_binary\_signal} & io & Reads multichannel signal from a binary file (generated by write\_binary\_signal) Reads a multichannel signal and its sampling frequency from the simple binary format written by write\_binary\_signal, a compact, language- independent exchange format for long recordings (e.g. multichannel ECG or EEG) between MATLAB, Python and C/C++ code & \avail & \avail \\
 \code{require\_eeg\_read\_bdf} & io & Stop with a clear error when the BDF reader of G. Tcheslavski is not on the path & \avail & \navail \\
-\code{require\_wfdbx} & io & Stop with a clear error when \href{https://wfdb-x.org}{WFDB-x} for MATLAB is not on the path & \avail & \navail \\
+\code{require\_wfdbx} & io & Stop with a clear error when WFDB-x for MATLAB is not on the path & \avail & \navail \\
 \code{task\_separator} & io & Splits a multi-task data file into one file per task & \avail & \avail \\
 \code{write\_binary\_signal} & io & Save a multichannel signal as a binary file (readable by read\_binary\_signal) Writes a multichannel signal and its sampling frequency in a simple binary format, a compact, language-independent exchange format for long recordings (e.g. multichannel ECG or EEG) between MATLAB, Python and C/C++ code; read\_binary\_signal reads it back & \avail & \avail \\
 \code{ecg\_strip\_viewer\_multichannel} & plot & Multilead ECG overview with the heart rate and average beats of a reference lead & \avail & \avail \\
@@ -389,6 +418,9 @@ Almost every function exists in both languages. The exceptions are:
 \code{plot\_multichannel\_data} & plot & Plot multichannel signals in several panels and figures & \avail & \avail \\
 \code{fiducial\_det\_ppg} & ppg & Photoplethysmogram (PPG) fiducial points per heart beat, given the ECG R-peaks & \avail & \avail \\
 \code{ppg\_interval\_features} & ppg & Photoplethysmogram (PPG) pulse timing features: mean, RMSSD and SD of the beat-wise PPG intervals & \avail & \avail \\
+\code{resp\_est\_ecg} & resp & Respiration estimate from the R-peak amplitude modulation of the ECG & \avail & \avail \\
+\code{resp\_features} & resp & Breath detection and breath-to-breath period of a respiration signal & \avail & \avail \\
+\code{resp\_fusion\_pca} & resp & Fusion of the respiration estimates of several channels by their first principal component & \avail & \avail \\
 \code{sqi\_baseline\_slope} & sqi & Signal quality index: slope of the baseline wander in consecutive windows of each channel & \avail & \avail \\
 \code{sqi\_beat\_shape\_variability} & sqi & Signal quality index from the beat-to-beat consistency of the ECG beat shape & \avail & \avail \\
 \code{sqi\_beat\_snr} & sqi & Signal quality index: signal-to-noise ratio (dB) of the ensemble of beats of each channel, with the beats given & \avail & \avail \\

@@ -14,6 +14,8 @@ seconds.
 Revision History:
     2013: First release
     2026: Renamed from ChannelIndex11; Python implementation
+    2026 (v5.1.0): Help: the returned value with no spacing (NaN) and with one spacing (0 by
+        convention) is stated; 0.05 s is an example of a threshold.
 
 Authors:
     Reza Sameni, 2013
@@ -32,8 +34,11 @@ def sqi_periodic_noise_detector(x, fs, f0):
     """Standard deviation (s) of the autocorrelation peak spacing of each channel.
 
     Periodic interference gives regularly spaced autocorrelation peaks: the smaller the index,
-    the more regular the peaks and the more likely the channel is corrupted by periodic noise
-    (0.05 s is a typical threshold).
+    the more regular the peaks and the more likely the channel is corrupted by periodic noise (0.05
+    s is an example of a threshold, not a validated value: set it for your data). A small index
+    needs enough peaks to mean anything: with no spacing (fewer than two peaks) the function returns
+    NaN, and with one spacing (two peaks) it returns zero by convention, although a single spacing
+    cannot establish regularity.
 
     Parameters
     ----------
@@ -47,7 +52,8 @@ def sqi_periodic_noise_detector(x, fs, f0):
     Returns
     -------
     ind : ndarray
-        Index of each channel (seconds); 0 with two peaks and NaN with fewer.
+        Index of each channel (seconds); NaN with fewer than two peaks (no spacing) and 0 with two
+        peaks (one spacing, by convention: one spacing cannot establish regularity).
     xcore : ndarray
         Unbiased autocorrelation of each channel (squared units of x; channels x (2*samples - 1), lags
         -(samples - 1) to samples - 1).

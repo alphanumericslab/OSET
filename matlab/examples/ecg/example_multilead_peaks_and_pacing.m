@@ -38,7 +38,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 
@@ -68,8 +68,8 @@ fprintf('R-peaks: %s\n', ints(r));
 % about 0.14). Then beats 3 and 6 are deleted; `peak_det_gap_search` searches the gaps longer than 1.6
 % times the median RR interval (its default: a missed beat doubles an interval).
 %
-% The figure shows the multilead energy (the sum over the leads of the squared ECG, normalised to its
-% maximum), on which these functions work: the false peaks (grey crosses) fall where the energy is low
+% The figure shows the multilead energy (the sum over the leads of the squared ECG, normalized to its
+% maximum), on which these functions work: the false peaks (gray crosses) fall where the energy is low
 % and are all rejected, the kept peaks sit on the energy maxima of the beats, and the two deleted beats
 % (red stars) are found again on their maxima.
 false_peaks = r(1:end-1) + floor(diff(r) / 2);
@@ -80,7 +80,7 @@ deleted = [3 6]; % beats 3 and 6 (1-based)
 given = r; given(deleted) = [];
 [found, added] = peak_det_gap_search(x, fs, given, gap_factor=1.6);
 fprintf('deleted: %s  found again: %s\n', ints(r(deleted)), ints(added));
-e = energy / max(energy); % normalised multilead energy
+e = energy / max(energy); % normalized multilead energy
 figure('Position', [100 100 1100 420]);
 colororder(gcf, line_colors);
 plot(t, e, 'b', 'LineWidth', 0.8); hold on
@@ -88,14 +88,14 @@ plot(t(false_peaks), e(false_peaks), 'x', 'Color', [0.4 0.4 0.4], 'MarkerSize', 
 plot(t(kept), e(kept), 'go', 'MarkerSize', 10);
 plot(t(added), e(added), 'r*', 'MarkerSize', 14);
 ylim([-0.05 1.4]);
-xlabel('time (s)'); ylabel('energy (normalised)');
+xlabel('time (s)'); ylabel('energy (normalized)');
 title('Correction of the R-peaks: false peaks rejected, missed beats found (ecg\_0006)');
-legend('multilead energy (normalised)', 'false peaks (rejected)', 'kept by peak\_det\_reject\_low\_energy', ...
+legend('multilead energy (normalized)', 'false peaks (rejected)', 'kept by peak\_det\_reject\_low\_energy', ...
     'deleted beats found by peak\_det\_gap\_search', 'Location', 'north', 'NumColumns', 2);
 grid on
 
 %% Pacemaker spikes
-% A spike of 3000 uV (3 mV, a typical unipolar pacing artefact on the surface ECG), one sample wide and
+% A spike of 3000 uV (3 mV, a typical unipolar pacing artifact on the surface ECG), one sample wide and
 % of alternating polarity over the leads, is added 40 ms before each R-peak. `pace_spike_detect` finds
 % them with its default thresholds; on the original record it finds none.
 spikes_true = r - round(0.04 * fs); % samples: 40 ms before each R-peak

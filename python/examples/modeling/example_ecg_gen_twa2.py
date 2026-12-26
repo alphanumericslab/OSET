@@ -63,7 +63,7 @@ teta0 = -np.pi / 3       # initial phase (rad)
 # %% [markdown]
 # ## The two beat models
 # Both beat types use the VCG kernels shared by the modeling examples (`_dipole`; amplitudes in mV,
-# widths and centres in rad). In state 1 (B) the largest T-wave kernel of each axis is reduced:
+# widths and centers in rad). In state 1 (B) the largest T-wave kernel of each axis is reduced:
 # x from 0.39 to 0.29 mV, y from 0.08 to 0.01 mV and z from -0.35 to -0.25 mV.
 # %%
 alpha2 = {k: list(v) for k, v in ALPHA.items()}
@@ -107,7 +107,7 @@ print(f"{len(st_rev)} beats; phase reversals at beats {(reversals + 1).tolist()}
 
 # %% [markdown]
 # ## T-wave amplitude per beat
-# The lead with the largest A - B difference of the T-wave is analysed. The T-wave amplitude of a
+# The lead with the largest A - B difference of the T-wave is analyzed. The T-wave amplitude of a
 # beat is the mean over 80 ms around the T-wave peak delay of the mean A beat, minus the mean over
 # the 20 ms before the QRS onset (taken 60 ms before the R-peak), in µV: the definition of
 # `t_wave_alternans_index`. Beats that are incomplete at the ends of the record are left out.
@@ -124,7 +124,7 @@ mean_b = np.mean([x_ex[:, r - pre:r + post] for r in r_ex[full][st_ex[full] == 1
 lead = int(np.argmax(np.max(np.abs(mean_a - mean_b)[:, t_mask], axis=1)))
 kt = np.flatnonzero(t_mask)[np.argmax(np.abs(mean_a[lead, t_mask]))]
 d_t = kt - pre  # T-wave peak delay (samples)
-print(f"analysed lead {LEADS[lead]}: T-wave peak {1000 * d_t / fs:.0f} ms after the R-peak")
+print(f"analyzed lead {LEADS[lead]}: T-wave peak {1000 * d_t / fs:.0f} ms after the R-peak")
 
 
 def t_amplitudes(x, peaks):
@@ -163,7 +163,7 @@ fig.tight_layout()
 plt.show()
 
 # %% [markdown]
-# **Figure 2.** The phase reversals: the analysed lead with the beat types above the beats (top),
+# **Figure 2.** The phase reversals: the analyzed lead with the beat types above the beats (top),
 # the beat-type sequence (middle) and the T-wave amplitude per beat (bottom, µV), for the chain with
 # reversals; the dashed lines mark the beats that repeat the previous type.
 # %%
@@ -190,7 +190,7 @@ axs[1].set_yticks([0, 1], ["A", "B"])
 axs[1].set_ylim(1.3, -0.3)
 axs[1].set_title("Beat-type sequence")
 bt = np.arange(1, len(r_rev) + 1)
-k_of = np.searchsorted(r_peaks[name_rev], r_rev)  # beat index of every analysed R-peak
+k_of = np.searchsorted(r_peaks[name_rev], r_rev)  # beat index of every analyzed R-peak
 axs[2].plot(bt, ta[name_rev], "-", color="0.7")
 for c, col in ((0, "C3"), (1, "C0")):
     sel = sts[name_rev] == c
@@ -210,7 +210,7 @@ plt.show()
 # **Figure 3.** Zoom on the three beats around the first reversal with their T-wave amplitudes (µV):
 # two consecutive beats of the same type.
 # %%
-k1 = max(int(np.argmax(k_of == k_mid)) - 1, 0)  # analysed beat before the reversal
+k1 = max(int(np.argmax(k_of == k_mid)) - 1, 0)  # analyzed beat before the reversal
 zs = np.arange(r_rev[k1] - pre, r_rev[k1 + 2] + post)
 xs = 1000 * ecg[name_rev][lead, zs]
 fig, ax = plt.subplots(figsize=(14, 5))

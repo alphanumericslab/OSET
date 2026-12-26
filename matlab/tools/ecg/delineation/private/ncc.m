@@ -1,5 +1,5 @@
 function c = ncc(a, b)
-% ncc - Normalised cross-correlation of two multilead segments of the same size.
+% ncc - Normalized cross-correlation of two multilead segments of the same size.
 %
 %   Each channel's (row's) mean is removed, then the correlation is taken over all
 %   channels and samples together, so the leads with the larger deflections weigh
@@ -14,7 +14,7 @@ function c = ncc(a, b)
 %   a, b: Channels x samples segments (same size)
 %
 % Outputs:
-%   c: Normalised cross-correlation (scalar, unitless)
+%   c: Normalized cross-correlation (scalar, unitless)
 %
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project), kept in

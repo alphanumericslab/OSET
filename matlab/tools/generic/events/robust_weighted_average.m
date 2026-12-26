@@ -20,7 +20,7 @@ function [mn, vr_mn, varargout] = robust_weighted_average(x, nan_flag)
 %   - md uses the plain median of the ensembles, which is less affected by
 %     outlying ensembles, so the residual variances (and the weights) are
 %     more robust. md is a weighted average, not a median; the name refers
-%     to its initialisation.
+%     to its initialization.
 %   The best beat is the single ensemble with the smallest residual
 %   variance around the plain median: an actual ensemble, free of the
 %   smoothing introduced by averaging.
@@ -38,11 +38,11 @@ function [mn, vr_mn, varargout] = robust_weighted_average(x, nan_flag)
 %       gaps); see Notes. [] takes the default.
 %
 % Outputs:
-%   mn: 1 x T weighted average with mean initialisation. Units of x.
+%   mn: 1 x T weighted average with mean initialization. Units of x.
 %   vr_mn: 1 x T variance across the N ensembles of the residuals x - mn at
 %       each time sample (the dispersion of the ensembles around mn, not
 %       the variance of the estimate mn itself). Units of x^2.
-%   md: 1 x T weighted average with median initialisation (optional). Units of x.
+%   md: 1 x T weighted average with median initialization (optional). Units of x.
 %   vr_md: 1 x T variance across the ensembles of x - md (optional). Units of x^2.
 %   best_beat: 1 x T ensemble closest to the plain median (optional). Units of x.
 %   vr_best_beat: 1 x T variance across the ensembles of x - best_beat
@@ -62,7 +62,11 @@ function [mn, vr_mn, varargout] = robust_weighted_average(x, nan_flag)
 %     (a numerical guard; realmin for an all-zero x): ensembles identical
 %     to the initial estimate (zero residual variance) then share the
 %     weight equally instead of giving 0*Inf = NaN weights. The floor
-%     leaves any other residual variance unchanged.
+%     leaves any other residual variance unchanged. The weights are
+%     computed relative to the smallest residual variance, so any number of
+%     ensembles at the floor (e.g. an all-zero x, a flat or blanked channel)
+%     share the weight without overflow: the estimates of an all-zero x are
+%     exactly zero in both modes.
 %   - With nan_flag = 'includenan', a NaN sample in x makes the initial
 %     estimate NaN at that time sample, hence all residual variances NaN:
 %     mn, md and their variances are then NaN, and best_beat falls back to
@@ -73,12 +77,12 @@ function [mn, vr_mn, varargout] = robust_weighted_average(x, nan_flag)
 %     both available (undefined, and the ensemble excluded, with fewer than
 %     two such samples, e.g. an all-NaN ensemble). At each time sample the
 %     inverse-variance weights of the ensembles available there are
-%     renormalised to sum to one; a time sample with no available ensemble
+%     renormalized to sum to one; a time sample with no available ensemble
 %     gives NaN. The output variances are taken over the available
 %     samples, and the best beat is the ensemble with the smallest defined
 %     residual variance. Without NaN in x, both settings give the same
 %     results (to round-off).
-%   - Variances use the unbiased normalisation (N - 1 across the
+%   - Variances use the unbiased normalization (N - 1 across the
 %     ensembles, T - 1 over time).
 %
 % Example:
@@ -90,9 +94,9 @@ function [mn, vr_mn, varargout] = robust_weighted_average(x, nan_flag)
 %   J. M. Leski, "Robust weighted averaging," IEEE Transactions on
 %       Biomedical Engineering, vol. 49, no. 8, pp. 796-804, 2002.
 %       doi:10.1109/TBME.2002.800757
-%       (signal averaging as criterion minimisation and weighted averaging
+%       (signal averaging as criterion minimization and weighted averaging
 %       with variable noise power; this function implements a single pass
-%       of inverse-variance weighting with mean or median initialisation.)
+%       of inverse-variance weighting with mean or median initialization.)
 %
 % Revision History:
 %   2008: First release (RWAverage)
@@ -109,6 +113,12 @@ function [mn, vr_mn, varargout] = robust_weighted_average(x, nan_flag)
 %       Karimi's 2024-2025 version of the staging branch, in which an
 %       all-NaN ensemble made every weight NaN and the averages zero; such
 %       an ensemble is now excluded)
+%   2026 (v5.1.0): The inverse-variance weights are computed relative to the
+%       smallest residual variance (min(vr)./vr, normalized), so that their
+%       sum cannot overflow: four or more ensembles with a floored (zero)
+%       residual variance, e.g. an all-zero ensemble matrix, gave NaN
+%       ('omitnan') or zero weights ('includenan'); they now share the
+%       weight equally. Other results change at round-off only.
 %
 % Authors:
 %   Reza Sameni, 2008-2026
@@ -164,26 +174,28 @@ if num_beats > 1
         return
     end
 
-    % Weighted average initialised by the mean: residual variance of each ensemble around
-    % the mean, then normalised inverse-variance weights (sum to one)
+    % Weighted average initialized by the mean: residual variance of each ensemble around
+    % the mean, then normalized inverse-variance weights (sum to one)
     mn0 = mean(x, 1);
     noise0 = x - mn0;
     vr = var(noise0, [], 2);
     vr(vr < vr_floor) = vr_floor;
-    sm = sum(1 ./ vr);
-    weight = 1 ./ (vr * sm);
+    % Inverse variances relative to the smallest one (at most 1 each): 1./vr itself overflows
+    % when summed over ensembles whose variance is at the floor
+    rel = min(vr, [], 'includenan') ./ vr;
+    weight = rel / sum(rel);
     mn = weight' * x;
     noise = x - mn;
     vr_mn = var(noise, [], 1); % dispersion of the ensembles around mn, per time sample
 
     if nargout > 2
-        % Same weighting, initialised by the median (robust to outlying ensembles)
+        % Same weighting, initialized by the median (robust to outlying ensembles)
         md0 = median(x, 1);
         noise0 = x - md0;
         vr = var(noise0, [], 2);
         vr(vr < vr_floor) = vr_floor;
-        sm = sum(1 ./ vr);
-        weight = 1 ./ (vr * sm);
+        rel = min(vr, [], 'includenan') ./ vr; % relative inverse variances, as for mn
+        weight = rel / sum(rel);
         md = weight' * x;
         varargout{1} = md;
         if nargout > 3
@@ -240,11 +252,14 @@ end
 
 function est = weighted_omitnan(x, init, vr_floor)
 % Inverse-variance weighted average of the rows of x ignoring NaN samples: at each time sample
-% the weights of the ensembles available there are renormalised to sum to one; ensembles whose
+% the weights of the ensembles available there are renormalized to sum to one; ensembles whose
 % residual variance is undefined get no weight, and a time sample with no weighted ensemble is NaN
 vr = residual_variance_omitnan(x, init);
 vr(vr < vr_floor) = vr_floor;
-w = 1 ./ (vr * sum(1 ./ vr, 'omitnan')); % normalised first, so the sum cannot overflow
+% Inverse variances relative to the smallest defined one (at most 1 each): 1./vr itself overflows
+% when summed over ensembles whose variance is at the floor
+w = min(vr, [], 'omitnan') ./ vr;
+w = w / sum(w, 'omitnan');
 w(isnan(w)) = 0;
 available = ~isnan(x);
 w_mat = w .* available;

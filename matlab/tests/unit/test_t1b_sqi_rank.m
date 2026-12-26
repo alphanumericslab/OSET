@@ -1,5 +1,5 @@
 function tests = test_t1b_sqi_rank
-% sqi_rank_*: NaN channels ranked last; fewer than two R peaks give NaN (tracker items 203, 204)
+% sqi_rank_*: NaN channels ranked last; fewer than two R peaks give NaN
 tests = functiontests(localfunctions);
 end
 

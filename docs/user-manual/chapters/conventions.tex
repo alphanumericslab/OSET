@@ -38,10 +38,16 @@ functions take a normalized frequency instead (a cut-off frequency divided by \c
 \paragraph{Multichannel data} are \textbf{channels $\times$ samples} in both languages: one row
 per channel (lead, electrode), one column per sample. A single-channel signal is a vector.
 
-\paragraph{Vectors} are accepted in any orientation (row or column in MATLAB, 1-D or a single
-row or column in Python), and a function returns its vectors in a consistent orientation, as
-stated in its help. A vector given where multichannel data are expected is one channel, whatever
-its orientation. Per-channel outputs (e.g.\ the \code{bias} and \code{gains} of
+\paragraph{Vectors.} Multichannel data are channels $\times$ samples: rows are channels and
+columns are samples. A single channel is a row vector in MATLAB and a 1-D array of shape
+\code{(N,)} or a row of shape \code{(1, N)} in Python; these forms are accepted by every
+function. Many functions also accept a column (\code{N}~$\times$~1) as one channel and say so in
+their help. A function that takes channels $\times$ samples data and does not say so reads an
+\code{N}~$\times$~1 array as \code{N} channels of one sample each, so pass a single channel as a
+row (\code{x(:).'} in MATLAB, \code{x.ravel()} in Python) unless the help of the function states
+that it accepts a column. A function returns its vectors in a consistent orientation, as stated
+in its help.
+Per-channel outputs (e.g.\ the \code{bias} and \code{gains} of
 \code{data\_scaling\_quantization}) are broadcast against the channels (rows) explicitly:
 \code{bias(:) + double(q) ./ gains(:)} in MATLAB, \code{bias[:, None] + q / gains[:, None]} in
 Python.
@@ -61,24 +67,26 @@ A function has the same name in both languages and, as far as each language allo
 argument order and the same defaults; the differences are visible in the two signatures that this
 manual gives for every function:
 \begin{itemize}
-\item the positional arguments are the same, in the same order;
+\item \oset{} follows the same positional order where the two interfaces permit it;
 \item the optional arguments of a MATLAB function (trailing positional arguments, name-value
-  pairs or a struct of options) are keyword arguments in Python, with the same names; an omitted
-  or empty (\code{[]}) MATLAB argument corresponds to \code{None} in Python, which selects the
-  default;
+  pairs or a struct of options) are keyword arguments in Python, with the same names; for an
+  argument whose help says so, an omitted or empty (\code{[]}) MATLAB argument corresponds to
+  \code{None} in Python, which selects the default;
 \item a MATLAB function with several outputs returns a tuple in Python, in the same order; a
   MATLAB struct is a Python \code{dict} (or an object with the same fields, as the help states);
 \item the classes of \oset{} (\code{html\_generator}) have the same methods in both languages.
 \end{itemize}
 The signatures of this manual are copied from the code: the MATLAB function line, and the
-Python \code{def}. Compare them before porting a call: a Python function may take some options as
-keyword-only arguments where MATLAB takes them positionally (for example \code{X0} and \code{P0} of
-\code{smoothness\_prior\_filter\_kalman}, after \code{hinf} in Python), and a method or option may
+Python \code{def}. Compare the two signatures of a function before porting a call: a Python function may have
+an argument that MATLAB does not have, or take an option as a keyword-only argument. For example,
+in \code{smoothness\_prior\_filter\_kalman} \code{X0} and \code{P0} are the eighth and ninth
+positional arguments in both languages, and Python also accepts \code{hinf}, a keyword-only
+argument that MATLAB does not have. A method or option may also
 be available in one language only (the language gaps, \file{docs/language\_gaps.csv}, list the
 functions available in one language only with the reason). The parity tests check the agreement
 for the inputs and options that their shared reference cases cover, and the match level of each
 function (\cref{sec:parity}) states how closely the numerical results agree; the changes of
-behaviour from version~4 and the retired functions are listed in the migration guide
+behavior from version~4 and the retired functions are listed in the migration guide
 (\cref{chap:migration}).
 
 The Kalman filters and smoothers take the initial state \code{X0} and its covariance \code{P0}
@@ -93,8 +101,8 @@ The two implementations are written to give the same results. The README of each
 gives, for each function, the level of agreement measured by the parity tests
 (\cref{chap:testing}):
 \begin{itemize}
-\item \textbf{exact}: the outputs are identical (or equal to the last bits of the floating-point
-  representation);
+\item \textbf{exact}: the compared outputs are bit-identical in every parity case of the
+  function;
 \item \textbf{numerical} (with a bound, such as $\le 10^{-12}$): the outputs agree within the
   stated relative error, the difference being due to the order of floating-point operations or
   to the numerical libraries of each language;
@@ -104,6 +112,12 @@ gives, for each function, the level of agreement measured by the parity tests
   that draw figures); an empty match column means that no level is recorded yet for the
   function.
 \end{itemize}
+A level written as \emph{via example <name>: <level>} is not measured on the function itself: the
+function has no parity case, and the level is that of the paired example \file{<name>} that
+calls it, measured on the variables of the example that are compared in the two languages. The
+levels are measured in one reference environment (one version of MATLAB, Python, NumPy and
+SciPy); with other versions of the numerical libraries an \emph{exact} result may differ in its
+last bits.
 Functions that draw random numbers are tested by replaying the random draws of MATLAB in Python;
 used on their own, the two languages draw different random numbers, so the results of a
 stochastic function agree in distribution, not sample by sample. Outputs defined up to a sign or
@@ -120,10 +134,13 @@ wrapper in \file{matlab/tools/deprecated/} that prints a deprecation warning and
 replacement, with the argument conversions that the replacement needs (for example a transposed
 ECG, or arguments in a new order); the wrappers of functions without a replacement explain why.
 
-Python has no deprecated names: version 5 is the first official Python release of \oset{} (the
+Version 5 is the first official Python release of \oset{} (the
 earlier \code{oset} 0.1 package was an unannounced preview), so the Python package ships only the
 new names, with no aliases of renamed functions and no former import paths (for example, use
 \code{oset.generic.filters.lp\_filter\_zero\_phase} and \code{oset.generic.saturation\_tanh}).
+Its only deprecated name is \code{oset.ecg.heart\_rate\_fragmentation0}, the earlier heart rate
+fragmentation implementation, kept with a \code{DeprecationWarning} so that earlier results can be
+reproduced (use \code{hrf}).
 The full list of the old names and their replacements is \file{deprecations.csv}, at the root of
 the repository, and \cref{chap:migration}. New code uses the new names; \code{help} of an old
 name shows its replacement.

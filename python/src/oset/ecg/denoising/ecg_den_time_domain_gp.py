@@ -10,6 +10,8 @@ Revision History:
     2026: Default percentile p of NOISE_VAR_EST_METHOD 'PERCENTILE' is 50 (percent: the median of
         the STDs); it was 0.5, the 0.5th percentile (almost the minimum STD), since prctile takes
         percent.
+    2026 (v5.1.0): Where the estimated signal and noise variances are both zero (a flat channel, a
+        noise-free periodic record, a single beat) the posterior is the prior; it was NaN (0/0).
 
 Authors:
     Reza Sameni, 2021-2026
@@ -34,7 +36,7 @@ def ecg_den_time_domain_gp(data, peaks, params=None):
     windows centered on the R-peaks (window length: the longest RR interval, or the longer of the
     segments before the first and after the last R-peak, plus one, made odd, so consecutive
     windows overlap and every sample between the first and last R-peaks is covered). Across the beats, each sample of
-    the window is modelled as an independent Gaussian variable whose mean is the average beat
+    the window is modeled as an independent Gaussian variable whose mean is the average beat
     (robust weighted mean, median or best beat from robust_weighted_average) and whose variance
     is the intrinsic beat-to-beat variance of the ECG plus the noise variance. The noise variance
     is estimated from the window samples with the smallest spread (typically the isoelectric
@@ -94,6 +96,10 @@ def ecg_den_time_domain_gp(data, peaks, params=None):
     The R-peaks should be reliable. Where two or more overlapping estimates all have zero
     intrinsic variance, the prior is their mean and the posterior equals the prior. An undefined
     BEAT_AVG_METHOD or NOISE_VAR_EST_METHOD raises ValueError.
+
+    Where the signal and noise variances are both zero (s_var + n_var = 0: a flat or all-zero
+    channel, a noise-free periodic record, a single beat), the posterior is the prior (the
+    average beat, which equals the data there), instead of 0/0.
 
     References
     ----------
@@ -187,7 +193,11 @@ def ecg_den_time_domain_gp(data, peaks, params=None):
             else:  # several exact (zero-variance) estimates: their mean
                 prior[ch, n] = np.mean(avg[nzb])
         # Posterior mean of a Gaussian sample N(prior, s_eq) in Gaussian noise N(n_mean, n_var)
-        post[ch] = (s_eq * (x - p["n_mean"]) + n_var * prior[ch]) / (s_eq + n_var)
+        # (the prior where both variances are zero, instead of 0/0)
+        den = s_eq + n_var
+        zero_den = den == 0
+        post[ch] = np.where(zero_den, prior[ch],
+                            (s_eq * (x - p["n_mean"]) + n_var * prior[ch]) / np.where(zero_den, 1.0, den))
         if p.get("plotresults") is True:
             import matplotlib.pyplot as plt
 

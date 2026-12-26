@@ -109,7 +109,9 @@ def test_bp_filter_dft_empty_band_keeps_shape():
 
 
 def test_outlier_filter_one_sample_record_unchanged():
-    x = np.arange(5.0)[:, None]  # five one-sample channels
+    x = np.arange(5.0)[:, None]  # (5, 1): one channel of five samples since v5.1.0
+    assert outlier_filter(x, "MEDIAN", 2, 90).shape == (5, 1)
+    x = np.array([[3.0]])  # a one-sample record
     np.testing.assert_array_equal(outlier_filter(x, "MEDIAN", 2, 90), x)
     with pytest.raises(ValueError, match="Undefined method"):
         outlier_filter(x, "MODE", 2, 90)
@@ -194,7 +196,7 @@ def test_sca_bp_design_filter_names_signal_processing_toolbox():
 
 
 def test_lp_filter_zero_phase_alias_warning():
-    # item 210: fc > 0.5 aliases to 1 - fc; warned unless free_alias is True
+    # fc > 0.5 aliases to 1 - fc; warned unless free_alias is True
     x = np.random.default_rng(3).standard_normal((2, 300))
     with warnings.catch_warnings():
         warnings.simplefilter("error")

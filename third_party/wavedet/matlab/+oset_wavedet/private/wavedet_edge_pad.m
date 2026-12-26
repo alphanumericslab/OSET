@@ -20,7 +20,7 @@ function [pad0, pad1] = wavedet_edge_pad(fs, path)
 % Outputs:
 %   pad0, pad1 - samples to add at the start and at the end
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

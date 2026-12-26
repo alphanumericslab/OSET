@@ -47,7 +47,7 @@ ecg, phi = ecg_gen_warping(N, fs, p, phase_bins, warping_order)
 # %% [markdown]
 # ## Results
 # The phase runs from -π to π in every beat and crosses 0 at the R-wave: the R-wave kernel of this
-# parameter set is centred at 0.017 rad (2 ms after phase 0 at 75 bpm). It wraps from π to -π
+# parameter set is centered at 0.017 rad (2 ms after phase 0 at 75 bpm). It wraps from π to -π
 # between the T-wave and the next P-wave.
 # %%
 time = np.arange(N) / fs

@@ -16,7 +16,9 @@ function out = ecg_delineate_12lead(ecg, fs, lead_names, opts)
 %      and peak_det_gap_search (missed beats in long gaps).
 %   4. Beats: beat_clustering_correlation (QRS-shape clusters; cluster 1 is the
 %      dominant shape, its beats the "dominant" beats; near ties of cluster sizes
-%      (bigeminy) go to the not premature, narrower cluster).
+%      (bigeminy) go to the not premature, narrower cluster). A beat the record
+%      does not wholly contain is incomplete: no cluster, no points
+%      (cluster_exclude_incomplete; incomplete_beats).
 %   5. Average beat: avg_beat_multilead (avg_kind of the dominant beats, all leads on
 %      one axis, aligned on the R peak refined by the template lag), avg_pre_ms
 %      before and avg_post_ms after it; the window after it ends
@@ -35,20 +37,28 @@ function out = ecg_delineate_12lead(ecg, fs, lead_names, opts)
 %        single lead; the global point of a beat is the median over the leads),
 %        merged likewise;
 %      - 'bayes' (default): 'per_beat_median', then the global P onset and end, QRS
-%        onset and end and T end replaced by ecg_delineate_fusion_bayes of our
-%        delineator, wavedet and a third configuration per wave, each run on the
-%        same record with the parameters it was calibrated with, calibrated to the
-%        ground truth the user picks (bayes_reference: '12sl', GE 12SL on 400 PTB-XL
-%        records, the default; or 'cardiologists', the LUDB annotators' across-lead
-%        marks). A point is fused only when our delineator gives it (the wave's
-%        presence is ours); a fused wave out of order with the points around it
-%        keeps ours; every lead point is ours (fused lead points scatter more, and
-%        the 12-lead extremes taken from them pick up any lead where the other
-%        methods end a wave late). Each method's estimate is corrected by its
-%        training bias and the corrected estimates are combined with the
-%        minimum-variance (BLUE) weights of their training error covariance; a
-%        method more than bayes_gate_ms from the median of the corrected estimates
-%        is left out. When fiducial_source is left at its default ([]) and another
+%        onset and end and T end replaced by ecg_delineate_fusion_bayes of three
+%        delineators run on the same record, each with the parameters it was
+%        calibrated with: OSET's per-beat median (the method 'ours' of the
+%        calibration), wavedet and a third configuration per wave. bayes_reference
+%        selects the calibration reference: '12sl' (default), the global fiducial
+%        points measured by GE 12SL on 400 PTB-XL records, or 'cardiologists', the
+%        LUDB cardiologists' annotations combined across the 12 leads. The per-beat
+%        median supplies all lead-specific points (fused lead points scatter more,
+%        and the 12-lead extremes taken from them pick up any lead where the other
+%        methods end a wave late). The fusion can replace a global point only if the
+%        per-beat median returned that point, so the per-beat median decides whether
+%        a wave is present. If the fused wave would violate the order of the
+%        neighboring fiducial points, the per-beat median's estimate is kept for
+%        that wave. Each method's estimate is corrected by its training bias and the
+%        corrected estimates are combined with the minimum-variance (BLUE) weights
+%        of their training error covariance; a method more than bayes_gate_ms from
+%        the median of the corrected estimates is left out. The gate comes before
+%        the weights and takes the median over every method present: a method whose
+%        weight is 0 with all methods present (in the shipped 12SL calibration, the
+%        third method at the P onset and end) still runs and still counts in that
+%        median, and it gets a weight when another method is left out (the weights
+%        are recomputed over the methods left). When fiducial_source is left at its default ([]) and another
 %        parameter differs from those the calibration was fitted with, the record
 %        is delineated by 'per_beat_median' and the reason is kept in
 %        info.fallback; an explicit 'bayes' with such parameters raises
@@ -63,24 +73,24 @@ function out = ecg_delineate_12lead(ecg, fs, lead_names, opts)
 %        (onset, peak, end) fields are left out of named_points.global_points (NaN
 %        in global_points), and the point is listed in info.fusion.gated_out.
 %        Without wavedet (wavedet): wavedet is an optional package with its own
-%        terms (see third_party/README.md), kept in third_party/wavedet (Python:
-%        the optional extra oset[wavedet]). The fusion's
-%        calibrations include wavedet-based components ('12sl': wavedet;
-%        'cardiologists': wavedet and third:E_wd_Kron). With wavedet='required'
-%        (default) a missing package stops the fusion with OSET:missingDependency,
-%        whose message names the package and this option. wavedet='exclude' runs
-%        the fusion on the other methods only (those that do not use wavedet): the
-%        wavedet-based components are not run, even when present (the result
-%        is the same on every install), the warning OSET:wavedetExcluded is issued, and they are
-%        listed in info.fusion.excluded. The calibration is not refitted: each
-%        point is fused from the methods left with their own biases and the
-%        calibration's covariance restricted to them (fusion_blue recomputes the
-%        non-negative minimum-variance weights over the methods present, so they
-%        sum to 1 again and no NaN enters), as for a failed component. With two
-%        methods left (ours and the third) the outlier gate, which needs at least
-%        three, does not apply, and with the 'cardiologists' reference the QRS
-%        onset and end come from ours alone (its bias-corrected estimate). The
-%        results therefore differ from those of the full fusion, to which the
+%        terms (see third_party/README.md), kept in third_party/wavedet (Python: the
+%        optional extra oset[wavedet]). The fusion's calibrations include
+%        wavedet-based components ('12sl': wavedet; 'cardiologists': wavedet and
+%        third:E_wd_Kron). With wavedet='required' (default) a missing package stops
+%        the fusion with OSET:missingDependency, whose message names the package and
+%        this option. wavedet='exclude' runs the fusion on the other methods only
+%        (those that do not use wavedet): the wavedet-based components are not run,
+%        even when present (the result is the same on every install), the warning
+%        OSET:wavedetExcluded is issued, and they are listed in
+%        info.fusion.excluded. The calibration is not refitted: each point is fused
+%        from the methods left with their own biases and the calibration's
+%        covariance restricted to them (fusion_blue recomputes the non-negative
+%        minimum-variance weights over the methods present, so they sum to 1 again
+%        and no NaN enters), as for a failed component. With two methods left (the
+%        per-beat median and the third) the outlier gate, which needs at least
+%        three, does not apply, and with the 'cardiologists' reference the QRS onset
+%        and end come from the per-beat median alone (its bias-corrected estimate).
+%        The results therefore differ from those of the full fusion, to which the
 %        calibration's benchmark figures refer. Without the fusion (another
 %        fiducial_source, or the fallback to 'per_beat_median') the option changes
 %        nothing; with fiducial_source 'wavedet', 'exclude' raises
@@ -107,10 +117,10 @@ function out = ecg_delineate_12lead(ecg, fs, lead_names, opts)
 %   every point NaN). The fusion's calibrations were fitted at 500 Hz and on the 12
 %   standard leads; at another sampling frequency it warns
 %   (ecg_delineate_12lead:calibration_fs), and with fewer leads a component that
-%   needs several leads drops out of the fusion. The fusion runs our delineator,
-%   wavedet and a third method on the record, so it costs about four times our
-%   delineator alone. 'lsim' draws from MATLAB's global random stream, so its points
-%   depend on the random state (and differ from the Python's).
+%   needs several leads drops out of the fusion. The fusion runs three delineators
+%   on the record (the per-beat median, wavedet and a third method), so it takes
+%   longer than the per-beat median alone. 'lsim' draws from MATLAB's global random
+%   stream, so its points depend on the random state (and differ from the Python's).
 %
 % Syntax:
 %   out = ecg_delineate_12lead(ecg, fs, lead_names)
@@ -124,8 +134,10 @@ function out = ecg_delineate_12lead(ecg, fs, lead_names, opts)
 %   fs: Sampling frequency (Hz)
 %   lead_names: Cell array (or string array) of lead names, one per row of ecg;
 %       spelled as I, II, III, aVR, aVL, aVF, V1-V6 (case and punctuation are
-%       normalised: AVR, MLII, V4r ...). The 8 independent leads I, II, V1-V6 make
-%       the global curves
+%       normalized: AVR, MLII, V4r ...). The 8 independent leads I, II, V1-V6 make
+%       the global curves. An inverted standard lead ('-aVR') is not supported
+%       (error ecg_lead_name:inverted): negate the samples and pass the lead's
+%       name
 %   Name-Value options:
 %   fiducial_source: 'bayes' (the default when []), 'per_beat_median', 'average',
 %       'wavedet' or 'lsim' (see above)
@@ -168,6 +180,19 @@ function out = ecg_delineate_12lead(ecg, fs, lead_names, opts)
 %       []: off)
 %   cluster_tie_beats: Cluster sizes within this many beats are near ties (count;
 %       default 1)
+%   cluster_exclude_incomplete: true (default): a beat the record does not wholly
+%       contain is incomplete and its shape is not judged. A beat is incomplete
+%       when its clustering window (60 ms before to 80 ms after the R peak, plus
+%       the 10 ms lag search of beat_clustering_correlation) leaves the record, or
+%       enters a run at the start or end of the recorded ECG in which every lead
+%       is constant (a record padded with a flat tail, whose last QRS is cut). It
+%       gets no cluster (beat_labels 0), is not dominant, enters no average beat
+%       and has no beat points; it is listed in incomplete_beats. Its R peak stays
+%       in r_peaks, so the RR intervals and the rate are unchanged. When no beat of
+%       the record is complete, every beat is clustered. false: every beat is
+%       clustered, as in OSET 5.0.0 (a cut QRS at the record's edge could start a
+%       cluster of its own); incomplete_beats is still returned. The parameter is
+%       not part of the fusion's calibration: either value keeps the fusion
 %   avg_kind: The average beat: 'median' (default), 'mean', 'robust_median',
 %       'robust_mean' or 'best_beat' (avg_beat_multilead)
 %   avg_pre_ms, avg_post_ms: Window of the average beat before and after the R peak
@@ -209,7 +234,7 @@ function out = ecg_delineate_12lead(ecg, fs, lead_names, opts)
 %       fall back
 %   wavedet_slr_leads: [] (default) or 'independent': wavedet's multilead rules
 %       over I, II, V1-V6 only
-%   bayes_reference: The ground truth the fusion is calibrated to. '12sl' (default):
+%   bayes_reference: The calibration reference of the fusion. '12sl' (default):
 %       GE 12SL's global points on 400 PTB-XL records; 12SL matches device
 %       conventions (use it for measurements read against vendor criteria).
 %       'cardiologists': the cardiologists' marks of the LUDB tuning half taken
@@ -223,7 +248,8 @@ function out = ecg_delineate_12lead(ecg, fs, lead_names, opts)
 %       calibration of bayes_reference (python/src/oset/data/
 %       ecg_delineate_fusion_bayes_12sl.json or ..._cardiologists.json)
 %   bayes_gate_ms: Outlier gate of the fusion (ms; finite and > 0, or [] for no
-%       gate; default 40; fusion_blue:gate otherwise)
+%       gate; default 40; ecg_delineate_12lead:param otherwise, whatever the
+%       fiducial_source)
 %   wavedet: The fusion's wavedet-based components (wavedet is an optional
 %       package in third_party/wavedet, with its own terms):
 %       'required' (default): they run, and without the package the fusion stops
@@ -252,12 +278,17 @@ function out = ecg_delineate_12lead(ecg, fs, lead_names, opts)
 %           rows of every per-lead output
 %       r_peaks: 1 x beats R peaks (record axis)
 %       beat_labels: 1 x beats QRS-shape cluster of every beat (1 = the dominant
-%           shape)
+%           shape; 0 = an incomplete beat, no cluster)
 %       dominant: 1 x beats logical, the beats of the dominant cluster
 %       beat_lags: 1 x beats template lag of every beat (samples); the alignment
 %           sample of beat i is r_peaks(i) + beat_lags(i)
 %       cluster_corr: 1 x beats correlation of every beat with its QRS-shape
-%           cluster's template (beat_clustering_correlation)
+%           cluster's template (beat_clustering_correlation); NaN for an
+%           incomplete beat
+%       incomplete_beats: 1 x k R peaks (1-based samples, record axis) of the
+%           incomplete beats: the beats the record does not wholly contain
+%           (cluster_exclude_incomplete). Empty when there is none, and when no R
+%           peak was found
 %       template_corr: Struct {wave: 1 x beats} the correlation of every beat's
 %           wave with its cluster's median beat in the template matching of the
 %           per-beat points (ecg_beat_points_template); NaN where not matched
@@ -294,7 +325,30 @@ function out = ecg_delineate_12lead(ecg, fs, lead_names, opts)
 %           record, so the beats were averaged on their partial windows; [] on
 %           failure); per_beat_failed
 %           (struct n (count) and reasons (struct array text, count) of the
-%           per-beat delineations that raised; [] on failure);
+%           per-beat delineations that raised; [] on failure); per_beat_points
+%           (the points of every dominant beat delineated on its own, before the
+%           per-beat median merges them; [] on failure and with the fiducial_source
+%           'average', 'wavedet' or 'lsim'. A struct: names (1 x 11 cell array of the
+%           point names p_onset, p_peak, p_offset, qrs_onset, qrs_offset, t_onset,
+%           t_peak, t_offset, u_onset, u_peak, u_offset: the last axis of the
+%           arrays), beats (1 x k, the index in r_peaks (1-based) of each beat
+%           delineated: the rows), global_points (k x 11: each beat's global
+%           multilead points) and leads (k x leads x 11: each beat's points per
+%           lead), both in 1-based samples of the average-beat axis (subtract 1 and
+%           divide by fs for seconds; R = avg_center), NaN = the beat does not have
+%           the point (absent or not delineated; the U columns of global_points are
+%           NaN: there is no global U wave), n_failed (count of the beats whose
+%           delineation raised; they have no row) and average (struct global_points,
+%           global_extremes, leads (cell array of structs): the average beat's own
+%           points before the merge, in the delineator's naming, [] = absent, a field
+%           left out = not delineated). The merge of ecg_delineate_per_beat_median
+%           applied to them (wave by wave, the median, rounded half to even on the
+%           0-based sample, over the beats that have the whole wave when these are at
+%           least half of the beats, n_failed included in the count; otherwise,
+%           without a delineated beat, and when the merged wave is out of order, the
+%           wave of average) gives named_points.own (with global_points
+%           'multilead') and named_points.leads as they are before the P-synchrony check, the paced-onset clamp and
+%           t_end_global 'leads');
 %           calibration_fs_mismatch (true when the fusion ran on an ECG whose fs
 %           differs from the calibration's fs_hz; a warning is issued); failure ([]
 %           or 'no R peak found'); filters (text); rr_ms and rr_next_ms (ms, NaN
@@ -305,12 +359,20 @@ function out = ecg_delineate_12lead(ecg, fs, lead_names, opts)
 %           unknown); pace_spikes and pace_spike_ends (1-based, record axis);
 %           paced_onsets ([] or struct beats (count moved), avg_spike_ms (NaN when
 %           no spike was placed on the average beat)); dropped_leads (cell array);
-%           params (the full parameters, internal names)
+%           params (the full parameters, internal names); mains_hz (the mains
+%           frequency the notch removed, Hz; [] when no notch was applied);
+%           curves (the global curves of the average beat's delineation, see
+%           ecg_delineate_avg_beat: struct sv (uV/ms with the default
+%           curve_stat), t_rms and p_rms (uV), rows over the average-beat axis,
+%           and t_search_end (1-based sample); [] on failure)
 %
 %   Errors: ecg_delineate_12lead:input (ecg and lead_names do not match, a lead is
 %   given twice, no usable lead), ecg_delineate_12lead:param (a parameter that is
-%   not valid, or fiducial_source 'bayes' with params that differ from the
-%   calibrated ones), ecg_delineate_fusion_bayes:reference and
+%   not valid, bayes_gate_ms among them, or fiducial_source 'bayes' with params
+%   that differ from the calibrated ones), ecg_lead_name:inverted (an inverted
+%   standard lead name such as '-aVR'), ecg_delineate_avg_beat:params and
+%   ecg_delineate_avg_beat:<name> (an unknown field or rule value of
+%   delineator_params), ecg_delineate_fusion_bayes:reference and
 %   ecg_delineate_fusion_bayes:calibration (the fusion's calibration),
 %   OSET:missingDependency (the fusion without wavedet on the path, wavedet
 %   'required'). Warning: OSET:wavedetExcluded (wavedet 'exclude').
@@ -356,6 +418,16 @@ function out = ecg_delineate_12lead(ecg, fs, lead_names, opts)
 %         delineator's qrs_peak_search_ms
 %   2026: wavedet ('required', 'exclude'): the fusion can run without its wavedet-based components,
 %         with the warning OSET:wavedetExcluded; the missing-dependency error names the package and the option
+%   2026 (v5.1.0): cluster_exclude_incomplete (default true) and the output incomplete_beats: a beat the record
+%         does not wholly contain (clustering window outside the record, or in a flat run of all recorded leads
+%         at the record's edge) gets no cluster (beat_labels 0), is not dominant and has no beat points; its R
+%         peak stays in r_peaks. Before (false), a QRS cut by the record's end could start a cluster of its own
+%   2026 (v5.1.0): an invalid bayes_gate_ms is the error ecg_delineate_12lead:param naming it (the fusion raised
+%         fusion_blue:gate); info carries mains_hz (the mains frequency notched) and curves (the average beat's
+%         global curves); the help states the inverted-lead error and the role of a zero-weight method in the
+%         outlier gate
+%   2026 (v5.1.0): info carries per_beat_points: the points of every dominant beat before the per-beat median
+%         merges them (no other output changes)
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -405,6 +477,7 @@ arguments
     opts.beat_lag_ms = []
     opts.beat_p_min_corr_other = 0.8
     opts.p_sync_min = 0.5
+    opts.cluster_exclude_incomplete = true
 end
 d = delineate_12lead_defaults();
 % The full params, in the internal names of the chain.
@@ -504,6 +577,7 @@ info.fallback = fallback;
 info.fusion = res.bayes;
 info.partial_window = res.partial_window;
 info.per_beat_failed = res.per_beat_failed;
+info.per_beat_points = res.per_beat_points;
 info.calibration_fs_mismatch = isstruct(res.bayes) && isfield(res.bayes, 'calibration_fs_mismatch') && ...
     res.bayes.calibration_fs_mismatch;
 info.failure = res.failure;
@@ -523,6 +597,8 @@ info.pace_spike_ends = res.pace_spike_ends;
 if isfield(res, 'paced_onsets'), info.paced_onsets = res.paced_onsets; else, info.paced_onsets = []; end
 info.dropped_leads = dropped;
 info.params = res.params;
+info.mains_hz = res.filter_info.mains;      % [] when no notch was applied
+if isfield(res, 'curves'), info.curves = res.curves; else, info.curves = []; end
 out = struct();
 out.leads = res.leads;
 out.r_peaks = r;
@@ -535,7 +611,7 @@ if ~isempty(res.failure)
     bp = struct();
     for i = 1 : size(fid, 1), bp.(fid{i, 1}) = zeros(1, 0); end
     out.beat_labels = zeros(1, 0); out.dominant = false(1, 0); out.beat_lags = zeros(1, 0);
-    out.cluster_corr = zeros(1, 0); out.template_corr = struct(); out.avg_beat = zeros(nl, 0);
+    out.cluster_corr = zeros(1, 0); out.incomplete_beats = zeros(1, 0); out.template_corr = struct(); out.avg_beat = zeros(nl, 0);
     out.avg_center = NaN; out.avg_beats_used = zeros(1, 0);
     out.global_points = empty; out.own_points = empty;
     out.global_points_multilead = empty; out.global_points_extremes = empty;
@@ -567,6 +643,7 @@ out.beat_labels = res.labels;
 out.dominant = res.labels == 1;
 out.beat_lags = res.lags;
 out.cluster_corr = res.cluster_corr;
+out.incomplete_beats = r(logical(res.incomplete));
 out.template_corr = template_corr;
 out.avg_beat = res.avg;
 out.avg_center = c;

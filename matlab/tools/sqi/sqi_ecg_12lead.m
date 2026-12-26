@@ -53,7 +53,10 @@ function out = sqi_ecg_12lead(ecg, fs, delineation, lead_names, opts)
 %   out = sqi_ecg_12lead(ecg, fs, delineation, lead_names, Name=Value)
 %
 % Inputs:
-%   ecg: The recorded ECG given to ecg_delineate_12lead (leads x samples, uV)
+%   ecg: The recorded ECG given to ecg_delineate_12lead
+%       (leads x samples, uV; samples x leads is accepted when its column
+%       count, and not its row count, is the number of lead names, or of
+%       delineated leads without lead_names)
 %   fs: Sampling frequency (Hz)
 %   delineation: The output struct of ecg_delineate_12lead
 %   lead_names: The lead names given with ecg (cell or string array); []
@@ -267,7 +270,7 @@ end
 function t = technical_problem(present, partial, artifact, wander, leads, missing_th, marked_th)
 % Minnesota Code technical problems from the lead status: 'interferes' (rule 4: at least missing_th missing
 % leads other than aVR, or at least marked_th leads of marked artifact), 'does_not_interfere' (rule 3: any
-% missing, partial, artifact or wander lead below those counts) or 'none'. Calibration and centring (rules 4c-d)
+% missing, partial, artifact or wander lead below those counts) or 'none'. Calibration and centering (rules 4c-d)
 % cannot be judged from digital samples and are not tested.
 missing = sum(~strcmp(leads, 'aVR') & ~present);
 marked = sum(strcmp(artifact, 'marked'));

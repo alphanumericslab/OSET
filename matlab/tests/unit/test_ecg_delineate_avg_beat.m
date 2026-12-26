@@ -6,7 +6,7 @@ end
 function [avg, r, tru] = synth_beat(fs, p_amp, t_amp)
 % three-lead Gaussian-sum average beat (uV), R peak at 0.35 s
 n = round(1.0 * fs); t = (0 : n - 1) / fs; r0 = 0.35;
-% centre (s), width (s), amplitude (uV) of P, Q, R, S, T; per-lead gains
+% center (s), width (s), amplitude (uV) of P, Q, R, S, T; per-lead gains
 w = [-0.17 0.022 120; -0.025 0.008 -120; 0 0.010 1100; 0.025 0.008 -250; 0.28 0.040 300];
 g = [1 1 1 1 1; 0.7 0.5 0.8 0.6 0.8; 0.5 1.2 -0.6 1.0 -0.6];
 g(:, 1) = g(:, 1) * p_amp; g(:, 5) = g(:, 5) .* t_amp(:);
@@ -46,7 +46,7 @@ tc.verifyEqual([g.qrs_onset, g.qrs_offset, g.t_onset, g.t_peak, g.t_offset, g.p_
 end
 
 function test_avg_beat_fixed_outer_fields(tc)
-% item 22: the outer field set and the global_extremes fields are fixed (NaN when no lead has the point)
+% the outer field set and the global_extremes fields are fixed (NaN when no lead has the point)
 fs = 500;
 avg = synth_beat(fs, 0, [1 1 1]);
 [~, r] = synth_beat(fs, 0, [1 1 1]);
@@ -101,8 +101,8 @@ end
 end
 
 function test_avg_beat_sample_index_1_is_set(tc)
-% item 18: an envelope-polynomial P centre at sample 1 (0-based 0) is used, not replaced by the P peak. A large
-% decaying tail at the beat start puts the polynomial's maximum there; the half-Gaussians centred at sample 1 then
+% an envelope-polynomial P center at sample 1 (0-based 0) is used, not replaced by the P peak. A large
+% decaying tail at the beat start puts the polynomial's maximum there; the half-Gaussians centered at sample 1 then
 % find no P wave (as the Python reference does), while the detected P peak finds one.
 fs = 500;
 [avg, r] = synth_beat(fs, 1, [1 1 1]);
@@ -116,7 +116,7 @@ tc.verifyTrue(isfield(env.global_points, 'p_peak') && isempty(env.global_points.
 end
 
 function test_avg_beat_t_off_lead_k_after_aha4(tc)
-% item 19: the k-th latest lead T end is compared with the current global T end (after the aha4 rule), so with
+% the k-th latest lead T end is compared with the current global T end (after the aha4 rule), so with
 % k = 1 the global T end is the latest T end of the leads whose T wave is not low
 fs = 500;
 [avg, r] = synth_beat(fs, 1, [1 0.3 1]);
@@ -212,7 +212,7 @@ tc.verifyTrue(isempty(pn{1}.p_peak) && pn{1}.qrs_onset == 158);
 end
 
 function test_template_no_lag_fits_is_not_matched(tc)
-% item 20: a wave for which no lag fits in the record is not matched, whatever min_corr (even -Inf)
+% a wave for which no lag fits in the record is not matched, whatever min_corr (even -Inf)
 fs = 500;
 rng(0); x = randn(1, 200);
 % template of 100 samples aligned at sample 51, the beat at sample 46: the QRS segment starts before the record

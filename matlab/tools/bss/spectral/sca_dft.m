@@ -87,16 +87,17 @@ function [y, W, A] = sca_dft(x, fl, fu, varargin)
 %   2026: The band is the DFT bins round(L*fl) ... round(L*fu) (they were
 %       used as 1-based indexes, one bin low), limited to DC ... Nyquist
 %       (with fu > 0.5 the negative half was counted twice); DC and the
-%       Nyquist bin are counted once, not twice (matlab_issues item 135).
+%       Nyquist bin are counted once, not twice.
 %       Renamed sca_dft (spectral_component_analysis_dft remains as an
 %       alias). Generalized eigenvalue decomposition by the shared gevd_spd
-%       (C regularized when it is not positive definite, matlab_issues
-%       item 132; results unchanged otherwise); new input legacy (the
+%       (C regularized when it is not positive definite; results unchanged
+%       otherwise); new input legacy (the
 %       previous eig(B, C, 'chol')).
 %   2026: Deterministic signs of the components (the entry of largest
 %       magnitude of each row of W is positive, also with legacy = true),
-%       so that MATLAB and Python give identical results (matlab_issues
-%       item 140).
+%       so that MATLAB and Python give identical results.
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2009-2026

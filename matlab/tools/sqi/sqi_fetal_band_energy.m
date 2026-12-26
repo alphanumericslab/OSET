@@ -14,7 +14,7 @@ function ind = sqi_fetal_band_energy(x, fs)
 %   Processing Toolbox with [p, q] = rat(1000/fs) (its default Kaiser
 %   windowed anti-aliasing filter, n = 10, beta = 5; the Python version
 %   implements the same filter, so both give the same index). At
-%   fs = 1000 Hz no resampling is done. The former behaviour (the filter
+%   fs = 1000 Hz no resampling is done. The former behavior (the filter
 %   applied at the rate of x, so that its band in Hz scaled by fs/1000) is
 %   that of fs = 1000 for any x.
 %
@@ -30,6 +30,9 @@ function ind = sqi_fetal_band_energy(x, fs)
 % Outputs:
 %   ind: Index of each channel (channels x 1, percent).
 %
+% Requirements:
+%   Signal Processing Toolbox, optional (resample): only when fs is not 1000 Hz
+%
 % Revision History:
 %   2008: First release
 %   2026: Renamed from ChannelIndex1 (snake_case); ChannelIndex1 remains as a
@@ -42,6 +45,8 @@ function ind = sqi_fetal_band_energy(x, fs)
 %       1000 Hz, the design rate of the filter, before filtering (it was
 %       filtered at its own rate, without fs); fs = 1000 gives the former
 %       index. ChannelIndex1 passes fs = 1000.
+%   2026 (v5.1.0): Requirements section added (resample, Signal Processing Toolbox, is
+%       called when fs is not 1000 Hz; the help said nothing).
 %
 % Authors:
 %   Reza Sameni, 2008-2026

@@ -21,7 +21,7 @@
 % record; it also causes ringing near abrupt changes.
 %
 % What to look for: the zeroed bands in the spectrum (the baseline wander below 0.4 Hz holds most of
-% the power of this record, while its powerline bins are barely above their neighbours); the flat
+% the power of this record, while its powerline bins are barely above their neighbors); the flat
 % baseline after the filter; and the transients at both ends of the record: the DFT treats the record
 % as periodic, so the jump between its last and first samples is filtered as if it were part of the
 % signal.
@@ -67,7 +67,7 @@ t = (0 : N - 1)/fs;
 % What to look for: the baseline wander is the large peak below 0.4 Hz, 30 to 40 dB above the ECG
 % spectrum at 1-2 Hz; after the filter the bins below 0.4 Hz are gone (minus infinity in dB, not
 % drawn) and the spectrum above is unchanged. Around 50 Hz the zeroed band is a 1 Hz gap, but this
-% record has little powerline interference: the 50 Hz bins are not above their neighbours.
+% record has little powerline interference: the 50 Hz bins are not above their neighbors.
 figure('Position', [50 50 1400 800]);
 tl = tiledlayout(2, 2, 'TileSpacing', 'compact');
 lims = {[0 fs/2], [0 2], [45 55]};
@@ -109,7 +109,7 @@ linkaxes([ax1 ax2], 'x');
 % frequencies) and which it spreads over both ends of the record.
 %
 % What to look for: the filtered lead starts and ends near the original levels (about -3.1 and
-% 2.9 mV, printed): the sharp edge of the step is kept; it returns towards zero within about 1 s and
+% 2.9 mV, printed): the sharp edge of the step is kept; it returns toward zero within about 1 s and
 % then oscillates slowly (the ringing of the brick-wall cut-off at 0.4 Hz, a period of about 2.5 s),
 % so the beats of the first and last seconds sit on a false baseline. In practice the record is padded
 % or tapered before the DFT, or the first and last seconds are discarded.

@@ -143,7 +143,7 @@ calibration pulse (`pdf_path=None` skips the PDF output).
 and the 50 Hz mains interference (IIR notch; the PTB records were made in Germany) from the raw
 leads I and II, builds lead III = II - I, finds the lead of highest beat SNR and shows its R-peaks,
 heart rate, average beats and a 3-D waterfall of its beats, where beats that differ from their
-neighbours stand out. It returns the preprocessed leads and a dict of intermediate results.
+neighbors stand out. It returns the preprocessed leads and a dict of intermediate results.
 @end
 ## Things to try
 
@@ -374,13 +374,15 @@ This notebook shows:
   `hr_from_peaks`);
 - robust RR-interval series (`hr_smoother_conditional_z_score`) and heart rate smoothing (`hr_smoother`,
   `hr_smoother_conditional`);
-- heart rate fragmentation indexes (`hrf`, alias `heart_rate_fragmentation`; Costa et al., 2017).
+- heart rate fragmentation indexes (`hrf`, alias `heart_rate_fragmentation`; Costa et al., 2017);
+- heart rate variability measures (`hrv`, alias `heart_rate_variability`; Task Force, 1996).
 
-**What you will learn:** how to obtain a reliable heart rate and RR series, and how to compute
-fragmentation indexes.
+**What you will learn:** how to compute a heart rate and an RR series from detected R-peaks, how
+to screen the RR intervals before using them, and how to compute the fragmentation indexes and the
+heart rate variability.
 
 **Data:** 2 minutes of sample record ecg_0005 (QT Database, `datasets/sample-data/ecg_0005.mat`,
-250 Hz) and 30 s of a single-lead ECG.
+250 Hz) and the whole 20 s of the single-lead sample record ecg_0001 (1 kHz).
 @cell 7
 ## Heart rate fragmentation
 `hrf` computes the four indexes of Costa et al. (2017) from the beat times (in seconds): the
@@ -388,15 +390,50 @@ percentage of inflection points (PIP, beats where the heart rate acceleration ch
 starts or stops changing), the inverse of the average length of the acceleration and deceleration
 segments (IALS, per NN interval), and the percentages of NN intervals in short segments (PSS, fewer
 than 3 intervals) and in alternation segments (PAS, at least 4 intervals alternating every beat).
-NN intervals outside (0.3, 1.5) s and non-sinus beats (optional `is_sinus` flags) are excluded,
-together with the segment around them, from the inflection point before to the one after. Give
+NN intervals outside (`nn_min`, `nn_max`) and non-sinus beats (optional `is_sinus` flags) are
+excluded, together with the segment around them, from the inflection point before to the one
+after. The default bounds, (0.3, 1.8) s, are those of the authors' AWK program; here the bounds
+of the PhysioNet README and description, (0.3, 1.5) s, are passed explicitly. Give
 the time resolution of the beat times (here 1 / fs) so that equal intervals are compared exactly.
 Higher PIP, IALS, PSS and PAS indicate more fragmented (less physiological) heart rate dynamics.
+@cell 9
+## Heart rate variability
+`hrv` measures how much the intervals between the beats change (the fragmentation above measures how
+often they change direction). It takes the same beat times and returns the measures of the time
+domain, the Poincaré plot, the spectrum and the dynamics; here:
+
+- SDNN (ms), the standard deviation of the intervals: the overall variability;
+- RMSSD (ms), the root mean square of the differences between successive intervals: the beat-to-beat
+  variability;
+- HF (ms²), the power of the NN interval variations between 0.15 and 0.40 Hz. Respiratory
+  oscillations contribute to it when the breathing frequency lies in this band. `hrv` reports the
+  power of a band when the record lasts at least 10 periods of the lower edge of the band (the
+  default; Task Force, 1996): 67 s for HF, but 250 s for LF (0.04 to 0.15 Hz). The 120 s of this
+  example are long enough for HF and too short for LF, so LF and the ratio LF/HF are NaN.
+
+The variability is defined on the intervals between sinus beats (NN intervals). This record has a
+premature beat, which produces RR intervals of 0.40 and 1.04 s. Both pass the default absolute limits
+of `hrv` (0.3 to 1.8 s). Here an interval is retained if it differs by at most 20 % from the median
+of a centered window of up to 11 intervals (the window is shorter at the two ends of the record),
+and the resulting mask, one flag per RR interval, is passed to `hrv` as `interval_mask`.
+
+The figure is the Poincaré plot: each interval against the one before it. **What to look for:** why
+are three points red when only two intervals were excluded? Two adjacent rejected intervals affect
+three successive pairs, which lie far from the others. Applying the mask changes RMSSD from 63.3 to
+10.4 ms and the HF power from 397 to 29 ms² in this record: one premature beat among 159 beats
+accounts for most of the beat-to-beat variability measured without the mask. Inspect the ECG and
+the detected R-peaks before attributing an unusual interval to a premature beat or to a detection
+error.
 @end
 ## Things to try
 
 - Remove a few R-peaks (simulating missed beats) and compare the raw and robust RR series.
 - Compute the fragmentation indexes of the whole 15-min record.
+- Detect the R-peaks over the whole 15-min record. Recompute the RR intervals and the local-median
+  mask for that recording (the mask `accepted` above belongs to the 2-min excerpt), check that
+  `len(accepted) == len(idx) - 1`, then pass the new mask to `hrv` with
+  `{"interval_mask": accepted, "window": 300, "increment": 60}`: `info["windows"]` then has the
+  measures of every 5-minute window.
 
 === generic/tutorial_kalman_filters.ipynb
 @cell 0

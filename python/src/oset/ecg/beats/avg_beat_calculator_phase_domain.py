@@ -9,8 +9,10 @@ Revision History:
     2026: Python port
     2026: Empty phase bins filled by circular linear interpolation over the non-empty bins, with a
         warning; runs of adjacent empty bins used to take the placeholders of their empty
-        neighbours (mean 0, SD -1) and empty first or last bins were copied from one neighbour
-        (matlab_issues item 67). Unchanged when no bin is empty.
+        neighbors (mean 0, SD -1) and empty first or last bins were copied from one neighbor.
+        Unchanged when no bin is empty.
+    2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
+        removed; the text states each change.
 
 Authors:
     Reza Sameni, 2006-2026
@@ -35,7 +37,7 @@ def avg_beat_calculator_phase_domain(x, phase, bins, flag):
     Each sample of ``x`` is assigned to one of ``bins`` phase bins of equal width
     ``2*pi/bins`` according to its cardiac phase (a sawtooth in [-pi, pi) that is
     zero at the R-peaks, e.g. from ``phase_calculator``). Bin k (0-based) is
-    centred on ``2*pi*k/bins - pi``; bin 0 is centred on -pi and wraps around
+    centered on ``2*pi*k/bins - pi``; bin 0 is centered on -pi and wraps around
     +-pi. The mean, median and standard deviation of the samples of each bin give
     the average beat, the median beat and the beat-to-beat variability as
     functions of phase. Since every beat spans the same phase interval, beats of
@@ -64,7 +66,7 @@ def avg_beat_calculator_phase_domain(x, phase, bins, flag):
     ECGmean : ndarray
         Mean ECG beat, shape ``(bins,)``, in the units of ``x``.
     ECGsd : ndarray
-        Standard deviation of the samples in each bin (units of ``x``), normalised by n - 1 (0
+        Standard deviation of the samples in each bin (units of ``x``), normalized by n - 1 (0
         for a bin with a single sample).
     meanPhase : ndarray
         Phase of each bin (rad): the mean phase of its samples; -pi for bin 0.
@@ -84,7 +86,7 @@ def avg_beat_calculator_phase_domain(x, phase, bins, flag):
     for bin 0, as for a non-empty bin 0). A ``UserWarning`` (MATLAB identifier
     ``avg_beat_calculator_phase_domain:emptyBins``) gives the number of empty
     bins. With no samples at all, ECGmean, ECGmedian and ECGsd are NaN and
-    meanPhase holds the bin centres.
+    meanPhase holds the bin centers.
 
     References
     ----------
@@ -105,7 +107,7 @@ def avg_beat_calculator_phase_domain(x, phase, bins, flag):
     phase = np.asarray(phase, dtype=float).ravel()
     mean_ph, mn, md, sd, spb = (np.zeros(bins) for _ in range(5))
     for b in range(bins):
-        # Bin 0 is centred on -pi and wraps around +-pi; its phase is set to -pi (the mean of its
+        # Bin 0 is centered on -pi and wraps around +-pi; its phase is set to -pi (the mean of its
         # wrapped phases would fall near 0). Bins 1 ... bins - 1: [2*pi*(b - 0.5)/bins - pi,
         # 2*pi*(b + 0.5)/bins - pi). An empty bin gets placeholders here and is filled below.
         if b == 0:
@@ -151,7 +153,7 @@ def _fill_empty_bins(mn, sd, mean_ph, md, spb, empty):
     full = np.flatnonzero(spb > 0)
     if len(full) == 0:  # no samples at all: nothing to interpolate from
         mn[:], md[:], sd[:] = np.nan, np.nan, np.nan
-        mean_ph[:] = 2 * np.pi * np.arange(bins) / bins - np.pi  # bin centres
+        mean_ph[:] = 2 * np.pi * np.arange(bins) / bins - np.pi  # bin centers
         return
     counts = spb.copy()  # counts of the non-empty bins (spb is overwritten in the loop)
     for k in empty:

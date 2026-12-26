@@ -158,7 +158,7 @@ def test_peak_det_likelihood_non_default_options(ecg):
 
 
 def test_peak_det_likelihood_omits_beats_most_impacted_by_pre_proc():
-    # item 61: OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC omits the beats whose pre/post filter power
+    # OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC omits the beats whose pre/post filter power
     # ratio exceeds the threshold (it kept them, and omitted the unaffected beats). Only this
     # criterion votes (the others off) and a peak needs every vote (threshold 1).
     fs = 500.0
@@ -186,7 +186,7 @@ def test_peak_det_likelihood_omits_beats_most_impacted_by_pre_proc():
 
 
 def test_peak_det_likelihood_impacted_beats_params(ecg):
-    # item 61: the OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC settings are params; the explicit
+    # the OMIT_BEATS_MOST_IMPACTED_BY_PRE_PROC settings are params; the explicit
     # defaults give bitwise the default result, a non-default threshold changes the vote
     x, _r = ecg
     default = peak_det_likelihood(x, FS)
@@ -236,7 +236,7 @@ def test_optimal_smoothness_factor_modes_4_to_7():
 
 
 def test_optimal_smoothness_factor_mode5_returns_lambda():
-    # matlab_issues item 71: mode 5 (gamma = SmoothnessFactor * rms/signorm) returns lambda =
+    # mode 5 (gamma = SmoothnessFactor * rms/signorm) returns lambda =
     # 1/gamma, as modes 1, 3 and 7; it returned gamma, so a louder segment was smoothed more.
     # Mode 5 with gamma0 = 0.5 equals mode 4 with lambda0 = 2; legacy=True keeps the former value
     from oset.ecg.denoising import (
@@ -290,7 +290,7 @@ def test_seg_wise_smoothers_all_zero_segment_modes_4_5():
 
 
 def test_seg_wise_smoother_filtfilt_infinite_factor():
-    # matlab_issues item 72: an infinite factor (mode 3, segment energy below the noise level)
+    # an infinite factor (mode 3, segment energy below the noise level)
     # gives the limits of the adaptive smoother (null-space projection, then -D\b; item 148), and
     # x_smoothed3 the recursive filter output; legacy=True keeps the unfiltered segment
     from oset.ecg.denoising import (
@@ -320,7 +320,7 @@ def test_seg_wise_smoother_filtfilt_infinite_factor():
 
 
 def test_seg_wise_smoother_infinite_factor_is_the_limit():
-    # matlab_issues item 148: lambda = inf gives the limit of the finite-lambda solution: lambda =
+    # lambda = inf gives the limit of the finite-lambda solution: lambda =
     # 1e8 agrees to round-off level (20-sample segments) and closer than lambda = 1e6, for
     # difference orders 1, 2 and 3; the first round is the least-squares polynomial of degree
     # order - 1 of each segment (the segment mean, used before, only for order 1, kept with
@@ -389,7 +389,7 @@ def test_time_domain_gp_plot_option(ecg):
 
 
 def test_low_power_beats_rescales_boundary_std_by_square_root():
-    # matlab_issues item 60: a zero-padded boundary beat (151 of 201 samples) of 0.4 times the
+    # a zero-padded boundary beat (151 of 201 samples) of 0.4 times the
     # amplitude is a low-power beat; the ratio (w-1)/(n-1) instead of its square root kept it
     from oset.ecg.peak_detection.peak_det_likelihood import _low_power_beats
     data, pk = np.zeros(1000), np.array([50, 250, 450, 650, 850])
@@ -404,7 +404,7 @@ ITEM25_FILTERS = ("GAUSSIAN_MATCHED_FILTER", "MULT_MATCHED_FILTER_ENV", "BYPASS"
 
 
 def test_peak_det_likelihood_item25_filters_on_sample_ecg():
-    # item 25: the matched filters (output cropped to the unpadded length) and BYPASS with the
+    # the matched filters (output cropped to the unpadded length) and BYPASS with the
     # default saturation (NaN from a zero residual) crashed; on a sample 12-lead ECG they find every
     # R peak of the default detector within 50 ms
     from pathlib import Path
@@ -423,7 +423,7 @@ def test_peak_det_likelihood_item25_filters_on_sample_ecg():
 
 
 def test_peak_det_likelihood_matched_filters_align_padded_segments(ecg):
-    # item 25: peak_det_likelihood_long_recs passes the neighbouring samples as left_pad/right_pad;
+    # peak_det_likelihood_long_recs passes the neighboring samples as left_pad/right_pad;
     # the matched filter output of a padded segment equals the filter of the whole record over the
     # segment (and pads, away from the FIR half-span at the ends), so the segments join seamlessly
     from oset.ecg.peak_detection.peak_det_likelihood import _preprocess
@@ -441,7 +441,7 @@ def test_peak_det_likelihood_matched_filters_align_padded_segments(ecg):
 
 
 def test_peak_det_likelihood_beat_std_and_corrcoef_flags():
-    # item 25: the 'BEAT-STD' vote ran under OMIT_LOW_CORRCOEF_BEATS; it has its own flag
+    # the 'BEAT-STD' vote ran under OMIT_LOW_CORRCOEF_BEATS; it has its own flag
     # OMIT_BEAT_STD_OUTLIER_BEATS, and the 'CORRCOEF' vote keeps OMIT_LOW_CORRCOEF_BEATS. Beat k is
     # inverted (its power envelope is normal: only CORRCOEF omits it), beat j is wider (its envelope
     # differs: only BEAT-STD omits it). Only these votes run and a peak needs every vote.
@@ -483,7 +483,7 @@ def test_peak_det_likelihood_beat_std_and_corrcoef_flags():
 
 
 def test_peak_det_likelihood_hrv_incr_candidate():
-    # item 166: the OMIT_BEAT_HRV_INCR_BEATS vote tested only the beat whose removal maximized the
+    # the OMIT_BEAT_HRV_INCR_BEATS vote tested only the beat whose removal maximized the
     # envelope beat SNR; HRV_INCR_CANDIDATE 'RR' tests the beat whose removal minimizes the RR STD.
     # An extra beat of normal morphology 150 samples after a regular beat disturbs the rhythm only:
     # the 'RR' vote omits the extra beat, the 'SNR' vote omits the regular beat before it instead

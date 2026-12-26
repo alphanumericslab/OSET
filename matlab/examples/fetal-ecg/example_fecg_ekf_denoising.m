@@ -35,7 +35,7 @@
 % Gaussian-kernel fit and EKF/EKS) to three cases:
 %
 % 1. the maternal ECG of an abdominal channel;
-% 2. a fetal ECG after the maternal ECG was cancelled (a low-SNR signal);
+% 2. a fetal ECG after the maternal ECG was canceled (a low-SNR signal);
 % 3. abdominal channel 1 (maternal and fetal ECG) with added colored noise at 15 dB SNR, where the
 %    noiseless channel is known, so that the output SNR and the coverage of the error envelopes can be
 %    measured.

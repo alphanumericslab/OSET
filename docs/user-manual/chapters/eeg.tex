@@ -30,7 +30,7 @@ the input, or dimensionless where stated (phases in rad, phase locking values be
 1). Sample indexes are 1-based in MATLAB and 0-based in Python (\cref{sec:parity}).
 
 Two groups of functions come from toolboxes included in \oset{} with their authors'
-permission, under the \oset{} licence:
+permission, under the \oset{} license:
 \begin{itemize}
 \item the \emph{Cerebral Signal Phase Analysis toolbox} of E.~Seraj and R.~Sameni
   \cite{seraj2016cerebral,seraj2017robust,sameni2017robust}: the
@@ -217,7 +217,8 @@ trigger_synch(eeg, fs, onset_time, duration=None, emg=None)
 Aligns the trials on their onsets: \code{eeg} is a list of trials (a cell array in MATLAB),
 each a vector of the EEG channel of interest; \code{onset\_time} gives the onset of each
 trial (s from its start; a trial with a NaN onset is skipped with a warning); \code{duration}
-is the time kept after the onset (s, default 2); the EMG trials \code{emg}, when given, are
+is the time kept after the onset (s, default 2; a trial that ends before its onset plus
+this duration is an error that names the trial); the EMG trials \code{emg}, when given, are
 cut in the same way. Returns the synchronized trials (trials $\times$ samples and as a
 list), the onset time on the synchronized axis (s) and the common time vector (s).
 \references{\cite{seraj2019essential}}
@@ -487,7 +488,7 @@ transients.
 \item[AR\_ord] AR model order. Default 20.
 \item[power] \code{'stationary-power'} (default: the overall level of \code{sig} in every
   window), \code{'track-power'} (the power follows that of \code{sig} window by window) or
-  \code{'unit-variance'} (the legacy behaviour of the deprecated \code{Synth\_EEG}).
+  \code{'unit-variance'} (the legacy behavior of the deprecated \code{Synth\_EEG}).
 \end{params}
 \returns{The synthetic EEG, in the unit of \code{sig}.}
 \references{\cite{seraj2017robust,sameni2017robust,seraj2016cerebral}}
@@ -503,10 +504,11 @@ and order-20 models, and compares the Welch spectra of the real and the syntheti
 \label{sec:eeg-example-eog}
 
 The example \file{matlab/examples/eeg/example\_eog\_removal.m} (and
-\file{python/examples/eeg/example\_eog\_removal.py}) removes the ocular artifacts from 20\,s of
-the EEG of the sample record \code{eeg\_ecg\_0002} (250\,Hz), with its EOG channel as the
-reference. The channels are normalized to zero mean and a standard deviation of 0.1
-(dimensionless). Three NSCA iterations are run, with 0.3-s envelope windows, the 75th
+\file{python/examples/eeg/example\_eog\_removal.py}) removes the ocular artifacts from the
+22 EEG channels (Fz to POz) of the sample record \code{eeg\_ecg\_0002} (60\,s at 250\,Hz), with
+its EOG channel \code{eog2} (row 24 of the record) as the reference. The mean of each channel is
+removed; the channels are not normalized (the amplitude units of the record are not
+documented). Three NSCA iterations are run, with 0.3-s envelope windows, the 75th
 percentile of the envelope as threshold, the estimated number of components, wavelet
 shrinkage and the adaptation of the reference.
 
@@ -514,14 +516,14 @@ shrinkage and the adaptation of the reference.
 \begin{lstlisting}[language=Matlab,style=example]
 rec = load('eeg_ecg_0002.mat');
 fs = rec.fs;                                   % 250 Hz
-data = rec.data(1:25, 1:fs*20);                % 20 s
-data = 0.1*(data - mean(data, 2))./std(data, [], 2);   % normalized (dimensionless)
-EEG = data([1:23 25], :);
-EOG = data(24, :);
-shrinkage_params = struct('TPTR', 'heursure', 'SORH', 's', 'SCAL', 'mln', ...
+EEG = rec.data(1:22, :);                       % the 22 EEG channels, 60 s
+EOG = rec.data(24, :);                         % EOG reference (eog2)
+EEG = EEG - mean(EEG, 2);
+EOG = EOG - mean(EOG);
+shrinkage = struct('TPTR', 'heursure', 'SORH', 's', 'SCAL', 'mln', ...
     'NUM', 5, 'WNAME', 'sym5');
-EEG_cleaned = eog_canceller_nsca(EEG, EOG, fs, 0.3, 3, 'envelope-prctile', 75.0, ...
-    'opt', 'wden', shrinkage_params, 'top-few-gevd', 0);
+[EEG_cleaned, Delta, delta] = eog_canceller_nsca(EEG, EOG, fs, 0.3, 3, ...
+    'envelope-prctile', 75.0, 'opt', 'wden', shrinkage, 'top-few-gevd', 0);
 \end{lstlisting}
 \langlabel{Python}
 \begin{lstlisting}[language=Python,style=example]
@@ -529,14 +531,16 @@ from oset_examples import load_sample
 from oset.eeg.artifacts import eog_canceller_nsca
 
 rec = load_sample("eeg_ecg_0002")
-fs = int(rec["fs"])                            # 250 Hz
-data = rec["data"][:25, :fs * 20]              # 20 s
-data = 0.1 * (data - data.mean(axis=1, keepdims=True)) / data.std(axis=1, ddof=1, keepdims=True)
-EEG = data[list(range(23)) + [24]]
-EOG = data[23]
+fs = rec["fs"]                                 # 250 Hz
+EEG = rec["data"][:22]                         # the 22 EEG channels, 60 s
+EOG = rec["data"][23]                          # EOG reference (eog2)
+EEG = EEG - EEG.mean(axis=1, keepdims=True)
+EOG = EOG - EOG.mean()
 shrinkage = {"TPTR": "heursure", "SORH": "s", "SCAL": "mln", "NUM": 5, "WNAME": "sym5"}
-EEG_cleaned, _, _ = eog_canceller_nsca(EEG, EOG, fs, 0.3, 3, "envelope-prctile", 75.0, "opt",
-                                       "wden", shrinkage, "top-few-gevd", 0)
+EEG_cleaned, Delta, delta = eog_canceller_nsca(EEG, EOG, fs, 0.3, 3, "envelope-prctile", 75.0,
+                                               "opt", "wden", shrinkage, "top-few-gevd", 0)
 \end{lstlisting}
-The shipped example sets \code{flagplot} to 3, which plots the intermediate results of each
-iteration; it also compares the Welch spectra of a channel before and after the removal.
+The shipped example calls the function with \code{flagplot} 0 and one, two and three
+iterations, to show the output of each iteration and the fraction \code{Delta} of the EEG energy
+in the active EOG epochs, which falls as the artifacts are removed; it also compares the Welch
+spectra of a channel before and after the removal.

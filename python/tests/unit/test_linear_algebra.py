@@ -111,7 +111,7 @@ def test_dimension_estimation_counts_sources():
 
 
 def test_dimension_estimation_fewer_samples_than_channels():
-    # item 112: N < L (the criteria were NaN, with a warning; MATLAB's geomean errored): eigenvalues
+    # N < L (the criteria were NaN, with a warning; MATLAB's geomean errored): eigenvalues
     # clamped at 0, the criteria on the N - 1 = 3 non-zero ones, Inf for k = 3
     import warnings
 
@@ -132,7 +132,7 @@ def test_dimension_estimation_fewer_samples_than_channels():
 
 
 def test_dimension_estimation_ens_rule():
-    # item 193: white noise with zero sources. 'bbp' (default, 1 + sqrt(L/N)) counts noise
+    # white noise with zero sources. 'bbp' (default, 1 + sqrt(L/N)) counts noise
     # eigenvalues (the documented means); 'mp' ((1 + sqrt(L/N))^2, Marchenko-Pastur edge) about 0
     import matplotlib
 

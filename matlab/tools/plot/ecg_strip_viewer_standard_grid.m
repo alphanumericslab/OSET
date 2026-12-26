@@ -15,8 +15,12 @@ function ecg_strip_viewer_standard_grid(data, fs, ch_names, ref_ch, t1_small, t2
 %   start of its strip. The short strips of a row are spaced evenly over
 %   the page width: the larger of the rhythm strip (including the
 %   calibration pulse and its label) and the row of short strips with one
-%   0.2 s major square between strips. The figure size is set in centimetres from this paper scale (0.4 s and
-%   1 mV per cm). The R-peaks are detected with peak_det_likelihood (default
+%   0.2 s major square between strips. The axes are sized in centimeters
+%   from this paper scale (0.4 s and 1 mV per cm) for the time and
+%   amplitude ranges that they show, so that a major square is 5 mm x 5 mm
+%   for every number of leads; the figure is the axes plus a 0.5 cm border
+%   on each side and 1 cm for the title, and the PDF page has the size of
+%   the figure. The R-peaks are detected with peak_det_likelihood (default
 %   parameters).
 %
 % Syntax:
@@ -36,17 +40,20 @@ function ecg_strip_viewer_standard_grid(data, fs, ch_names, ref_ch, t1_small, t2
 %       the current folder; [] or '' skips the PDF.
 %
 % Outputs:
-%   None. A new figure is created (and printed to pdf_path).
+%   None. A new figure is created (and printed to pdf_path, on a page of
+%   the size of the figure, i.e. at 25 mm/s and 10 mm/mV).
 %
 % Requirements:
 %   Signal Processing Toolbox (via peak_det_likelihood)
 %   Wavelet Toolbox (via peak_det_likelihood): with the default filter_type of peak_det_likelihood
 %
 % Notes:
-%   - The PDF is printed with -bestfit, which scales the figure to the page:
-%     the paper scale of the printout is therefore only nominal.
+%   - The PDF page has the size of the figure (it is not a standard paper
+%     size); printed at 100% (no "fit to page") it is at the paper scale.
+%     On a screen smaller than the page the system may limit the figure
+%     window, and with it the scale.
 %   - The y-offsets assume amplitudes of a few mV; leads with large
-%     amplitudes or offsets overlap the neighbouring rows.
+%     amplitudes or offsets overlap the neighboring rows.
 %   - t2_small larger than the record length or a negative t1_small gives
 %     an error.
 %
@@ -68,6 +75,11 @@ function ecg_strip_viewer_standard_grid(data, fs, ch_names, ref_ch, t1_small, t2
 %   2026: The short strips are drawn from their first sample (t1_small > 0
 %       shifted every strip right by t1_small seconds)
 %   2026: Title is optional (default '', no title), as in Python
+%   2026 (v5.1.0): The axes are sized from the time and amplitude ranges
+%       that they show, so the page is at 25 mm/s and 10 mm/mV with 5 mm
+%       squares for every layout (it was at 24.2 mm/s and 8.2 to 9.1 mm/mV:
+%       the axes were 1 cm smaller than the scale needs and the limits
+%       larger); the PDF page has the size of the figure (was -bestfit)
 %
 % Authors:
 %   Reza Sameni, 2023-2026
@@ -136,7 +148,7 @@ vertical_gap_in_mV = 4.0; % vertical spacing of the rows
 % Page width (s): the larger of the row of short strips (with one major
 % square between strips) and the rhythm strip followed by the calibration
 % pulse and its label (the last 5 squares). The short strips of a row are
-% spaced over the page width; the rhythm strip is centred when the row of
+% spaced over the page width; the rhythm strip is centered when the row of
 % short strips is wider.
 min_short_ecg_total_width_in_seconds = cols * short_ecg_lens_in_seconds + (cols + 1) * major_time_ticks_in_seconds;
 long_ecg_total_width_in_seconds = long_ecg_len_in_seconds + pulse_duration + 3 * major_time_ticks_in_seconds + 5.0 * square_width_in_seconds;
@@ -150,25 +162,37 @@ first_row_vertical_offset = 1.5 * vertical_gap_in_mV;
 strip_row_vertical_offset = vertical_gap_in_mV/2;
 all_channels_left_offset = square_width_in_seconds;
 
-% Figure sized in centimetres from the paper scale, landscape for printing
+% Calibration pulse after the rhythm strip, starting on a major grid line
+stripe_left_offset_in_seconds = all_channels_left_offset + side_time_gaps_long_ecg_in_seconds;
+pulse = square_amp_in_mV * (mod((0 : fs * pulse_duration - 1)/fs, 2.0*square_width_in_seconds) >= square_width_in_seconds);
+pulse_time = (0:length(pulse)-1)/fs;
+pulse_start_time = ceil((long_ecg_len_in_seconds + stripe_left_offset_in_seconds + major_time_ticks_in_seconds)/major_time_ticks_in_seconds)*major_time_ticks_in_seconds;
+
+% Ranges shown by the axes. Time: the page ends 0.8 s (2 cm) after the
+% calibration pulse, and covers at least the page width with its left and
+% right margins. Amplitude: the rows and half a calibration pulse above them.
+x_max = max(all_channels_left_offset + pulse_time(end) + pulse_start_time + 2*cm_per_seconds, ecg_width_in_seconds + 2*all_channels_left_offset);
+y_max = ecg_height_in_mV + square_amp_in_mV/2;
+
+% Axes sized in centimeters from the paper scale for exactly these ranges
+% (x_max s at 0.4 s per cm, y_max mV at 1 mV per cm), so that a major square
+% is 5 mm x 5 mm for every layout; the figure is the axes plus a 0.5 cm
+% border on each side and 1 cm for the title
+axis_vs_fig_border_in_cm = 0.5;
+title_border = 1.0; % room for the title (cm)
+plot_width_in_cm = x_max / cm_per_seconds;
+plot_height_in_cm = y_max / cm_per_mV;
+fig_width_in_cm = plot_width_in_cm + 2 * axis_vs_fig_border_in_cm;
+fig_height_in_cm = plot_height_in_cm + 2 * axis_vs_fig_border_in_cm + title_border;
 fig = figure;
 fig.Units = 'centimeters';
-fig.PaperOrientation = 'Landscape';
+fig.Position = [left_border_in_cm, bottom_border_in_cm, fig_width_in_cm, fig_height_in_cm];
 
-axis_vs_fig_border_in_cm = 0.5; 
-plot_width_in_cm = (ecg_width_in_seconds + 2*all_channels_left_offset)/ cm_per_seconds;
-plot_height_in_cm = ecg_height_in_mV / cm_per_mV;
-title_border = 1.0; % room for the title (cm)
-fig.Position = [left_border_in_cm, bottom_border_in_cm, plot_width_in_cm, plot_height_in_cm + title_border];
-
-% One set of axes for the whole page, with a 0.5 cm border
+% One set of axes for the whole page
 ax1 = axes;
 ax1.Units = 'centimeters';
 ax1.Clipping = 'on';
-ax1.Position = [fig.Position(1) + axis_vs_fig_border_in_cm,...
-                fig.Position(2) + axis_vs_fig_border_in_cm,...
-                fig.Position(3) - 2 * axis_vs_fig_border_in_cm,...
-                fig.Position(4) - 2 * axis_vs_fig_border_in_cm - title_border];
+ax1.Position = [axis_vs_fig_border_in_cm, axis_vs_fig_border_in_cm, plot_width_in_cm, plot_height_in_cm];
 
 % Sample ranges of the short strips and of the rhythm strip
 t = (0 : size(data, 2) - 1)/fs;
@@ -200,15 +224,11 @@ end
 peak_indexes_selected_segment = peak_indexes(find(peak_indexes >= n1_long, 1, 'first') : find(peak_indexes <= n2_long, 1, 'last'));
 
 % Rhythm strip of the reference lead at the bottom, with its R-peaks
-stripe_left_offset_in_seconds = all_channels_left_offset + side_time_gaps_long_ecg_in_seconds;
 plot(ax1, t(n1_long : n2_long) + stripe_left_offset_in_seconds, data(ref_ch, n1_long : n2_long) + strip_row_vertical_offset, 'color', 'k', 'linewidth', 0.25);
 plot(ax1, t(peak_indexes_selected_segment) + stripe_left_offset_in_seconds, data(ref_ch, peak_indexes_selected_segment) + strip_row_vertical_offset, 'ro', 'markersize', 4)
 text(ax1, t(n1_long) + stripe_left_offset_in_seconds, data(ref_ch, n1_long) + strip_row_vertical_offset + 0.5, ch_names{ref_ch}, 'color', 'b', 'fontsize', 12);
 
-% Calibration pulse after the rhythm strip, starting on a major grid line
-pulse = square_amp_in_mV * (mod((0 : fs * pulse_duration - 1)/fs, 2.0*square_width_in_seconds) >= square_width_in_seconds);
-pulse_time = (0:length(pulse)-1)/fs;
-pulse_start_time = ceil((long_ecg_len_in_seconds + stripe_left_offset_in_seconds + major_time_ticks_in_seconds)/major_time_ticks_in_seconds)*major_time_ticks_in_seconds;
+% Calibration pulse
 plot(ax1, pulse_time + pulse_start_time, pulse + strip_row_vertical_offset, 'k', 'linewidth', 0.5);
 text(ax1, pulse_time(end) + pulse_start_time, strip_row_vertical_offset, '1mV/0.2s', 'color', 'k', 'fontsize', 12);
 
@@ -224,13 +244,15 @@ set(ax1, 'TickLength', 0.1*tklen);
 grid on
 xticklabels([]);
 yticklabels([]);
-% The page ends 0.8 s (2 cm) after the calibration pulse, and covers at
-% least the page width with its left and right margins
-x_max = max(all_channels_left_offset + pulse_time(end) + pulse_start_time + 2*cm_per_seconds, ecg_width_in_seconds + 2*all_channels_left_offset);
-axis([0, x_max, 0, ecg_height_in_mV + square_amp_in_mV/2]);
+% The limits for which the axes were sized
+axis([0, x_max, 0, y_max]);
 
 sgtitle(Title, 'fontsize', 12)
 if ~isempty(pdf_path)
-    print(fig, pdf_path, '-dpdf', '-r0', '-bestfit')
+    % PDF page of the size of the figure, so that the printout is at the paper scale
+    fig.PaperUnits = 'centimeters';
+    fig.PaperSize = [fig_width_in_cm, fig_height_in_cm];
+    fig.PaperPosition = [0, 0, fig_width_in_cm, fig_height_in_cm];
+    print(fig, pdf_path, '-dpdf', '-r0')
 end
 end

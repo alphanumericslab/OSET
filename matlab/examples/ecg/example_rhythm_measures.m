@@ -34,12 +34,12 @@
 %
 % The rhythms are drawn as ladder diagrams, the classic way of reading AV conduction: one row of atrial
 % events (P waves), one row of ventricular events (QRS complexes), and a line from each P wave to the QRS it
-% conducts, labelled with its PR interval. A P wave with no line is not conducted. Beat numbers are printed
+% conducts, labeled with its PR interval. A P wave with no line is not conducted. Beat numbers are printed
 % 1-based in both languages.
 %
 % What to look for: every premature beat of the bigeminy has its own early P wave (an atrial, not a
 % ventricular, premature beat); the RR ratios below 0.8 mark the premature beats, which form one bigeminy
-% stretch of 3 cycles; the 2:1 block is recognised by its conduction ratio and the Wenckebach periods by the
+% stretch of 3 cycles; the 2:1 block is recognized by its conduction ratio and the Wenckebach periods by the
 % PR that lengthens before each blocked P wave. Try other event times.
 
 clear
@@ -186,7 +186,7 @@ linkaxes([ax1 ax2], 'x');
 % premature beat, beat 9 a ventricular escape beat. Unlike the atrial premature beats of the first rhythm,
 % these have no P wave of their own.
 %
-% What to look for in the beat-class timeline: the RR interval of each beat, coloured by its class; the
+% What to look for in the beat-class timeline: the RR interval of each beat, colored by its class; the
 % premature beat ends a short interval, the escape beat a long one.
 rr_s = [0.8 0.8 0.8 0.5 1.1 0.8 0.8 1.3 0.8 0.8]; % s
 rs = round(cumsum([150, rr_s * fs])) + 1;
@@ -220,7 +220,7 @@ grid on
 
 function ladder(ax, p, q, p_of_beat, fs, beat_color, p_color, ttl)
 % Ladder diagram: P waves on the atrial row (y = 1), QRS complexes on the ventricular row (y = 0), a line
-% from each conducting P wave to its QRS labelled with the PR (ms); non-conducted P waves are crossed.
+% from each conducting P wave to its QRS labeled with the PR (ms); non-conducted P waves are crossed.
 axes(ax); hold(ax, 'on');
 conducted = p_of_beat(isfinite(p_of_beat));
 for i = 1:numel(q)

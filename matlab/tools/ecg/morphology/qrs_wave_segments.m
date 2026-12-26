@@ -2,19 +2,19 @@ function res = qrs_wave_segments(x, fs, qrs_onset, qrs_offset, params)
 % qrs_wave_segments - Split the QRS complex of an average beat into its waves (Q, R, S, R', S', ... or QS).
 %
 %   The QRS complex is split into its deflections (waves) against the
-%   QRS-onset level, which are labelled Q, R, S, R', S', ... for the shape
+%   QRS-onset level, which are labeled Q, R, S, R', S', ... for the shape
 %   detections of tools/ecg/morphology.
 %
-%   Method. The beat (optionally smoothed by a centred moving average) minus
+%   Method. The beat (optionally smoothed by a centered moving average) minus
 %   the reference level is cut into runs of one sign between crossings of the
-%   level. A run is a wave when its peak reaches min_amp_uV; neighbouring
+%   level. A run is a wave when its peak reaches min_amp_uV; neighboring
 %   runs of the same sign separated only by smaller pieces are one wave (a
 %   notched R is one R), and with drop_edge a run whose extreme lies on the
 %   first or last sample of the window is the onset or J level, not a wave.
 %   The first positive wave is R, a negative wave before it Q, after it S;
 %   later waves R', S', R'', ... (Kligfield et al. 2007). A complex whose only
-%   wave is negative is labelled QS; several negative waves without a
-%   positive one are each labelled Q. Amplitudes are signed (negative for Q,
+%   wave is negative is labeled QS; several negative waves without a
+%   positive one are each labeled Q. Amplitudes are signed (negative for Q,
 %   S).
 %
 %   A terminal wave must turn back (terminal_return): the last wave of a
@@ -23,7 +23,7 @@ function res = qrs_wave_segments(x, fs, qrs_onset, qrs_offset, params)
 %   j_level_ms, the samples off to off + j_level_ms inclusive); otherwise it
 %   is the J point of a deviated ST segment that the QRS window ends on
 %   (without this test, an S wave rising into the elevated ST segment of
-%   V1-V3 in left bundle branch block was labelled R' on PTB-XL). The test
+%   V1-V3 in left bundle branch block was labeled R' on PTB-XL). The test
 %   and its limits are choices of this implementation.
 %
 %   This split serves the shape detections only; the amplitudes and

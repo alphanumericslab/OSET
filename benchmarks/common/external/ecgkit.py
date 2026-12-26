@@ -42,7 +42,7 @@ Batches
     .mat files into a temporary folder, the driver runs on all of them, and the outputs are read back.
 
 Cache
-    The marks of each input are cached in ``benchmarks/.cache/ecgkit-marks/`` keyed by the ecg-kit tree hash
+    The marks of each input are cached in ``$OSET_BENCH_CACHE/ecgkit-marks/`` (outside every checkout) keyed by the ecg-kit tree hash
     (``tree_hash``: the copied files, by content), the driver hash (``driver_hash``: ecgkit_wavedet_batch.m and this
     module) and the input digest (the caller's record digest, e.g. ``common.data.fingerprint``, with the R peaks and
     the preprocessing).
@@ -64,11 +64,14 @@ from pathlib import Path
 
 import numpy as np
 
+from benchmarks.common import archive
 from benchmarks.common.external.marks import POINT_OF, Unavailable
 
 HERE = Path(__file__).resolve().parent
 BENCH = HERE.parents[1]
-CACHE = BENCH / ".cache"
+#: the cache root of the marks: that of the raw outputs ($OSET_BENCH_CACHE, default ~/oset-bench-cache; never in a
+#: checkout), read at import as runner.CACHE is
+CACHE = archive.cache_root()
 #: where the copy of ecg-kit's files is made (outside the repository; module text)
 STAGE_ENV = "OSET_BENCH_EXTERNAL_CACHE"
 STAGE_DEFAULT = Path.home() / ".cache" / "oset-benchmarks"
@@ -263,7 +266,7 @@ def run(jobs, use_cache=True, cache_dir=None, log=None):
         increasing), 'names' (lead names), 'digest' (str: the record's data digest, e.g. common.data.fingerprint,
         plus the span) and 'prep' (JSON-able: the preprocessing applied to x). 'digest' None: not cached.
     use_cache : bool
-        Read and write the marks cache (benchmarks/.cache/ecgkit-marks/).
+        Read and write the marks cache ($OSET_BENCH_CACHE/ecgkit-marks/).
 
     Returns
     -------

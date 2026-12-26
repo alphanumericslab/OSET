@@ -2,7 +2,7 @@ function sep_file_names = task_separator(filename)
 % task_separator - Splits a multi-task data file into one file per task.
 %   Splits a whole-session recording file, e.g. EEG/EMG data of several
 %   motor tasks recorded in one session, into one MAT-file per task so
-%   that each task can be loaded and analysed separately (ERP,
+%   that each task can be loaded and analyzed separately (ERP,
 %   time-frequency or connectivity analysis) without holding the whole
 %   session in memory. The input MAT-file must contain a variable data: a
 %   cell array of task structs, each with a dataname field

@@ -45,14 +45,14 @@ function [P_observ_cond_to_state,P_observ_cond_to_state_comp] = gmm_pdf( P_all ,
 %     so an observation with all dimensions missing reaches mvnpdf with no
 %     columns and errors (stats:mvnpdf:TooFewDimensions, "X must have at
 %     least one column.") instead of a probability of 1; the Python port
-%     raises the same error (matlab_issues item 107). Kept.
-%   - indexvalid is unused (matlab_issues item 107). Kept.
+%     raises the same error. Kept.
+%   - indexvalid is unused. Kept.
 %
 % Source:
-%   From the chmm-lsim-karimi-toolbox of Sajjad Karimi (a MATLAB toolbox for
+%   From the chmm-lsim-matlab-toolbox of Sajjad Karimi (a MATLAB toolbox for
 %      HMMs, CHMMs and LSIMs in multichannel data processing, modeling and
 %      classification;
-%      https://github.com/sajjadkarimi91/chmm-lsim-karimi-toolbox), file
+%      https://github.com/sajjadkarimi91/chmm-lsim-matlab-toolbox), file
 %      common function/gmm_pdf.m; included in OSET with the author's
 %      permission (confirmed 2026-12-22), with an OSET help header and a
 %      Python port. The rest of the toolbox is kept in
@@ -67,6 +67,11 @@ function [P_observ_cond_to_state,P_observ_cond_to_state_comp] = gmm_pdf( P_all ,
 %
 % Revision History:
 %   2026: Included in OSET (code unchanged; OSET help and comments)
+%   2026 (v5.1.0): Help only (code unchanged): the source toolbox is cited under its present
+%       name and address, chmm-lsim-matlab-toolbox (the repository was renamed; the former
+%       address is dead)
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Sajjad Karimi
@@ -103,7 +108,7 @@ for zee =  1:C
                 X = current_observations(~temp_pattern,this_pat_loc)';
                 current_mu_temp = current_mu(~temp_pattern);
                 current_sig_temp = current_sig(~temp_pattern,~temp_pattern);
-                % TODO (matlab_issues item 107): see the help (always true; all-missing errors in mvnpdf)
+                % TODO: see the help (always true; all-missing errors in mvnpdf)
                 if ~isempty(~temp_pattern)
                     PDFs = mvnpdf(X, current_mu_temp(:)', current_sig_temp);
                 else

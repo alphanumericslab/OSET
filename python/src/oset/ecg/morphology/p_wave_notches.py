@@ -6,7 +6,7 @@ oset.ecg.morphology.wave_notches); the interval between the two peaks of a notch
 
     res = p_wave_notches(x, fs, p_onset, p_offset, params)
 
-Method. The beat is smoothed by a centred moving average (smooth_ms) and referred to the raw sample at P onset. The P
+Method. The beat is smoothed by a centered moving average (smooth_ms) and referred to the raw sample at P onset. The P
 window is cut into one-signed parts (split_signed); parts whose peak stays below part_min_uV are dropped, so a small
 dip across the level does not split a wave. Each part is passed to wave_notches with slurs off: a notch is a local
 minimum between two local maxima of the rectified part, at least notch_min_depth_uV below the smaller maximum and
@@ -20,6 +20,8 @@ implementation and parameters.
 Revision History:
     2026: First release (ecg-diagnosis project)
     2026: A beat with a NaN sample raises ValueError("beat contains NaN"); fixed key set (NaN for a missing number)
+    2026 (v5.1.0): The error of a missing or too short window is a WaveWindowError (a ValueError; same message),
+        which the 12-lead detectors read as "lead not measured". Levels on a threshold: see _morphology_common
 
 Authors:
     Reza Sameni, 2026
@@ -34,7 +36,7 @@ https://github.com/alphanumericslab/OSET
 """
 
 
-from oset.ecg.morphology._morphology_common import as_index, beat_array, smooth, split_signed
+from oset.ecg.morphology._morphology_common import WaveWindowError, as_index, beat_array, smooth, split_signed
 from oset.ecg.morphology.wave_notches import wave_notches
 
 DEFAULTS = {
@@ -77,7 +79,7 @@ def p_wave_notches(x, fs, p_onset, p_offset, params=None):
     n = len(x)
     a, b = as_index(p_onset, n), as_index(p_offset, n)
     if a is None or b is None or b - a < p["p_min_samples"]:
-        raise ValueError("p_wave_notches: need p_onset < p_offset inside the beat")
+        raise WaveWindowError("p_wave_notches: need p_onset < p_offset inside the beat")
     # Reference level: the raw sample at P onset; split the smoothed P wave into its positive and negative parts.
     base = float(x[a])
     y = smooth(x, fs, p["smooth_ms"])[a:b + 1] - base  # P offset inclusive

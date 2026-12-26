@@ -1,0 +1,64 @@
+{
+  "function": "similarity_mutual_importance",
+  "domain": "bss",
+  "cases": [
+    {
+      "name": "linear",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "fecg_5ch"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "importance",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "exp_kappa",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "fecg_5ch"
+        },
+        "exp-scale",
+        0.5
+      ],
+      "outputs": [
+        {
+          "name": "importance",
+          "compare": "close",
+          "rtol": 1e-10
+        }
+      ]
+    },
+    {
+      "name": "bad_mode",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "fecg_5ch"
+        },
+        "log"
+      ],
+      "outputs": [
+        {
+          "name": "importance",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "mode must be 'linear-scale' or 'exp-scale'"
+    }
+  ]
+}

@@ -3,7 +3,7 @@ function v = wavedet_seg(w, a, b, s)
 %
 %   The wavedet port takes excerpts of the wavelet transform with bounds that
 %   may be empty, non-integer or out of range. This helper gives them one
-%   behaviour in MATLAB and Python, that of MATLAB indexing in the original:
+%   behavior in MATLAB and Python, that of MATLAB indexing in the original:
 %   empty when a or b is empty or b < a; a is rounded up and b down (a colon
 %   range a:b of non-integers); an index outside the rows of w (or a NaN
 %   bound) raises an error, as MATLAB indexing does in the original
@@ -21,7 +21,7 @@ function v = wavedet_seg(w, a, b, s)
 % Outputs:
 %   v: Column vector (0 x 1 when empty)
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

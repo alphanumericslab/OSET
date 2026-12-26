@@ -1,5 +1,5 @@
 function tests = test_t1b_strip_grid
-% ecg_strip_viewer_standard_grid: the short strips stay inside the page (tracker item 200)
+% ecg_strip_viewer_standard_grid: the short strips stay inside the page
 tests = functiontests(localfunctions);
 end
 

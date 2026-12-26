@@ -10,7 +10,7 @@
 %   2008: First release (testAdultECGVCG2 and testAdultECGVCGPlots)
 %   2026: The two legacy scripts are one example (snake_case); jade_r
 %       replaces jadeR. The baseline wander is removed; the components are
-%       scaled, signed and labelled by their dominant wave (P, QRS, T);
+%       scaled, signed and labeled by their dominant wave (P, QRS, T);
 %       the VCG is drawn over two beats in the frontal, horizontal and
 %       sagittal planes with numbered, normalized component directions;
 %       the high-frequency components are stacked over two beats. Python
@@ -50,7 +50,7 @@ fs = rec.fs;
 data = rec.data(:, 101 : 50100);
 x = data - lp_filter_zero_phase(data, 0.7/fs); % baseline removed
 C = [0.12 0.47 0.71; 1 0.5 0.05; 0.17 0.63 0.17; 0.84 0.15 0.16; 0.58 0.4 0.74; ...
-    0.55 0.34 0.29; 0.89 0.47 0.76; 0.5 0.5 0.5]; % the colours of the Python twin
+    0.55 0.34 0.29; 0.89 0.47 0.76; 0.5 0.5 0.5]; % the colors of the Python twin
 
 %% Part 1: independent components of the leads
 % JADE extracts 8 components from 10 s of the 15 leads (the 15 leads are first reduced to their 8
@@ -59,7 +59,7 @@ C = [0.12 0.47 0.71; 1 0.5 0.05; 0.17 0.63 0.17; 0.84 0.15 0.16; 0.58 0.4 0.74; 
 % components are arbitrary); the columns of $A$ are scaled and signed in the same way, so that
 % $x = A s$ still holds. The energy of the mean beat of each component in a P-wave window (250-80
 % ms before the R-peak), a QRS window (R-peak $\pm$ 60 ms) and a T-wave window (150-400 ms after the
-% R-peak) is printed, and each component is labelled by the window with the most energy.
+% R-peak) is printed, and each component is labeled by the window with the most energy.
 %
 % What to look for: in the stacked components, which are QRS parts (sharp deflections at the
 % R-peaks), which is the T wave (a broad wave about 0.3 s after each R-peak) and which is the P wave
@@ -98,7 +98,7 @@ ylim([-n1 + 0.3 1.5]); xlim([0 t(end)]);
 xlabel('time (s)'); ylabel('independent component (offset traces, a.u.)');
 grid on; box on; set(gca, 'YGrid', 'off');
 legend(hr, 'R-peaks', 'Location', 'northoutside');
-title('The 8 independent components of 10 s of the 15 leads, labelled by their dominant wave');
+title('The 8 independent components of 10 s of the 15 leads, labeled by their dominant wave');
 
 % The independent components split the beat: most are parts of the QRS complex, one is the
 % T wave, one the P wave, and the weakest ones mix waves with noise.

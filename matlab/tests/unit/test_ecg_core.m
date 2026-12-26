@@ -34,8 +34,8 @@ tc.verifySize(m, [1 100]); tc.verifyEqual(sum(n), length(d.x)); tc.verifyTrue(an
 end
 
 function test_avg_beat_phase_domain_empty_bins(tc)
-% matlab_issues item 67: empty phase bins are filled by circular linear interpolation over the
-% non-empty bins, with a warning; three samples per non-empty bin k at its centre phase, values
+% empty phase bins are filled by circular linear interpolation over the
+% non-empty bins, with a warning; three samples per non-empty bin k at its center phase, values
 % k + [-0.1 0 0.1] (mean and median k, SD 0.1)
 bins = 20;
 centres = 2*pi*(0 : bins - 1)/bins - pi;
@@ -123,7 +123,7 @@ tc.verifyError(@() vcg_construction(e, {'Vx', 'Vy', 'Q'}), ?MException);
 end
 
 function test_optimal_smoothness_factor_mode1_costs_at_returned_factor(tc)
-% matlab_issues item 70: mode 1 (gamma = 4) returns lambda = 1/4; its costs equal those of
+% mode 1 (gamma = 4) returns lambda = 1/4; its costs equal those of
 % mode 0 at lambda = 1/4 (cc and ee swap roles; cc is per sample)
 rng(0); x = randn(1, 50); b = 0.1 * randn(1, 50); s = 1 + rand(1, 50);
 [pf1, cc1, ee1] = optimal_smoothness_factor(x, b, s, 1, 4, inf, 1, 1e-6, 50, 1, 10, 5);

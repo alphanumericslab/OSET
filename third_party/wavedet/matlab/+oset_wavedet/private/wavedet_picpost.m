@@ -17,7 +17,7 @@ function p = wavedet_picpost(sig, time)
 % Outputs:
 %   p - sample number of the peak, or []
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

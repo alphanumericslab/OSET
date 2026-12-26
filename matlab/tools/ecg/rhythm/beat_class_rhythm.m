@@ -23,7 +23,9 @@ function [classes, info] = beat_class_rhythm(r_peaks, fs, dominant, opts)
 %     before the beat (after it when there are none before; when the record
 %     has no two consecutive dominant beats, as in bigeminy, the mean of the
 %     RR intervals before and after the beat, the basic cycle under a
-%     compensatory pause; else the median of all RR intervals). Premature:
+%     compensatory pause; for the last beat, the median of the
+%     dominant-to-dominant RR intervals, or of all RR intervals when there is
+%     none). Premature:
 %     ratio < premature_ratio (0.9, empirical, no published source); late (escape):
 %     ratio > escape_ratio (MEANS: '> 1.2' escape, MEANS Physicians' Manual,
 %     pp. 40, 42).
@@ -49,10 +51,17 @@ function [classes, info] = beat_class_rhythm(r_peaks, fs, dominant, opts)
 %     (Philips DXL Physician's Guide, p. 42: 'the same characteristics as
 %     APCs, but without a P-wave'); junctional_escape when late without a P
 %     wave, except right after a premature beat (RR ratio <
-%     premature_ratio), where the long RR interval is the compensatory pause
-%     of that beat, not a late escape (in bigeminy without P-wave data the
-%     reference is the mean of the coupling interval and the pause, so the
-%     post-pause sinus beat looks late); else dominant.
+%     premature_ratio) whose pause is compensatory or shorter: the long RR
+%     interval is then the pause of that beat, not a late escape (in bigeminy
+%     without P-wave data the reference is the mean of the coupling interval
+%     and the pause, so the post-pause sinus beat looks late). A compensatory
+%     pause has a printed length: 'the measurement from the beat before the
+%     PVC to the beat after the PVC is equal to two R-R intervals of
+%     underlying rhythm' (Emory report, p. 82), so the exemption holds when
+%     RR(i-1) + RR(i) <= 2 x reference RR x compensatory_pause_tol; a beat
+%     that comes later than that (e.g. a sinus pause after a premature atrial
+%     beat, ended by a junctional beat) is tested for lateness like any
+%     other; else dominant.
 %   - other shape, wide: premature -> aberrant when a distinct premature P
 %     wave (p_clear) precedes it at a PR not shorter than the dominant PR
 %     minus pr_tol_ms and it is not the sinus P wave, else
@@ -66,8 +75,9 @@ function [classes, info] = beat_class_rhythm(r_peaks, fs, dominant, opts)
 %     fusion_pr_ms and the record has ventricular ectopic beats, aberrant
 %     with a conducting P wave, else unclassified.
 %   - other shape, narrow: premature -> atrial_premature with a P wave, else
-%     junctional_premature; late without a P wave -> junctional_escape; else
-%     unclassified.
+%     junctional_premature; late without a P wave -> junctional_escape, with
+%     the same exemption of the beat after a premature beat
+%     (compensatory_pause_tol); else unclassified.
 %   - with fibrillation or flutter (atrial = 'fibrillation' / 'flutter') the
 %     P-wave and prematurity rules of supraventricular beats do not apply:
 %     dominant shape -> dominant; other shape -> ventricular_premature when
@@ -133,6 +143,21 @@ function [classes, info] = beat_class_rhythm(r_peaks, fs, dominant, opts)
 %       pac_pr_delta_ms: |PR - dominant PR| above which a premature
 %           dominant-shape beat with a sinus-like P wave is atrial_premature
 %           [[]: off].
+%       compensatory_pause_tol: Tolerance (unitless, a ratio) of the
+%           compensatory pause that exempts the beat after a premature beat
+%           from the lateness (escape) test: the beat is exempt when the
+%           interval from the beat before the premature beat to this beat,
+%           RR(i-1) + RR(i), is at most 2 x reference RR x
+%           compensatory_pause_tol. The printed length of a compensatory
+%           pause is exactly two RR intervals of the underlying rhythm (Emory
+%           report, p. 82), i.e. a tolerance of 1; the default 1.2 adds the
+%           margin by which this function calls an RR interval late
+%           (escape_ratio, MEANS '> 1.2'), and it covers the pauses measured
+%           on 1000 PTB-XL records by the ecg-diagnosis project (0.77 to 1.11
+%           times two median RR intervals after 9 premature beats, all
+%           compensatory or shorter). Inf exempts the beat whatever the pause
+%           (the dominant-shape rule of OSET 5.0.0); 0 exempts no beat (the
+%           narrow other-shape rule of OSET 5.0.0) [1.2].
 %
 % Outputs:
 %   classes: 1 x nb cell array of char, the class of every beat.
@@ -163,12 +188,21 @@ function [classes, info] = beat_class_rhythm(r_peaks, fs, dominant, opts)
 %   2026: MATLAB port of the Python version (ecg-diagnosis project)
 %   2026: ref_window = 0 uses no dominant RR interval (it used all of them
 %       before the beat); the premature RR ratio 0.9 documented as empirical
-%       (the vendor citation removed); help text and comments synchronised
+%       (the vendor citation removed); help text and comments synchronized
 %       with the reviewed Python version
 %   2026: A dominant-shape beat right after a premature beat is not tested
 %       for lateness (its long RR interval is the compensatory pause):
 %       ventricular bigeminy without P-wave data gave 'junctional_escape' for
 %       every post-pause sinus beat; it now gives 'dominant'.
+%   2026 (v5.1.0): compensatory_pause_tol (default 1.2): the beat after a
+%       premature beat is exempt from the lateness test only when RR(i-1) +
+%       RR(i) <= 2 x reference RR x compensatory_pause_tol (a compensatory
+%       pause or shorter), in the dominant-shape branch (5.0.0: exempt
+%       whatever the pause, Inf) and now also in the narrow other-shape
+%       branch (5.0.0: never exempt, 0)
+%   2026 (v5.1.0): Help: the last fall-back of the reference RR is stated as in
+%       the code and the Python help (it applies to the last beat only, and is
+%       first the median of the dominant-to-dominant RR intervals)
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -199,6 +233,7 @@ arguments
     opts.first_beat_pause (1,1) logical = true
     opts.pac_marked_ratio = []
     opts.pac_pr_delta_ms = []
+    opts.compensatory_pause_tol (1,1) double = 1.2
 end
 
 paced_kinds = {'atrial', 'ventricular', 'av', 'biventricular'};
@@ -291,6 +326,14 @@ end
 fib = any(strcmp(char(opts.atrial), {'fibrillation', 'flutter'}));
 prem = isfinite(ratio) & ratio < opts.premature_ratio;
 late = isfinite(ratio) & ratio > opts.escape_ratio;
+% The beat after a premature beat is exempt from the lateness test when its pause is compensatory or shorter: the
+% interval from the beat before the premature beat to this beat is at most two reference RR intervals ('equal to
+% two R-R intervals of underlying rhythm', Emory report, p. 82) times compensatory_pause_tol.
+after_prem = false(1, nb);
+for i = 3 : nb % the premature beat i - 1 has a preceding RR interval, so i >= 3
+    after_prem(i) = prem(i - 1) && isfinite(ref(i)) && ...
+        rr(i - 1) + rr(i) <= 2.0 * ref(i) * opts.compensatory_pause_tol;
+end
 classes = cell(1, nb);
 % First pass: every class but fusion, which needs to know whether the record has ventricular ectopy.
 for i = 1 : nb
@@ -329,7 +372,7 @@ for i = 1 : nb
             classes{i} = 'atrial_premature';
         elseif prem(i) && ~has_p(i)
             classes{i} = 'junctional_premature';
-        elseif late(i) && ~has_p(i) && ~(i > 1 && prem(i - 1)) % not after a premature beat (compensatory pause)
+        elseif late(i) && ~has_p(i) && ~after_prem(i) % not in the compensatory (or shorter) pause of a premature beat
             classes{i} = 'junctional_escape';
         else
             classes{i} = 'dominant';
@@ -371,7 +414,7 @@ for i = 1 : nb
             else
                 classes{i} = 'junctional_premature';
             end
-        elseif late(i) && ~has_p(i)
+        elseif late(i) && ~has_p(i) && ~after_prem(i) % as the dominant shape: not in a compensatory pause
             classes{i} = 'junctional_escape';
         else
             classes{i} = 'unclassified';

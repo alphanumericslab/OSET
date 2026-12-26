@@ -6,7 +6,8 @@
 The Open-Source Electrophysiological Toolbox (\oset{}) is a collection of open-source tools
 and data for the generation, modeling, processing and filtering of biosignals: the
 electrocardiogram (ECG), including the fetal ECG, the electroencephalogram (EEG), the
-electromyogram (EMG), the photoplethysmogram (PPG), acoustic and mechanical cardiac signals,
+electromyogram (EMG), the photoplethysmogram (PPG), the blood pressure, the electrodermal
+activity (EDA), the respiration, acoustic and mechanical cardiac signals,
 and the methods they share (blind source separation, signal quality indexes, Kalman filters
 and smoothers, statistics, machine learning). It is developed and maintained by Reza Sameni,
 with contributions from his students and colleagues (\cref{chap:contributors}).
@@ -20,7 +21,7 @@ the two implementations: installation (\cref{chap:installation}), the convention
 functions (\cref{chap:conventions}), the sample data (\cref{chap:datasets}) and the tests
 (\cref{chap:testing}). \Cref{part:toolboxes} presents the toolboxes, one chapter per domain,
 with the main functions and paired MATLAB and Python examples. \Cref{part:reference} gives the
-index of every function (\cref{chap:function-index}), the third-party tools and their licences
+index of every function (\cref{chap:function-index}), the third-party tools and their licenses
 (\cref{chap:third-party}), the benchmarks (\cref{chap:benchmarks}), the migration from earlier
 versions (\cref{chap:migration}) and how to cite \oset{} (\cref{chap:contributors}). The help of
 each function (\code{help} in MATLAB, \code{help()} or the docstring in Python) is the
@@ -59,7 +60,7 @@ repository. It is not maintained; version 5 replaces it.
 
 Version 5 is a fundamental redesign of \oset{}:
 \begin{itemize}
-\item \textbf{Two implementations, one behaviour.} The main toolbox functions exist in MATLAB
+\item \textbf{Two implementations, one behavior.} The main toolbox functions exist in MATLAB
   and in Python, with the same name and, as far as each language allows, the same argument order,
   defaults and outputs; the functions available in one language only are listed with their
   reasons in the function index (\cref{chap:function-index}) and in
@@ -69,10 +70,10 @@ Version 5 is a fundamental redesign of \oset{}:
   and stored by MATLAB for the inputs and options that the shared reference cases cover; the
   match level of each function states how closely they agree (\cref{sec:parity},
   \cref{chap:testing}). Most renamed functions of version~4 have compatibility wrappers; the
-  changes of behaviour and the retired functions are listed in the migration guide
+  changes of behavior and the retired functions are listed in the migration guide
   (\cref{chap:migration}).
 \item \textbf{One organization.} The functions are organized by modality (\code{ecg},
-  \code{eeg}, \code{emg}, \code{ppg}, \code{acoustic}), by method family shared across
+  \code{eeg}, \code{emg}, \code{ppg}, \code{bp}, \code{eda}, \code{resp}, \code{acoustic}), by method family shared across
   modalities (\code{generic}, \code{bss}, \code{sqi}), plus \code{io} and \code{plot}; large
   domains are split into subpackages by task. The Python package and the MATLAB toolbox have the
   same tree: \code{oset.ecg.peak\_detection} is \file{python/src/oset/ecg/peak\_detection/} and
@@ -88,8 +89,8 @@ Version 5 is a fundamental redesign of \oset{}:
   used in a notebook; the ECG delineators and
   R-peak detectors are scored on public annotated databases (\cref{chap:benchmarks}).
 \item \textbf{Clear licensing.} \oset{} is under the GNU Affero General Public License, version~3
-  or later (AGPL-3.0-or-later), and is also available under commercial licences; the few
-  third-party tools that \oset{} calls are separate packages under their own licences, and the
+  or later (AGPL-3.0-or-later), and is also available under commercial licenses; the few
+  third-party tools that \oset{} calls are separate packages under their own licenses, and the
   GPL-2.0 wavedet delineator is optional (\cref{chap:third-party}).
 \end{itemize}
 
@@ -122,18 +123,19 @@ manual are relative to the root of the repository.
   examples) and the MATLAB tests \\
 \file{python/src/oset/} & The Python package \code{oset} (\file{python/pyproject.toml}) \\
 \file{python/examples/}, \file{python/notebooks/}, \file{python/tests/} & The Python examples,
-  the notebooks (which use every Python function) and the Python tests \\
+  the notebooks (which use every Python function meant to be called directly) and the Python
+  tests \\
 \file{tests/reference/} & The parity cases, their inputs and the MATLAB reference outputs \\
 \file{datasets/} & The sample records and the data used by the examples
   (\cref{chap:datasets}) \\
-\file{third\_party/} & The third-party tools, each under its own licence
+\file{third\_party/} & The third-party tools, each under its own license
   (\cref{chap:third-party}) \\
 \file{benchmarks/} & The benchmark suite and its results (\cref{chap:benchmarks}) \\
 \file{cpp/} & C/C++ sources (no binaries are distributed) \\
 \file{docs/} & Guides of some toolboxes (LSIM-Deli, GMM-Deli, the ECG beat fitter, the EMG and
   EEG phase toolboxes) and this manual \\
 \file{under-development/} & Experimental code (\cref{sec:under-development}) \\
-\file{tools/} & Developer tools of the repository \\
+\file{devtools/} & Developer tools of the repository \\
 \bottomrule
 \end{tabularx}
 \end{table}

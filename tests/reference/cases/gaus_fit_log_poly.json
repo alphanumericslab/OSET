@@ -1,0 +1,87 @@
+{
+  "function": "gaus_fit_log_poly",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "mean_beat_r_wave",
+      "args": [
+        {
+          "input": "ecg_beat_phase"
+        },
+        {
+          "input": "ecg_beat_mean"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "p",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "mean_beat_single_regression",
+      "args": [
+        {
+          "input": "ecg_beat_phase"
+        },
+        {
+          "input": "ecg_beat_mean"
+        },
+        0.5,
+        1
+      ],
+      "outputs": [
+        {
+          "name": "p",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "beat_sd_low_threshold",
+      "args": [
+        {
+          "input": "ecg_beat_phase"
+        },
+        {
+          "input": "ecg_beat_sd"
+        },
+        0.6,
+        3
+      ],
+      "outputs": [
+        {
+          "name": "p",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "size_mismatch",
+      "args": [
+        {
+          "input": "ecg_beat_phase"
+        },
+        {
+          "input": "ecg_beat_mean",
+          "slice": [
+            1,
+            200
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "p",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "t and x should have the same length"
+    }
+  ]
+}

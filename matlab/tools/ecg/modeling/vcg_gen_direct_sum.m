@@ -1,7 +1,7 @@
 function [vcg, teta] = vcg_gen_direct_sum(N, fs, f, alpha, b, theta, theta0)
 % vcg_gen_direct_sum - Synthetic cardiac dipole/VCG from the closed-form sum of Gaussian kernels.
 %
-%   The cardiac dipole (the vectorcardiogram, VCG) is modelled as in
+%   The cardiac dipole (the vectorcardiogram, VCG) is modeled as in
 %   Sameni et al. (2007), the three-dimensional extension of the dynamical
 %   ECG model of McSharry et al. (2003): each coordinate c = x, y, z is a
 %   sum of Gaussian kernels in the cardiac phase,
@@ -28,7 +28,7 @@ function [vcg, teta] = vcg_gen_direct_sum(N, fs, f, alpha, b, theta, theta0)
 %       kernels of each dipole/VCG coordinate (vectors of either orientation, signal units).
 %   b: Structure with fields x, y and z: widths of the kernels (vectors of
 %       the same lengths as alpha, STD in radians).
-%   theta: Structure with fields x, y and z: centres of the kernels
+%   theta: Structure with fields x, y and z: centers of the kernels
 %       (vectors of the same lengths as alpha, radians).
 %   theta0: Initial phase in radians.
 %
@@ -73,7 +73,7 @@ dt = 1 / fs;
 teta = cumsum([theta0 + pi, w * dt * ones(1, N - 1)]);
 teta = mod(teta, 2 * pi) - pi;
 
-% N x L matrices of wrapped phase distances to the kernel centres of each coordinate
+% N x L matrices of wrapped phase distances to the kernel centers of each coordinate
 dtetaix = mod(teta(ones(length(theta.x), 1), :)' - theta.x(ones(1, N), :) + pi, 2 * pi) - pi;
 dtetaiy = mod(teta(ones(length(theta.y), 1), :)' - theta.y(ones(1, N), :) + pi, 2 * pi) - pi;
 dtetaiz = mod(teta(ones(length(theta.z), 1), :)' - theta.z(ones(1, N), :) + pi, 2 * pi) - pi;

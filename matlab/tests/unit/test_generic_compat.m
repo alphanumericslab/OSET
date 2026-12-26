@@ -110,7 +110,7 @@ for N = 1 : 8
     tc.verifyEqual(abs(sos_gain(lp, 40, fs))^2, 0.5, 'AbsTol', 1e-10);   % -3 dB at the cut-off
     tc.verifyEqual(abs(sos_gain(hp, fs / 2, fs)), 1, 'AbsTol', 1e-10);
     tc.verifyLessThan(abs(sos_gain(hp, 0, fs)), 1e-10);
-    % unit gain (band-pass) and zero gain (band-stop) at the digital centre frequency
+    % unit gain (band-pass) and zero gain (band-stop) at the digital center frequency
     fc = @(f1, f2) fs / pi * atan(sqrt(tan(pi * f1 / fs) * tan(pi * f2 / fs)));
     tc.verifyEqual(abs(sos_gain(bp, fc(5, 40), fs)), 1, 'AbsTol', 1e-8);
     tc.verifyLessThan(abs(sos_gain(bs, fc(45, 55), fs)), 1e-8);

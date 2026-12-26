@@ -100,7 +100,7 @@ def colored_noise_gen(sd, Len, fs, beta):
     S[half + 1:length] = S[half + 1:length] / f[half - 1:0:-1] ** (beta / 2)
     # Back to the time domain (the shaped spectrum is Hermitian; real part kept against round-off)
     n = np.real(np.fft.ifft(S, length))
-    # Keep Len samples centred in the realization (MATLAB 1-based start minus 1)
+    # Keep Len samples centered in the realization (MATLAB 1-based start minus 1)
     n = n[half - int(np.ceil(Len / 2)) - 1:half + Len // 2 - 1]
     # Zero mean and standard deviation sd (removes the effect of fs and of the DFT scaling)
     return sd * (n - np.mean(n)) / std(n)

@@ -52,7 +52,7 @@ def test_plot_multichannel_data(leads):
 def test_strip_viewers(leads, tmp_path):
     fig = ecg_strip_viewer_multichannel(leads, FS, ["I", "II", "III"], 1, 0, 3, 0, 10, "demo")
     assert len(fig.axes) == 6
-    for n in (1, 2, 5, 16):  # open item 33: any number of leads, panels inside and not overlapping
+    for n in (1, 2, 5, 16):  # any number of leads, panels inside and not overlapping
         fig = ecg_strip_viewer_multichannel(np.tile(leads, (-(-n // 3), 1))[:n], FS, None, 0, 0, 3, 0, 10,
                                             "t" if n > 2 else "")
         assert len(fig.axes) == n + 3

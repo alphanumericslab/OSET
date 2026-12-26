@@ -15,12 +15,16 @@ through which it needs them). The script writes from it:
   the table between the toolbox-requirements markers of matlab/README.md.
 
 A Requirements section of a function that is not in the CSV is removed. With --check it only reports
-whether the help sections and the README are up to date (used by python/tests/test_codebase.py).
+whether the help sections and the README are up to date (used by python/tests/test_codebase.py), and
+whether the CSV agrees with the calls of the code (missing_rows): a function that calls a toolbox function
+named in the CSV (filtfilt, pwelch, resample, ...), or an OSET function that requires a toolbox, must have
+a row for that toolbox (required or optional), unless it is listed with the reason in NOT_NEEDED.
 
 OSET installs and runs without these toolboxes (setup_oset does not check them); only the listed
 functions need them. To update the CSV after a code change, list the products a function needs with
 MATLAB's matlab.codetools.requiredFilesAndProducts (transitive: it also reports products needed only
-on optional code paths) and classify each from the code.
+on optional code paths) and classify each from the code; matlab/tests/unit/test_toolbox_requirements.m
+does this for every function and fails when a reported product has no row.
 
 Usage (from the repository root):
     python devtools/matlab_requirements.py [--check]
@@ -69,6 +73,60 @@ def functions() -> dict[str, Path]:
     # parts relative to the toolbox: the clone itself may be under a folder named private (the macOS temporary folders)
     return {p.stem: p for p in sorted(tools.rglob("*.m"))
             if not {"deprecated", "private"} & set(p.relative_to(tools).parts)}
+
+
+# (function, toolbox) pairs that the static check would report although the function does not need the toolbox,
+# with the reason (the same pairs are accepted by matlab/tests/unit/test_toolbox_requirements.m)
+NOT_NEEDED = {
+    ("peak_det_two_stage_matched_filter", "Signal Processing Toolbox"):
+        "calls peak_det_matched_filter_pwr_env in its causal mode only, which does not reach filtfilt",
+}
+
+
+def _called_names(p: Path) -> set[str]:
+    """The names a MATLAB file may call: its identifiers outside comments and strings, without the struct fields
+    (s.name), the functions defined in the file, its input and output arguments and the variables it assigns."""
+    import re
+
+    import codebase
+    info = codebase.m_info(p)
+    code = codebase.strip_matlab(info["text"])
+    args = set()
+    for m in re.finditer(r"^\s*function\b([^\n]*)", code, flags=re.MULTILINE):
+        args |= set(re.findall(r"[A-Za-z]\w*", m.group(1)))
+    return set(re.findall(r"(?<![.\w])([A-Za-z]\w*)\b", code)) - info["local"] - info["vars"] - args
+
+
+def missing_rows(req: dict[str, list[dict]], fns: dict[str, Path]) -> list[str]:
+    """The functions whose code needs a toolbox that the CSV does not list for them: a direct call of a toolbox
+    function (the names of the `uses` column of any row of that toolbox), or a call of an OSET function for
+    which the toolbox is required. One level of calls is followed (a function that reaches a toolbox through a
+    longer chain is found from the row of the function it calls, which this check requires in turn)."""
+    import re
+    known: dict[str, set[str]] = defaultdict(set)  # toolbox -> its functions named in the CSV
+    for rows in req.values():
+        for r in rows:
+            for part in re.split(r"[;,]", r["uses"]):
+                part = part.strip()
+                if re.fullmatch(r"[A-Za-z]\w*", part) and part not in fns:
+                    known[r["toolbox"]].add(part)
+    out = []
+    for f, p in sorted(fns.items()):
+        used = _called_names(p)
+        have = {r["toolbox"] for r in req.get(f, [])}
+        need: dict[str, list[str]] = defaultdict(list)
+        for t, names in known.items():
+            need[t] += sorted(used & names)
+        for g in sorted((used & set(fns)) - {f}):
+            for r in req.get(g, []):
+                if r["need"] == "required":
+                    need[r["toolbox"]].append(f"via {g}")
+        for t, why in sorted(need.items()):
+            if why and t not in have and (f, t) not in NOT_NEEDED:
+                out.append(f"{CSV.relative_to(NEW)}: {f} has no row for {t} ({', '.join(why)}); add the row "
+                           "(required, or optional with its condition), or the reason to NOT_NEEDED of "
+                           "devtools/matlab_requirements.py")
+    return out
 
 
 def entry(r: dict) -> str:
@@ -160,6 +218,7 @@ def main() -> None:
     stale = []
     for f in sorted(set(req) - set(fns)):
         stale.append(f"{CSV.relative_to(NEW)}: {f} is not a public MATLAB function")
+    stale += missing_rows(req, fns)  # the CSV against the calls of the code
     for f, p in fns.items():
         old = p.read_text(encoding="latin-1")
         new = update(old, req.get(f))
@@ -177,7 +236,10 @@ def main() -> None:
     if args.check:
         print("\n".join(stale))
         sys.exit(1 if stale else 0)
-    print(f"{len(stale)} files updated")
+    gaps = [x for x in stale if x.startswith(str(CSV.relative_to(NEW)))]
+    print("\n".join(gaps))
+    print(f"{len(stale) - len(gaps)} files updated")
+    sys.exit(1 if gaps else 0)
 
 
 if __name__ == "__main__":

@@ -39,7 +39,7 @@
 %
 % What to look for: the 3-D plots of each channel versus the cardiac phase (the artifact appears as a
 % repeating pattern along the phase axis), AF8 with and without its estimated artifact, the zoom on
-% a few beats where the cancelled deflections follow each R-peak, and the beat-locked average of AF8,
+% a few beats where the canceled deflections follow each R-peak, and the beat-locked average of AF8,
 % whose reduction quantifies the removal. Try the EKF estimate (`artifact_ekf`, causal) instead of the
 % EKS one (`artifact_eks`, smoothed) in the zoom and the average.
 

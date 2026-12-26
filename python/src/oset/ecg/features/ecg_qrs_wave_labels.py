@@ -17,7 +17,7 @@ How the split works:
 2. A deflection counts when its peak is at least `min_amp` from the level, it lasts at least `min_dur_ms` and its
    area is at least `min_area` (all default 0: every deflection counts). Which smallest deflection counts differs
    between manuals, so the caller sets these.
-3. Neighbouring deflections of one sign separated only by pieces that do not count are one wave (a notched R is
+3. Neighboring deflections of one sign separated only by pieces that do not count are one wave (a notched R is
    one R).
 4. join=True adds a piece that does not count to the wave before it (leading pieces to the first wave), so the
    waves tile the complex; join=False keeps each wave's own crossings.
@@ -26,9 +26,9 @@ How the split works:
    A last "wave" that does not turn back is the signal rising (or falling) into a deviated J point and ST segment
    that the QRS window ends on, not a wave; with join=True it joins the wave before it.
 6. Naming (QRS): the first positive wave is R, a negative wave before it Q, after it S; later waves R', S', R'',
-   S''. A complex without a positive wave is named as in ecg-diagnosis: the first negative wave `qs_as`
-   ("QS", "Q" or "S"), any later one S', S'', ... (e.g. "QS", "S'" for a notched QS that splits in two). No
-   published source names the later negative parts of such a complex; this is the ecg-diagnosis convention.
+   S''. A complex without a positive wave is one negative wave, named `qs_as` ("QS", "Q" or "S"): the
+   negative lobes of a notched QS are one wave by rule 3 (a notch that does not count as a positive wave does not
+   split it), so such a complex has no S'.
 R and R', S and S', P and P' are distinct waves and are never merged. Primes are the character U+2032.
 
 Polarity code: 0 no component, +1 only positive, -1 only negative, +2 both signs with the first positive, -2 both
@@ -47,6 +47,9 @@ indexes, durations ms and areas amplitude unit x ms.
 Revision History:
     2026: First release (ecg-diagnosis project, ecg_diagnosis/measure/waves.py and more_polarity_code.py)
     2026: Comments and help text (code-comments guide)
+    2026 (v5.1.0): Rule 6 of the help: a complex without a positive wave is one wave named `qs_as` (the help
+        described a "QS", "S'" naming of a notched QS that rule 3 never produces); the unreachable naming branch
+        removed, results unchanged
 
 Authors:
     Reza Sameni, 2026
@@ -171,9 +174,9 @@ def _drop_unreturned_tail(parts, x, fs, t1, lvl, terminal_return, j_level_ms, jo
 
 def _name_qrs(parts, qs_as):
     """QRS names in time order (rule 6 of the module help)."""
-    # No positive wave: the first negative wave is qs_as, the later ones S', S'', ...
+    # No positive wave: one negative wave (neighboring negative pieces are one wave, rule 3), named qs_as.
     if not any(p[0] > 0 for p in parts):
-        return [qs_as if i == 0 else "S" + PRIME * i for i in range(len(parts))]
+        return [qs_as] * len(parts)
     # The n-th positive wave is R with n - 1 primes; a negative wave before the first R is Q, after it S with as many
     # primes as S waves before it.
     names, r_seen, s_seen = [], 0, 0
@@ -229,7 +232,7 @@ def ecg_qrs_wave_labels(ecg, fs, onset, offset, kind="qrs", ref=None, min_amp=0.
     min_area : float
         Smallest area (amplitude unit x ms) of a deflection that counts. Default 0.
     join : bool
-        Add pieces that do not count to the neighbouring wave (True, default) or leave them out (rule 4 of the
+        Add pieces that do not count to the neighboring wave (True, default) or leave them out (rule 4 of the
         module help).
     qs_as : {"QS", "Q", "S"}
         Name of the single negative wave of a QRS without a positive wave.

@@ -68,7 +68,7 @@ def sqi_saturation_detector(x, bins=None, ranking_mode=None, edge_bins_to_averag
     for i in range(x.shape[0]):
         counts, _ = histcounts(x[i], bins)
         # Saturation piles samples up in an edge bin: compare each edge bin with the median of
-        # its edge_bins_to_average inner neighbours
+        # its edge_bins_to_average inner neighbors
         if counts[0] > np.median(counts[1:1 + e]) or counts[-1] > np.median(counts[-e - 1:-1]):
             # Index: percentage of samples in the two edge bins
             index[i] = 100.0 * (counts[0] + counts[-1]) / x.shape[1]

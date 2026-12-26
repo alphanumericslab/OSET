@@ -29,7 +29,7 @@ def hr_smoother_conditional_z_score(ecg_rpeaks_index, thr_max=None, thr_fast_max
     interpolation.
 
     Missed or false R-peaks produce RR intervals that are roughly a multiple or a fraction of
-    their neighbours. The deviation of each interval from a moving median is therefore measured
+    their neighbors. The deviation of each interval from a moving median is therefore measured
     relative to that median (RR/median - 1), which makes the thresholds independent of the heart
     rate. A long-window pass removes the gross outliers; if any were found, a shorter-window
     pass with a tighter threshold follows the local rhythm more closely, and a final z-score

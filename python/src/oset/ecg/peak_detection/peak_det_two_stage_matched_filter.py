@@ -7,6 +7,8 @@ Revision History:
     2026: Renamed from TwoStageSMFPeakDetectorRuleBasedCorrecction; Python port (0-based
         indexes). PP_diff_wlen is limited to the number of RR intervals, as in
         peak_det_matched_filter_pwr_env (trimmed_filter raised an error otherwise)
+    2026 (v5.1.0): With fewer than two detected peaks the RR outputs are empty and the corrected
+        peaks are the detected ones (it raised "Window length must be greater than 0.").
 
 Authors:
     Fahimeh Jamshidian Tehrani, Reza Sameni, 2018
@@ -43,7 +45,7 @@ def _correct(peak_location, x, flg_dbg):
     T = np.mean(np.diff(peak_location))  # mean RR interval (samples)
     # Misplaced R-peaks: a displaced peak gives second differences of
     # alternating sign; their product, normalized to the scale of the second
-    # differences, flags it, and it is moved to the midpoint of its neighbours
+    # differences, flags it, and it is moved to the midpoint of its neighbors
     d2 = np.diff(c, 2)
     pw = d2[:-1] * np.abs(d2[1:])
     pp = pw[:-1] * pw[1:]
@@ -62,7 +64,7 @@ def _correct(peak_location, x, flg_dbg):
     pl_cd = c.copy()
     # Missing R-peaks: incoming RR longer than the previous one by more than
     # T/2.5 and outgoing RR above 1.2*T; the peak is replaced by two peaks at
-    # one and two thirds of the span between its neighbours
+    # one and two thirds of the span between its neighbors
     d2 = np.diff(c, 2)
     ind_2 = np.flatnonzero(d2 > T / 2.5) + 2
     d1 = np.diff(c)
@@ -121,13 +123,13 @@ def peak_det_two_stage_matched_filter(x, wide_template, narrow_template, type, w
        - misplaced peaks: a large alternating pattern of the second
          differences (normalized product of successive values below -T/8)
          marks a peak displaced between two correct ones; it is moved to the
-         midpoint of its neighbours;
+         midpoint of its neighbors;
        - extra peaks: a peak whose incoming RR is shorter than the previous
          RR by more than T/5 and whose outgoing RR is below 0.8*T is deleted;
        - missing peaks: a peak whose incoming RR is longer than the previous
          RR by more than T/2.5 and whose outgoing RR is above 1.2*T is
          replaced by two peaks at one and two thirds of the span between its
-         neighbours, which gives three equal RR intervals.
+         neighbors, which gives three equal RR intervals.
 
     Parameters
     ----------
@@ -175,7 +177,8 @@ def peak_det_two_stage_matched_filter(x, wide_template, narrow_template, type, w
     independently: the RR smoothing does not move the peaks. The correction
     rules assume a regular rhythm (thresholds relative to the mean RR); in
     irregular rhythms such as atrial fibrillation they can move, delete or
-    insert correct beats.
+    insert correct beats. With fewer than two detected peaks the RR outputs
+    are empty and ``peak_indexes_corrected`` equals ``peak_indexes``.
 
     Examples
     --------
@@ -194,6 +197,8 @@ def peak_det_two_stage_matched_filter(x, wide_template, narrow_template, type, w
     _, peak_indexes = peak_det_local_search(env_wide * env_narrow, average_peak_det_rate / fs, 1)
     # RR smoothing: outliers replaced by their trimmed-filter value
     rr = np.diff(peak_indexes).astype(float)
+    if len(rr) == 0:  # fewer than two peaks: no RR interval and nothing to correct
+        return peak_indexes, rr, peak_indexes.copy(), rr.copy()
     PP_diff_wlen = min(int(PP_diff_wlen), len(rr))
     rr_smoothed = np.ravel(trimmed_filter(rr, type, PP_diff_wlen))
     rr_corrected = rr.copy()

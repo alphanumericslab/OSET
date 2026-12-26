@@ -38,7 +38,7 @@ N = 1024;           % number of samples of the tachogram
 fs_rr = 2.0;        % sampling frequency of the tachogram (Hz)
 hr_mean = 60.0;     % mean heart rate (bpm)
 hr_std = 1.0;       % standard deviation of the heart rate (bpm)
-f_lf = 0.1; f_hf = 0.25;    % centre frequencies of the LF and HF lobes (Hz)
+f_lf = 0.1; f_hf = 0.25;    % center frequencies of the LF and HF lobes (Hz)
 c_lf = 0.01; c_hf = 0.01;   % widths (standard deviations) of the LF and HF lobes (Hz)
 lf_hf_ratio = 0.5;          % LF/HF power ratio
 

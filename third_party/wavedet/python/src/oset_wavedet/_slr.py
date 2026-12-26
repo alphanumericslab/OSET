@@ -31,8 +31,8 @@ References:
     Demski A, Llamedo Soria M. ecg-kit: a Matlab toolbox for cardiovascular signal processing. J Open
     Res Softw 2016;4:e8. doi:10.5334/jors.86
 
-Licence:
-    GPL-2.0 (the licence of ecg-kit; full text in the LICENSE file of the oset-wavedet package,
+License:
+    GPL-2.0 (the license of ecg-kit; full text in the LICENSE file of the oset-wavedet package,
     third_party/wavedet/LICENSE).
 
 The Open-Source Electrophysiological Toolbox (OSET)
@@ -68,7 +68,7 @@ def slr(marks, fs, p):
 
     marks: lead marks in samples (NaN where not found); fs: Hz; p: the params (slr_k, refrper, fix_slr_ton).
     Returns (marks_slr (n_beats, 10), kept (bool per beat)); a beat not kept has NaN marks. The beat
-    synchronisation of SLR.m:184 (sincronizabeats.m) is the identity here, since all leads share the same
+    synchronization of SLR.m:184 (sincronizabeats.m) is the identity here, since all leads share the same
     R peaks; beats closer than refrper to the previous one are dropped (SLR.m:200).
     """
     nb, nm, _nl = marks.shape

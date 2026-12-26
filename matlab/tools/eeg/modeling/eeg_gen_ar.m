@@ -34,7 +34,7 @@ function eeg_synth = eeg_gen_ar(sig, fs, varargin)
 %       the power of the synthetic EEG tracks the power of sig window by
 %       window (a power-nonstationary surrogate).
 %   'unit-variance': g_w = 1 and every window starts from a zero filter
-%       state: the legacy Synth_EEG behaviour (see Notes), kept for the
+%       state: the legacy Synth_EEG behavior (see Notes), kept for the
 %       deprecated wrapper Synth_EEG.
 %
 % Syntax:

@@ -203,7 +203,7 @@ def _matlab_dim(x, dim):
 def _window_bounds(k):
     """(kb, kf) samples before/after the current sample for a MATLAB moving-window length k or [kb kf].
 
-    As in MATLAB, an odd k is centred ((k-1)/2 on each side) and an even k has one more
+    As in MATLAB, an odd k is centered ((k-1)/2 on each side) and an even k has one more
     sample before than after (k/2 before, k/2-1 after).
     """
     if np.isscalar(k) or np.size(k) == 1:
@@ -1116,7 +1116,7 @@ def findpeaks(y, *args, **kwargs):
     Same order of operations as MATLAB: local maxima (first sample of a plateau), height
     and threshold, prominence, then MinPeakDistance (larger peaks first, ties in index
     order), with locations sorted in ascending order. Peaks are strictly above
-    MinPeakHeight, and Threshold is the minimum height above both neighbouring samples.
+    MinPeakHeight, and Threshold is the minimum height above both neighboring samples.
     """
     from scipy.signal import peak_prominences
 

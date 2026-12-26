@@ -12,6 +12,8 @@ Revision History:
         or the refined rate is non-finite or non-positive; the last valid
         detection is returned (a single impulse or an all-zero input raised
         an error with num_rounds > 1).
+    2026 (v5.1.0): The half window of peak_det_simple is floor(0.5/ff) also when ff = 1/w (it
+        could be one sample short; see peak_det_simple).
 
 Authors:
     Reza Sameni, 2006-2026
@@ -31,7 +33,7 @@ def peak_det_local_search(x, ff, flag=None, num_rounds=None, hr_update_fraction=
 
     Detects R-peaks with ``peak_det_simple``: every sample that is the maximum
     (or minimum) of ``x`` within a window of about one expected beat period,
-    centred on it, is an R-peak. With ``num_rounds > 1``, the expected rate is
+    centered on it, is an R-peak. With ``num_rounds > 1``, the expected rate is
     then re-estimated from the detected peaks as ``hr_update_fraction``
     divided by the median RR interval, and the detection is repeated with it.
     The fraction (default 1.05) makes the window slightly shorter than the

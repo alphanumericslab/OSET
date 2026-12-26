@@ -30,9 +30,21 @@ interpolation on `Order` consecutive input samples (the polynomial of degree Ord
   delay for the cubic case). `flush()` ends the stream and writes the remaining outputs with
   t_m <= N - 1. `outputCount(InputLength)` and `flushCount()` give these numbers beforehand, to size
   the output buffer; nothing is written beyond them.
-- **Total.** A complete conversion (blocks + `flush()`) gives floor((N - 1) / ConversionRate) + 1
-  outputs (the ones with m * ConversionRate <= N - 1), identical whatever the block lengths: streaming
-  equals one-shot conversion.
+- **Time rule.** t_m is the double-precision product m × ConversionRate. A product that differs from
+  an integer j by round-off only, |t_m − j| <= 4 × `DBL_EPSILON` × j, is taken as t_m = j: 273 × (1/91)
+  evaluates to 3.0000000000000004 and 55 × (3/11) to 14.999999999999998, and both outputs are on an
+  input sample. The same t_m is used for the interpolation nodes, for the interpolation and for the end
+  of the stream.
+- **Total.** A complete conversion (blocks + `flush()`) gives the outputs m = 0, ..., M, with M the
+  largest index with t_m <= N - 1 (time rule above, so an output that falls on the last input sample is
+  always emitted and equals x[N-1]), identical whatever the block lengths: streaming equals one-shot
+  conversion. In exact arithmetic that is floor((N - 1) / ConversionRate) + 1 outputs. Do not size a
+  buffer with this formula evaluated in floating point: 33 / 1.1 evaluates to 29.999999999999996, which
+  gives 30 for the 31 outputs of N = 34 at a rate of 1.1. Use `totalCount(N)` for a whole stream, or
+  `outputCount()` and `flushCount()` call by call (`numel(y)` in MATLAB).
+- **Limits.** A call that would give more than `INT_MAX` (2^31 − 1) outputs, e.g. 3,000,000 samples at a
+  rate of 0.001, throws `std::length_error` before anything is written and leaves the state unchanged:
+  pass shorter blocks. The counts are computed in closed form, whatever the rate.
 - **Exactness.** At an integer t_m the output is x[t_m] exactly: a `ConversionRate` of 1 returns the
   input unchanged. Constants are reproduced everywhere, and polynomials of degree < Order wherever the
   interpolation samples lie inside the input.
@@ -74,6 +86,7 @@ int flush(double* y);
 int flush(int* y);
 int outputCount(int InputLength) const;
 int flushCount() const;
+int totalCount(int InputLength) const;  // outputs of a complete conversion of InputLength samples
 void reset();
 ```
 
@@ -148,8 +161,10 @@ To compile the sample test program (`resampler_test.cpp`) and the MATLAB mexFunc
 ## MATLAB Usage
 
 `y = resampler_mex(x, conversionRate, order)` converts the whole vector `x` at once (a `resample` call and
-a `flush`): `y` has floor((numel(x) - 1) / conversionRate) + 1 samples (none for an empty `x`), all of them
-computed, with the orientation of `x` (a row for a scalar). `x` is a real double or int32 vector (an
+a `flush`): `y` holds the outputs m with m × conversionRate <= numel(x) - 1 (see the time rule and the
+total count in the [Specification](#specification): floor((numel(x) - 1) / conversionRate) + 1 samples in
+exact arithmetic; use `numel(y)`, not the formula, which can be one short in floating point; none for an
+empty `x`), all of them computed, with the orientation of `x` (a row for a scalar). `x` is a real double or int32 vector (an
 int32 `x` gives an int32 `y`); `conversionRate` = Fs(in)/Fs(out) must be positive and finite and `order`
 2, 3 or 4, otherwise the MEX file stops with an error (identifiers `resampler_mex:*`).
 
@@ -176,6 +191,13 @@ int32 `x` gives an int32 `y`); `conversionRate` = Fs(in)/Fs(out) must be positiv
   the unwritten ones returned as zeros), kept the phase in the previous block's coordinates (a second
   block on the same object wrote nothing), placed the time origin differently for each order and filled
   missing samples with zeros in the int overload; its test checked one case.
+- 2026 (v5.1.0): Time rule: an output time within round-off of an integer is that integer, so an output
+  on the last input sample is no longer dropped (4 samples at a rate of 1/91 gave 273 outputs instead of
+  274; 188 samples at 1.1 gave 170 instead of 171) and equals that sample. `totalCount()` added. The
+  counts are computed in closed form (a rate of 1e-12 no longer loops for ever) and more than `INT_MAX`
+  outputs in one call throw `std::length_error` (formerly the returned count wrapped while the true
+  number of samples was written). The documentation no longer gives the floating-point formula as the
+  output count.
 
 ## Credit information:
 

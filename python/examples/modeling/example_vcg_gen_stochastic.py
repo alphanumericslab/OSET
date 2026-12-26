@@ -1,7 +1,7 @@
 """Multichannel synthetic ECG from a stochastic dipole (VCG) model on body surface electrodes.
 
 Multichannel synthetic ECG with beat-to-beat variations: `vcg_gen_stochastic` generates a VCG
-(the cardiac dipole) whose Gaussian kernel parameters (amplitudes, widths and centres) are drawn
+(the cardiac dipole) whose Gaussian kernel parameters (amplitudes, widths and centers) are drawn
 again at every beat, each multiplied by a random factor uniform in 1 +/- 5% (a deviation of 10%),
 and whose heart rate is drawn likewise with a deviation of 50% (a factor uniform in 1 +/- 25%).
 The VCG is projected on eight body surface leads by the lead field of a dipole in an infinite
@@ -47,7 +47,7 @@ teta0 = -np.pi / 3     # initial phase (rad)
 F_deviations = 0.5     # beat-wise heart rate deviation (fraction)
 amp_deviations = 0.1   # beat-wise kernel amplitude deviation (fraction)
 width_deviations = 0.1   # beat-wise kernel width deviation (fraction)
-center_deviations = 0.1  # beat-wise kernel centre deviation (fraction)
+center_deviations = 0.1  # beat-wise kernel center deviation (fraction)
 H = lead_field(1.0)    # lead field of the eight electrode pairs (channels x 3)
 NumCh = H.shape[0]
 
@@ -84,7 +84,7 @@ plt.show()
 #
 # ## R peaks of lead 2
 # The R peaks of the noisy lead 2 are detected with `peak_det_likelihood`; the true R times are
-# known from the generator, where the phase crosses 0 (the R kernels are centred at phase 0).
+# known from the generator, where the phase crosses 0 (the R kernels are centered at phase 0).
 # What to look for: the detected peaks (circles) on the true R times (crosses), and the noise as a
 # slow offset between the noisy and the noise-free lead.
 # %%
@@ -171,8 +171,8 @@ plt.show()
 
 # %% [markdown]
 # The T wave (phase about 1.2 to 2 rad) changes the most: in height and in position, since the
-# centre deviations are relative to the kernel centres and the T kernels sit far from phase 0. The R
-# peak changes mostly in height (by a few percent): its main kernels are centred at or near phase
+# center deviations are relative to the kernel centers and the T kernels sit far from phase 0. The R
+# peak changes mostly in height (by a few percent): its main kernels are centered at or near phase
 # 0, which a relative deviation barely moves. The P wave (phase about -0.9 rad) shifts slightly. The beats
 # also overlap at the start and end of the beat (phase -pi and pi) only approximately:
 # `vcg_gen_stochastic` integrates the derivative of the Gaussian sum, so a change of the kernels at

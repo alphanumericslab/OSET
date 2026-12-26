@@ -15,7 +15,8 @@ function ratios = relative_spectral_power(x, fs, freqs, Q_factor)
 %   ratios = relative_spectral_power(x, fs, freqs, Q_factor)
 %
 % Inputs:
-%   x: multichannel input signal (channels x samples); a single channel is a row vector
+%   x: multichannel input signal (channels x samples); a vector (row or column) is
+%       one channel
 %   fs: sampling frequency (Hz)
 %   freqs: vector of N frequencies (Hz, 0 < freqs < fs/2) at which the relative powers
 %       are calculated
@@ -42,6 +43,8 @@ function ratios = relative_spectral_power(x, fs, freqs, Q_factor)
 % Revision History:
 %   2022: First release
 %   2023: Renamed from deprecated version RelativeSpectralPower()
+%   2026 (v5.1.0): A column vector is one channel (it was read as N channels of one
+%       sample, which the zero-phase filter rejects)
 %
 % Authors:
 %   Reza Sameni, 2022-2023
@@ -49,6 +52,9 @@ function ratios = relative_spectral_power(x, fs, freqs, Q_factor)
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
 
+if iscolumn(x) && ~isscalar(x)
+    x = x.'; % a column vector is one channel
+end
 if isscalar(Q_factor)
     Q_factor = repmat(Q_factor, 1, length(freqs));
 end

@@ -51,7 +51,7 @@ def test_indexes_rank_the_clean_channel_first(channels):
 
 
 def test_fetal_band_filter_designed_at_1khz():
-    # matlab_issues item 206: the filter record documents its design rate (1 kHz, the rate of its
+    # the filter record documents its design rate (1 kHz, the rate of its
     # legacy use); its -3 dB passband is 8.6 to 61.4 Hz. x is resampled from fs to 1 kHz, so the
     # band in Hz is the same at 500, 1000 and 2000 Hz; fs = 1000 on data at another rate is the
     # legacy filtering at the rate of x (the band in Hz scales with the rate)
@@ -105,9 +105,9 @@ def test_non_gaussianity_is_scale_invariant(channels):
     np.testing.assert_array_equal(rz, r)
     assert not np.allclose(sqi_rank_non_gaussianity(1000 * x, standardize=False)[0],
                            sqi_rank_non_gaussianity(x, standardize=False)[0])
-    # a constant channel gets the index 0 (ranked last)
+    # a constant channel has no defined index: NaN, ranked last (v5.1.0; it was 0)
     vc, rc = sqi_rank_non_gaussianity(np.vstack([x, np.full(x.shape[1], 3.0)]))
-    assert rc[-1] == 3 and vc[-1] == 0
+    assert rc[-1] == 3 and np.isnan(vc[-1])
     with pytest.raises(ValueError, match="standardize"):
         sqi_rank_non_gaussianity(x, standardize="yes")
 
@@ -128,7 +128,7 @@ def test_rankings_and_voting(channels):
 
 
 def test_envelope_periodicity_bins_of_the_harmonics():
-    # matlab_issues item 133: on an exactly periodic envelope with guard = 0, the harmonic bins
+    # on an exactly periodic envelope with guard = 0, the harmonic bins
     # are hit (the bands were one bin low and DC dominated the mean: 4.76)
     x = np.zeros((1, 2500))
     x[0, ::250] = 1
@@ -136,7 +136,7 @@ def test_envelope_periodicity_bins_of_the_harmonics():
 
 
 def test_matched_filter_rr_regularity_needs_two_intervals():
-    # matlab_issues item 136: six peaks leave one RR interval after excluding two at each end;
+    # six peaks leave one RR interval after excluding two at each end;
     # its STD was 0, the best possible score
     x = np.zeros((1, 1500))
     x[0, 100::250] = 1

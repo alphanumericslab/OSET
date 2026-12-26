@@ -40,7 +40,7 @@ def test_phase_mode_maps_to_next_beat_up_to_the_signal_end():
 
 @pytest.mark.parametrize("func", [synchronous_phase_samples, find_in_phase_samples])
 def test_phase_difference_is_wrapped(func):
-    # matlab_issues item 65: pi - 0.01 is closest to -pi + 0.005 (circular distance 0.015),
+    # pi - 0.01 is closest to -pi + 0.005 (circular distance 0.015),
     # not to pi - 0.3
     peaks = np.zeros(130)
     peaks[[10, 30, 52, 72, 94, 114]] = 1

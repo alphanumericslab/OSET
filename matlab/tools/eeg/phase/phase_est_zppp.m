@@ -2,7 +2,7 @@ function [phase, inst_freq, amp] = phase_est_zppp(x1, fs, varargin)
 % phase_est_zppp - Instantaneous phase, frequency and amplitude of a signal in 1-Hz-spaced narrow bands (1 to max_f Hz) by the zero-pole perturbation phase estimation method (Z-PPP).
 %
 %   The phase of a narrowband EEG component depends on the filter used to
-%   isolate it, and phase jumps at low envelope are often artefacts of that
+%   isolate it, and phase jumps at low envelope are often artifacts of that
 %   filter rather than brain responses. Z-PPP [1] makes the estimate robust
 %   to the filter design by Monte Carlo averaging: the estimates are averaged
 %   over pertnum + 1 filters, the designed one and pertnum versions with
@@ -212,7 +212,7 @@ for kk = 2 : pertnum + 1
         end
     end
 
-    % Zeros: rotate each conjugate pair towards or away from the passband edge, staying outside the passband
+    % Zeros: rotate each conjugate pair toward or away from the passband edge, staying outside the passband
     new_z = z;
     ii = 1;
     while ii <= length(z)

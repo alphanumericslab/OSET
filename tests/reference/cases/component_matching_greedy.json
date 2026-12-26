@@ -1,0 +1,110 @@
+{
+  "function": "component_matching_greedy",
+  "domain": "bss",
+  "cases": [
+    {
+      "name": "square_4x4",
+      "args": [
+        {
+          "input": "mat_4x4"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "permutation",
+          "compare": "exact"
+        },
+        {
+          "name": "pairs",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "rectangular_4x3",
+      "args": [
+        {
+          "input": "mat_4x3"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "permutation",
+          "compare": "exact"
+        },
+        {
+          "name": "pairs",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "rectangular_6x2",
+      "args": [
+        {
+          "input": "mat_6x2"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "permutation",
+          "compare": "exact"
+        },
+        {
+          "name": "pairs",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "equal_similarities",
+      "args": [
+        {
+          "value": [
+            [
+              1.0,
+              1.0,
+              0.5
+            ],
+            [
+              1.0,
+              0.2,
+              1.0
+            ],
+            [
+              0.5,
+              1.0,
+              1.0
+            ]
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "permutation",
+          "compare": "exact"
+        },
+        {
+          "name": "pairs",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "nan_similarity",
+      "args": [
+        {
+          "special": "nan"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "permutation",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "similarity should not contain NaN"
+    }
+  ]
+}

@@ -164,8 +164,9 @@ plt.show()
 # T window, so the +-40 uV alternation of the T peaks gives a smaller amplitude (about 16 uV), with a share of
 # 1 (every successive difference alternates); on the record, the amplitudes per lead are a few uV.
 #
-# The figure shows, left, the A (even) and B (odd) beats of the synthetic ECG overlaid on their R peaks, with the
-# T window of the index shaded, and, right, the alternans amplitude of every lead of the record against that of
+# The figure shows, left, the A (even) and B (odd) beats of the synthetic ECG overlaid on their R peaks (R and T
+# waves only: no P wave is simulated), with the T window of the index shaded; middle, the zoom on their T waves; and,
+# right, the alternans amplitude of every lead of the record against that of
 # the synthetic ECG. What to look for: the A and B T waves differ by 80 uV at their peak but by much less on
 # average over the window; every lead of the record stays well below the synthetic value (no alternans).
 # %%
@@ -184,23 +185,26 @@ for k in range(n_b):
 starts = 100 + np.arange(n_b) * rr  # R peaks (0-based)
 amp_s, share_s, _ = t_wave_alternans_index(xs, fs_s, starts - 20.0, starts + 80.0, starts + 230.0)
 print(f"synthetic ABAB T waves (300 +- 40 uV): amplitude {np.ravel(amp_s)[0]:.1f} uV, share {np.ravel(share_s)[0]:.2f}")
-fig, axs = plt.subplots(1, 2, figsize=(14, 4.5), gridspec_kw={"width_ratios": [1, 1.3]})
+fig, (ax_beat, *axs) = plt.subplots(1, 3, figsize=(17, 4.8), gridspec_kw={"width_ratios": [1, 1, 1.3]})
 lag = np.arange(-50, 300)  # samples from the R peak
-for k in range(n_b):
-    axs[0].plot(1000 * lag / fs_s, xs[0, starts[k] + lag], color="tab:red" if k % 2 else "tab:blue", lw=1,
+for ax in (ax_beat, axs[0]):
+    for k in range(n_b):
+        ax.plot(1000 * lag / fs_s, xs[0, starts[k] + lag], color="tab:red" if k % 2 else "tab:blue", lw=1,
                 label=("B beats (odd)" if k % 2 else "A beats (even)") if k < 2 else None)
-axs[0].axvspan(1000 * 80 / fs_s, 1000 * 230 / fs_s, color="0.85", zorder=0, label="T window of the index")
-axs[0].set_ylim(-50, 450)
-axs[0].set_xlabel("ms from the R peak")
-axs[0].set_ylabel("synthetic ECG (uV)")
-axs[0].set_title("Synthetic ABAB: T peaks alternate by +-40 uV (R peaks clipped)")
-axs[0].legend(loc="upper right", fontsize=9)
-axs[0].grid(True, alpha=0.3)
+    ax.axvspan(1000 * 80 / fs_s, 1000 * 230 / fs_s, color="0.85", zorder=0, label="T window of the index")
+    ax.set_xlabel("ms from the R peak")
+    ax.grid(True, alpha=0.3)
+ax_beat.set_ylabel("synthetic ECG (uV)")
+ax_beat.set_title("Synthetic ABAB beats (R and T waves)")
+ax_beat.legend(loc="upper right", fontsize=9)
+axs[0].set_xlim(100, 500)
+axs[0].set_ylim(-20, 400)
+axs[0].set_title("Zoom: the T peaks alternate by +-40 uV")
 axs[1].bar(np.arange(len(LEADS)), np.ravel(amp), color="0.4", label="record, per lead")
 axs[1].axhline(np.ravel(amp_s)[0], color="tab:red", ls="--", label=f"synthetic ABAB ({np.ravel(amp_s)[0]:.1f} uV)")
 axs[1].set_xticks(np.arange(len(LEADS)), LEADS)
 axs[1].set_ylabel("alternans amplitude (uV)")
-axs[1].set_title(f"Record ecg_0006 ({n_beats} beats): every lead far below the synthetic alternans")
+axs[1].set_title(f"Record ecg_0006 ({n_beats} beats): every lead far below the synthetic")
 axs[1].legend(loc="upper left", fontsize=9)
 axs[1].grid(True, axis="y", alpha=0.3)
 fig.tight_layout()

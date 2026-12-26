@@ -3,7 +3,7 @@
 With the databases absent (an empty data root), every benchmark entry point must skip with a message and write
 nothing. The shared code is exercised on synthetic data: the annotation reader, the one-to-one matching and the
 window tiling (no event dropped silently), the keyed rows (misses counted, comparisons joined on keys), the
-multiple-comparison corrections, the locked test list, the statistics, the figures and the report tables. The stored
+paired differences with their bootstrap intervals and the mark rule, the locked test list, the statistics, the figures and the report tables. The stored
 record lists are checked for overlaps, and, when the databases are present, the record, beat and annotation counts
 are checked against config/expected_counts.json so that a silent drop fails, and the wavedet reimplementation is
 checked against the published table of Martinez et al. 2004 (marked slow). The protocol_version 2 helpers are
@@ -56,7 +56,8 @@ def test_application_aliases():
 
     import benchmarks
     from benchmarks.common import report
-    folders = sorted(p.name for p in (NEW / "benchmarks").iterdir() if p.is_dir() and p.name.startswith("ecg-"))
+    folders = sorted(p.name for p in (NEW / "benchmarks").iterdir() if p.is_dir() and p.name.startswith("ecg-")
+                     and (p / "__init__.py").exists())  # an ecg-* folder without code is a document, not an application
     assert folders == sorted(report.APPLICATIONS)
     for f in folders:
         mod = importlib.import_module("benchmarks." + benchmarks.module_name(f))
@@ -127,7 +128,7 @@ def test_matching_counts_every_event():
 
 def test_matching_is_optimal():
     """Known answers: greedy closest-first pairs 10-6 and loses both other events; the optimal rule pairs 0-6 and
-    10-17 (review 8538c64, item 125)."""
+    10-17."""
     from benchmarks.common import matching
     assert matching.match([0, 10], [6, 17], 7) == ([(0, 0), (1, 1)], [], [])
     # the largest number of pairs first, then the smallest total distance
@@ -166,7 +167,7 @@ def test_rows_count_misses_and_join_on_keys():
     assert ev["err"]["mean"] == 4.0
     # QRS onset 4 ms off is within its CSE tolerance; the missed beat counts in the denominator
     assert framework.point_eval(a, "qrs_onset", 150.0, boot=False)["se_cse"] == 0.5
-    # a pair beyond the tolerance is an FN and an FP, and stays out of the error statistics (item 126)
+    # a pair beyond the tolerance is an FN and an FP, and stays out of the error statistics
     ev = framework.point_eval(a, "qrs_onset", 3.0, boot=False)
     assert ev["tp"] == 0 and ev["fn"] == 2 and ev["fp"] == 1 and ev["beyond"] == 1 and ev["err"] is None
     k = framework.keyed(a, "qrs_onset")
@@ -176,17 +177,38 @@ def test_rows_count_misses_and_join_on_keys():
     assert p["n"] == 10 and p["only_b"] == 2 and p["d_rms"] == -1.0
 
 
-def test_multiple_comparisons():
-    """Known answers. Holm, m = 4, sorted p 0.005, 0.01, 0.03, 0.04: 4 x 0.005 = 0.02, 3 x 0.01 = 0.03,
-    2 x 0.03 = 0.06, max(0.06, 1 x 0.04) = 0.06. BH: 0.005 x 4/1 = 0.02, 0.01 x 4/2 = 0.02, 0.03 x 4/3 = 0.04,
-    0.04 x 4/4 = 0.04, made monotone from the top."""
-    from benchmarks.common import stats
-    h = stats.holm([0.01, 0.04, 0.03, 0.005, float("nan")])
-    assert np.allclose(h[:4], [0.03, 0.06, 0.06, 0.02]) and np.isnan(h[4])
-    q = stats.bh([0.01, 0.04, 0.03, 0.005, float("nan")])
-    assert np.allclose(q[:4], [0.02, 0.04, 0.04, 0.02]) and np.isnan(q[4])
-    assert np.allclose(stats.holm([0.5, 0.9]), [1.0, 1.0])            # capped at 1
-    assert np.allclose(stats.bh([0.01, 0.02, 0.03]), [0.03, 0.03, 0.03])
+def test_paired_difference_interval_known_answers():
+    """The 95 % bootstrap interval of a paired difference, known answers with two records (a resample holds both
+    records with probability 1/2, or one of them twice with probability 1/4 each, so the 2.5 and 97.5 percentiles
+    are the two one-record values).
+
+    Reference a: errors (2, 2) in r1 and (4, 4) in r2; method b: 1 everywhere. RMS(b) - RMS(a) is 1 - sqrt(10) on
+    both records, 1 - 2 = -1 on r1 alone and 1 - 4 = -3 on r2 alone: interval (-3, -1), wholly below 0, marked.
+    Method c: errors (4, 4) in r1 and (2, 2) in r2, the reference's records swapped: the difference is 0, +2 on r1
+    alone and -2 on r2 alone: interval (-2, +2), includes 0, not marked. The intervals are not adjusted: a table
+    of 40 comparisons at the 95 % level expects 2 marks by chance."""
+    from benchmarks.common import config, stats
+    nb, seed = config.protocol()["bootstrap"]["resamples"], config.protocol()["bootstrap"]["seed"]
+    a = {("r1", 0): ("r1", 2.0), ("r1", 1): ("r1", 2.0), ("r2", 0): ("r2", 4.0), ("r2", 1): ("r2", 4.0)}
+    b = {k: (r, 1.0) for k, (r, _) in a.items()}
+    c = {k: (r, 6.0 - e) for k, (r, e) in a.items()}
+    q = stats.paired(a, b, nb, seed)
+    assert q["n"] == 4 and q["records"] == 2
+    assert np.isclose(q["d_rms"], 1.0 - np.sqrt(10.0)) and np.allclose(q["d_rms_ci"], (-3.0, -1.0))
+    assert stats.excludes_zero(q["d_rms_ci"]) and stats.highlight(q["d_rms_ci"])
+    assert not stats.highlight(q["d_rms_ci"], higher=True)                  # the wrong side for a rate
+    assert q["d_rms_p"] == 1.0 / nb                                         # the unadjusted p, floored at 1 / B
+    q = stats.paired(a, c, nb, seed)
+    assert q["d_rms"] == 0.0 and np.allclose(q["d_rms_ci"], (-2.0, 2.0))
+    assert not stats.excludes_zero(q["d_rms_ci"]) and not stats.highlight(q["d_rms_ci"]) and q["d_rms_p"] == 1.0
+    # the same seed gives the same interval (a page rebuilt from the same run prints the same marks)
+    assert stats.paired(a, c, nb, seed)["d_rms_ci"] == q["d_rms_ci"]
+    # no adjusted p value is computed anywhere
+    assert not [k for k in q if k.endswith(("_adj", "_adjusted"))] and not hasattr(stats, "bh")
+    assert stats.expected_by_chance(40) == pytest.approx(2.0)
+    # a difference of two rates on the same records (Se): b finds 9 of 10 in each record, a 5 of 10
+    r = stats.paired_ratio([5, 5, 5], [10, 10, 10], [9, 9, 9], [10, 10, 10], nb, seed)
+    assert r["d"] == pytest.approx(0.4) and np.allclose(r["ci"], (0.4, 0.4)) and stats.highlight(r["ci"], higher=True)
 
 
 def test_bootstrap_known_answers():
@@ -208,7 +230,7 @@ def test_bootstrap_known_answers():
     b = {("r", i): (f"r{i % 5}", 1.0) for i in range(20)}
     p = stats.paired(a, b, nb, 0)
     assert p["d_rms"] == -1.0 and p["d_rms_ci"] == (-1.0, -1.0) and p["p"] == 1.0 / nb
-    # within-record SD uses n - 1 (item 136)
+    # within-record SD uses n - 1
     e = stats.error_stats([1.0, 3.0, 5.0, 7.0], ["a", "a", "b", "b"])
     assert np.isclose(e["mean_within_sd"], np.std([1.0, 3.0], ddof=1))
     # a ratio that is the same in every record has a degenerate interval
@@ -295,18 +317,19 @@ def test_data_splits_table():
 
 def test_ptbxl_by_patient_regenerates():
     """config/splits/ptbxl_by_patient.json and ptbxl_patient_v2.json are regenerated exactly from PTB-XL's
-    strat_fold (item 140), with no patient shared between the v2 pools."""
+    strat_fold, with no patient shared between the v2 pools."""
     import json
 
     from benchmarks.common import config, data
     missing = data.require("ptbxl", "ptbxl_plus")
     if missing:
         pytest.skip(missing)
-    from benchmarks.config.build_splits import ptbxl_splits, ptbxl_v2
+    from benchmarks.config.build_splits import keep_use_state, ptbxl_splits, ptbxl_v2
     objs, _ = ptbxl_splits()
     objs["ptbxl_patient_v2"] = ptbxl_v2(objs)[0]
     for name in ("ptbxl_by_patient", "ptbxl_legacy", "ptbxl_patient_v2"):
-        assert json.loads(json.dumps(objs[name])) == config.split(name), name
+        stored = config.split(name)  # its recorded use (a spent list) is kept by a rebuild, as in build_splits
+        assert json.loads(json.dumps(keep_use_state(objs[name], stored))) == stored, name
 
 
 def test_counts_against_the_databases():
@@ -336,7 +359,7 @@ def test_counts_against_the_databases():
     assert sum(len(reference_beats(r)) for r in data.records("mitdb")) == exp["mitdb"]["beats"]
 
 
-# The checks of the wavedet reproduction that fail today (item 127). Each is strict: it fails the suite when it starts
+# The checks of the wavedet reproduction that fail today (docs/TODO.md, T37). Each is strict: it fails the suite when it starts
 # passing, so the list is kept honest.
 WAVEDET_KNOWN_GAPS = {
     ("p_onset", "m"): "a tail of 6 records (sel853, sele0411, sele0122, sel42, sele0110, sele0405) with the P wave "
@@ -369,7 +392,7 @@ def test_wavedet_reproduces_martinez_2004(wavedet_martinez_run, point, stat):
     point, every q1c beat, the paper's m and s), reproduces Table III within one s_CSE: |m - m_paper| <= s_CSE and
     |s - s_paper| <= s_CSE, where s_CSE is half the 2 s_CSE of Table III's last row (config/protocol.json). The
     reason for this bound: s_CSE is the CSE between-expert SD of the point, so a difference within it is below the
-    disagreement of the cardiologists themselves (item 127). The checks that fail today are strict xfails."""
+    disagreement of the cardiologists themselves (docs/TODO.md, T37). The checks that fail today are strict xfails."""
     from benchmarks.common import config
     from benchmarks.ecg_fiducial_points.wavedet_martinez.benchmark import MARTINEZ, REPRODUCING
     s_cse = config.protocol()["cse_tolerance_ms"][point] / 2
@@ -381,7 +404,7 @@ def test_wavedet_reproduces_martinez_2004(wavedet_martinez_run, point, stat):
 @pytest.mark.slow
 def test_wavedet_baseline_removal_does_not_shift_p(wavedet_martinez_run):
     """The benchmark's median baseline removal (variant faithful) moves no P mean of the reproducing variant by more
-    than one QTDB sample, so it is not the cause of the early P points (item 127)."""
+    than one QTDB sample, so it is not the cause of the early P points (docs/TODO.md, T37)."""
     from benchmarks.ecg_fiducial_points.qtdb.benchmark import QTDB_FS
     from benchmarks.ecg_fiducial_points.wavedet_martinez.benchmark import REPRODUCING
     sample_ms = 1000.0 / QTDB_FS        # ms: one QTDB sample
@@ -674,7 +697,7 @@ def test_reference_row_by_scenario_and_its_fallback():
 
 def test_pages_read_a_comparison_in_either_direction():
     """The pages' FF.vs: a method − a named row from the suite's own comparison, read from the method's row, or from
-    the named row's comparison with the method, the sign reversed and the interval swapped (the same Holm p)."""
+    the named row's comparison with the method, the sign reversed and the interval swapped."""
     from benchmarks.common import figures_fiducial as FF
     keep = dict(FF.SCORES)
     try:
@@ -683,12 +706,12 @@ def test_pages_read_a_comparison_in_either_direction():
             (FF.REF, "QT"): {"err_mean": 3.0, "reference_row": "bayes", "d_rms_vs_default": 2.0, "d_rms_low": 1.0,
                              "d_rms_high": 3.5, "d_sd": 1.0, "d_sd_low": 0.5, "d_sd_high": 1.5, "d_rbias": 0.2,
                              "d_rbias_low": -0.1, "d_rbias_high": 0.4, "d_rsd": 0.0, "d_rsd_low": -1.0,
-                             "d_rsd_high": 2.0, "p_holm": 0.01},
+                             "d_rsd_high": 2.0},
             ("wavedet", "QT"): {"err_mean": 4.0, "reference_row": "bayes", "d_rms_vs_default": 5.0},
         }
         assert FF.ref_key("ptbxl") == "bayes"
         v = FF.vs("ptbxl", "bayes", "QT")
-        assert v["err_mean"] == 1.0 and v["reference_row"] == FF.REF and v["p_holm"] == 0.01
+        assert v["err_mean"] == 1.0 and v["reference_row"] == FF.REF
         assert (v["d_rms_vs_default"], v["d_rms_low"], v["d_rms_high"]) == (-2.0, -3.5, -1.0)
         assert (v["d_rsd_low"], v["d_rsd_high"]) == (-2.0, 1.0)
         assert FF.vs("ptbxl", FF.REF, "QT", against="bayes")["d_rms_vs_default"] == 2.0
@@ -702,41 +725,50 @@ def test_pages_read_a_comparison_in_either_direction():
 
 
 def test_bold_rule():
-    """Bold only when the paired interval excludes 0 after Holm adjustment within the stated family (the Holm p below
-    alpha) on the side of a lower error (or a higher rate): never for the best printed value, ties, overlaps, a
-    missing interval or p, the wrong side, or an interval that excludes 0 before Holm only; no floor enters."""
-    from benchmarks.common import config, report, stats
-    alpha = config.protocol()["alpha"]
-    lo = alpha / 10
-    assert stats.highlight((-2.0, -0.1), lo) and not stats.highlight((-2.0, 0.0), lo)
-    assert not stats.highlight((-1.0, 1.0), lo)
-    assert not stats.highlight((0.1, 2.0), lo) and stats.highlight((0.1, 2.0), lo, higher=True)
-    assert not stats.highlight((-0.5, 0.5), lo, higher=True) and not stats.highlight(None, lo)
-    assert not stats.highlight((float("nan"), -1.0), lo) and not stats.highlight((0.0, 0.0), lo)
-    # The raw interval excludes 0, the Holm-adjusted p does not: not bold; no p: not bold.
-    assert not stats.highlight((-2.0, -0.1), alpha) and not stats.highlight((-2.0, -0.1), None)
-    # A tiny difference far below any sampling floor is still bold when Holm detects it (no minimal difference).
-    assert stats.highlight((-1e-3, -1e-4), lo)
+    """Bold only when the paired 95 % interval against the reference row excludes 0 on the side of a lower error (or
+    a higher rate): never for the best printed value, ties, overlaps, a missing interval, the wrong side or an
+    interval that touches 0; no p value, no adjustment and no floor enter. The pages apply the same test to the
+    stored interval of a scores row (pagedata.paired_side, pagedata.marked)."""
+    from benchmarks.common import pagedata as D
+    from benchmarks.common import report, stats
+    assert stats.highlight((-2.0, -0.1)) and not stats.highlight((-2.0, 0.0))
+    assert not stats.highlight((-1.0, 1.0))
+    assert not stats.highlight((0.1, 2.0)) and stats.highlight((0.1, 2.0), higher=True)
+    assert not stats.highlight((-0.5, 0.5), higher=True) and not stats.highlight(None)
+    assert not stats.highlight((float("nan"), -1.0)) and not stats.highlight((0.0, 0.0))
+    # A tiny difference far below any sampling floor is still bold when its interval excludes 0 (no minimal
+    # difference).
+    assert stats.highlight((-1e-3, -1e-4))
+    # The pages: one test for every statistic and both directions, from the stored <stem>_low / <stem>_high.
+    row = {"d_rms_low": -2.0, "d_rms_high": -0.1, "d_sd_low": -1.0, "d_sd_high": 1.0, "d_se_cse_low": 0.01,
+           "d_se_cse_high": 0.05, "d_rsd_low": 0.5, "d_rsd_high": 2.0, "d_rbias_low": "", "d_rbias_high": ""}
+    assert [D.paired_side(row, s) for s in ("d_rms", "d_sd", "d_se_cse", "d_rsd", "d_rbias", "d_ppv")] == [
+        -1, 0, 1, 1, None, None]
+    assert D.marked(row, "d_rms") and not D.marked(row, "d_sd") and not D.marked(row, "d_rsd")
+    assert D.marked(row, "d_se_cse", higher=True) and not D.marked(row, "d_rms", higher=True)
+    assert not D.marked(row, "d_rbias") and not D.marked(None, "d_rms") and D.paired_side({}, "d_rms") is None
+    for stem in ("d_rms", "d_sd", "d_se_cse", "d_rsd"):     # the pages and the reports mark the same cells
+        ci = (row[f"{stem}_low"], row[f"{stem}_high"])
+        assert D.marked(row, stem) == stats.highlight(ci) and D.marked(row, stem, True) == stats.highlight(ci, True)
     md = report.table(["Method", "Se %", "SD (ms)"], [["a", 99.5, 4.0], ["b", 99.4, 5.0]], [None, ".1f", ".1f"])
     assert md.count("**") == 0
     assert report.bold("4.0", True) == "**4.0**" and report.bold("–", True) == "–" and report.bold("4.0", False) == "4.0"
     assert report.strip_bold("**4.0** [1, 2]") == "4.0 [1, 2]"
-    # A paired comparison where every record is lower by exactly 1 ms is bold after Holm; a noisy one is not.
+    # A paired comparison where every record is lower by exactly 1 ms is bold; a noisy one is not.
     a = {("r", i): (f"r{i % 8}", 2.0 + (i % 3)) for i in range(40)}
     b = {k: (r, e - 1.0) for k, (r, e) in a.items()}
     rng = np.random.default_rng(1)
     c = {k: (r, e + rng.normal(0, 3)) for k, (r, e) in a.items()}
     qb, qc = stats.paired(a, b, 500, 0), stats.paired(a, c, 500, 0)
     assert qb["d_rms_p"] == qb["p"] and qb["d_rbias_p"] == 1.0 / 500
-    assert stats.holm_family([qb, qc]) == 2
-    assert qb["d_rbias_p_holm"] == 2.0 / 500 and qb["d_rbias_p"] == 1.0 / 500       # raw and adjusted both kept
-    assert stats.highlight(qb["d_rbias_ci"], qb["d_rbias_p_holm"])
-    assert not stats.highlight(qc["d_rms_ci"], qc["d_rms_p_holm"])
+    assert not [k for k in qb if "adj" in k]                                # only the unadjusted p is kept
+    assert stats.highlight(qb["d_rbias_ci"]) and stats.highlight(qb["d_rms_ci"])
+    assert not stats.highlight(qc["d_rms_ci"])
     # The wording: never "better" or "relevant".
-    assert stats.verdict(-1.0, (-1.5, -0.5), lo) == "lower by 1.0 ms [-1.5, -0.5]"
-    assert stats.verdict(2.0, (0.5, 3.5), lo) == "higher by 2.0 ms [+0.5, +3.5]"
-    assert stats.verdict(-1.0, (-1.5, -0.5), alpha) == "no difference detected"
-    assert stats.verdict(-1.0, (-1.5, 0.5), lo) == "no difference detected"
+    assert stats.verdict(-1.0, (-1.5, -0.5)) == "lower by 1.0 ms (95 % CI 0.5 to 1.5 ms)"
+    assert stats.verdict(2.0, (0.5, 3.5)) == "higher by 2.0 ms (95 % CI 0.5 to 3.5 ms)"
+    assert stats.verdict(-1.0, (-1.5, 0.5)) == "no difference detected"
+    assert stats.verdict(0.02, (0.01, 0.03), unit="points", spec="+.1f", scale=100) == "higher by 2.0 points (95 % CI 1.0 to 3.0 points)"
 
 
 def test_robust_statistics_known_answers():
@@ -1031,8 +1063,8 @@ def test_own_cache_keys_leave_the_shared_digest():
 
 
 def test_one_style_per_method_in_every_section():
-    """Every method of config/methods.json has one figure style (colour, marker), unique, its colour from the one
-    colour table (style.METHOD_COLOR, the 8-slot palette and a grey); an option variant takes its base's; the
+    """Every method of config/methods.json has one figure style (color, marker), unique, its color from the one
+    color table (style.METHOD_COLOR, the 8-slot palette and a gray); an option variant takes its base's; the
     ST-level and measurement rows take their delineator's; the pages (pagestyle) read the same table."""
     from benchmarks.common import config, style
     mj = config.methods()
@@ -1057,7 +1089,7 @@ def test_one_style_per_method_in_every_section():
 
 def test_page_build_checks_catch_each_problem():
     """The build checks of the benchmark pages (benchmarks.common.pages) find a text crossing a line, two texts
-    that collide, two series of a panel with one colour, marker and fill, more than eight coloured series, a table
+    that collide, two series of a panel with one color, marker and fill, more than eight colored series, a table
     row with a wrong cell count; a value the run lacks raises NotAvailable and its block becomes the note."""
     import matplotlib
     matplotlib.use("Agg")
@@ -1079,11 +1111,11 @@ def test_page_build_checks_catch_each_problem():
         lambda ax: (ax.plot([0, 1], [0.5, 0.5], zorder=2), ax.text(0.5, 0.5, "label", ha="center", va="center"))))
     assert any("overlaps" in p for p in problems(lambda ax: (ax.text(0.1, 0.1, "one"), ax.text(0.1, 0.1, "two"))))
     blue = S.PALETTE["blue"]
-    assert any("share colour" in p for p in problems(lambda ax: (
+    assert any("share color" in p for p in problems(lambda ax: (
         ax.plot([0], [0], color=blue, marker="o", gid="a|filled"), ax.plot([1], [1], color=blue, marker="o",
                                                                            gid="b|filled"))))
     many = [(c, mk) for c in S.PALETTE.values() for mk in ("o", "s")][:9]
-    assert any("coloured series" in p for p in problems(lambda ax: [
+    assert any("colored series" in p for p in problems(lambda ax: [
         ax.plot([i], [i], color=c, marker=mk, gid=f"m{i}|filled") for i, (c, mk) in enumerate(many)]))
     S.PROBLEMS.clear()
     assert pages.table_errors("| a | b |\n|---|---|\n| 1 | 2 |\n") == []
@@ -1094,8 +1126,9 @@ def test_page_build_checks_catch_each_problem():
     with pytest.raises(D.NotAvailable):
         gone + 1
     assert pages.block("the figure", lambda: f"x {gone}") == D.NOT_IN_RUN.format(what="the figure")
-    assert pages.diff_words(-2.0, -3.0, -1.0) == "lower by 2.0 ms [-3.0, -1.0]"
-    assert pages.diff_words(1.0, -1.0, 3.0) == "no difference detected (+1.0 ms [-1.0, +3.0])"
+    assert pages.diff_words(-2.0, -3.0, -1.0) == "lower by 2.0 ms (95 % CI 1.0 to 3.0 ms)"
+    assert pages.diff_words(1.0, -1.0, 3.0) == "no difference detected (Δ = +1.0 ms, 95 % CI -1.0 to +3.0 ms)"
+    assert pages.diff_words(2.0, 0.5, 3.5) == "higher by 2.0 ms (95 % CI 0.5 to 3.5 ms)"
 
 
 def test_pages_of_an_empty_run(tmp_path):
@@ -1231,7 +1264,7 @@ def test_one_forest_and_latex_writer(tmp_path):
 def test_external_peak_detectors_are_declared_external_and_cited():
     """NeuroKit2's R-peak detectors (config/methods.json, external_peak_detectors): external, not OSET, cited with a
     DOI, single-lead with the lead stated, benchmark-only (neurokit2 pinned, never an oset dependency), in the QRS
-    detectors' table and the models catalogue, each with its own figure style."""
+    detectors' table and the models catalog, each with its own figure style."""
     from benchmarks.common import config, models, style
     from benchmarks.ecg_r_peak_detection import detectors as D
     ent = config.methods()["external_peak_detectors"]
@@ -1302,7 +1335,7 @@ def test_unig_calibration_registered_only_when_fitted(monkeypatch, tmp_path):
 def test_unig_calibration_fit_from_errors():
     """The Uni-G calibration (bayes_calibrate, reference 'unig'): the 12SL procedure with the methods and third
     methods of the shipped 12SL calibration, written under the reference 'unig', with the median-beat alignment
-    summarised; fitted from synthetic training errors."""
+    summarized; fitted from synthetic training errors."""
     import json
 
     from benchmarks.ecg_fiducial_points import bayes_calibrate as BC
@@ -1353,3 +1386,648 @@ def test_test_split_side_by_side(tmp_path):
     assert (tmp_path / "fig.png").is_file() and not [p for p in S.PROBLEMS if p.startswith("fig.png")]
     (tmp_path / "empty").mkdir()
     assert T.section(val, tmp_path / "empty", tmp_path / "f2.png", "f2.png") is None
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# OSET 5.1.0: regressions of the audit of 2026-12-25 (benchmarks)
+
+
+def test_order_statistics_and_their_resamples_follow_one_rule():
+    """Audit 12-01. Every order statistic of error_stats is the value of its bootstrap replicate that draws each
+    record once, and equals numpy's definition (midpoint median; percentile at q (n - 1); the trimmed SD of the
+    values left after dropping int(0.05 n) at the low end and n - int(0.95 n) at the high end); a value counted
+    twice equals the value written twice. Known answers: errors 0, 0, 10, 10 in four records have a robust SD of
+    1.4826 x 5 = 7.413, inside its interval (the old replicates gave (0, 0)); for errors quantized to 4 ms
+    (4 x round(N(0, 3) / 4), 100 records x 30 beats, seed 0) the interval of the trimmed SD contains it."""
+    from benchmarks.common import stats
+    rng = np.random.default_rng(0)
+    samples = [[3.0], [1.0, 2.0], [0.0, 0.0, 10.0, 10.0], [1.0, 2.0, 3.0, 4.0, 5.0], [2.0] * 7,
+               list(4 * np.round(rng.normal(0, 3, 57) / 4)), list(rng.normal(0, 3, 40)), list(rng.normal(0, 3, 101))]
+    for vals in samples:
+        v = np.asarray(vals, float)
+        n = v.size
+        o, w = stats.order_stats(v), stats.order_stats(v, np.ones((1, n)))
+        s = np.sort(v)
+        lo, hi = int(0.05 * n), int(0.95 * n)
+        want = {"median": np.median(v), "p5": np.percentile(v, 5), "p95": np.percentile(v, 95),
+                "sd_trim90": s[lo:hi].std() if hi > lo else np.nan}
+        if n >= 20 and len(set(vals)) == n:                     # no ties on a cut: the plain slice
+            assert np.isclose(o["sd_trim90"][0], want["sd_trim90"])
+        for k in ("median", "p5", "p95"):
+            assert np.isclose(o[k][0], want[k]), (k, n)
+        for k in o:
+            assert np.allclose(o[k], w[k], equal_nan=True), (k, n)
+        # integer weights: a value drawn twice is the value written twice
+        cnt = rng.integers(0, 3, n)
+        if cnt.sum():
+            rep = stats.order_stats(np.repeat(v, cnt))
+            for k, x in stats.order_stats(v, cnt[None, :]).items():
+                assert np.allclose(x, rep[k], equal_nan=True), (k, n)
+        assert stats.median(v) == np.median(v)
+        # the robust statistics of the records: the unit-weight replicate is the estimate
+        if n >= 2:                                              # (the robust SD of one record is not defined)
+            rb, rsd = stats.boot_robust(v, np.ones((1, n)))
+            assert np.allclose([rb[0], rsd[0]], stats.robust(v), equal_nan=True)
+    e = stats.error_stats([0.0, 0.0, 10.0, 10.0], [1, 2, 3, 4])
+    c = stats.boot_error_ci([0.0, 0.0, 10.0, 10.0], [1, 2, 3, 4], 4000, 0)
+    assert np.isclose(e["robust_sd"], 1.4826 * 5) and c["robust_sd"][0] <= e["robust_sd"] <= c["robust_sd"][1]
+    assert c["robust_sd"][1] > 0                                # the old rule gave (0, 0)
+    rng = np.random.default_rng(0)
+    err = 4 * np.round(rng.normal(0, 3, 3000) / 4)
+    rec = np.repeat(np.arange(100), 30)
+    e, c = stats.error_stats(err, rec), stats.boot_error_ci(err, rec, 4000, 0)
+    for k in ("sd_trim90", "median", "p5", "p95", "robust_bias", "robust_sd"):
+        assert c[k][0] <= e[k] <= c[k][1], (k, e[k], c[k])
+
+
+def test_bootstrap_p_counts_only_defined_resamples():
+    """Audit 12-04. boot_p is 2 min(P*(d <= 0), P*(d >= 0)) over the resamples with a defined difference: 50 at -1
+    and 50 at +1 give 1.0 whatever the count of undefined (NaN) resamples beside them (the old rule divided by all
+    4000 and gave 0.025); no finite resample gives NaN. paired_ratio reports the count of defined resamples."""
+    from benchmarks.common import stats
+    d = np.r_[-np.ones(50), np.ones(50), np.full(3900, np.nan)]
+    assert stats.boot_p(d, 4000) == 1.0 and stats.boot_p(d[:100]) == 1.0
+    assert np.isnan(stats.boot_p(np.full(10, np.nan)))
+    assert stats.boot_p(-np.ones(200)) == 1.0 / 200            # floored at 1 / (defined resamples)
+    r = stats.paired_ratio([1, 0], [1, 0], [0, 1], [0, 1], 10000, 42)
+    assert r["d"] == 0.0 and r["p"] == 1.0 and 0 < r["valid"] < 10000 and r["ci"] == (0.0, 0.0)
+
+
+def test_external_tool_version_is_in_the_cache_key(monkeypatch):
+    """Audit 12-03. The cache file of an external method changes with the version of its tool (an output computed
+    with another neurokit2 is not reused); the key of an OSET method does not depend on it."""
+    from benchmarks.common import runner
+    monkeypatch.setattr(runner.data, "fingerprint", lambda db, rec: "fp")
+    assert runner.external_tool("neurokit_dwt") == "neurokit2" and runner.external_tool("ecgkit_wavedet") == "ecgkit"
+    assert runner.external_tool("per_beat_median") is None and runner.external_salt("per_beat_median") is None
+    paths = {}
+    for ver in ("neurokit2==0.3.0", "neurokit2==0.3.1"):
+        monkeypatch.setattr(runner, "external_version", lambda tool, ver=ver: ver)
+        runner.external_salt.cache_clear()                      # (the version is read once per process)
+        paths[ver] = (runner.cache_path("delin", "ludb", "neurokit_dwt", "1"),
+                      runner.cache_path("delin", "ludb", "per_beat_median", "1"))
+    a, b = paths.values()
+    assert a[0] != b[0] and a[1] == b[1]
+
+    def missing(tool):
+        raise RuntimeError("not installed")
+    monkeypatch.setattr(runner, "external_version", missing)
+    runner.external_salt.cache_clear()
+    assert runner.external_salt("neurokit_dwt") == "unavailable"
+    runner.external_salt.cache_clear()
+
+
+def test_rebuilding_a_spent_split_keeps_its_use_state(tmp_path):
+    """Audit 12-05. A rebuild of a split with a spent list keeps test_locked, spent, history and data_use of the
+    stored file, and stops when the rebuilt lists differ; a split without a spent list is written as rebuilt."""
+    import json
+
+    from benchmarks.config import build_splits as B
+    stored = {"lists": {"validation": [1, 2], "test": [3, 4]}, "test_locked": False, "spent": ["test"],
+              "history": {"test": "scored once"}, "data_use": {"test": "test (scored once)"}}
+    (tmp_path / "s.json").write_text(json.dumps(stored))
+    rebuilt = {"lists": {"validation": [1, 2], "test": [3, 4]}, "test_locked": True,
+               "history": {"test": "locked, never scored"}, "data_use": {"test": "test (locked)"}, "counts": 4}
+    B.write("s", rebuilt, tmp_path)
+    got = json.loads((tmp_path / "s.json").read_text())
+    assert got["test_locked"] is False and got["spent"] == ["test"] and got["history"] == stored["history"]
+    assert got["data_use"] == stored["data_use"] and got["counts"] == 4
+    with pytest.raises(SystemExit, match="spent"):
+        B.write("s", dict(rebuilt, lists={"validation": [1, 2], "test": [3, 5]}), tmp_path)
+    assert json.loads((tmp_path / "s.json").read_text()) == got            # the stored file is untouched
+    B.write("fresh", rebuilt, tmp_path)                                     # no stored file: as rebuilt
+    assert json.loads((tmp_path / "fresh.json").read_text())["test_locked"] is True
+    assert B.keep_use_state(rebuilt, {"lists": {}, "spent": []}) is rebuilt  # nothing spent: as rebuilt
+
+
+def test_report_only_skips_and_counts(tmp_path):
+    """Audit 12-08. The report of ecg-wavedet-variants is written from a run archive: --report-only skips it and
+    says why (it used to fail with StopIteration); the count of changed lines aligns the two texts, so one inserted
+    line counts once."""
+    from benchmarks.common import report_only as R
+    old = "\n".join(f"line {i}" for i in range(50))
+    new = old.replace("line 3\n", "line 3\ninserted\n")
+    assert R.lines_changed(old, new) == 1 and R.lines_changed(old, old) == 0
+    assert R.lines_changed(old, new.replace("line 40", "LINE 40")) == 2
+    folder = tmp_path / "ecg-wavedet-variants" / "implementations" / "results" / "LATEST"
+    folder.mkdir(parents=True)
+    with pytest.raises(R.Skipped, match="run archive"):
+        R.rebuild(folder, write=False)
+
+
+def test_diff_hash_leaves_out_the_generated_pages(monkeypatch):
+    """Audit 12-12. The hash of the uncommitted diff leaves out the files the page build writes (the same files the
+    dirty flag leaves out), so regenerating the pages does not change the run record of a later run."""
+    from benchmarks.common import metadata
+    calls = []
+    monkeypatch.setattr(metadata, "_git", lambda *a: calls.append(a) or "")
+    metadata.diff_hash.__wrapped_untaped__()
+    assert len(calls) == 2
+    for args in calls:
+        for want in ("benchmarks/OVERVIEW.md", "benchmarks/HOW-TO-READ.md", "benchmarks/*/METHODS.md",
+                     "benchmarks/*/APPENDIX-agreement.md", "benchmarks/ecg-*/figures-leaderboard",
+                     "benchmarks/ecg-*/figures", "benchmarks/*/*/results"):
+            assert f":(exclude){want}" in args, want
+    for path in ("benchmarks/HOW-TO-READ.md", "benchmarks/ecg-st-level/METHODS.md",
+                 "benchmarks/ecg-st-level/figures-leaderboard/a.png"):
+        assert metadata._is_result(f" M {path}")
+
+
+def test_agreement_values_are_the_scored_records(monkeypatch):
+    """Audit 12-51. The values of an agreement figure are those of the scored records: a record whose only pair
+    lies beyond the matching tolerance (n_matched = 0) is a miss and is left out, so the bias and SD of the lines
+    are those of the tables. Ten matched records with differences of -2 and +2 ms and one unmatched record 300 ms
+    off: n = 10, bias 0 and SD 2.1 ms (the sample SD of the ten), not the 90 ms the eleven would give."""
+    from benchmarks.common import figures_fiducial as FF
+    from benchmarks.common import pagedata as D
+    sid = D.scenario_id("ptbxl")
+    diffs = [-2.0, 2.0] * 5
+    rows = [{"scenario_id": sid, "method": "bayes", "fiducial": "QT", "lead": "global", "record": str(i),
+             "ref_median_ms": "400", "method_median_ms": str(400 + d), "n_matched": "1"} for i, d in enumerate(diffs)]
+    rows.append({"scenario_id": sid, "method": "bayes", "fiducial": "QT", "lead": "global", "record": "99",
+                 "ref_median_ms": "400", "method_median_ms": "700", "n_matched": "0"})
+    monkeypatch.setattr(D, "table", lambda kind, app, bench: rows)
+    monkeypatch.setattr(D, "_scored_records", lambda db: None)
+    ref, val = D.record_values("ptbxl", "bayes", "QT")
+    assert ref.size == 10 and np.allclose(sorted(val - ref), sorted(diffs))
+    bias, sd = FF.record_columns("ptbxl", "QT", [("bayes", "")])[0][4]
+    assert bias == pytest.approx(0.0) and sd == pytest.approx(np.std(diffs, ddof=1)) and sd < 2.2
+    # a table without the n_matched column (an older run) keeps every record with a value
+    for r in rows:
+        del r["n_matched"]
+    assert D.record_values("ptbxl", "bayes", "QT")[0].size == 11
+
+
+def _qrs_row(detector, **kw):
+    r = {"detector": detector, "data_use": "validation", "records": 100.0, "tp": 2240.0, "fp": 0.0, "fn": 0.0,
+         "se": 1.0, "se_low": 1.0, "se_high": 1.0, "ppv": 1.0, "ppv_low": 1.0, "ppv_high": 1.0, "bold_se": "",
+         "bold_ppv": "", "r_robust_bias": 4.0, "r_robust_bias_low": 4.0, "r_robust_bias_high": 5.0,
+         "r_robust_sd": 2.9652, "r_mean": 6.39, "r_sd": 10.3}
+    r.update(kw)
+    return r
+
+
+def test_rpeak_table_merges_only_identical_detections(monkeypatch):
+    """Audit 12-52 and 12-02. Two detectors with the same tp, fp, fn, robust bias and robust SD but another mean
+    error have different detections: two full rows, no "identical to". Rows equal in every stored number are
+    merged. Se and PPV are bold by the one rule (the paired interval wholly above 0)."""
+    from benchmarks.common import figures_other as FO
+    a, b = _qrs_row("likelihood", r_mean=6.46), _qrs_row("pipeline", r_mean=6.39)
+    assert not FO.same_detections(a, b) and FO.same_detections(a, dict(a, detector="x", bold_se="1"))
+    rows = {"likelihood": a, "pipeline": b,
+            "likelihood_eig": _qrs_row("likelihood_eig", r_mean=6.46),          # equal to likelihood in every number
+            "modified_pan_tompkins": _qrs_row("modified_pan_tompkins", se=0.99, se_low=0.98, se_high=0.995,
+                                              d_se=-0.01, d_se_low=-0.02, d_se_high=-0.005, d_ppv=0.01,
+                                              d_ppv_low=0.002, d_ppv_high=0.02)}
+    monkeypatch.setattr(FO, "_rows_or_none", lambda lst: rows if lst == "ludb" else None)
+    md = FO.qrs_table()
+    line = lambda name: next(ln for ln in md.split("\n") if ln.startswith(f"| {name}"))
+    assert "identical to" not in line(FO.Q["pipeline"].short) and "identical to" not in line(FO.Q["likelihood"].short)
+    assert f"identical to {FO.Q['likelihood'].short}" in line(FO.Q["likelihood_eig"].short)
+    pt = line(FO.Q["modified_pan_tompkins"].short)
+    assert "**100.00**" in pt and "**99.00**" not in pt       # PPV interval above 0: bold; Se interval below 0: not
+    # the benchmark's own identical_to column wins when it is filled
+    rows["pipeline"]["identical_to"] = "likelihood"
+    assert FO.qrs_twin(rows, "pipeline", ["likelihood"]) == "likelihood"
+
+
+def test_snr_figure_groups_hold_every_scored_detector():
+    """Audit 12-53. The every-detector figure is built from the detectors the run scored, in panels of four: with
+    the six NeuroKit2 detectors of the addition every one of them is in a group."""
+    from benchmarks.common import figures_other as FO
+    keys = list(FO.Q)
+    rows = [{"detector": k, "snr": "0"} for k in keys] + [{"detector": "not_in_the_registry", "snr": "0"}]
+    groups = FO.snr_groups(rows)
+    assert [k for g in groups for k in g] == keys and all(1 <= len(g) <= FO.SNR_PER_PANEL for g in groups)
+    assert any(k.startswith("neurokit_peaks") for k in keys)
+    assert FO.snr_scored(rows[:3]) == keys[:3]
+
+
+def test_dodged_rows_mark_a_value_beyond_the_axis():
+    """Audit 12-54. A value beyond the axis is drawn as an arrow and returned, so that the caption names it; a
+    value inside is not returned."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    from benchmarks.common import figures_other as FO
+    from benchmarks.common import pagestyle as S
+    ms = list(S.QRS.values())[:2]
+    fig, ax = plt.subplots()
+    try:
+        out = S.dodged_rows(ax, ["paced"], ms, {("paced", ms[0].key): (73.8, 70.0, 77.0, True),
+                                                ("paced", ms[1].key): (2.0, 1.0, 3.0, False)}, FO.MISS_XLIM)
+        assert out == [("paced", ms[0].key, 73.8)]
+        assert any(ln.get_marker() == ">" for ln in ax.lines)
+        note = FO.clipped_note([("missed beats", "MIT-BIH paced", ms[0].key, 73.8)])
+        assert ms[0].short in note and "73.8 %" in note and FO.clipped_note([]) == ""
+    finally:
+        plt.close(fig)
+
+
+def test_ladder_counts_use_one_rule_for_both_directions(monkeypatch):
+    """Audit 12-55. The counts of the paired ΔRMS ladder judge "below 0" and "above 0" by the same test, the
+    stored 95 % interval (pagedata.paired_side)."""
+    from benchmarks.common import figures_fiducial as FF
+    assert FF.rms_side({"d_rms_low": -3.0, "d_rms_high": -1.0}) == -1
+    assert FF.rms_side({"d_rms_low": 0.5, "d_rms_high": 2.0}) == 1
+    assert FF.rms_side({"d_rms_low": -0.5, "d_rms_high": 2.0}) == 0 and FF.rms_side({}) is None
+    ps = FF.STORY_MEASURES
+    iv = [(-3.0, -1.0), (-2.0, -0.5), (0.5, 2.0)] + [(-1.0, 1.0)] * (len(ps) - 3)
+    row = lambda i: {"d_rms_vs_default": sum(iv[i]) / 2, "d_rms_low": iv[i][0], "d_rms_high": iv[i][1]}
+    keep = dict(FF.SCORES)
+    try:
+        FF.SCORES.clear()
+        FF.SCORES.update({"ludb": {(k, p): row(i) for k in ("ecgkit_wavedet", "wavedet") for i, p in enumerate(ps)},
+                          "crossfit": {("bayes_cardiologists_crossfit", p): row(i) for i, p in enumerate(ps)},
+                          "ptbxl": {}})
+        c = FF.ladder_counts()["ludb"]
+        assert c["wavedet"] == (2, 1, len(ps)) and c["bayes_cardiologists_crossfit"] == (2, 1, len(ps))
+    finally:
+        FF.SCORES.clear()
+        FF.SCORES.update(keep)
+
+
+def test_page_names_and_marks_of_the_registries(monkeypatch):
+    """Audit 12-56, 12-57, 12-58, 12-61, 12-62. name_of needs the database block; the QTDB sentence about the
+    fusion calibrated to human annotations says "not available" only when the run did not score it; a run of the
+    PTB-XL test list selects its "test" rows and labels them; no two methods of a registry with one color and
+    group share a marker shape ("h" and "H" are one shape); the plane limits come from the registry; the
+    unreachable renderers are gone."""
+    from benchmarks.common import figures_fiducial as FF
+    from benchmarks.common import pagedata as D
+    from benchmarks.common import pagestyle as S
+    with pytest.raises(TypeError):
+        FF.name_of("bayes")                                                  # db is required
+    keep = dict(FF.SCORES)
+    try:
+        FF.SCORES.clear()
+        FF.SCORES.update({"qtdb": {("bayes_cardiologists", "QT"): {}}, "crossfit": {}})
+        assert FF.qtdb_fusion_scored() and "not available" not in FF.qtdb_fusion_note()
+        FF.SCORES["qtdb"] = {(FF.REF, "QT"): {}}
+        assert not FF.qtdb_fusion_scored() and "not available" in FF.qtdb_fusion_note()
+    finally:
+        FF.SCORES.clear()
+        FF.SCORES.update(keep)
+    # 12-58: the rows of the list the run scored
+    part, use = D.FP_DB["ptbxl"]["part"], FF.USE["ptbxl"]
+    try:
+        monkeypatch.setattr(D, "scored_list_of", lambda db: "test")
+        monkeypatch.setattr(D, "has", lambda app, bench: True)
+        monkeypatch.setattr(D, "read", lambda app, bench, name="scores.csv": [
+            {"part": "test", "method": "bayes", "point": "QT", "err_mean": "1.5"},
+            {"part": "validation", "method": "bayes", "point": "QT", "err_mean": "9.0"}])
+        monkeypatch.setattr(D, "qtdb_interobserver", lambda: D.Rows(what="x"))
+        monkeypatch.setattr(D, "shipped_hashes", lambda: (D.Rows(what="x"), ""))
+        monkeypatch.setattr(D, "unig_vs_12sl", lambda: {})
+        FF.bind()
+        assert D.FP_DB["ptbxl"]["part"] == "test" and FF.USE["ptbxl"].startswith("test")
+        assert FF.SCORES["ptbxl"][("bayes", "QT")]["err_mean"] == 1.5
+    finally:
+        monkeypatch.undo()
+        for db in ("ptbxl", "unig"):
+            D.FP_DB[db]["part"] = part
+            FF.USE[db] = use
+        FF.SCORES.clear()
+        FF.SCORES.update(keep)
+    # 12-61
+    assert S.marker_shape("h") == S.marker_shape("H") and S.marker_shape("d") == S.marker_shape("D")
+    for reg in (S.DELIN, S.QRS, S.MEAS, S.ST):
+        seen = {}
+        for k, m in reg.items():
+            key = (m.color, S.marker_shape(m.marker), m.group)
+            assert key not in seen, f"{k} and {seen[key]} share colour, marker shape and group"
+            seen[key] = k
+    bulk = FF.bulk_keys()
+    assert {k for k, m in FF.M.items() if m.group in ("comp", "fusion")} <= set(bulk)
+    assert {"ecgkit_wavedet", "pbm200", "per_beat_median", "bayes"} <= set(bulk)
+    # 12-62
+    for mod, names in ((FF, ("fdb", "table_mean_sd", "table_detail", "crossfit_sd_pairs", "plane_keys",
+                             "fig_measure", "fig_se_stored")), (S, ("group_legend", "_edge", "_edge_marks"))):
+        assert not [n for n in names if hasattr(mod, n)]
+
+
+def test_published_pages_state_the_rule_of_the_marks():
+    """The published benchmark pages and documents: no adjusted p value and no step-down adjustment is named, and
+    HOW-TO-READ.md says that the intervals are not adjusted for the number of comparisons and that a few marked
+    differences are then expected by chance."""
+    bench = NEW / "benchmarks"
+    how = (bench / "HOW-TO-READ.md").read_text(encoding="utf-8")
+    assert "not adjusted for the number of comparisons" in how and "expected by chance" in how
+    assert "seed" in how
+    # (the names of the two dropped procedures, written in halves so that this file does not hold them)
+    banned = ("ho" + "lm", "benja" + "mini", "p_adj")
+    bad = []
+    for p in sorted(bench.rglob("*")):
+        if p.suffix in (".md", ".py", ".json", ".tex", ".csv") and "__pycache__" not in p.parts:
+            text = p.read_text(encoding="utf-8", errors="ignore").lower()
+            if any(w in text for w in banned):
+                bad.append(str(p.relative_to(bench)))
+    assert not bad, bad
+    from benchmarks.common import config
+    assert config.protocol()["protocol_version"] == 3
+
+
+def test_pages_read_the_rescored_tables_entirely(tmp_path, monkeypatch):
+    """Audit 12-01 and its follow-up (5.1.0). For a run archived before protocol version 3 the pages read the
+    scores of the same run scored again (pagedata.rescored) entirely: every estimate, interval, paired difference
+    and reference row of a page is the one its report prints, nothing of the run's stored table is merged in.
+    Known answer: the stored rows compare with per_beat_median, the re-scored rows with bayes; the page reads
+    bayes, its paired interval and the row the stored table does not hold. A benchmark without a re-scored table
+    is read from the run and counted as such; a benchmark the run does not hold stays unavailable."""
+    import csv
+    import json
+
+    from benchmarks.common import figures_fiducial as FF
+    from benchmarks.common import pagedata as D
+    cols = ["part", "method", "point", "reference_row", "err_robust_sd", "ci_robust_sd_low", "ci_robust_sd_high",
+            "d_rbias", "d_rbias_low", "d_rbias_high"]
+    stored = [dict(zip(cols, ("validation", "per_beat_median", "QT", "per_beat_median", "5.9", "0.0", "0.0", "", "",
+                              ""))),
+              dict(zip(cols, ("validation", "bayes", "QT", "per_beat_median", "7.4", "0.0", "0.0", "4.0", "1.0",
+                              "6.0")))]
+    again = [dict(zip(cols, ("validation", "per_beat_median", "QT", "bayes", "5.9", "2.9", "8.9", "-3.0", "-5.0",
+                             "-2.0"))),
+             dict(zip(cols, ("validation", "bayes", "QT", "bayes", "7.4", "4.4", "10.4", "", "", ""))),
+             dict(zip(cols, ("validation", "bayes_unig", "QT", "bayes", "7.0", "4.0", "10.0", "0.0", "0.0", "2.0")))]
+
+    def table(path, rows, comment=None):
+        path.parent.mkdir(parents=True)
+        with open(path, "w", newline="") as fh:
+            if comment:
+                fh.write(comment)
+            w = csv.DictWriter(fh, cols)
+            w.writeheader()
+            w.writerows(rows)
+
+    run = tmp_path / "run"
+    for b in ("b", "only_run"):
+        table(run / "results" / "ecg-x" / b / "scores.csv", stored)
+    (run / "manifest.json").write_text(json.dumps({"benchmarks": {}}))
+    table(tmp_path / "bench" / "ecg-x" / "b" / "results" / "LATEST" / "scores.csv", again,
+          "# archive=$OSET_BENCH_ARCHIVE/run\n")
+    table(tmp_path / "bench" / "ecg-x" / "not_in_run" / "results" / "LATEST" / "scores.csv", again)
+    monkeypatch.setitem(D.RUN, "dir", run)
+    keep = dict(D.RESCORED)
+    try:
+        D.rescored(tmp_path / "bench")
+        rows = D.read("ecg-x", "b")
+        assert rows == again                                               # the report's table, row for row
+        assert {FF.row_ref(r) for r in rows} == {"bayes"}                  # the report's reference row
+        pbm = rows[0]
+        assert (pbm["d_rbias"], pbm["d_rbias_low"], pbm["d_rbias_high"]) == ("-3.0", "-5.0", "-2.0")
+        assert D.RESCORED["rows"]["ecg-x", "b"] == [3, True]
+        assert D.read("ecg-x", "only_run") == stored                       # no re-scored table: the run's, counted
+        assert D.RESCORED["rows"]["ecg-x", "only_run"] == [2, False]
+        with pytest.raises(D.NotAvailable):
+            D.read("ecg-x", "not_in_run")                                  # a table of a benchmark the run lacks
+        D.rescored(None)
+        assert D.read("ecg-x", "b") == stored                              # without --rescored: the run's table
+    finally:
+        D.RESCORED.update(keep)
+        D._read_result.cache_clear()
+        D.analyses_table.cache_clear()
+
+
+def test_published_ptbxl_pages_use_the_reference_row_of_the_reports():
+    """The published PTB-XL tables of the pages name the reference row of the reports (config/protocol.json
+    reference_method_by_scenario: the fusion calibrated to the scenario's reference), and the re-scored scores hold
+    no other reference row."""
+    import csv
+
+    from benchmarks.common import config
+    by = config.protocol()["reference_method_by_scenario"]
+    bench = NEW / "benchmarks" / "ecg-fiducial-points"
+    for name, key in (("ptbxl_12sl", "ptbxl_12sl"), ("ptbxl_unig", "ptbxl_unig")):
+        want = by[key] if key in by else by[{"ptbxl_12sl": "12sl", "ptbxl_unig": "unig"}[key]]
+        for folder in ("LATEST", "TEST"):
+            f = bench / name / "results" / folder / "scores.csv"
+            if not f.is_file():
+                continue
+            with open(f, newline="", encoding="utf-8") as fh:
+                rows = list(csv.DictReader(line for line in fh if not line.startswith("#")))
+            assert {r["reference_row"] for r in rows if r.get("reference_row")} == {want}, (name, folder)
+    readme = (bench / "README.md").read_text(encoding="utf-8")
+    assert "reference row, OSET fusion (Uni-G)" in readme or "OSET fusion (Uni-G) (ref.)" in readme
+    assert "OSET fusion (12SL) (ref.)" in readme
+
+
+def test_ludb_diagnosis_strata_match_whole_words():
+    """Audit 13-01. A LUDB stratum is found from whole words of a diagnosis line: "Incomplete right bundle branch
+    block." is not a complete block (the substring test put it in the wide-QRS stratum), the database's spelling
+    of the conduction delay and a qualified rhythm are still found, and the stored strata table of the validation
+    half counts 6 records in the stratum (23 before the fix)."""
+    import re
+
+    from benchmarks.ecg_fiducial_points import extras
+    has = extras.ludb_has
+    assert not has(["Incomplete right bundle branch block."], extras.LUDB_WIDE)
+    assert not has(["Incomplete left bundle branch block."], extras.LUDB_WIDE)
+    assert has(["Complete right bundle branch block."], extras.LUDB_WIDE)
+    assert has(["Rhythm: Sinus rhythm.", "Complete left bundle branch block."], extras.LUDB_WIDE)
+    assert has(["Non-specific intravintricular conduction delay."], extras.LUDB_WIDE)
+    assert has(["Rhythm: Atrial flutter, typical."], extras.LUDB_NO_P)
+    assert not has(["Rhythm: Sinus rhythm."], extras.LUDB_NO_P)
+    assert has(["Cardiac pacing: Biventricular pacing."], extras.LUDB_PACED)
+    assert not has([], extras.LUDB_WIDE)
+    strata = NEW / "benchmarks" / "ecg-fiducial-points" / "ludb_across" / "results" / "LATEST" / "strata.md"
+    if strata.is_file():
+        text = strata.read_text(encoding="utf-8")
+        got = re.search(r"conduction delay \((\d+) records\)", text)
+        assert got and int(got.group(1)) == 6, got
+
+
+def test_negative_zero_is_printed_unsigned():
+    """No table prints "-0.0": stats.unsigned_zero rewrites a rounded negative zero (with either minus sign) to
+    the unsigned zero and leaves every other number alone; no published page or stored table text holds one."""
+    import re
+
+    from benchmarks.common import stats
+    u = stats.unsigned_zero
+    assert u("[-0.0, +0.4]") == "[0.0, +0.4]" and u("[-0.0,-0.0]") == "[0.0,0.0]"
+    assert u("−0.00 ms") == "0.00 ms" and u("-0 ms") == "0 ms"
+    assert u("-0.04 and -10.0 and 1-0.0 and -0.0.1") == "-0.04 and -10.0 and 1-0.0 and -0.0.1"
+    assert u(["-0.0", "x"]) == ["0.0", "x"] and u(None) is None and u(-0.0) == 0.0
+    bench = NEW / "benchmarks"
+    pat = re.compile(r"(?<![\w.])[-−]0(?:\.0+)?(?![\d.])")
+    bad = []
+    for p in sorted(bench.rglob("*")):
+        if p.suffix in (".md", ".tex") and "__pycache__" not in p.parts and p.name != "PROTOCOL.md":
+            n = len(pat.findall(p.read_text(encoding="utf-8", errors="ignore")))
+            if n:
+                bad.append((str(p.relative_to(bench)), n))
+    assert not bad, bad
+    how = (bench / "HOW-TO-READ.md").read_text(encoding="utf-8")
+    assert "quantized to the sampling grid" in how and "single value" in how
+
+
+def test_options_report_states_the_data_use_of_the_split_files():
+    """Audit 13-03. The options report takes the data use of each list from its split file: a list seen during
+    development is named so, never called locked."""
+    from benchmarks.common import config
+    from benchmarks.ecg_fiducial_points.options import benchmark as opt
+    use = opt.data_uses()
+    assert set(use) == {"ludb", "qtdb", "ptbxl"}
+    assert use["ludb"] == config.data_use("ludb", "validation")
+    text = opt.limits_data_use(["ludb", "qtdb", "ptbxl"], use)
+    assert "locked" not in text.lower() and text[0].isupper() and text.endswith(".")
+    for d in use:
+        seen = opt.SEEN in use[d] and "not seen" not in use[d]
+        head = text.split(";")[0]
+        assert (opt.DATASET_NAMES[d] in head) == seen or not seen
+    made = opt.limits_data_use(["ludb", "ptbxl"], {"ludb": opt.SEEN, "ptbxl": "validation, not seen"})
+    assert made.startswith(f"The {opt.DATASET_NAMES['ludb']} list was seen during development")
+    assert f"the {opt.DATASET_NAMES['ptbxl']} validation list was not" in made
+
+
+def test_metrics_text_states_the_matching_of_the_benchmark():
+    """Audit 13-07. The Metrics paragraph of a report states the matching its benchmark uses: the beat matching by
+    default, the P-wave benchmark's own tolerance (config pwave_match_ms) with no beat matching."""
+    from benchmarks.common import config
+    from benchmarks.ecg_fiducial_points import framework
+    from benchmarks.ecg_fiducial_points.pwave import benchmark as pw
+    proto = config.protocol()
+    default = framework.metrics_text()
+    assert "**Reference beats and matching.**" in default and f"within ±{proto['beat_match_ms']:g} ms" in default
+    own = pw.MATCHING.format(tol=proto["pwave_match_ms"], tmin=1, tmax=2)
+    text = framework.metrics_text(own)
+    assert own in text and "**Reference beats and matching.**" not in text
+    assert "no beat matching" in text and f"±{proto['pwave_match_ms']:g} ms" in text
+    assert f"±{proto['beat_match_ms']:g} ms" not in text
+
+
+def test_every_page_and_leaderboard_opens_with_the_split_table():
+    """Audit 13-09. Every generated page of an application (README, LEADERBOARD, METHODS, appendix) holds the
+    train / validation / test split table before its first result section."""
+    bench = NEW / "benchmarks"
+    bad = []
+    for app in sorted(p for p in bench.iterdir() if p.is_dir() and p.name.startswith("ecg-")
+                      and (p / "__init__.py").exists()):
+        for name in ("README.md", "LEADERBOARD.md", "METHODS.md", "APPENDIX-agreement.md"):
+            f = app / name
+            if not f.is_file():
+                continue
+            text = f.read_text(encoding="utf-8")
+            at = text.find("Unseen test set |")
+            if at < 0 or at > len(text) // 2 and len(text) > 4000 and name != "LEADERBOARD.md":
+                bad.append(f"{app.name}/{name}")
+    assert not bad, bad
+
+
+def test_share_is_computed_from_the_counts():
+    """Audit 13-11. A share is computed from its counts (1415 of 1420 is 99.6 %, not the 99.7 % of a ratio that
+    was rounded when stored)."""
+    import math
+
+    from benchmarks.common import pagedata as D
+    assert f"{D.share_pct(1415, 1420):.1f}" == "99.6"
+    assert D.share_pct("7", "8") == 87.5 and math.isnan(D.share_pct(1, 0)) and math.isnan(D.share_pct(1, "x"))
+
+
+def test_qtdb_pages_state_one_thing_about_the_fusion():
+    """The QTDB pages never say both that OSET fusion (human annotations) is scored on QTDB and that it is not
+    available there. The run scores it (the calibration distributed with OSET, fitted on 12-lead 500 Hz records,
+    applied to 2-lead 250 Hz records), so the published pages and the report say that and nothing else."""
+    import csv
+
+    from benchmarks.common import figures_fiducial as FF
+    bench = NEW / "benchmarks" / "ecg-fiducial-points"
+    f = bench / "qtdb" / "results" / "LATEST" / "scores.csv"
+    with open(f, newline="", encoding="utf-8") as fh:
+        scored = any(r["method"] == "bayes_cardiologists"
+                     for r in csv.DictReader(line for line in fh if not line.startswith("#")))
+    assert scored
+    assert "not available" in FF.QTDB_NO_CAL and "applied to these 2-lead" in FF.QTDB_CAL_APPLIED
+    for name in ("README.md", "LEADERBOARD.md", "METHODS.md", "APPENDIX-agreement.md", "qtdb/results/LATEST/report.md",
+                 "qtdb/README.md"):
+        p = bench / name
+        if not p.is_file():
+            continue
+        text = p.read_text(encoding="utf-8")
+        assert "no human-annotation calibration" not in text, name
+        assert "no cardiologist calibration" not in text, name
+    assert "applied to" in (bench / "README.md").read_text(encoding="utf-8")
+    report = (bench / "qtdb" / "results" / "LATEST" / "report.md").read_text(encoding="utf-8")
+    assert "2-lead" in report and "12-lead" in report
+
+
+def test_ludb_across_reference_convention_is_stated_and_its_guard_known(monkeypatch):
+    """The LUDB across-lead reference: the convention is one text (scoring.LUDB_ACROSS_RULE) that the report and
+    the page print, and the effect of an outlier rule on the reference T end is computed from the marks alone.
+    Known answer: three leads end the T wave at 400, 404 and 450 with peaks at 300, 302 and 360 (500 Hz): the
+    80 ms rule drops the third lead (peak 120 ms after the earliest), so the guarded end is 404, 92 ms before the
+    latest; the median lead end (404) lies the same 92 ms before it."""
+    from benchmarks.ecg_fiducial_points import scoring
+    rule = scoring.LUDB_ACROSS_RULE
+    for words in ("earliest", "latest", "no outlier rule", "leads that mark the beat's QRS"):
+        assert words in rule
+    beat = {"lead": {"i": {"t_offset": 400, "t_peak": 300}, "ii": {"t_offset": 404, "t_peak": 302},
+                     "v2": {"t_offset": 450, "t_peak": 360}, "v6": {"qrs_onset": 10}}}
+    plain = {"lead": {"i": {"t_offset": 400, "t_peak": 300}}}
+    monkeypatch.setattr(scoring, "ludb_reference", lambda rec, fs: {"1": [beat, plain], "2": [{"lead": {}}]}[rec])
+    g = scoring.ludb_t_end_guard(["1", "2"], 500.0)
+    assert (g["beats"], g["moved"]) == (2, 1)
+    assert g["guard_ms"] == pytest.approx(-46.0) and g["median_ms"] == pytest.approx(-46.0)
+    assert scoring.ludb_t_end_guard(["2"], 500.0)["beats"] == 0
+    page = (NEW / "benchmarks" / "ecg-fiducial-points" / "README.md").read_text(encoding="utf-8")
+    report = (NEW / "benchmarks" / "ecg-fiducial-points" / "ludb_across" / "results" / "LATEST" / "report.md")
+    assert "no outlier rule" in page and "no outlier rule" in report.read_text(encoding="utf-8")
+
+
+def test_implementations_report_wording():
+    """Audit 13-04. The implementations report says how its marks are made (within each reference, over its
+    measures) and its Protocol line reads as a sentence."""
+    f = NEW / "benchmarks" / "ecg-wavedet-variants" / "implementations" / "results" / "LATEST" / "report.md"
+    text = f.read_text(encoding="utf-8")
+    assert "Statistics,per" not in text and "Statistics, " in text
+
+
+def test_patient_bootstrap_reads_the_rescored_reference_row(tmp_path):
+    """The patient-clustered analysis takes the reference row of a benchmark from the table of the run scored again
+    when one is given (archive_analyses --rescored), else from the run's stored table: the record and the patient
+    intervals of a page then share the row."""
+    from benchmarks.ecg_fiducial_points import archive_analyses as A
+    head = "part,method,point,reference_row\n"
+    run = tmp_path / "run" / "results" / A.APP / "b"
+    run.mkdir(parents=True)
+    (run / "scores.csv").write_text(head + "validation,wavedet,QT,per_beat_median\n")
+    new = tmp_path / "bench" / A.APP / "b" / "results" / "LATEST"
+    new.mkdir(parents=True)
+    (new / "scores.csv").write_text("# archive=x\n" + head + "validation,wavedet,QT,bayes\ntuning,wavedet,PR,x\n")
+    assert A.suite_reference_rows(tmp_path / "run", "b", "validation") == {"QT": "per_beat_median"}
+    assert A.suite_reference_rows(tmp_path / "run", "b", "validation", tmp_path / "bench") == {"QT": "bayes"}
+    assert A.suite_reference_rows(tmp_path / "run", "b", "validation", tmp_path / "none") == {"QT": "per_beat_median"}
+    assert A.suite_reference_rows(tmp_path / "run", "missing", "validation") is None
+
+
+def test_pages_define_the_robust_statistics_at_first_use():
+    """A page that uses "robust SD" or "robust bias" carries their definition (1.4826 × MAD of the record medians)
+    before the block of the first use; a page that already defines them, or does not use them, is unchanged."""
+    from benchmarks.common import report
+    page = "# T\n\nIntro.\n\n| A | R robust SD (ms) |\n|---|---|\n| x | 1.0 |\n"
+    out = report.define_robust(page).split("\n")
+    assert out[4] == report.ROBUST_DEFINITION and out[5] == "" and out[6].startswith("| A |")
+    assert "1.4826" in report.ROBUST_DEFINITION
+    assert report.define_robust(report.define_robust(page)) == report.define_robust(page)
+    assert report.define_robust("# T\n\nNo such term.\n") == "# T\n\nNo such term.\n"
+    for p in sorted((NEW / "benchmarks").glob("ecg-*/*.md")) + [NEW / "benchmarks" / "HOW-TO-READ.md"]:
+        if "detailed-report" in str(p):
+            continue
+        text = p.read_text(encoding="utf-8")
+        if "robust sd" in text.lower():
+            assert "1.4826" in text, p.name
+
+
+def test_unig_written_out_at_first_use():
+    """Every benchmark page that names Uni-G gives its full name at the first use (report.define_unig): in place of
+    the name in a sentence or cell, as a note before the block when the first use is a label."""
+    from benchmarks.common import report
+    d = report.define_unig
+    assert d("# Against Uni-G\n\n12SL and Uni-G agree.") == f"# Against Uni-G\n\n12SL and {report.UNIG_NAME} agree."
+    assert d("| GE 12SL and Uni-G (PTB-XL+) |") == \
+        "| GE 12SL and the University of Glasgow Program (Uni-G; PTB-XL+) |"
+    assert d("a\n\nb\nthe Uni-G-trained fusion") == f"a\n\n{report.UNIG_DEFINITION}\n\nb\nthe Uni-G-trained fusion"
+    assert d("no such name") == "no such name"
+    for f in sorted(report.BENCH.rglob("*.md")):
+        t = f.read_text(encoding="utf-8")
+        assert d(t) == t, f"{f.relative_to(report.BENCH)}: Uni-G is not written out"

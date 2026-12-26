@@ -1,0 +1,67 @@
+{
+  "function": "ecg_image_grid_size_paper",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "us_letter",
+      "args": [
+        2794,
+        279.4
+      ],
+      "outputs": [
+        {
+          "name": "coarse",
+          "compare": "close",
+          "rtol": 1e-14
+        },
+        {
+          "name": "fine",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    },
+    {
+      "name": "a4_other_grid",
+      "args": [
+        2200,
+        297,
+        10,
+        2
+      ],
+      "outputs": [
+        {
+          "name": "coarse",
+          "compare": "close",
+          "rtol": 1e-14
+        },
+        {
+          "name": "fine",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ]
+    },
+    {
+      "name": "negative_width",
+      "args": [
+        2794,
+        -1
+      ],
+      "outputs": [
+        {
+          "name": "coarse",
+          "compare": "close",
+          "rtol": 1e-14
+        },
+        {
+          "name": "fine",
+          "compare": "close",
+          "rtol": 1e-14
+        }
+      ],
+      "expect_error": true,
+      "error_match": "must be positive"
+    }
+  ]
+}

@@ -34,7 +34,7 @@ def test_detects_every_beat():
 
 
 def test_pcg_recommended_setting():
-    # item 202: synthetic PCG (S1 at 50 Hz and S2 at 80 Hz, 15 ms Gaussian bursts, fs = 2000 Hz).
+    # synthetic PCG (S1 at 50 Hz and S2 at 80 Hz, 15 ms Gaussian bursts, fs = 2000 Hz).
     # The default 'WAVELET' band (about 2-8 Hz, the SCG/Doppler setting) misses beats; the
     # recommended 'CUSTOM' 25-150 Hz Butterworth band-pass of the help finds every beat
     from scipy.signal import butter
@@ -77,7 +77,7 @@ def test_inputs_and_outputs_of_the_options():
 
 
 def test_matched_filter_aligned_with_the_events():
-    # item 44: 'MATCHED' filters with the time-reversed template and compensates the filter delay:
+    # 'MATCHED' filters with the time-reversed template and compensates the filter delay:
     # an asymmetric (chirp) template at known positions, non-integer fs, odd and even lengths
     fs = 512.3
     n = int(mround(20 * fs))
@@ -100,7 +100,7 @@ def test_matched_filter_aligned_with_the_events():
 
 
 def test_inst_params_without_plots_and_single_peak():
-    # item 44: compute_inst_params gives the six instantaneous outputs without figures (the values
+    # compute_inst_params gives the six instantaneous outputs without figures (the values
     # of plot_inst_freq); the envelope is non-negative (no NaN); a single peak gives hr = NaN
     import matplotlib.pyplot as plt
     rng = np.random.default_rng(7)

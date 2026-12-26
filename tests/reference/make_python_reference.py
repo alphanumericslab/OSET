@@ -3,12 +3,12 @@
 Every case of python/tests/ecg_reference_cases.py is run (ecg_reference_cases.run_case) and its output saved in
 python_data/<function>/<case>.mat together with the call that produced it (args, kwargs; format:
 python/tests/stored_reference.py); the index map (which inputs and outputs are 0-based indexes) is written to
-python_data/index_map.json. Run once, and again only when a function's behaviour is meant to change; the files are
+python_data/index_map.json. Run once, and again only when a function's behavior is meant to change; the files are
 committed, and python/tests/unit/test_stored_references.py compares the functions with them and repeats every
 stored call. The MATLAB ports of these functions are tested against the same files.
 
 With --from-stored-calls, the stored args and kwargs are kept and only the outputs are recomputed from them, so that
-every file holds f(stored args) in the interpreter that runs it (tests/reference/python_data/PROVENANCE.md); files
+every file holds f(stored args) in the interpreter that runs it (tests/reference/python_data/ORIGIN.md); files
 whose output is unchanged are not rewritten.
 
 Usage (from the repository root, with oset importable):

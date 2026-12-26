@@ -69,7 +69,12 @@ function [s, W, A, B, C] = notch_filter_sca(x, fc, Q, fs)
 %       definite; results unchanged otherwise).
 %   2026: Deterministic signs of the components (the entry of largest
 %       magnitude of each row of W is positive), so that MATLAB and Python
-%       give identical results (matlab_issues item 140).
+%       give identical results.
+%   2026 (v5.1.0): The former name sca_notch_filter is kept
+%       as a deprecated wrapper (matlab/tools/deprecated; version 5.0.0
+%       had dropped it).
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2019-2026

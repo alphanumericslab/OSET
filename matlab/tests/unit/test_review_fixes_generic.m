@@ -94,7 +94,9 @@ tc.verifySize(bp_filter_dft_varlen(x(1, :), 0, 0, 128), [1 100]);
 end
 
 function test_outlier_filter_one_sample_record_unchanged(tc)
-x = (0 : 4)'; % five one-sample channels
+x = (0 : 4)'; % a column: one channel of five samples since v5.1.0
+tc.verifySize(outlier_filter(x, 'MEDIAN', 2, 90), [5 1]);
+x = 3; % a one-sample record
 tc.verifyEqual(outlier_filter(x, 'MEDIAN', 2, 90), x);
 tc.verifyError(@() outlier_filter(x, 'MODE', 2, 90), ?MException);
 end
@@ -179,7 +181,7 @@ tc.verifyEqual(column_subspace_angle(a, [3*a, -2*a]), [0 180], 'AbsTol', 1e-6);
 end
 
 function test_lp_filter_zero_phase_alias_warning(tc)
-% item 210: fc > 0.5 aliases to 1 - fc; warned unless 'free-alias' is true
+% fc > 0.5 aliases to 1 - fc; warned unless 'free-alias' is true
 x = randn(RandStream('mt19937ar', 'Seed', 3), 2, 300);
 y_ok = tc.verifyWarningFree(@() lp_filter_zero_phase(x, 0.4));
 y_free = tc.verifyWarningFree(@() lp_filter_zero_phase(x, 0.6, 'free-alias', true));

@@ -1,0 +1,88 @@
+{
+  "function": "ecg_image_grid_size_spectral",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "ecg_page_240x320"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "periods_x",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "periods_y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ],
+      "random": 1
+    },
+    {
+      "name": "mean_no_window",
+      "args": [
+        {
+          "input": "ecg_page_240x320"
+        },
+        4,
+        30,
+        2,
+        {
+          "special": "nan"
+        },
+        "mean",
+        {
+          "special": "nan"
+        },
+        {
+          "special": "nan"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "periods_x",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "periods_y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ],
+      "random": 2
+    },
+    {
+      "name": "average",
+      "args": [
+        {
+          "input": "ecg_page_240x320"
+        },
+        5,
+        10,
+        1,
+        0.3,
+        "max"
+      ],
+      "outputs": [
+        {
+          "name": "periods_x",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "periods_y",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ],
+      "expect_error": true,
+      "error_match": "average must be"
+    }
+  ]
+}

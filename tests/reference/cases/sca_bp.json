@@ -30,7 +30,7 @@
       ]
     },
     {
-      "name": "design_filter_python_gap",
+      "name": "bad_method",
       "args": [
         {
           "input": "ecg_mc_250"
@@ -56,7 +56,8 @@
           "rtol": 1e-07
         }
       ],
-      "expect_error": true
+      "expect_error": true,
+      "error_match": "Undefined filtering method"
     },
     {
       "name": "dft_legacy",

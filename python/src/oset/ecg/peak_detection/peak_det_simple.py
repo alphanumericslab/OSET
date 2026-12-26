@@ -9,6 +9,9 @@ Revision History:
     2026: The edge search windows are clipped to the signal length (signals shorter than
         2*floor(0.5/ff) + 1 samples gave an index error)
     2026: Python version rewritten from the MATLAB code.
+    2026 (v5.1.0): The half window floor(0.5/ff) was one sample short when 0.5/ff is a whole number
+        up to round-off (e.g. ff = 1/186 gave 92 instead of 93, about 3 % of the rates 1/w); it is
+        now floor(0.5/ff + 1e-9), as in peak_det_adaptive_hr.
 
 Authors:
     Reza Sameni, Davood Fattahi, 2006-2023
@@ -39,10 +42,11 @@ def peak_det_simple(x, ff, flag, omit_close_peaks=None):
     """R-peak detection by a fixed-width sliding-window extremum search.
 
     Marks as a peak every sample that is the maximum (or minimum) of ``x``
-    within a window centred on it. The half window is half the expected beat
-    period, ``rng = floor(0.5/ff)`` samples, so the window spans about one beat
+    within a window centered on it. The half window is half the expected beat
+    period, ``rng = floor(0.5/ff)`` samples (a whole number up to round-off is
+    kept: ``ff = 1/186`` gives 93), so the window spans about one beat
     and only the dominant extremum of each beat (normally the R-wave) is kept.
-    Near the record edges, where a centred window does not fit, the extremum
+    Near the record edges, where a centered window does not fit, the extremum
     is searched over the first ``2*rng`` or the last ``2*rng + 1`` samples
     (clipped to the record). A window that is identically zero gives no peak.
     Both the maxima and the minima are found; ``flag`` selects which train is
@@ -95,7 +99,8 @@ def peak_det_simple(x, ff, flag, omit_close_peaks=None):
     n = x.size
 
     # Half window: half the expected beat period, in samples
-    rng = int(np.floor(0.5 / ff))
+    # (the tolerance keeps a value that is a whole number up to round-off, e.g. 0.5/(1/186))
+    rng = int(np.floor(0.5 / ff + 1e-9))
 
     # Maxima and minima (nadirs): samples equal to the largest (smallest) value of the window
     # around them; an all-zero window gives no peak

@@ -9,6 +9,8 @@ Revision History:
     2026: Default percentile p of NOISE_VAR_EST_METHOD 'PERCENTILE' is 50 (percent: the median of
         the STDs); it was 0.5, the 0.5th percentile (almost the minimum STD), since prctile takes
         percent.
+    2026 (v5.1.0): Where the estimated signal and noise variances are both zero (a flat channel, a
+        noise-free periodic record, a single beat) the posterior is the prior; it was NaN (0/0).
 
 Authors:
     Reza Sameni, 2021-2026
@@ -35,7 +37,7 @@ def ecg_den_phase_domain_gp(data, peaks, params=None):
     The ECG beats are mapped to the cardiac phase domain: the phase (phase_calculator) is zero at
     each R-peak and advances linearly by 2*pi over each RR interval (wrapped to [-pi, pi]), so
     every beat is time-warped onto the same number of phase bins with aligned R-peaks. In each bin, the ECG samples of all beats are
-    modelled as independent Gaussian variables: their mean (or median) across the beats is the
+    modeled as independent Gaussian variables: their mean (or median) across the beats is the
     average beat (the GP prior mean), and their variance is the sum of the intrinsic beat-to-beat
     variance of the ECG and the noise variance. The noise variance is estimated from the bins with
     the smallest spread (typically the isoelectric segments, where the ECG is most repeatable),
@@ -99,6 +101,10 @@ def ecg_den_phase_domain_gp(data, peaks, params=None):
     The R-peaks should be reliable: missed or false peaks distort the phase and therefore the
     average beat. An undefined BEAT_AVG_METHOD, NOISE_VAR_EST_METHOD or SMOOTH_PHASE raises
     ValueError.
+
+    Where the signal and noise variances are both zero (s_var + n_var = 0: a flat or all-zero
+    channel, a noise-free periodic record, a single beat), the posterior is the prior (the
+    average beat, which equals the data there), instead of 0/0.
 
     References
     ----------
@@ -186,7 +192,11 @@ def ecg_den_phase_domain_gp(data, peaks, params=None):
         # mean of a Gaussian sample N(prior, s_var) in Gaussian noise N(n_mean, n_var)
         prior[ch] = avg @ Ms
         s_var = intrinsic @ Ms
-        post[ch] = (s_var * (x - p["n_mean"]) + n_var * prior[ch]) / (s_var + n_var)
+        # (the prior where both variances are zero, instead of 0/0)
+        den = s_var + n_var
+        zero_den = den == 0
+        post[ch] = np.where(zero_den, prior[ch],
+                            (s_var * (x - p["n_mean"]) + n_var * prior[ch]) / np.where(zero_den, 1.0, den))
         if p.get("plotresults") is True:
             import matplotlib.pyplot as plt
 

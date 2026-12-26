@@ -32,7 +32,7 @@ def ecg_waves_soi_rrt(ecg, rpeaks, fs, r_referenced):
     onset are fixed durations; the other limits are fractions of the RR interval (the one
     before the beat for the P wave, the one after it for the S and T waves; the median RR
     interval at the record ends). The peak is the segment extremum (P: largest absolute value;
-    Q, S: minimum; T: maximum). The segments are coarse windows that initialise and bound the
+    Q, S: minimum; T: maximum). The segments are coarse windows that initialize and bound the
     Gaussian fits of the waves (e.g. qt_params_gaus_fit_cl), not a delineation.
 
         P: [R - 0.4 RR, R - 0.1 RR]       Q: [R - 80 ms, R - 20 ms]

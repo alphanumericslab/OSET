@@ -13,12 +13,12 @@ function wt = wavedet_qs_wt(x, filters, fix_delay)
 % Inputs:
 %   x - signal (vector)
 %   filters - struct array from wavedet_qs_mat_filters
-%   fix_delay - true to centre the WT (default false)
+%   fix_delay - true to center the WT (default false)
 %
 % Outputs:
 %   wt - numel(x) x numel(filters) WT, same length as x
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

@@ -1,6 +1,6 @@
 # oset.bss.periodic: Python
 
-Periodic component analysis (PiCA), AMUSE and the PiCA matrices.
+Periodic component analysis (PiCA), AMUSE, SOBI and the PiCA matrices.
 
 Python subpackage `oset.bss.periodic`; the MATLAB counterparts are in [matlab/tools/bss/periodic/](../../../../../matlab/tools/bss/periodic/).
 
@@ -8,7 +8,7 @@ Python subpackage `oset.bss.periodic`; the MATLAB counterparts are in [matlab/to
 from oset.bss.periodic import amuse
 ```
 
-## Functions (6)
+## Functions (7)
 
 | Function | Description | MATLAB | Python | Examples | Match | Authors |
 |---|---|---|---|---|---|---|
@@ -18,6 +18,7 @@ from oset.bss.periodic import amuse
 | `pica` | Pseudo-periodic component analysis (PiCA): linear decomposition of multichannel data into components ranked by their beat-to-beat periodicity | [x](../../../../../matlab/tools/bss/periodic/pica.m) | [pica.py](../periodic/pica.py) | [nb](../../../../notebooks/ecg/example_ecg_ica_pca_pica_components.ipynb) · [m](../../../../../matlab/examples/ecg/example_ecg_ica_pca_pica_components.m) | numerical (<= 1e-8) | Reza Sameni |
 | `pica_matrices` | Covariance and phase-matched lagged covariance matrices of pseudo-periodic component analysis (PiCA) | [x](../../../../../matlab/tools/bss/periodic/pica_matrices.m) | [pica_matrices.py](../periodic/pica_matrices.py) | [nb](../../../../notebooks/ecg/example_ecg_ica_pca_pica_components.ipynb) · [m](../../../../../matlab/examples/ecg/example_ecg_ica_pca_pica_components.m) | numerical (<= 1e-12) | Reza Sameni |
 | `pica_matrices_double_peaks` | Covariance and phase-matched lagged covariance matrices of pseudo-periodic component analysis (PiCA) for two R-peak sequences | [x](../../../../../matlab/tools/bss/periodic/pica_matrices_double_peaks.m) | [pica_matrices_double_peaks.py](../periodic/pica_matrices_double_peaks.py) | [nb](../../../../notebooks/bss/example_periodic_components.ipynb) · [m](../../../../../matlab/examples/bss/example_periodic_components.m) | numerical (<= 1e-12) | Reza Sameni |
+| `sobi` | Second-order blind identification (SOBI): blind source separation by joint diagonalization of lagged covariance matrices | [x](../../../../../matlab/tools/bss/periodic/sobi.m) | [sobi.py](../periodic/sobi.py) | [nb](../../../../notebooks/bss/example_sobi.ipynb) · [m](../../../../../matlab/examples/bss/example_sobi.m) | numerical (<= 1e-8) | Reza Sameni |
 
 **Examples** links the first Python notebook (*nb*) and the first MATLAB example (*m*) that use the function; all of them are listed in the [function gallery](../../../../../docs/function-gallery.md).
 

@@ -18,7 +18,7 @@
 % (`ecg_gen_gmm`); this is the morphology part of the dynamical ECG model of McSharry et al. (2003).
 % The phase is built from an impulse train at 1 Hz (`phase_calculator`) and shifted by $\pi$
 % (`phase_shifter`), and five kernels model the P, Q, R, S and T waves (amplitudes $\alpha_i$ in mV,
-% widths $b_i$ and centres $\theta_i$ in radians).
+% widths $b_i$ and centers $\theta_i$ in radians).
 %
 % What to look for: each kernel produces one wave of the ECG; a kernel that overlaps a larger one
 % (here Q under R) only reshapes it; the phase shift moves the beats in time; changing one amplitude
@@ -31,14 +31,14 @@
 clc
 clear
 close all
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741];
 
 %% Phase
 % A 3-s phase signal at 1000 Hz: an impulse train at 1 Hz, starting at the 10th sample, gives a
 % phase that is 0 at each impulse (`phase_calculator`). `phase_shifter` adds $\pi$ and wraps the
 % result to $[-\pi, \pi)$, so the shifted phase is 0 half a cycle after each impulse: the R wave,
-% whose kernel is centred at $\theta = 0$, falls at about 0.5, 1.5 and 2.5 s instead of on the
+% whose kernel is centered at $\theta = 0$, falls at about 0.5, 1.5 and 2.5 s instead of on the
 % impulses. A shift of $\pi$ places whole beats in the middle of the window, with the phase wrap
 % (the cut between two beats) in the diastole.
 N = 3000;
@@ -80,8 +80,8 @@ for k = 1 : 5
     fprintf('%-5s %10.2f %8.2f %11.3f\n', names{k}, alphai(k), bi(k), tetai(k));
 end
 
-% What to look for: each kernel (dashed) is one wave; their sum (thick grey) is the beat. The Q kernel
-% is as wide as the R kernel and centred only 0.17 rad before it, so the Q wave does not show as a
+% What to look for: each kernel (dashed) is one wave; their sum (thick gray) is the beat. The Q kernel
+% is as wide as the R kernel and centered only 0.17 rad before it, so the Q wave does not show as a
 % separate dip: it only lowers the left flank of the R wave. The S kernel, deeper and further from
 % R, does show. Narrower Q and R kernels (smaller $b$) would separate them.
 figure('Units', 'inches', 'Position', [1 1 14 4.5]);
@@ -131,5 +131,5 @@ title('Changing one kernel amplitude changes one wave: the T wave');
 xlim(t(r_samples(1)) + [-0.45 0.5]); grid on;
 legend({'T amplitude 0.05 mV', 'T amplitude 0.3 mV'}, 'Location', 'eastoutside');
 
-% Try changing a centre $\theta_i$ (it moves a wave in time) or a width $b_i$ (it widens or narrows
+% Try changing a center $\theta_i$ (it moves a wave in time) or a width $b_i$ (it widens or narrows
 % a wave), or a phase shift other than pi.

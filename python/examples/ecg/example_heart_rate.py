@@ -1,4 +1,4 @@
-"""Heart rate, RR interval smoothing and heart rate fragmentation.
+"""Heart rate, RR interval smoothing, heart rate fragmentation and variability.
 
 From the R-peaks of an ECG to its heart rate:
 
@@ -9,16 +9,19 @@ From the R-peaks of an ECG to its heart rate:
 * `hr_from_peaks`: the same average from an R-peak impulse train found beforehand;
 * `hr_smoother` and `hr_smoother_conditional`: replace the outliers of a beat-to-beat heart rate series
   (missed or false R-peaks) by a median; `hr_smoother` compares every beat with one global level (the
-  median of the whole series), `hr_smoother_conditional` with the median of its neighbouring beats;
+  median of the whole series), `hr_smoother_conditional` with the median of its neighboring beats;
 * `hrf` (and its alias `heart_rate_fragmentation`): the heart rate fragmentation indexes of Costa et
   al., which measure how often the heart rate changes direction from beat to beat: PIP (percentage of
   inflection points), IALS (inverse of the average length of the acceleration/deceleration segments),
-  PSS (percentage of short segments) and PAS (percentage of alternating segments).
+  PSS (percentage of short segments) and PAS (percentage of alternating segments);
+* `hrv` (and its alias `heart_rate_variability`): the heart rate variability (HRV) measures, here SDNN and
+  RMSSD, which measure how much the intervals change.
 
 What to look for: the averages agree within about 1 bpm on a clean record; on a steady heart rate both
 smoothers remove the spikes added to the series, but when the heart rate changes (exercise) only the
 conditional smoother leaves the genuine beats alone; the fragmentation indexes rise from a smooth to an
-alternating NN series. Try a larger outlier threshold, or the fragmentation of another record.
+alternating NN series; and one premature beat multiplies RMSSD by three. Try a larger outlier threshold,
+or the fragmentation of another record.
 
 Reference: M. D. Costa, R. B. Davis and A. L. Goldberger, "Heart rate fragmentation: a new approach to
 the analysis of cardiac interbeat interval dynamics," Front. Physiol., 8:255, 2017,
@@ -35,7 +38,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from oset_examples import load_sample
 
-from oset.ecg.features import heart_rate_fragmentation, hrf
+from oset.ecg.features import heart_rate_fragmentation, heart_rate_variability, hrf, hrv
 from oset.ecg.peak_detection import peak_det_likelihood_long_recs
 from oset.ecg.rhythm import hr_calculation, hr_from_peaks, hr_smoother, hr_smoother_conditional
 from oset.generic.filters import lp_filter_zero_phase
@@ -44,7 +47,7 @@ from oset.generic.filters import lp_filter_zero_phase
 # ## Data and R-peaks
 # The first 120 s of lead 1 of ecg_0005 (QT database, 250 Hz, mV), with the baseline wander removed by
 # a zero-phase low-pass filter (cut-off 0.5 Hz, below the heart rate). The R-peaks are detected by
-# `peak_det_likelihood_long_recs` in 10-s segments, each padded with 1 s of the neighbouring samples;
+# `peak_det_likelihood_long_recs` in 10-s segments, each padded with 1 s of the neighboring samples;
 # the consensus peaks (the third output) are the recommended ones.
 #
 # The figure shows 6 s of the ECG with the detected R-peaks. What to look for: one mark on every R wave,
@@ -108,8 +111,8 @@ print(f"hr_from_peaks: median {hr_from_peaks(train, fs, 0, 'median'):.1f} bpm, "
 # ## Outliers of a steady beat-to-beat heart rate
 # Three beats of the beat-to-beat heart rate (60 / RR, bpm) are replaced by 150, 30 and 140 bpm, as
 # missed or false R-peaks would do. Samples that deviate by 25 bpm or more (from the median of the
-# series for `hr_smoother`, from the median of the +/-3 neighbouring beats for
-# `hr_smoother_conditional`) are replaced by the median of the +/-3 neighbouring beats.
+# series for `hr_smoother`, from the median of the +/-3 neighboring beats for
+# `hr_smoother_conditional`) are replaced by the median of the +/-3 neighboring beats.
 #
 # The figure shows the first 45 beats. What to look for: the three spikes (red circles) are brought back
 # to the surrounding rate, and on this steady rhythm the two smoothers give the same output. The
@@ -213,7 +216,7 @@ beat_times = r_peaks / fs  # s
 nn_min, nn_max = 0.3, 1.5  # s: NN interval bounds
 pip, ials, pss, pas, info = hrf(beat_times, None, nn_min, nn_max, 1 / fs)
 print(f"PIP {pip:.1f} %, IALS {ials:.3f}, PSS {pss:.1f} %, PAS {pas:.1f} %")
-print(f"{info['n_ip']} inflection points over {info['n_beats_analysed']} analysed beats")
+print(f"{info['n_ip']} inflection points over {info['n_beats_analysed']} analyzed beats")
 pip2 = heart_rate_fragmentation(beat_times, None, nn_min, nn_max, 1 / fs)[0]
 print(f"heart_rate_fragmentation gives the same PIP: {str(pip2 == pip).lower()}")
 
@@ -259,3 +262,44 @@ plt.show()
 # The deep dip and peak of the recorded and alternating series (NN intervals 39 and 40) are the premature
 # beat and its compensatory pause; with beat annotations they would be excluded through is_sinus, with
 # the segments around them.
+#
+# ## Heart rate variability
+# Heart rate variability (HRV) tells how much the intervals change, the fragmentation how often they change
+# direction. `hrv` (and its alias `heart_rate_variability`) computes the HRV measures from the same beat times: here
+# SDNN, the standard deviation of the NN intervals (ms), and RMSSD, the root mean square of the differences between
+# successive intervals (ms). HRV is defined on the intervals between sinus beats, so the premature beat is given to
+# `hrv` as a non-sinus beat (`is_sinus`), which excludes the interval before it and the one after it.
+#
+# The figure shows the difference between each interval and the one before it. What to look for: the three
+# differences that involve the premature beat (in red) are 340 to 670 ms, against 4 ms for the median of the others.
+# RMSSD is computed from the squares of the differences, so these three alone multiply it by three, from 23.2 to
+# 70.5 ms; SDNN increases from 24.1 to 44.9 ms. The smaller irregularities around intervals 14 and 17 (up to 144 ms)
+# are kept: they are not flagged here, and they show that RMSSD must always be read with a plot of the intervals.
+# %%
+is_sinus = np.ones(len(r_peaks), dtype=bool)
+is_sinus[k_pb] = False  # the premature beat
+all_beats, _ = hrv(beat_times, None, nn_min, nn_max, 1 / fs)
+sinus, hrv_info = hrv(beat_times, is_sinus, nn_min, nn_max, 1 / fs)
+print(f"all the beats          : SDNN {all_beats['sdnn']:.1f} ms, RMSSD {all_beats['rmssd']:.1f} ms")
+print(f"premature beat excluded: SDNN {sinus['sdnn']:.1f} ms, RMSSD {sinus['rmssd']:.1f} ms")
+alias = heart_rate_variability(beat_times, is_sinus, nn_min, nn_max, 1 / fs)[0]
+print(f"heart_rate_variability gives the same RMSSD: {str(alias['rmssd'] == sinus['rmssd']).lower()}")
+
+step = 1000 * np.diff(rr)  # ms: difference between each interval and the one before it
+kept = hrv_info["pair_valid"]  # the differences between two accepted intervals
+number = np.arange(2, len(rr) + 1)  # number of the interval that ends each difference
+fig, ax = plt.subplots(figsize=(14, 4))
+ax.plot(number[kept], step[kept], "o", color="0.4", ms=4, label="between sinus intervals")
+ax.plot(number[~kept], step[~kept], "ro", ms=8, label="with the premature beat")
+ax.vlines(number, 0, step, color="0.7", lw=0.8)
+ax.set_xlabel("NN interval number")
+ax.set_ylabel("successive difference (ms)")
+ax.set_title(f"One premature beat raises RMSSD from {sinus['rmssd']:.0f} to {all_beats['rmssd']:.0f} ms")
+ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize=9)
+ax.grid(True)
+plt.tight_layout()
+plt.show()
+
+# %% [markdown]
+# The measures of the frequency domain, the Poincaré plot, the entropies and the other ones that `hrv` gives are the
+# subject of example_heart_rate_variability.

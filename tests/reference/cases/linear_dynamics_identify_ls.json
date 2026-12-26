@@ -1,0 +1,119 @@
+{
+  "function": "linear_dynamics_identify_ls",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "abdominal_8ch",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        300,
+        200
+      ],
+      "outputs": [
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "eigenvalues",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "Q",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "last",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "mixture_4ch",
+      "args": [
+        {
+          "input": "pica_mix_4x4000"
+        },
+        500,
+        500
+      ],
+      "outputs": [
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "eigenvalues",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "Q",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "last",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "single_channel_step1",
+      "args": [
+        {
+          "input": "ar2_signal",
+          "slice": [
+            1,
+            300
+          ]
+        },
+        50
+      ],
+      "outputs": [
+        {
+          "name": "A",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "eigenvalues",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "Q",
+          "compare": "close",
+          "rtol": 1e-07
+        },
+        {
+          "name": "last",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "bad_wlen",
+      "args": [
+        {
+          "input": "pica_mix_4x4000"
+        },
+        4
+      ],
+      "outputs": [
+        {
+          "name": "A",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "wlen must be an integer larger than the number of channels"
+    }
+  ]
+}

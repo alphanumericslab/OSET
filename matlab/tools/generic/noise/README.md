@@ -1,13 +1,14 @@
 # OSET generic/noise: MATLAB
 
-Noise generation (white, colored and real biosignal noise).
+Noise generation (white, colored, band-limited and real biosignal noise).
 
 MATLAB folder `matlab/tools/generic/noise/`; the Python counterpart is the subpackage `oset.generic.noise` ([python/src/oset/generic/noise/](../../../../python/src/oset/generic/noise/)).
 
-## Functions (2)
+## Functions (3)
 
 | Function | Description | MATLAB | Python | Examples | Match | Authors |
 |---|---|---|---|---|---|---|
+| `bandlimited_noise_gen` | Generate band-limited Gaussian noise of unit variance | [bandlimited_noise_gen.m](../noise/bandlimited_noise_gen.m) | [x](../../../../python/src/oset/generic/noise/bandlimited_noise_gen.py) | [nb](../../../../python/notebooks/generic/example_sliding_lag_correlation.ipynb) · [m](../../../examples/generic/example_sliding_lag_correlation.m) | numerical (<= 1e-12) | Reza Sameni |
 | `biosignal_noise_gen` | Generate white, colored or real (NSTDB) biosignal noise at a given SNR | [biosignal_noise_gen.m](../noise/biosignal_noise_gen.m) | [x](../../../../python/src/oset/generic/noise/biosignal_noise_gen.py) | [nb](../../../../python/notebooks/modeling/example_ar_noise_synthesis.ipynb) · [m](../../../examples/modeling/example_ar_noise_synthesis.m) | numerical (<= 1e-12) | Reza Sameni |
 | `colored_noise_gen` | Generate Gaussian noise with a 1/f^beta power spectrum | [colored_noise_gen.m](../noise/colored_noise_gen.m) | [x](../../../../python/src/oset/generic/noise/colored_noise_gen.py) | [nb](../../../../python/notebooks/generic/example_noise_markov_generators.ipynb) · [m](../../../examples/generic/example_noise_markov_generators.m) | numerical (<= 1e-12) | Reza Sameni |
 

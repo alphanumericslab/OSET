@@ -9,6 +9,8 @@ Revision History:
         raised an error otherwise); the delay of the causal envelope smoothing
         is compensated, as in peak_det_matched_filter_pwr_env (the peaks were
         about wlen/2 samples late).
+    2026 (v5.1.0): With fewer than two detected peaks the RR outputs are empty (it raised
+        "Window length must be greater than 0.").
 
 Authors:
     Reza Sameni, 2018-2026
@@ -77,15 +79,16 @@ def peak_det_matched_filter_segment(x, template_start, template_stop, type, wlen
     -------
     rr_corrected : ndarray
         RR intervals in samples, with the outliers replaced by their smoothed
-        values (length K-1).
+        values (length K-1; empty when fewer than two peaks are detected).
     rr_intervals : ndarray
-        Raw RR intervals of the detected peaks, in samples (length K-1).
+        Raw RR intervals of the detected peaks, in samples (length K-1; empty when fewer than
+        two peaks are detected).
     peak_indexes : ndarray of int
         Sample indexes (0-based) of the K detected peaks.
 
     Notes
     -----
-    - For an odd ``wlen`` the compensated envelope is the centred moving
+    - For an odd ``wlen`` the compensated envelope is the centered moving
       average; for an even ``wlen`` a half-sample delay remains.
     - The last samples of the outputs are zeros (delay compensation), so a
       beat at the very end of the record may be missed.
@@ -115,11 +118,12 @@ def peak_det_matched_filter_segment(x, template_start, template_stop, type, wlen
     # RR-interval correction: intervals far from their trimmed-filter smoothed value
     # (missed or extra beats) are replaced by it
     rr = np.diff(peak_indexes).astype(float)
-    PP_diff_wlen = min(int(PP_diff_wlen), len(rr))
-    rr_smoothed = np.ravel(trimmed_filter(rr, type, PP_diff_wlen))
     rr_corrected = rr.copy()
-    bad = np.abs(rr - rr_smoothed) > PP_diff_th
-    rr_corrected[bad] = rr_smoothed[bad]
+    if len(rr) > 0:  # with fewer than two peaks there is no RR interval
+        PP_diff_wlen = min(int(PP_diff_wlen), len(rr))
+        rr_smoothed = np.ravel(trimmed_filter(rr, type, PP_diff_wlen))
+        bad = np.abs(rr - rr_smoothed) > PP_diff_th
+        rr_corrected[bad] = rr_smoothed[bad]
     if plotflag == 1:
         t = np.arange(len(x)) / fs
         plt.figure()

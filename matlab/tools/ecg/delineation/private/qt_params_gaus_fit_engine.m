@@ -1,4 +1,4 @@
-function [gauss_params, rpeaks, soi, wave_params, qt_int] = qt_params_gaus_fit_engine(corrected_levels, ecg, fs, args)
+function [gauss_params, rpeaks, soi, wave_params, qt_int] = qt_params_gaus_fit_engine(corrected_levels, ecg, fs, args, rpeaks_are_indexes)
 % qt_params_gaus_fit_engine - Shared implementation of qt_params_gaus_fit and qt_params_gaus_fit_cl.
 %
 %   In every beat and channel, a sum of Gaussian kernels
@@ -18,6 +18,7 @@ function [gauss_params, rpeaks, soi, wave_params, qt_int] = qt_params_gaus_fit_e
 %
 % Syntax:
 %   [gauss_params, rpeaks, soi, wave_params, qt_int] = qt_params_gaus_fit_engine(corrected_levels, ecg, fs, args)
+%   [...] = qt_params_gaus_fit_engine(corrected_levels, ecg, fs, args, rpeaks_are_indexes)
 %
 % Inputs:
 %   corrected_levels: true for qt_params_gaus_fit_cl (the Q and T segments are
@@ -27,6 +28,12 @@ function [gauss_params, rpeaks, soi, wave_params, qt_int] = qt_params_gaus_fit_e
 %       wave offsets from the last kernel).
 %   ecg, fs: ECG (channels x samples) and sampling frequency (Hz).
 %   args: The optional inputs of the calling function (its varargin).
+%   rpeaks_are_indexes (optional): true when the caller detected the R-peaks
+%       itself, so that args{1} holds R-peak indexes (or a binary vector)
+%       whatever its size: one value is one R-peak, not a heart rate, and an
+%       empty set is a record without beats (empty outputs; the detector is
+%       not run again). Default false: the rpeaks input of the public
+%       functions (a scalar is the heart rate, empty starts the detector).
 %
 % Outputs:
 %   gauss_params, rpeaks, soi, wave_params, qt_int: As in qt_params_gaus_fit.
@@ -41,6 +48,10 @@ function [gauss_params, rpeaks, soi, wave_params, qt_int] = qt_params_gaus_fit_e
 %   2026: Common engine of the two implementations; ECG as channels x
 %       samples; default segments of interest for both; per-channel
 %       columns of p0, lb, ub and the prior (see qt_params_gaus_fit)
+%   2026 (v5.1.0): rpeaks_are_indexes, for the functions that detect the
+%       R-peaks themselves: a single detected R-peak is an R-peak (it was read
+%       as a heart rate and the detector was run again), and no detected
+%       R-peak gives empty outputs without a second detection
 %
 % Authors:
 %   Davood Fattahi, 2021
@@ -49,6 +60,7 @@ function [gauss_params, rpeaks, soi, wave_params, qt_int] = qt_params_gaus_fit_e
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
 
+if nargin < 5, rpeaks_are_indexes = false; end
 n_in = numel(args) + 2; % nargin of the calling function
 if isvector(ecg)
     ecg = ecg(:)';
@@ -59,7 +71,9 @@ end
 % given (or default) heart rate.
 rpeaks = [];
 hr = 70/60; % Hz
-if n_in >= 3 && ~isscalar(args{1})
+if rpeaks_are_indexes % the caller's own detection: indexes whatever their number (none: no beat)
+    rpeaks = args{1};
+elseif n_in >= 3 && ~isscalar(args{1})
     rpeaks = args{1};
 elseif n_in >= 3 && isscalar(args{1})
     hr = args{1};
@@ -67,7 +81,7 @@ end
 if length(rpeaks) == len
     rpeaks = find(rpeaks);
 end
-if isempty(rpeaks)
+if isempty(rpeaks) && ~rpeaks_are_indexes
     [~, rpeaks] = peak_det_amp_threshold(mean(ecg, 1), hr/fs, .6, 2, 'MEDIAN');
 end
 rpeaks = rpeaks(:)';

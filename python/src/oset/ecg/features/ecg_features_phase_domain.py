@@ -11,6 +11,8 @@ Revision History:
         isequal(window, false) (only None, False and empty did)
     2026: beats_sqi is the absolute correlation coefficient, as in ecg_features_time_domain (it
         was squared, so the two SQIs were not on the same scale; by the maintainer)
+    2026 (v5.1.0): ECG_cov is NaN with a single full beat, without the NumPy warnings (MATLAB
+        returned the variance of that beat over its bins)
 
 Authors:
     Reza Sameni, 2022-2026
@@ -40,7 +42,7 @@ def ecg_features_phase_domain(data, peaks, params):
     Each RR interval (from one R-peak to the next) is linearly warped onto a fixed
     number of phase bins, so that every beat has the same length regardless of
     heart-rate variations (the ECG phase domain of Sameni et al., 2008). The
-    warped beats are circularly shifted by half a cycle (fftshift), which centres
+    warped beats are circularly shifted by half a cycle (fftshift), which centers
     the R-peak in the beat, and stacked as rows. Per channel, the function
     returns the bin-wise mean, median, robust weighted mean and robust weighted
     median beats (robust_weighted_average), the bins x bins covariance matrix of
@@ -73,7 +75,8 @@ def ecg_features_phase_domain(data, peaks, params):
     ECG_mean, ECG_median : ndarray
         Mean and median beats, bins x channels (units of data).
     ECG_cov : ndarray
-        Beat covariance matrices, bins x bins x channels ((units of data)^2).
+        Beat covariance matrices, bins x bins x channels ((units of data)^2). The covariance
+        over the beats needs at least two full beats: NaN with one.
     ECG_mean_robust, ECG_median_robust : ndarray
         Robust weighted mean and median beats, bins x channels (units of data).
     stacked_beats_all_channels : ndarray
@@ -127,12 +130,13 @@ def ecg_features_phase_domain(data, peaks, params):
         # last one, which is the next R-peak: the phase grid covers [0, 2*pi) once
         for k in range(1, nb + 1):
             sb[k - 1] = linear_warp(data[ch, I[k - 1]:I[k] + 1], bins + 1)[:-1]
-        # Half-cycle circular shift: centres the R-peak, with the end of the RR interval
+        # Half-cycle circular shift: centers the R-peak, with the end of the RR interval
         # (P wave) before it and its start (ST segment, T wave) after it
         sb = np.fft.fftshift(sb, axes=1)
         # Bin-wise ensemble statistics across beats; the window only weights the covariance
         mn[:, ch], md[:, ch] = np.mean(sb, axis=0), np.median(sb, axis=0)
-        cov[:, :, ch] = np.cov(sb * window, rowvar=False)
+        # one beat: the covariance over the beats is undefined
+        cov[:, :, ch] = np.cov(sb * window, rowvar=False) if nb > 1 else np.nan
         mnr[:, ch], _, mdr[:, ch], _ = robust_weighted_average(sb)[:4]
         stacked_all[:, :, ch] = sb
         # Average beat used as the template for the beat-quality index

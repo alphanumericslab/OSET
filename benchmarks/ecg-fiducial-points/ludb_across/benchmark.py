@@ -16,15 +16,40 @@ import sys
 from benchmarks.common import config
 from benchmarks.ecg_fiducial_points import framework, ludb
 from benchmarks.ecg_fiducial_points import methods as M
-from benchmarks.ecg_fiducial_points.scoring import FIDS
+from benchmarks.ecg_fiducial_points.scoring import (
+    FIDS,
+    LUDB_ACROSS_RULE,
+    LUDB_T_GROUP_MS,
+    ludb_t_end_guard,
+)
 
 TITLE = "Delineation: LUDB, across leads (cardiologists)"
 HEADLINE_KEYS = ("qrs_onset", "qrs_offset", "t_offset", "QT")
 HEADLINE_LABEL = "LUDB across"
-REFERENCE = """Reference: **the cardiologists, across leads**: per reference beat, the earliest onset and the latest
+REFERENCE = ("""Reference: **the cardiologists, across leads**: per reference beat, the earliest onset and the latest
 end over the leads that mark the beat (peaks: the median over those leads). An extreme over 12 leads lies before
 (onsets) or after (ends) the typical lead mark; the floor below each table gives that offset (the extreme minus the
-median lead mark) on exactly the scored beats, all marking leads counted (no minimum lead count)."""
+median lead mark) on exactly the scored beats, all marking leads counted (no minimum lead count).
+
+**The convention, precisely.** """ + LUDB_ACROSS_RULE + """. A method's global point follows the method's own rule,
+which need not be an extreme over the leads: OSET's global T end is the latest lead T end after stepping past a lead
+T end that lies more than 40 ms after the next latest (``t_off_lead_outlier_ms`` of ecg_delineate_avg_beat), taken
+per beat and then as the median over the beats. Against an unguarded latest-of-12 reference such a T end, and the QT
+with it, reads early even when the lead-by-lead T ends agree (benchmarks.ecg_fiducial_points.ludb_lead). A
+reference with an outlier rule gives another number on the same delineations: {guard} The numbers of this benchmark
+are those of the unguarded convention stated here.""")
+
+
+def guard_text(recs):
+    """The sentence on what an outlier rule would do to the reference T end of the scored records `recs`
+    (scoring.ludb_t_end_guard: from the cardiologists' marks alone)."""
+    g = ludb_t_end_guard(recs, ludb.LUDB_FS)
+    return (f"keeping, in each beat, only the leads whose T peak lies within {LUDB_T_GROUP_MS:g} ms of the earliest "
+            "lead T peak before taking the latest T end (the rule of the ecg-diagnosis development study) moves the "
+            f"reference T end of {g['moved']} of the {g['beats']} scored reference beats with a T mark, by "
+            f"{g['guard_ms']:+.1f} ms on average over all of them (negative: earlier), and the median lead T end "
+            f"lies {g['median_ms']:+.1f} ms from the latest; a method's T-end and QT bias against such a reference "
+            "is less negative by about that amount.")
 
 
 def main(argv=None):
@@ -52,7 +77,7 @@ def _main(argv):
     spec = {**ludb.spec_common(sl, tune, failed), "benchmark": "ludb_across",
             "module": "benchmarks.ecg_fiducial_points.ludb_across", "title": TITLE, "ref_label": "cardiologists, across leads (LUDB)",
             "convention": "LUDB across leads: one row per (reference beat, point), the method's global beat points",
-            "reference": REFERENCE, "floors": floors, "floors_plot": floors_plot,
+            "reference": REFERENCE.format(guard=guard_text(scored)), "floors": floors, "floors_plot": floors_plot,
             "headline_keys": HEADLINE_KEYS, "headline_label": HEADLINE_LABEL,
             "appendices": ludb.appendices(across, methods, sl, TITLE, True)}
     framework.write_report(spec, args, prov, methods, across, sl, tune, ludb.LUDB_FS)

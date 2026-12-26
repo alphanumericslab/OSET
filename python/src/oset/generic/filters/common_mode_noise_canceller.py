@@ -98,7 +98,7 @@ def common_mode_noise_canceller(x, fs, fc=None, itr=None, lambda_=None, optim_in
 
     # Initial common-mode estimate: the cross-channel median (robust to single-channel activity)
     s = np.median(x, axis=0, keepdims=True)[:, oi]
-    # Alternating least squares on the selected samples (power iteration towards the rank-one fit)
+    # Alternating least squares on the selected samples (power iteration toward the rank-one fit)
     for _ in range(itr):
         alpha = np.linalg.lstsq(s.T, x[:, oi].T, rcond=None)[0].T   # alpha = x(:, oi) / s
         s = np.linalg.lstsq(alpha, x[:, oi], rcond=None)[0]           # s = alpha \ x(:, oi)

@@ -47,6 +47,11 @@ function y = trimmed_filter(x, mode, wlen, varargin)
 %   earlier for even wlen) and padded with the first/last samples. Sums
 %   are accumulated in sorted order, as in the C++ implementation. The
 %   'max_index' and 'min_index' modes of the C++ version are not provided.
+%   NaN samples sort last (after every number, the order of sort): for a
+%   window that holds a NaN, 'max' is NaN, 'min' is the smallest number,
+%   'median' is taken on the sorted window with the NaN at its upper end,
+%   'trmean' and 'wmedian' are NaN unless alpha trims the NaN away, and
+%   'mean' is NaN. The Python and C++ versions give the same values.
 %
 % Example:
 %   y = trimmed_filter([5.7, 7.5, 8, 8, 9, 17, -1, 22, 32, 1.5, 2, 9, -18, 7], 'trmean', 5, 2);
@@ -66,6 +71,10 @@ function y = trimmed_filter(x, mode, wlen, varargin)
 %   2026-12-24: 'trmean' and 'wmedian' reject an alpha that is not a
 %       non-negative integer (a negative alpha rescaled the output
 %       silently); same in Python.
+%   2026 (v5.1.0): NaN handling documented (NaN sorts last; the C++
+%       filter now does the same).
+%   2026 (v5.1.0): The error for a window longer than the input has an identifier
+%       (trimmed_filter:windowTooLong).
 %
 % Authors:
 %   Reza Sameni, 2008-2026
@@ -82,10 +91,10 @@ if w < 1
     error('Window length must be greater than 0.');
 end
 if w > n
-    error('Window length exceeds the input vector length.');
+    error('trimmed_filter:windowTooLong', 'Window length exceeds the input vector length.');
 end
 y = zeros(size(x));
-% Moving average: centred window [i - floor(w/2), i + floor((w+1)/2)) (0-based), truncated at the borders
+% Moving average: centered window [i - floor(w/2), i + floor((w+1)/2)) (0-based), truncated at the borders
 if strcmp(mode, 'mean')
     for i = 0 : n - 1
         if i < floor(w/2)

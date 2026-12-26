@@ -12,15 +12,16 @@ Revision History:
         generalized eigenvalue decomposition gevd_spd (B regularized when it is not positive
         definite; results unchanged otherwise).
     2026: Deterministic signs of the periodic components (the entry of largest magnitude of each
-        row of W is positive), so that MATLAB and Python give identical results (matlab_issues
-        item 140).
+        row of W is positive), so that MATLAB and Python give identical results.
     2026: A and B are averages over the reference samples (they were the sums), as in pica: the
         periodic components have unit mean power whatever the record length; outputs unchanged
-        with the default P0 (matlab_issues item 212)
+        with the default P0
     2026: The smoother windows innov_wlen_s and r_adapt_wlen_s are optional (default 0.5 s, the
         original values); new optional inputs gamma (observation covariance adaptation rate,
         default 1) and tau (forgetting time in s, default None, none) of the extended Kalman
         smoother, so that the adaptation window can take effect. Default outputs unchanged.
+    2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
+        removed; the text states each change.
 
 Authors:
     Reza Sameni, 2019-2026

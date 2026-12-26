@@ -1,5 +1,5 @@
 """Unit tests of the shared generalized eigenvalue decomposition gevd_spd and of its users
-(matlab_issues item 132): pica mode 2 with an indefinite lagged covariance, the legacy option of
+: pica mode 2 with an indefinite lagged covariance, the legacy option of
 pica, nsca and sca_*, the aliases with the long names, and amuse. Same tests in
 matlab/tests/unit/test_bss_gevd.m.
 """
@@ -79,7 +79,7 @@ def test_pica_mode_2_default():
     # the default mode 2: real eigenvalues in descending order, real unit-variance components
     x, p1, p2 = _mixture()
     y, W, A = pica(x, p1, p2, 2)
-    # matrices averaged over the reference samples of each rhythm (matlab_issues item 212)
+    # matrices averaged over the reference samples of each rhythm
     T0, T1 = synchronous_phase_samples(p1)
     A1, B = x[:, T0] @ x[:, T1].T, x[:, T0] @ x[:, T0].T
     A1, B = (A1 + A1.T) / 2 / len(T0), (B + B.T) / 2 / len(T0)
@@ -97,7 +97,7 @@ def test_pica_mode_2_default():
 
 def test_legacy_modes_identical_on_full_rank_data():
     # legacy=True reproduces the default results whenever the second matrix is positive definite;
-    # pica mode 0 up to the scale sqrt(NN1) of the sums (matlab_issues item 212)
+    # pica mode 0 up to the scale sqrt(NN1) of the sums
     x, p1, p2 = _mixture()
     nn1 = len(synchronous_phase_samples(p1)[0])
     for new, old in ((pica(x, p1), pica(x, p1, legacy=True)),

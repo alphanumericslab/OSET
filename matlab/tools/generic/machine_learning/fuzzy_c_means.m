@@ -29,7 +29,7 @@ function [centers, U, obj_fcn] = fuzzy_c_means(data, num_clusters, exponent, max
 %       N scalar observations).
 %   num_clusters: Number of clusters (at most N).
 %   exponent: Fuzzy partition exponent m > 1 (default 2).
-%   max_iter: Maximum number of iterations (default 100).
+%   max_iter: Maximum number of iterations, at least 1 (default 100).
 %   min_improvement: The iterations stop when the objective function changes
 %       by at most this value between two iterations, in the units of the
 %       data squared (default 1e-5).
@@ -43,8 +43,8 @@ function [centers, U, obj_fcn] = fuzzy_c_means(data, num_clusters, exponent, max
 % Notes:
 %   - The result depends on the state of the random number generator (set
 %     it with rng for reproducible results).
-%   - An error is raised for exponent <= 1 or more clusters than
-%     observations. Distances are floored at eps, so an observation on a
+%   - An error is raised for exponent <= 1, more clusters than
+%     observations or max_iter < 1. Distances are floored at eps, so an observation on a
 %     center gets (almost) full membership of that cluster instead of a
 %     division by zero; when dist^(-2/(exponent-1)) overflows (an exponent
 %     close to 1) or the sum of these terms over the centers underflows (zero
@@ -76,8 +76,10 @@ function [centers, U, obj_fcn] = fuzzy_c_means(data, num_clusters, exponent, max
 %       sum of dist^(-2/(exponent-1)) is zero, subnormal or not finite (all
 %       its terms underflowed after a change of units, e.g. the data in uV
 %       instead of mV, which made the memberships and centers NaN); the
-%       results no longer depend on the scale of the data (pre-release
-%       review, item 17)
+%       results no longer depend on the scale of the data
+%   2026 (v5.1.0): max_iter below 1 raises an error (fuzzy_c_means:maxIter;
+%       the outputs were unassigned; an unbound variable in Python). Results
+%       unchanged.
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -99,6 +101,9 @@ if exponent <= 1
 end
 if num_clusters > size(data, 1)
     error('fuzzy_c_means:clusters', 'More clusters than observations.');
+end
+if max_iter < 1
+    error('fuzzy_c_means:maxIter', 'max_iter must be at least 1.');
 end
 
 % Random initial memberships, normalized per observation.

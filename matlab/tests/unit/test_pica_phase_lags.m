@@ -1,6 +1,6 @@
 function tests = test_pica_phase_lags
 % test_pica_phase_lags - regression tests of the phase-matched lags of periodic component analysis
-%   (matlab_issues item 143): find_in_phase_samples is the lag search shared by
+%: find_in_phase_samples is the lag search shared by
 %   calculate_time_lags, pica_matrices, pica_matrices_double_peaks and the phase mode of
 %   synchronous_phase_samples. Its window t + min(RR) ... t + max(RR) always holds the sample of
 %   equal phase of the next beat and never t itself: a missed or false R-peak (RR range >= mean
@@ -97,7 +97,7 @@ peaks = missed_peaks();
 x = make_signals(peaks);
 [A, B] = pica_matrices(x, peaks);
 [T0, T1] = find_in_phase_samples(peaks, phase_calculator(peaks));
-% sample averages over the reference samples (matlab_issues item 212)
+% sample averages over the reference samples
 tc.verifyEqual(A, (x(:, T0) * x(:, T1)' + x(:, T1) * x(:, T0)') / 2 / numel(T0), 'RelTol', 1e-12);
 tc.verifyEqual(B, x(:, T0) * x(:, T0)' / numel(T0), 'RelTol', 1e-12);
 tc.verifyGreaterThan(norm(A - B), 0.1 * norm(B));
@@ -115,14 +115,14 @@ peaks = regular_peaks();
 x = make_signals(peaks);
 [A, B] = pica_matrices(x, peaks);
 [T0, T1] = old_window_lags(peaks, phase_calculator(peaks));
-% sample averages over the reference samples (matlab_issues item 212)
+% sample averages over the reference samples
 tc.verifyEqual(A, (x(:, T0) * x(:, T1)' + x(:, T1) * x(:, T0)') / 2 / numel(T0), 'RelTol', 1e-12);
 tc.verifyEqual(B, x(:, T0) * x(:, T0)' / numel(T0), 'RelTol', 1e-12);
 end
 
 function test_nan_phases_and_fewer_than_two_peaks(tc)
 % NaN phases are skipped by the search (the closest non-NaN phase is kept), and fewer than two
-% R-peaks give empty outputs (same behaviour in MATLAB and Python)
+% R-peaks give empty outputs (same behavior in MATLAB and Python)
 peaks = regular_peaks();
 phase = phase_calculator(peaks);
 [~, T1] = find_in_phase_samples(peaks, phase);
@@ -131,7 +131,7 @@ k = 1 : 10 : 50; % isolated samples (their windows hold a single NaN)
 ph(T1(k)) = NaN; % hide their best matches
 [~, T1n] = find_in_phase_samples(peaks, ph);
 tc.verifyFalse(any(isnan(ph(T1n(k)))));
-tc.verifyTrue(all(abs(T1n(k) - T1(k)) == 1)); % the neighbouring sample
+tc.verifyTrue(all(abs(T1n(k) - T1(k)) == 1)); % the neighboring sample
 p1 = zeros(1, 300); p1(100) = 1;
 [T0, T1] = find_in_phase_samples(p1, zeros(1, 300));
 tc.verifyEmpty(T0); tc.verifyEmpty(T1);
@@ -161,7 +161,7 @@ end
 x = make_signals(peaks);
 [A, B] = pica_matrices(x, peaks);
 T0 = out{1}.T0; T1 = out{1}.T1;
-% sample averages over the reference samples (matlab_issues item 212)
+% sample averages over the reference samples
 tc.verifyEqual(A, (x(:, T0) * x(:, T1)' + x(:, T1) * x(:, T0)') / 2 / numel(T0), 'RelTol', 1e-12);
 tc.verifyEqual(B, x(:, T0) * x(:, T0)' / numel(T0), 'RelTol', 1e-12);
 [A2, AA, B2] = pica_matrices_double_peaks(x, peaks, peaks);

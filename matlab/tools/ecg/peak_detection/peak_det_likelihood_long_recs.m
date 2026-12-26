@@ -7,11 +7,11 @@ function [peaks, peak_indexes, peak_indexes_consensus, qrs_likelihood] = peak_de
 %   power envelope; processing a long record in segments lets the thresholds
 %   follow slow changes of the ECG amplitude and noise level, and bounds the
 %   memory and run time per call. Each segment is padded on both sides with
-%   pad_len_time seconds of the neighbouring samples of the record (passed
+%   pad_len_time seconds of the neighboring samples of the record (passed
 %   as left_pad and right_pad), so that the filters and envelopes of
 %   peak_det_likelihood see a continuous signal across the segment
 %   boundaries rather than edge transients. At the record ends, where no
-%   neighbouring samples exist, peak_det_likelihood uses its default zero
+%   neighboring samples exist, peak_det_likelihood uses its default zero
 %   padding. The peak indexes of each segment are shifted by the segment
 %   start, so all outputs refer to the whole record.
 %
@@ -28,7 +28,7 @@ function [peaks, peak_indexes, peak_indexes_consensus, qrs_likelihood] = peak_de
 %   seg_len_time (optional): segment length in seconds. Default (or []):
 %       10 s (the default is displayed). Records shorter than one segment
 %       are processed in a single segment.
-%   pad_len_time (optional): length of the neighbouring-signal padding on
+%   pad_len_time (optional): length of the neighboring-signal padding on
 %       each side of a segment, in seconds. Default (or []): 1 s (the
 %       default is displayed).
 %   peak_detector_params (optional): parameter structure passed to
@@ -60,6 +60,9 @@ function [peaks, peak_indexes, peak_indexes_consensus, qrs_likelihood] = peak_de
 %
 % Revision History:
 %   2023: First release.
+%   2026 (v5.1.0): A segment that is constant on every channel (e.g. all
+%       zeros) gives no peak (it stopped the whole run with "Expected input
+%       signal to be finite."; see peak_det_likelihood).
 %
 % Authors:
 %   Reza Sameni, 2023
@@ -115,7 +118,7 @@ for segment = 1 : num_seg
     % Extract the current segment of data
     data_segment = data(:, first_sample : last_sample);
 
-    % Neighbouring samples of the record as padding, clipped at the record
+    % Neighboring samples of the record as padding, clipped at the record
     % ends (an empty padding makes peak_det_likelihood pad with zeros)
     peak_detector_params.left_pad = data(:, max(1, first_sample - pad_len_samples): first_sample - 1);
     if last_sample < size(data, 2)

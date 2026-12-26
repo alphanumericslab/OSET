@@ -1,19 +1,19 @@
 """The figure style of the OSET benchmarks (one style for every report) and the agreement plots.
 
-Every method keeps one colour and one marker in every figure of every section (``METHOD_STYLES``, keyed by the
-method's key in config/methods.json; ``method_style``); the colour comes from the one colour table of the suite
-(``METHOD_COLOR``, an 8-slot colour-vision-checked palette and a grey; the benchmark pages, benchmarks.common.pagestyle,
-read the same table), and each panel or legend also names its method, so identity never rests on colour alone. Figures are
+Every method keeps one color and one marker in every figure of every section (``METHOD_STYLES``, keyed by the
+method's key in config/methods.json; ``method_style``); the color comes from the one color table of the suite
+(``METHOD_COLOR``, an 8-slot color-vision-checked palette and a gray; the benchmark pages, benchmarks.common.pagestyle,
+read the same table), and each panel or legend also names its method, so identity never rests on color alone. Figures are
 saved as 300-dpi PNG (quantized to a palette to keep the files small; the reports embed it) and as vector PDF next to
 it (written by every run; under results/ the PDFs are not committed, see benchmarks/README.md).
 
 ``agreement_grid`` draws, per method (rows), a scatter plot of the method against the reference and a Bland-Altman
 plot (difference against the mean) with the bias, the 95 % limits of agreement and the floors: the sampling floor
-(grey band of +-1.96 x the floor), the inter-observer floor (QTDB second cardiologist against the first, dashed) and
+(gray band of +-1.96 x the floor), the inter-observer floor (QTDB second cardiologist against the first, dashed) and
 the across-lead offset of the LUDB reference (dotted), where given; the 95 % record-bootstrap intervals of the bias
 and of the limits are drawn as bands. ``ecdf_grid`` draws the distribution of the absolute errors per point and
 ``tolerance_grid`` the sensitivity against the matching tolerance; ``correlation_grid`` the Pearson correlation of
-the per-record median errors between methods, one heat map per point (a diverging colour map from -1 to 1);
+the per-record median errors between methods, one heat map per point (a diverging color map from -1 to 1);
 ``forest`` (the one forest plot of every section) a value and its 95 % interval per row (an item: a method, an
 option variant), panel (a group or a statistic) and series, ``binned_panels`` statistics against a binned quantity
 (e.g. the error against the size of the reference QT). The agreement and ECDF plots take the unit of their values
@@ -36,16 +36,16 @@ import numpy as np
 
 from benchmarks.common.stats import LOA_Z
 
-#: The publication palette of every benchmark figure: eight slots in a fixed order (adjacent-pair colour-vision-
-#: deficiency check: worst dE 11.8, normal vision 20.5); a method beyond the eight is GREY and told apart by marker.
+#: The publication palette of every benchmark figure: eight slots in a fixed order (adjacent-pair color-vision-
+#: deficiency check: worst dE 11.8, normal vision 20.5); a method beyond the eight is GRAY and told apart by marker.
 PALETTE_SLOTS = {"blue": "#257de0", "orange": "#f47230", "aqua": "#00b894", "yellow": "#f2a600",
                  "magenta": "#ee7fac", "green": "#008a17", "violet": "#6a4ce2", "red": "#ec4647"}
 PALETTE = tuple(PALETTE_SLOTS.values())
-#: the colour of the methods beyond the eight slots (never a reference line)
+#: the color of the methods beyond the eight slots (never a reference line)
 GREY = "#8c8c8c"
-#: THE one colour table of the suite: method key -> palette slot ("grey": GREY), the same in every figure of every
-#: page and report (the measurement and ST rows take the colour of their delineation; a variant of a method its
-#: base's colour or grey)
+#: THE one color table of the suite: method key -> palette slot ("gray": GRAY), the same in every figure of every
+#: page and report (the measurement and ST rows take the color of their delineation; a variant of a method its
+#: base's color or gray)
 METHOD_COLOR = {
     # ECG delineation (fiducial points)
     "per_beat_median": "blue", "ecgkit_wavedet": "orange", "bayes": "green", "bayes_cardiologists_crossfit": "violet",
@@ -53,7 +53,7 @@ METHOD_COLOR = {
     "ecgdeli": "magenta", "lsim": "grey", "bayes_refit_v2": "grey", "ecgkit_wavedet_baseline": "grey",
     "neurokit_cwt": "grey", "neurokit_peak": "grey", "bayes_unig": "grey",
     "fused_points": "blue", "fused_features": "blue", "faithful_raw": "red", "faithful": "red", "port": "red",
-    # the measurement and ST-level rows (their delineation's colour)
+    # the measurement and ST-level rows (their delineation's color)
     "oset_pbm": "blue", "oset_default": "green", "pbm200": "blue",
     "pbm_st_edb": "blue", "avg_st_edb": "yellow", "wd_st_edb": "red", "lsim_st_edb": "grey", "bayes_st_edb": "green",
     # R-peak detection
@@ -66,7 +66,7 @@ METHOD_COLOR = {
 
 
 def colour_of(key):
-    """The colour of a method (METHOD_COLOR; GREY for a method beyond the eight slots or not in the table)."""
+    """The color of a method (METHOD_COLOR; GREY for a method beyond the eight slots or not in the table)."""
     return PALETTE_SLOTS.get(METHOD_COLOR.get(key, "grey"), GREY)
 
 
@@ -76,7 +76,7 @@ TEXT = "#1f1f1f"                # the text ink
 MUTED = "#6b6b6b"               # secondary ink: axes, reference lines
 FLOOR_FILL = "#e6e6e6"          # the sampling-floor band
 PNG_DPI = 300                   # dots per inch of the PNG copies
-PNG_COLOURS = 256               # colours of the quantized PNG palette
+PNG_COLOURS = 256               # colors of the quantized PNG palette
 PANEL_W_IN, PANEL_H_IN = 3.1, 2.9       # in: one panel of a grid (fonts of 8 pt or more at this print size)
 FONT_PT = 8.5                   # pt: body text, axis labels
 SMALL_PT = 8                    # pt: tick labels, legends, panel notes (the smallest text of a figure)
@@ -103,8 +103,8 @@ STYLE = {
 plt.rcParams.update(STYLE)
 
 
-#: method key -> marker of the per-run report figures; the colour is METHOD_COLOR's (colour_of). Every (colour,
-#: marker) pair is unique, so a method is told apart by its marker as well as its colour.
+#: method key -> marker of the per-run report figures; the color is METHOD_COLOR's (colour_of). Every (color,
+#: marker) pair is unique, so a method is told apart by its marker as well as its color.
 METHOD_MARKERS = {
     "bayes": "o", "per_beat_median": "s", "average": "^", "wavedet": "D", "lsim": "v",
     "bayes_refit_v2": "P", "bayes_cardiologists_crossfit": "X", "bayes_cardiologists": "*", "bayes_unig": ">",
@@ -117,12 +117,12 @@ METHOD_MARKERS = {
     "neurokit_peaks_neurokit": "d", "neurokit_peaks_hamilton2002": "p", "neurokit_peaks_engzeemod2012": "H",
     "neurokit_peaks_christov2004": "x", "neurokit_peaks_elgendi2010": "+", "neurokit_peaks_kalidas2017": "1",
 }
-#: method key -> (colour, marker): ONE style per method, the same in every figure of every section
+#: method key -> (color, marker): ONE style per method, the same in every figure of every section
 METHOD_STYLES = {k: (colour_of(k), m) for k, m in METHOD_MARKERS.items()}
 
 
 def method_style(key):
-    """(colour, marker) of a method: `key` a method key of config/methods.json (METHOD_STYLES; an option variant
+    """(color, marker) of a method: `key` a method key of config/methods.json (METHOD_STYLES; an option variant
     takes the style of its base delineator), the same in every figure of every section. An integer is a series slot
     of one figure (e.g. the points of a forest plot, not methods): PALETTE and MARKERS in order."""
     if isinstance(key, (int, np.integer)):
@@ -162,7 +162,7 @@ def agreement_grid(rows, unit_label, ref_label, floors=None, title=None, jitter_
     Parameters
     ----------
     rows : list of (label, index, pairs[, ci])
-        The method's label, its slot index (colour and marker), an n x 2 array of (reference, method) values and,
+        The method's label, its slot index (color and marker), an n x 2 array of (reference, method) values and,
         optionally, the record-bootstrap intervals {'mean', 'loa_lo', 'loa_hi': (low, high)} drawn as bands.
     unit_label : str
         The quantity and its unit, e.g. "QT interval (ms)".
@@ -253,13 +253,13 @@ def agreement_grid(rows, unit_label, ref_label, floors=None, title=None, jitter_
     if rows:
         notes = []
         if floors.get("sampling"):
-            notes.append(f"grey band: ±1.96 × {floors.get('sampling_name', 'sampling floor')} "
+            notes.append(f"gray band: ±1.96 × {floors.get('sampling_name', 'sampling floor')} "
                          f"({floors['sampling']:.2f} {unit})")
         if floors.get("interobserver"):
             notes.append(f"dashed: ±1.96 × inter-observer SD ({floors['interobserver']:.1f} ms, QTDB q2c − q1c)")
         if floors.get("spread") is not None:
             notes.append(f"dotted: across-lead offset of the reference ({floors['spread']:+.1f} ms)")
-        notes.append("coloured lines: bias and 95 % limits of agreement; coloured bands: their 95 % record-bootstrap "
+        notes.append("colored lines: bias and 95 % limits of agreement; colored bands: their 95 % record-bootstrap "
                      "intervals")
         if jitter_ms:
             notes.append(f"points jittered by ±{jitter_ms / 2:g} {unit} for display")
@@ -348,7 +348,7 @@ def tolerance_grid(panels, title=None, marks=None):
     return fig
 
 
-#: the colour map of the correlation matrices: a diverging, colour-blind-safe map centred on 0
+#: the color map of the correlation matrices: a diverging, color-blind-safe map centered on 0
 CORR_CMAP = "PuOr_r"
 CORR_LABEL_CHARS = 28           # characters: a method label is cut to this length on the matrix axes
 
@@ -356,7 +356,7 @@ CORR_LABEL_CHARS = 28           # characters: a method label is cut to this leng
 def correlation_grid(panels, labels, title=None):
     """Pearson correlation matrices of the per-record median errors between methods, one panel per point:
     panels = [(point label, matrix (methods x methods, NaN where undefined), records n)]; labels: the method labels
-    (rows and columns, in order). Each cell prints its r; the colour runs from -1 to 1."""
+    (rows and columns, in order). Each cell prints its r; the color runs from -1 to 1."""
     fig, axs = _grid(len(panels))
     short = [lb if len(lb) <= CORR_LABEL_CHARS else lb[:CORR_LABEL_CHARS - 1] + "…" for lb in labels]
     im = None
@@ -404,14 +404,14 @@ def forest(panels, labels, series=None, xlabel="", title=None, cols=None, row_st
         The row labels (top to bottom).
     series : list of str or None
         The series labels (the legend; series i takes the series slot i of ``method_style``). None: one series per
-        row coloured by `row_styles` (no legend).
+        row colored by `row_styles` (no legend).
     xlabel : str
         The quantity and its unit, e.g. "ΔRMS, variant − base (ms)".
     cols : int or None
         Panels per row (None: all in one row); the rows of panels share the row labels.
     row_styles : list or None
         The style key of each row (``method_style``: a method key), used when `series` is None, so a method keeps
-        its colour of every other figure.
+        its color of every other figure.
     note : str or None
         A note printed under the panels.
 
@@ -484,7 +484,7 @@ def forest_rows(values, cis, marked=None):
 
 def binned_panels(panels, xlabel, title=None):
     """Statistics against a binned quantity, one panel per statistic: panels = [(panel title, y label,
-    [(label, index, x, y, low, high)])], one line with its interval bars per method (its colour and marker)."""
+    [(label, index, x, y, low, high)])], one line with its interval bars per method (its color and marker)."""
     fig, axs = plt.subplots(1, len(panels), figsize=(PANEL_W_IN * len(panels), PANEL_H_IN), squeeze=False)
     for ax, (pt, ylab, curves) in zip(axs[0], panels):
         for label, idx, x, y, lo, hi in curves:

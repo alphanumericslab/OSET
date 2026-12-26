@@ -36,11 +36,15 @@
     },
     {
      "name": "Pbar",
-     "compare": "skip"
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
     },
     {
      "name": "Phat",
-     "compare": "skip"
+     "compare": "close",
+     "rtol": 1e-08,
+     "atol": 1e-12
     },
     {
      "name": "PSmoothed",

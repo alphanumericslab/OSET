@@ -326,7 +326,7 @@ S2 = pwelch(out_h, hamming(nw), nw/2, nw, fs_e);
 S3 = pwelch(ecg, hamming(nw), nw/2, nw, fs_e);
 
 %% Figure 7: the spectra before and after the cascade
-% What to look for: the three lines (grey) are removed down to the level of the clean ECG spectrum
+% What to look for: the three lines (gray) are removed down to the level of the clean ECG spectrum
 % (black); the cascade output (blue) lies on the clean spectrum everywhere else, apart from a narrow
 % dip at each harmonic where the ECG's own power is removed as well. The record's own 50, 150 and
 % 250 Hz lines are kept: the notches do not target them.
@@ -355,12 +355,12 @@ nw_g = 1024; % Welch window (samples): 0.25 Hz resolution
 S_gc = pwelch(eeg_clean, hamming(nw_g), nw_g/2, nw_g, fs_g);
 [~, i60] = min(abs(f_g - 60));
 neigh = abs(f_g - 60) > 2 & abs(f_g - 60) < 6;
-fprintf('EEG, before: 60 Hz line %.1f dB above the neighbouring spectrum (2-6 Hz away)\n', 10*log10(S_g(i60)/median(S_g(neigh))));
-fprintf('EEG, after: 60 Hz line %.1f dB above the neighbouring spectrum (2-6 Hz away)\n', 10*log10(S_gc(i60)/median(S_gc(neigh))));
+fprintf('EEG, before: 60 Hz line %.1f dB above the neighboring spectrum (2-6 Hz away)\n', 10*log10(S_g(i60)/median(S_g(neigh))));
+fprintf('EEG, after: 60 Hz line %.1f dB above the neighboring spectrum (2-6 Hz away)\n', 10*log10(S_gc(i60)/median(S_gc(neigh))));
 
 %% Figure 8: the EEG before and after
 % What to look for: in 1 s of the EEG (top), the 60 Hz oscillation that hides the EEG is gone after
-% the notch; in the spectrum (bottom), the line drops to the level of the neighbouring EEG spectrum
+% the notch; in the spectrum (bottom), the line drops to the level of the neighboring EEG spectrum
 % and the rest of the spectrum is unchanged.
 zoom_g = t_g >= 10 & t_g < 11;
 figure('Units', 'inches', 'Position', [1 1 14 8]);

@@ -52,7 +52,7 @@ x = data - lp_filter_zero_phase(data, 0.7 / fs)  # baseline removed
 # components are arbitrary); the columns of $A$ are scaled and signed in the same way, so that
 # $x = A s$ still holds. The energy of the mean beat of each component in a P-wave window (250-80
 # ms before the R-peak), a QRS window (R-peak $\pm$ 60 ms) and a T-wave window (150-400 ms after the
-# R-peak) is printed, and each component is labelled by the window with the most energy.
+# R-peak) is printed, and each component is labeled by the window with the most energy.
 #
 # What to look for: in the stacked components, which are QRS parts (sharp deflections at the
 # R-peaks), which is the T wave (a broad wave about 0.3 s after each R-peak) and which is the P wave
@@ -99,7 +99,7 @@ ax.set_xlabel("time (s)")
 ax.set_ylabel("independent component (offset traces, a.u.)")
 ax.grid(True, axis="x")
 ax.legend(loc="lower right", bbox_to_anchor=(1, 1))
-ax.set_title("The 8 independent components of 10 s of the 15 leads, labelled by their dominant wave")
+ax.set_title("The 8 independent components of 10 s of the 15 leads, labeled by their dominant wave")
 
 # %% [markdown]
 # The independent components split the beat: most are parts of the QRS complex, one is the

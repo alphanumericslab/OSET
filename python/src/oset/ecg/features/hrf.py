@@ -80,9 +80,9 @@ def hrf(beat_times, is_sinus=None, nn_min=None, nn_max=None, time_step=None):
        first segment; the beats before it and after the last one are not in any segment.
     5. The indexes:
 
-       - PIP (%): inflection points / analysed beats. The analysed beats are the inflection
+       - PIP (%): inflection points / analyzed beats. The analyzed beats are the inflection
          points and the beats inside the retained segments (the beats of excluded segments and
-         those before the first and after the last inflection point are not analysed).
+         those before the first and after the last inflection point are not analyzed).
        - IALS (1 / NN interval): number of acceleration and deceleration segments / number of
          their NN intervals, the inverse of their average length.
        - PSS (%): NN intervals in short (L < 3) acceleration and deceleration segments / NN
@@ -101,9 +101,9 @@ def hrf(beat_times, is_sinus=None, nn_min=None, nn_max=None, time_step=None):
         must be converted first: ``r_peaks / fs`` (and pass ``time_step = 1 / fs``).
     is_sinus : array_like of bool, optional
         True (or 1) for a normal sinus beat, False (or 0) for any other beat (ventricular or
-        supraventricular premature beat, artefact, unknown), one value per beat. With the
+        supraventricular premature beat, artifact, unknown), one value per beat. With the
         PhysioNet beat types (1 sinus, 2 PVC, 3 PAC): ``is_sinus = beat_type == 1``. Default: all
-        sinus (the RR series is analysed as an NN series).
+        sinus (the RR series is analyzed as an NN series).
     nn_min, nn_max : float, optional
         NN intervals (s) outside the open interval (nn_min, nn_max) are excluded as outliers; an
         interval of exactly nn_min or nn_max is excluded. Defaults: 0.3 and 1.8 s, the bounds (and
@@ -168,6 +168,9 @@ def hrf(beat_times, is_sinus=None, nn_min=None, nn_max=None, time_step=None):
     0.583), and ``info['pnnls']`` = 19/51, 19/47 and 15/43, its PNNLS (0.373, 0.404, 0.349). Its
     PNNLS is relative to all the retained NN intervals, flat segments included, whereas the paper
     defines PSS as the complement of the long acceleration/deceleration segments (``pls``).
+
+    The heart rate variability measures (SDNN, RMSSD, spectral powers, ...) of the same beat times
+    are given by hrv.
 
     References
     ----------

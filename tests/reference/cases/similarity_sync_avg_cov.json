@@ -1,0 +1,86 @@
+{
+  "function": "similarity_sync_avg_cov",
+  "domain": "bss",
+  "cases": [
+    {
+      "name": "detected_peaks",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "ecg_mc_250",
+          "slice": [
+            1,
+            1500
+          ]
+        },
+        250,
+        51,
+        [],
+        [],
+        1.3
+      ],
+      "outputs": [
+        {
+          "name": "similarity",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    },
+    {
+      "name": "given_peaks_kappa_reg",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        {
+          "input": "ecg_1k_hp"
+        },
+        1000,
+        301,
+        {
+          "input": "ecg_1k_rpeaks",
+          "as_index": true
+        },
+        {
+          "input": "ecg_1k_rpeaks",
+          "as_index": true
+        },
+        [],
+        [],
+        2,
+        0.01
+      ],
+      "outputs": [
+        {
+          "name": "similarity",
+          "compare": "close",
+          "rtol": 1e-07
+        }
+      ]
+    },
+    {
+      "name": "no_f0",
+      "args": [
+        {
+          "input": "ecg_mc_250"
+        },
+        {
+          "input": "ecg_mc_250"
+        },
+        250,
+        51
+      ],
+      "outputs": [
+        {
+          "name": "similarity",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "f0 is required when the event indexes of a signal are not given"
+    }
+  ]
+}

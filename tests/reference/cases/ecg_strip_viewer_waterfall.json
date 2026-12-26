@@ -403,6 +403,7 @@
         }
       ],
       "expect_error": true,
+      "error_match": "baseline_removal_method 'LP' needs params.*bl_fc",
       "outputs": []
     }
   ]

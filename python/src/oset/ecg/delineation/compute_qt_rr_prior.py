@@ -7,6 +7,8 @@ in noisy or exercise periods.
 Revision History:
     2024: First release (MATLAB)
     2026: Python port (0-based indexes); method documented
+    2026 (v5.1.0): fewer than 3 beats and a cluster without beats give the empty prior (they raised), and an empty
+        num_cls gives an empty list (it raised), as documented and as in MATLAB
 
 Authors:
     Sajjad Karimi, 2024
@@ -187,7 +189,7 @@ def compute_qt_rr_prior(data_bias, ecg_rpeaks_index, ecg_qrson_index, ecg_qrsoff
     # low-pass at 10 Hz and reference it to the median QRS-offset level (same preprocessing as
     # the T-wave search of ecg_delineate_lsim_long)
     tw = data.copy()
-    new_baseline = np.full(N - 2, np.nan)
+    new_baseline = np.full(max(N - 2, 0), np.nan)  # fewer than 3 beats: no inner beat
     for p in range(2, N):
         a, b = on[p - 1], off[p - 1]
         if b < a or a < 1 or b > n_data:
@@ -196,13 +198,20 @@ def compute_qt_rr_prior(data_bias, ecg_rpeaks_index, ecg_qrson_index, ecg_qrsoff
         tw[idx - 1] = linspace(tw[idx[0] - 1], tw[idx[-1] - 1], len(idx))
         new_baseline[p - 2] = tw[idx[-1] - 1]
     tw = lp_filter_zero_phase(tw, 10 / fs)
-    tw = tw - np.nanmedian(new_baseline)
+    # no inner QRS bridged (fewer than 3 beats): no reference level, as MATLAB's median of an empty set (NaN)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        tw = tw - (np.nanmedian(new_baseline) if new_baseline.size else np.nan)
 
     # Pre-allocate so every cluster index is always valid downstream, even when a cluster has
     # too few beats to estimate QT/RR
     prior = [_empty(c) for c in num_cls]
+    if not prior:  # no cluster: one element per cluster is an empty list
+        return prior
     for c, cid in enumerate(num_cls):
         p_all = (clus[clus[:, 1] == cid, 0] + 1 + 1).astype(int)  # 1-based inner index + 1
+        if p_all.size == 0:  # a cluster without beats keeps the empty prior
+            continue
         q_c = quality[p_all - 1]
         a_c = avg_rr[p_all - 1]
         # Clean subset, step 1: the best-quality beats of the cluster; step 2: among them,

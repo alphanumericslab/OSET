@@ -7,10 +7,18 @@ tests and notebooks; sample data. An edge A -> B means that A uses B:
 - Python: imports resolved to the module that defines the imported name (not to the package
   `__init__.py` that re-exports it), attributes of imported oset modules, and local helper modules
   (`reference`, `_signals`, `oset_examples`); notebooks are parsed from their code cells;
-- data: a string that names a file of datasets/sample-data (e.g. `load_sample("ecg_0005")`).
+- data: a string that names a file of datasets/sample-data or datasets/predesigned (e.g.
+  `load_sample("ecg_0005")`);
+- stored references: a file that names one of the folders tests/reference/python_data,
+  python_data_measure, ecg_diagnosis_data or datasets/predesigned depends on every file of that folder
+  (the tests read them through computed paths or a glob);
+- third-party tools: the MATLAB files of third_party/ are nodes like the other MATLAB files, and a
+  Python file that names an optional package of third_party/<tool>/python/src (e.g. `oset_wavedet`,
+  also in a string, as oset._optional does) depends on every file of that package.
 The parity cases (tests/reference/cases/*.json) depend on both implementations of their function, on
 the functions passed as arguments and on their inputs; the paired examples (tests/reference/examples/
-parity.json) on their MATLAB and Python scripts.
+parity.json) on their MATLAB and Python scripts; a change of parity.json itself selects every paired
+example.
 
 A change affects everything that depends on the changed files, transitively (the functions they call
 are not affected). The script prints, per language, the unit tests, parity cases, paired examples and
@@ -21,13 +29,17 @@ always selected.
 
 Limits (the selection over-approximates, but can miss): calls built at run time (feval of a computed
 name, getattr), data or input files named by computed strings (f-strings, sprintf), and code outside
-the scanned folders. Run the full suite from time to time.
+the scanned folders (matlab/, python/, tests/reference, third_party/, datasets/sample-data and
+datasets/predesigned; not benchmarks/, cpp/, docs/ or devtools/, whose own checks are the code base
+gate). Run the full suite from time to time.
 
 Usage (from the repository root):
     python devtools/impact.py                      # files changed in the working tree (git)
     python devtools/impact.py --since HEAD~3       # files changed since a commit
-    python devtools/impact.py FILE [FILE ...]      # given files
-    python devtools/impact.py -f NAME [NAME ...]   # given functions (both languages)
+    python devtools/impact.py FILE [FILE ...]      # given files (a path that does not exist is an error)
+    python devtools/impact.py -f NAME [NAME ...]   # given functions (both languages); the names are
+                                                   # separate words (a quoted "a b" or "a,b" is split),
+                                                   # and a name that is no function is an error
     options: --run {python,matlab,all}  run the selected tests
              --regenerate               regenerate the selected MATLAB references first (only when
                                         the change is meant to change results)
@@ -55,13 +67,19 @@ from collections import defaultdict, deque
 from pathlib import Path
 
 NEW = Path(__file__).resolve().parents[1]
-MATLAB_DIRS = ["matlab/tools", "matlab/examples", "matlab/tests", "tests/reference"]
+MATLAB_DIRS = ["matlab/tools", "matlab/examples", "matlab/tests", "tests/reference", "third_party"]
 MATLAB_FILES = ["matlab/setup_oset.m"]
 PYTHON_DIRS = ["python/src/oset", "python/examples", "python/tests"]
 # the MATLAB reference generators (generate_reference.m, example_reference.m), used by --regenerate
 GEN = NEW / "tests" / "reference"
 NOTEBOOK_DIR = "python/notebooks"
-DATA_DIR = "datasets/sample-data"
+DATA_DIRS = ["datasets/sample-data", "datasets/predesigned"]  # indexed by file stem
+# folders read through computed paths (the stored references; the predesigned filters, which the tests list with
+# a glob): a file that names the folder depends on all its files
+REFERENCE_DIRS = ["tests/reference/python_data_measure", "tests/reference/python_data",
+                  "tests/reference/ecg_diagnosis_data", "datasets/predesigned"]
+THIRD_PARTY = "third_party"  # optional Python packages: third_party/<tool>/python/src/<package>/
+EXAMPLES_SPEC = "tests/reference/examples/parity.json"
 LOCAL_PY_DIRS = ["python/examples", "python/tests", "python/tests/unit"]
 GLOBAL = {
     "python": [r"python/tests/(reference|conftest|test_parity|test_examples|test_notebooks)\.py$",
@@ -119,6 +137,8 @@ def matlab_names(paths: list[Path]) -> dict[str, list[str]]:
     for p in paths:
         pkg = [part[1:] for part in p.parts if part.startswith("+")]
         names[".".join(pkg + [p.stem])].append(rel(p))
+        if pkg and p.parent.name == "private":  # called by its bare name inside the package
+            names[p.stem].append(rel(p))
     return names
 
 
@@ -254,9 +274,10 @@ class Graph:
         py_files = files(PYTHON_DIRS, "*.py")
         notebooks = files([NOTEBOOK_DIR], "*.ipynb")
         self.data = defaultdict(list)
-        for p in (NEW / DATA_DIR).rglob("*"):
-            if p.is_file() and p.suffix != ".md":
-                self.data[p.stem].append(rel(p))
+        for d in DATA_DIRS:
+            for p in (NEW / d).rglob("*"):
+                if p.is_file() and p.suffix != ".md":
+                    self.data[p.stem].append(rel(p))
         self.ml_names = matlab_names(ml_files)
         self.py = PythonIndex(py_src)
         self.uses: dict[str, set[str]] = {}
@@ -272,12 +293,35 @@ class Graph:
             self.uses[rel(p)] = python_deps(p.read_text(errors="replace"), p, self.py, self.data) - {rel(p)}
         for p in notebooks:
             self.uses[rel(p)] = python_deps(notebook_source(p), p, self.py, self.data)
+        self._folder_edges({rel(p): p for p in ml_files + py_files} | {rel(p): p for p in notebooks})
         self.cases = self._cases()
         self.examples = self._examples()
         self.used_by = defaultdict(set)
         for a, bs in self.uses.items():
             for b in bs:
                 self.used_by[b].add(a)
+
+    def _folder_edges(self, nodes: dict[str, Path]) -> None:
+        """Edges to the files that the code reads through computed paths: the stored references (a file that
+        names the folder uses every file of it) and the optional Python packages of third_party/ (a Python file
+        that names the package uses every file of it)."""
+        groups = []  # (word that names the group, its files, languages of the files that can use it)
+        for d in REFERENCE_DIRS:
+            members = {rel(p) for p in (NEW / d).rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+            groups.append((re.compile(rf"\b{re.escape(Path(d).name)}\b"), members, (".py", ".m", ".ipynb")))
+        for pkg in sorted((NEW / THIRD_PARTY).glob("*/python/src/*")):
+            if pkg.is_dir():
+                members = {rel(p) for p in pkg.parents[1].rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+                groups.append((re.compile(rf"\b{re.escape(pkg.name)}\b"), members, (".py", ".ipynb")))
+        for f, p in nodes.items():
+            if any(f.startswith(d + "/") for d in REFERENCE_DIRS):
+                continue  # the generators kept beside the references are not their users
+            text = p.read_text(errors="replace")
+            if p.suffix == ".m":
+                text = strip_matlab_comments(text)
+            for word, members, suffixes in groups:
+                if p.suffix in suffixes and word.search(text):
+                    self.uses[f] = self.uses.get(f, set()) | (members - {f})
 
     def _cases(self) -> list[dict]:
         out = []
@@ -300,7 +344,7 @@ class Graph:
         return out
 
     def _examples(self) -> list[dict]:
-        spec = json.loads((NEW / "tests/reference/examples/parity.json").read_text())["examples"]
+        spec = json.loads((NEW / EXAMPLES_SPEC).read_text())["examples"]
         return [{"example": s["example"], "matlab": s.get("matlab", f"matlab/examples/{s['example']}.m"),
                  "python": s.get("python", f"python/examples/{s['example']}.py"),
                  "reference": f"tests/reference/examples/{s['example'].replace('/', '__')}.mat"} for s in spec]
@@ -339,8 +383,9 @@ def select(g: Graph, changed: set[str]) -> dict:
             py_cases += c["ids"]
     sel.update(matlab_cases=sorted(set(ml_cases)), python_cases=py_cases, regenerate=sorted(set(regen)))
     ex_ml, ex_py = [], []
+    spec_hit = EXAMPLES_SPEC in hit  # the compared variables or tolerances changed: every paired example
     for e in g.examples:
-        ml_hit, py_hit = e["matlab"] in hit, e["python"] in hit or e["reference"] in hit
+        ml_hit, py_hit = e["matlab"] in hit, e["python"] in hit or e["reference"] in hit or spec_hit
         if ml_hit:
             ex_ml.append(e["example"])
         if ml_hit or py_hit:
@@ -432,6 +477,37 @@ def git_changed(since: str | None) -> set[str]:
     return {n[len(prefix):] for n in names if n.startswith(prefix)}
 
 
+def given_files(paths: list[str]) -> set[str]:
+    """The given files, relative to the repository root (given relative to the current folder or to the root).
+    A path that is no file of the repository raises ValueError (a mistyped path would select nothing)."""
+    out, missing = set(), []
+    for p in paths:
+        q = next((c for c in (Path(p).resolve(), (NEW / p).resolve()) if c.exists() and c.is_relative_to(NEW)), None)
+        if q is None:
+            missing.append(p)
+        else:
+            out.add(q.relative_to(NEW).as_posix())
+    if missing:
+        raise ValueError("no such file in the repository: " + ", ".join(missing))
+    return out
+
+
+def function_files(g: Graph, names: list[str]) -> set[str]:
+    """Files that define the functions `names` (both languages). Several names given as one string ("a b",
+    "a,b": a quoted or unsplit shell variable) are split; a name that is no MATLAB or Python function raises
+    ValueError, so that a mistyped name never falls back silently to the files changed in the working tree."""
+    names = [n for name in names for n in re.split(r"[\s,;]+", name) if n]
+    out, unknown = set(), []
+    for fn in names:
+        found = set(g.ml_names.get(fn, [])) | {f for _, f in g.py.defs.get(fn, [])}
+        if not found:
+            unknown.append(fn)
+        out |= found
+    if unknown:
+        raise ValueError("-f: no MATLAB or Python function named " + ", ".join(repr(n) for n in unknown))
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("paths", nargs="*")
@@ -442,11 +518,15 @@ def main(argv=None) -> int:
     ap.add_argument("--graph")
     ap.add_argument("--why")
     a = ap.parse_args(argv)
+    try:
+        changed = given_files(a.paths)
+    except ValueError as err:
+        ap.error(str(err))
     g = Graph()
-    changed = {Path(p).resolve().relative_to(NEW).as_posix() if Path(p).exists() else p for p in a.paths}
-    for fn in a.function:
-        changed.update(g.ml_names.get(fn, []))
-        changed.update(f for _, f in g.py.defs.get(fn, []))
+    try:
+        changed |= function_files(g, a.function)
+    except ValueError as err:
+        ap.error(str(err))
     if not changed:
         changed = git_changed(a.since)
     if a.graph:

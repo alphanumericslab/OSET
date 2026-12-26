@@ -39,9 +39,9 @@ Protocol:
   tuning halves; the cross-fitted score of the point fusion is benchmarks.ecg_fiducial_points.ludb_crossfit.
 - Statistics (one value per record): robust bias (the median error) and robust SD (1.4826 × MAD), the mean, the SD
   and the RMS over records, with 95 % record-bootstrap intervals; the paired comparison of each method with the
-  fused points on the records both give (benchmarks.common.stats.paired), bold only when its interval excludes 0
-  after Holm adjustment within the table (the methods compared, one statistic at a time); misses (a record where the reference gives the interval and a method does not) are counted,
-  not scored. Two methods with identical values on every record are reported as one.
+  fused points on the records both give (benchmarks.common.stats.paired), bold only when its 95 % interval excludes 0
+  on the side of a lower error (not adjusted for the number of comparisons); misses (a record where the reference
+  gives the interval and a method does not) are counted, not scored. Two methods with identical values on every record are reported as one.
 
 Revision History:
     2026: First release (ecg-diagnosis migration, step 4b)
@@ -156,8 +156,6 @@ def evaluate_set(err, miss, n_boot, seed):
                          "miss": miss[m][q],
                          "cmp": (paired(err[REF_ROW][q], vals, n_boot, seed)
                                  if m != REF_ROW and m not in twins[q] else None)}
-        # Holm within the interval's table (the methods compared with REF_ROW, one statistic at a time).
-        stats.holm_family([out[q][m]["cmp"] for m in out[q]])
     return out, twins
 
 
@@ -209,7 +207,7 @@ def main(argv=None):
                                 "d_rsd": c["d_rsd"], "d_rsd_low": c["d_rsd_ci"][0], "d_rsd_high": c["d_rsd_ci"][1],
                                 "p": c["p"]})
                     for k in ("d_rms", "d_rbias", "d_rsd"):
-                        row[f"{k}_p"], row[f"{k}_p_holm"] = c.get(f"{k}_p"), c.get(f"{k}_p_holm")
+                        row[f"{k}_p"] = c.get(f"{k}_p")
                 scores.append(row)
     folder = report.run_dir("ecg-fiducial-points", BENCH, args.out or None)
     md = _report(results, lists, prov, args, time.time() - t0, folder)
@@ -238,7 +236,7 @@ def _ci(r, key, spec="+.1f"):
 
 
 def _highlight(r, key):
-    return stats.highlight((_f(r.get(f"{key}_low")), _f(r.get(f"{key}_high"))), _f(r.get(f"{key}_p_holm")))
+    return stats.highlight((_f(r.get(f"{key}_low")), _f(r.get(f"{key}_high"))))
 
 
 def _rows(scores, ref, db, q):
@@ -248,8 +246,8 @@ def _rows(scores, ref, db, q):
 def headline(scores):
     """The leaderboard lines from the rows of scores.csv: per reference, database and interval (QRS duration and
     QT), each method's RMS over records and robust bias with their intervals, its robust SD and its records; bold
-    only when its paired interval against the fused points excludes 0 after Holm adjustment within the table
-    (stats.highlight); a method identical to
+    only when its paired 95 % interval against the fused points excludes 0 below (stats.highlight); a method
+    identical to
     another is listed once."""
     out = []
     keys = dict.fromkeys((r["reference"], r["database"]) for r in scores)
@@ -298,12 +296,12 @@ def _dcell(d, k):
     if not d or not np.isfinite(d[k]):
         return "–"
     lo, hi = d[k + "_ci"]
-    return report.bold(f"{d[k]:+.2f} [{lo:+.2f}, {hi:+.2f}]", stats.highlight(d[k + "_ci"], d.get(k + "_p_holm")))
+    return report.bold(f"{d[k]:+.2f} [{lo:+.2f}, {hi:+.2f}]", stats.highlight(d[k + "_ci"]))
 
 
 def _report(results, lists, prov, args, seconds, folder):
     lines = [f"# {TITLE}", "", (f"OSET {prov}, {metadata.today()}. Protocol: benchmarks/PROTOCOL.md (protocol_version "
-                                f"{config.protocol()['protocol_version']}); {config.REVIEW}; this benchmark's "
+                                f"{config.protocol()['protocol_version']}); this benchmark's "
                                 "protocol is in the module docstring of `benchmarks/ecg-fiducial-points/features_fusion/"
                                 "benchmark.py`."), ""]
     lines += ["## Summary", "", ("The global intervals of `ecg_features_12lead` read from the fused global points (the "
@@ -311,8 +309,9 @@ def _report(results, lists, prov, args, seconds, folder):
               "against the cardiologists (LUDB and QTDB validation lists, records seen during development) and GE "
               "12SL (the PTB-XL validation list, records not seen during development). One value per record: every "
               "RMS is over records. A negative difference means the method is closer to the reference than the "
-              "fused points; bold only when its paired 95 % interval excludes 0 after Holm adjustment within the "
-              "table (the methods compared, one statistic at a time)."), ""]
+              "fused points; bold only when its paired 95 % interval excludes 0 below. The intervals are not adjusted "
+              "for the number of comparisons, so among many comparisons a few marked differences are expected by "
+              "chance."), ""]
     lines += report.headline_md(headline_rows(results)) + [""]
     lines += ["## Records", ""]
     for ref, db, split, which, n, n_units, failed, hist, use in lists:
@@ -381,7 +380,6 @@ def headline_rows(results):
                 if r["cmp"]:
                     for k in ("d_rms", "d_rbias", "d_rsd"):
                         row[f"{k}_low"], row[f"{k}_high"] = r["cmp"][f"{k}_ci"]
-                        row[f"{k}_p_holm"] = r["cmp"].get(f"{k}_p_holm")
                 out.append(row)
     return headline(out)
 

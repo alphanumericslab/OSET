@@ -12,6 +12,8 @@ Revision History:
         complex for negative third moments); frequency axis fs*(0:half-1)/nfft, the DFT
         bin frequencies (it was (fs/2)*(0:half-1)/half, right only for even window
         lengths); a flag other than 0 or 1 is an error (it returned zeros)
+    2026 (v5.1.0): A one-sample signal returns f_hilbert = NaN (one value, as the other outputs):
+        the phase derivative needs two samples (the output was empty; an error in MATLAB)
 
 Authors:
     Reza Sameni, 2015-2026
@@ -45,7 +47,7 @@ def instantaneous_signal_params(signal, fs, wlen, window, th, flag=None):
     The frequency-domain features are computed only where ``A > th``, to avoid noisy
     estimates where the signal is too weak. In causal mode the value at sample ``i`` uses
     the ``wlen`` samples ending at ``i`` (usable online); in non-causal mode the window
-    is centred on ``i``. In addition, the Hilbert-transform (analytic signal) envelope and
+    is centered on ``i``. In addition, the Hilbert-transform (analytic signal) envelope and
     instantaneous frequency of the whole signal are returned for comparison. Typical use:
     tracking the dominant frequency and bandwidth of acoustic or vibrational biosignals
     (e.g. heart or lung sounds) and of EMG-like bursts.
@@ -90,11 +92,13 @@ def instantaneous_signal_params(signal, fs, wlen, window, th, flag=None):
         a Gaussian).
     f_hilbert : ndarray
         Instantaneous frequency (Hz) from the unwrapped phase of the analytic signal (the
-        first sample repeats the second).
+        first sample repeats the second; NaN for a one-sample signal, which has no phase
+        derivative).
     A_hilbert : ndarray
         Instantaneous amplitude (envelope) of the analytic signal (units of ``signal``).
 
-    All outputs are 1-D arrays of length ``len(signal)``.
+    All outputs are 1-D arrays of length ``len(signal)`` (also for one sample or an empty
+    signal).
 
     Notes
     -----
@@ -105,7 +109,7 @@ def instantaneous_signal_params(signal, fs, wlen, window, th, flag=None):
 
     In non-causal mode the segment of the (0-based) sample ``i`` is
     ``i - ceil(wlen / 2) + 1, ..., i + wlen // 2``, so for even ``wlen`` the window
-    centre is half a sample after ``i``.
+    center is half a sample after ``i``.
 
     ``skew`` and ``kurt`` are the biased (maximum-likelihood) estimates, as MATLAB
     ``skewness`` and ``kurtosis`` with their default flag; the kurtosis is not the excess
@@ -128,12 +132,13 @@ def instantaneous_signal_params(signal, fs, wlen, window, th, flag=None):
     h = hilbert(s)
     A_hilbert = np.abs(h)
     fh = fs * np.diff(np.unwrap(np.angle(h))) / (2 * np.pi)
-    f_hilbert = np.concatenate([fh[:1], fh])
+    # one sample has no phase derivative: NaN, so that every output has the signal length
+    f_hilbert = np.concatenate([fh[:1], fh]) if N != 1 else np.full(1, np.nan)
     # Causal: the window ends at sample i (past samples only)
     if flag == 0:
         centers = range(wlen - 1, N)
         lo_off, hi_off = wlen - 1, 0
-    # Non-causal: the window is centred on sample i (half a sample later for even wlen)
+    # Non-causal: the window is centered on sample i (half a sample later for even wlen)
     elif flag == 1:
         centers = range(int(np.ceil(wlen / 2)) - 1, N - wlen // 2)
         lo_off, hi_off = int(np.ceil(wlen / 2)) - 1, wlen // 2
@@ -151,7 +156,7 @@ def instantaneous_signal_params(signal, fs, wlen, window, th, flag=None):
         with np.errstate(invalid="ignore", divide="ignore"):
             sk[i] = skew(x, bias=True)
             kt[i] = kurtosis(x, fisher=False, bias=True)
-        # Spectral moments only where the segment is strong enough to give reliable estimates
+        # Compute the spectral moments only when the RMS amplitude of the windowed segment exceeds th
         if A[i] > th:
             f0[i] = np.mean(f * dens)
             bw[i] = np.sqrt(np.mean((f - f0[i]) ** 2 * dens))

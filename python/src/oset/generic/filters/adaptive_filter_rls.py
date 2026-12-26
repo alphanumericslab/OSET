@@ -10,6 +10,8 @@ Revision History:
         the first full regressor; p >= 1). Docstring: the outputs described as they are (y the
         a priori error, e the filter output)
     2026: Python version rewritten from the MATLAB code.
+    2026 (v5.1.0): No change here: the MATLAB version returns P with T slices for a record
+        shorter than p - 1 samples, as here (it returned p - 1 slices).
 
 Authors:
     Reza Sameni, 2006-2026

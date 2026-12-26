@@ -30,7 +30,7 @@ convergence figure measures what remains of the maternal ECG on each channel: th
 maternal-synchronous average beat, relative to its value before the cancellation (about 0.1 to 0.5
 after two iterations, printed below). Two iterations remove most, but not all, of the maternal ECG:
 a maternal residual remains, largest on channel 4. A third iteration removes a little more. Both
-decompositions of the cancelled data concentrate the fetal beat in two components: PiCA, which
+decompositions of the canceled data concentrate the fetal beat in two components: PiCA, which
 ranks the components by their periodicity with the fetal R-peaks, puts them among its first, whereas in JADE
 they have to be found by inspection.
 
@@ -217,7 +217,7 @@ plt.show()
 # intervals stay above 0.3 s, so two fetal beats cannot fall in one window; the default, 0.2 s, is
 # set for adult heart rates) and the settings of the maternal detection.
 #
-# **Figure: the fetal R-peaks on the cancelled abdominal channel, 0 to 4 s.** The maternal QRS
+# **Figure: the fetal R-peaks on the canceled abdominal channel, 0 to 4 s.** The maternal QRS
 # complexes (dotted lines) are gone and every fetal beat is detected.
 # %%
 fref = data2[ab] - lp_filter_zero_phase(data2[ab], 1.5 / fs)
@@ -246,10 +246,11 @@ plt.show()
 
 # %% [markdown]
 # ## A fetal beat under a maternal QRS
-# **Figure: the maternal beat whose QRS overlaps a fetal beat, before and after.** In the mixture
-# (grey) the fetal QRS (green line) sits on the onset of the maternal QRS (red line); after the
-# cancellation (blue) the maternal QRS is gone, apart from a small residual, and the fetal beat keeps
-# its amplitude: the maternal beat model removed the maternal waveform, not the fetal one.
+# **Figure: the maternal beat whose QRS overlaps a fetal beat, before and after.** Top, about 3 s of the
+# channel with the maternal (red) and fetal (green) R-peaks; bottom, the shaded 0.5 s around the maternal
+# QRS. In the mixture (gray) the fetal QRS (green line) sits on the onset of the maternal QRS (red line);
+# after the cancellation (blue) the maternal QRS is gone, apart from a small residual, and the fetal beat
+# keeps its amplitude: the maternal beat model removed the maternal waveform, not the fetal one.
 # %%
 pairs = [
     (f, m) for f in find_ for m in mind if abs(f - m) < 0.04 * fs
@@ -259,22 +260,33 @@ print(
     f"Fetal R-peak at {time[f_ov]:.3f} s, {1000 * (f_ov - m_ov) / fs:.0f} ms from the maternal R-peak"
 )
 w = np.arange(m_ov - int(0.25 * fs), m_ov + int(0.25 * fs) + 1)
-plt.figure(figsize=(14, 4.5))
-plt.plot(time[w], x0[w], color="0.6", linewidth=1.5, label="mixture")
-plt.plot(time[w], fref[w], "tab:blue", linewidth=1.5, label="after 2 iterations")
-plt.axvline(time[m_ov], color="r", linestyle=":", label="maternal R-peak")
-plt.axvline(time[f_ov], color="g", linestyle="--", label="fetal R-peak")
-plt.xlabel("time (s)")
-plt.ylabel("amplitude (units not documented)")
-plt.title("A fetal beat hidden under a maternal QRS survives the cancellation")
-plt.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0))
-plt.grid(True)
-plt.tight_layout()
+wide = np.arange(m_ov - int(1.5 * fs), m_ov + int(1.5 * fs) + 1)  # 3 s: several beats
+fig, axs = plt.subplots(2, 1, figsize=(14, 8.5))
+for ax, ww, lw in ((axs[0], wide, 1.0), (axs[1], w, 1.5)):
+    ax.plot(time[ww], x0[ww], color="0.6", linewidth=lw, label="mixture")
+    ax.plot(time[ww], fref[ww], "tab:blue", linewidth=lw, label="after 2 iterations")
+    ax.set_xlim(time[ww[0]], time[ww[-1]])
+    ax.set_xlabel("time (s)")
+    ax.set_ylabel("amplitude (a.u.)")
+    ax.grid(True)
+top = 1.15 * np.max(np.abs(x0[wide]))  # the markers are above the traces
+for rp, mk, name in ((mind, "rv", "maternal R-peaks"), (find_, "g^", "fetal R-peaks")):
+    rp = rp[(rp >= wide[0]) & (rp <= wide[-1])]
+    axs[0].plot(time[rp], np.full(len(rp), top), mk, markersize=8, label=name)
+axs[0].axvspan(time[w[0]], time[w[-1]], color="tab:blue", alpha=0.1, linewidth=0)
+axs[0].set_title("Maternal and fetal beats (shaded: the zoom)")
+axs[1].axvline(time[m_ov], color="r", linestyle=":", label="maternal R-peak")
+axs[1].axvline(time[f_ov], color="g", linestyle="--", label="fetal R-peak")
+axs[1].set_title("The fetal beat under the maternal QRS")
+for ax in axs:
+    ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0))
+fig.suptitle("A fetal beat hidden under a maternal QRS survives the cancellation")
+fig.tight_layout()
 plt.show()
 
 # %% [markdown]
 # ## Fetal components and their mean beats
-# JADE and PiCA (on the fetal R-peaks) of the cancelled data, and the fetal-synchronous mean beat of
+# JADE and PiCA (on the fetal R-peaks) of the canceled data, and the fetal-synchronous mean beat of
 # each component (fs/2 phase bins). The share of the component power that is fetal-synchronous (the
 # power of its mean fetal beat over its power) tells which components carry the fetal ECG.
 # %%
@@ -312,7 +324,7 @@ plt.show()
 # One deflation iteration on the fetal R-peaks estimates the fetal ECG subspace, with the same
 # settings as the maternal iterations.
 #
-# **Figure: the cancelled data and the extracted fetal ECG on the abdominal channels, 0 to 4 s.**
+# **Figure: the canceled data and the extracted fetal ECG on the abdominal channels, 0 to 4 s.**
 # The second deflation keeps the fetal beats and removes most of the noise between them.
 # %%
 fetal_ecg = data2 - deflation_pica_den_kf(data2, 1, fpeaks, int(fs), 0.7, fs, fitter, 0.5, 3)[0]

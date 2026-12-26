@@ -1,4 +1,4 @@
-function [y1, y2, Pbar, Phat, PSmoothed, Kgain, alpha, y3, PPhat, KKgain, margin] = smoothness_prior_filter_kalman(x, R, order, Q, gamma, Qadapt, q_adapt_wlen, X0, P0, y3_mode, defaults)
+function [y1, y2, Pbar, Phat, PSmoothed, Kgain, alpha, y3, PPhat, KKgain, margin] = smoothness_prior_filter_kalman(x, R, order, Q, gamma, Qadapt, q_adapt_wlen, X0, P0, y3_mode, defaults, theta_rel)
 % smoothness_prior_filter_kalman - Kalman filter, Kalman smoother and H-infinity filter of a signal
 %   with a smoothness prior (a random walk of order 'order').
 %
@@ -28,6 +28,7 @@ function [y1, y2, Pbar, Phat, PSmoothed, Kgain, alpha, y3, PPhat, KKgain, margin
 % Syntax:
 %   [y1, y2, Pbar, Phat, PSmoothed, Kgain, alpha, y3, PPhat, KKgain, margin] = smoothness_prior_filter_kalman(x, R, order, Q, gamma, Qadapt, q_adapt_wlen, X0, P0, y3_mode)
 %   [...] = smoothness_prior_filter_kalman(x, R, order, Q, gamma, Qadapt, q_adapt_wlen, X0, P0, y3_mode, defaults)
+%   [...] = smoothness_prior_filter_kalman(x, R, order, Q, gamma, Qadapt, q_adapt_wlen, X0, P0, y3_mode, defaults, theta_rel)
 %
 % Inputs:
 %   x: Noisy signal (vector, any orientation; any units).
@@ -78,14 +79,26 @@ function [y1, y2, Pbar, Phat, PSmoothed, Kgain, alpha, y3, PPhat, KKgain, margin
 %       'one-step-prediction': y3(k) = H*x(k+1|k) = H*A*x(k|k), the
 %           prediction of the signal at sample k + 1 (the legacy output,
 %           one sample ahead of x).
-%   defaults: Default of Q when it is not given ([] or omitted for
-%       'scale-invariant'): 'scale-invariant', Q = 1e-4*R (the initial R
-%       given); 'legacy', Q = 1e-6, the former default. A given Q is used
-%       as given with either value.
+%   defaults: Defaults of Q and of the H-infinity bound when they are not
+%       given ([] or omitted for 'scale-invariant'): 'scale-invariant',
+%       Q = 1e-4*R (the initial R given) and theta = 0.01/R (theta_rel);
+%       'legacy', Q = 1e-6 and theta = 1, the former absolute values (in
+%       units of x^2 and 1/x^2, so the result depends on the units of x;
+%       no existence check). A given Q or theta_rel is used as given with
+%       either value.
+%   theta_rel: Performance bound of the H-infinity filter relative to the
+%       observation noise (dimensionless; [] or omitted for the default
+%       0.01): theta = theta_rel/R at each sample, with R the current
+%       (possibly adapted) observation variance. 0 gives the Kalman
+%       filter; a larger value gives a more conservative (worst-case)
+%       filter with a larger gain. With 0 <= theta_rel < 1 the filter
+%       always exists; see Notes for theta_rel >= 1.
 %   A given Q or R of zero gives a warning (not an error): Q = 0 trusts
 %   the model completely (the measurements are ignored) and R = 0 trusts
 %   the measurements completely (the model is ignored). The adapted Q and
-%   R may become zero internally without a warning.
+%   R may become zero internally without a warning. Q is not adapted for
+%   an all-zero record (its global power is zero): Q stays at the given
+%   value and the outputs are zeros.
 %
 % Outputs:
 %   y1: Kalman filter output (causal), 1 x N (units of x).
@@ -104,7 +117,7 @@ function [y1, y2, Pbar, Phat, PSmoothed, Kgain, alpha, y3, PPhat, KKgain, margin
 %
 % Notes:
 %   - H-infinity filter: the recursion of Simon (2006) with L = H, S = 1 and
-%       theta = 1: M = I - theta*L'*S*L*P + H'*H*P/R, K = P*M^-1*H'/R,
+%       theta = theta_rel/R: M = I - theta*L'*S*L*P + H'*H*P/R, K = P*M^-1*H'/R,
 %       x(k|k) = x(k|k-1) + K*(x(k) - H*x(k|k-1)), x(k+1|k) = A*x(k|k),
 %       P <- A*P*M^-1*A' + B*Q*B'. The recursion propagates the prediction
 %       x(k+1|k); x(k|k) is the a posteriori estimate it is propagated
@@ -117,6 +130,25 @@ function [y1, y2, Pbar, Phat, PSmoothed, Kgain, alpha, y3, PPhat, KKgain, margin
 %       of y1 to 0.03 sample. It bounds the worst-case estimation
 %       error instead of minimizing its variance, so it is less sensitive
 %       to model mismatch than the Kalman filter.
+%   - H-infinity bound: theta multiplies L'*S*L*P, with P in units of
+%       x^2, so theta has the units of 1/x^2. It is set relative to the
+%       observation noise, theta = theta_rel/R, so that y3 does not depend
+%       on the units of x when R is given in them: y3(c*x, c^2*R) =
+%       c*y3(x, R). The default 0.01 is theta = 1 at R = 0.01, the former
+%       fixed value at the R of the help example. The filter exists at a
+%       sample when P^-1 - theta*L'*S*L + H'*H/R is positive definite;
+%       with L = H and S = 1 this is 1 + (1/R - theta)*H*P*H' > 0 (the
+%       determinant of M), which holds for any theta_rel < 1 and gives
+%       the gain K(1) = p/(R + (1 - theta_rel)*p), p = H*P*H' (at most
+%       1/(1 - theta_rel); a theta_rel above 0.5 allows a gain above 2,
+%       with which the estimate oscillates and can diverge although the
+%       filter exists). At a sample
+%       where the condition fails (possible with theta_rel >= 1) the
+%       Kalman update (theta = 0) is used for that sample, and one
+%       warning (smoothness_prior_filter_kalman:hinfExistence) gives the
+%       number of such samples and the first one. With defaults = 'legacy'
+%       theta = 1 is absolute and unchecked: y3 then diverges for records
+%       whose R is not much smaller than 1 (e.g. an ECG in uV).
 %   - For a stable filter the effect of X0 and P0 vanishes over time, so a
 %       large P0 mainly lets the first samples set the state. The factor 1e4
 %       is not critical: in a test (sine plus white noise, orders 2-3) the
@@ -181,6 +213,13 @@ function [y1, y2, Pbar, Phat, PSmoothed, Kgain, alpha, y3, PPhat, KKgain, margin
 %       absolute value, so the ratio Q/R depended on the units of x; equal
 %       for R = 0.01); optional defaults (11th input), 'legacy' for the
 %       former default.
+%   2026 (v5.1.0): The H-infinity bound is relative to the observation
+%       noise, theta = theta_rel/R (optional theta_rel, 12th input, default
+%       0.01; was the absolute theta = 1, so y3 depended on the units of x
+%       and diverged for R not much smaller than 1), with a check of the
+%       existence condition (Kalman update and one warning where it
+%       fails); defaults = 'legacy' keeps theta = 1. Q is not adapted for
+%       an all-zero record (the outputs were NaN).
 %
 % Authors:
 %   Reza Sameni, 2015-2026
@@ -219,6 +258,14 @@ if isempty(Qadapt), Qadapt = true; end
 if nargin < 8, X0 = []; end
 if nargin < 9, P0 = []; end
 if nargin < 10 || isempty(y3_mode), y3_mode = 'a-posteriori'; end
+if nargin < 12, theta_rel = []; end
+% H-infinity bound: relative to the current R by default; the legacy bound is the absolute theta = 1
+theta_legacy = isempty(theta_rel) && strcmpi(defaults, 'legacy');
+if isempty(theta_rel)
+    theta_rel = 0.01; % theta = 1 at R = 0.01 (the former fixed bound at the R of the help example)
+elseif ~(isnumeric(theta_rel) && isscalar(theta_rel) && isreal(theta_rel) && theta_rel >= 0)
+    error('smoothness_prior_filter_kalman:theta_rel', 'theta_rel must be a nonnegative scalar');
+end
 if ~any(strcmpi(y3_mode, {'a-posteriori', 'one-step-prediction'}))
     error('smoothness_prior_filter_kalman:y3_mode', 'y3_mode must be ''a-posteriori'' or ''one-step-prediction''');
 end
@@ -272,6 +319,7 @@ Xbar = zeros(order, N);
 Pbar = zeros(order, order, N);
 Kgain = zeros(order, N);
 Q0 = Q;
+norm_x = norm(x);
 
 % Forward filtering: measurement update, noise adaptation, time update
 for k = 1 : N
@@ -292,7 +340,9 @@ for k = 1 : N
     if Qadapt                                                   % model variance adaptation
         % Q0 times the power of the last wlen + 1 samples relative to the power of the whole record
         indx = max(k - wlen, 1) : k;
-        Q = Q0*(sqrt(length(x)/length(x(indx)))*norm(x(indx))/norm(x))^2;
+        if norm_x > 0 % an all-zero record has no power ratio: Q stays at Q0
+            Q = Q0*(sqrt(length(x)/length(x(indx)))*norm(x(indx))/norm_x)^2;
+        end
     end
 
     mem1 = [innovations(k)^2/M , mem1(1 : end - 1)];            % innovation whiteness monitor
@@ -329,14 +379,15 @@ if nargout < 8
     return
 end
 
-% H-infinity filter (Simon, 2006) with L = H, S = 1, theta = 1; it continues the R and Q adaptation
+% H-infinity filter (Simon, 2006) with L = H, S = 1, theta = theta_rel/R; it continues the R and Q adaptation
 % of the Kalman filter. XX is the one-step prediction x(k+1|k) and XXpost the a posteriori estimate x(k|k).
 XXhat = zeros(order, N);
 PPhat = zeros(order, order, N);
 KKgain = zeros(order, N);
 S = 1;
 LL = H;
-theta = 1;
+n_fail = 0;      % samples where the H-infinity filter does not exist
+k_fail = 0;      % the first of them
 XX = X0;
 P = PP0;
 margin = zeros(order, N);
@@ -347,7 +398,22 @@ for k = 1 : N
     end
     if Qadapt
         indx = max(k - wlen, 1) : k;
-        Q = Q0*(sqrt(length(x)/length(x(indx)))*norm(x(indx))/norm(x))^2;
+        if norm_x > 0
+            Q = Q0*(sqrt(length(x)/length(x(indx)))*norm(x(indx))/norm_x)^2;
+        end
+    end
+    % Bound in units of 1/x^2: relative to the current R (theta*R = theta_rel), or the legacy absolute 1
+    if theta_legacy
+        theta = 1;
+    else
+        theta = theta_rel/R;
+        % Existence condition P^-1 - theta*L'*S*L + H'*H/R > 0; with L = H, S = 1 it is det(M) > 0.
+        % Where it fails (or R = 0 leaves theta undefined) the Kalman update (theta = 0) is used.
+        if ~((1/R - theta)*(H*P*H') > -1)
+            theta = 0;
+            n_fail = n_fail + 1;
+            if k_fail == 0, k_fail = k; end
+        end
     end
     % Gain and Riccati-like update of the H-infinity filter
     Sbar = LL'*S*LL;
@@ -366,4 +432,7 @@ for k = 1 : N
     KKgain(:, k) = K;
 end
 y3 = H * XXhat;
+if n_fail > 0
+    warning('smoothness_prior_filter_kalman:hinfExistence', 'smoothness_prior_filter_kalman: the H-infinity filter does not exist (theta_rel = %g is too large) at %d sample(s), first at sample %d; the Kalman update was used there', theta_rel, n_fail, k_fail);
+end
 end

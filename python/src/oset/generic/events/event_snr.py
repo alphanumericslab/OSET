@@ -5,6 +5,8 @@ Revision History:
     2024: First release (MATLAB events_snr)
     2026: Python port; renamed from events_snr (the MATLAB events_snr remains as a
         deprecated wrapper)
+    2026 (v5.1.0): Help: the example is self-contained (it defines its synthetic signal, sampling
+        frequency and peak indexes, and imports what it calls) and runs as a doctest.
 
 Authors:
     Reza Sameni, 2024-2026
@@ -37,10 +39,10 @@ def event_snr(data, peak_indexes, beat_length, running_avg_len=None):
 
     - without ``running_avg_len``, one template for all events: the robust weighted mean
       and the robust weighted median of ``robust_weighted_average`` (inverse
-      residual-variance weighting, initialised by the plain mean and the plain median of
+      residual-variance weighting, initialized by the plain mean and the plain median of
       the events, respectively);
     - with ``running_avg_len``, a template per event: the running mean and the running
-      median over ``running_avg_len`` consecutive events (centred window, with one more
+      median over ``running_avg_len`` consecutive events (centered window, with one more
       event before than after for an even length; shrunk at the first and last events;
       NaNs ignored), which follows slow changes of the event morphology. The signal power
       is then the variance of the running template of each event.
@@ -85,11 +87,22 @@ def event_snr(data, peak_indexes, beat_length, running_avg_len=None):
 
     Examples
     --------
-    Beat-by-beat SNR of an ECG over 0.6 s windows centred on the R-peaks, then with
-    running templates over 10 beats:
+    Beat-by-beat SNR (dB) over 0.6 s windows centered on the R-peaks, then with running
+    templates over 10 beats (a synthetic record of 10 s at 250 Hz with twelve unit pulses as beats):
 
+    >>> import numpy as np
+    >>> fs = 250.0  # Hz
+    >>> t = np.arange(2500) / fs  # 10 s
+    >>> r_peaks = np.arange(100, 2500, 200)  # one beat every 0.8 s (0-based samples)
+    >>> ecg = 0.01 * np.sin(2 * np.pi * 7.3 * t)  # a synthetic record (arbitrary units)
+    >>> ecg[r_peaks] += 1.0
+    >>> from oset.generic.events import event_snr
     >>> snr_md = event_snr(ecg, r_peaks, 2 * round(0.3 * fs) + 1)[0]
+    >>> snr_md.shape
+    (12,)
     >>> snr_md_running = event_snr(ecg, r_peaks, 2 * round(0.3 * fs) + 1, 10)[0]
+    >>> snr_md_running.shape
+    (12,)
     """
     # Events stacked as the rows of a matrix, aligned on their indexes
     stacked = event_stacker(data, peak_indexes, beat_length)[0]

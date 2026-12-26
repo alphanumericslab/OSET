@@ -18,6 +18,8 @@ Revision History:
         raises ValueError
     2026: Calls nsca (renamed from nonstationary_component_analysis; its shared GEVD regularizes a rank-deficient
         covariance; results unchanged otherwise)
+    2026 (v5.1.0): a `keep` that is not an integer from 0 to the number of leads raises ValueError (a larger one
+        was clipped silently and a negative one dropped components from the end)
 
 Authors:
     Reza Sameni, 2026
@@ -57,8 +59,8 @@ def ecg_wave_components_nsca(x, r_peaks, windows, min_samples=None, keep=None):
     keep : int, optional
         Also return "x", the leads back-projected from the first `keep` components alone (the others set to zero):
         x_w = A[:, :keep] y[:keep], a subspace filter of the leads for the wave (as in PCA denoising, here with the
-        wave's NSCA components). Default None (none; 0 is also none). A `keep` that is not finite (NaN, inf) raises
-        ValueError.
+        wave's NSCA components). Default None (none; 0 is also none). A `keep` that is not finite (NaN, inf), not
+        an integer, negative or larger than the number of leads raises ValueError.
 
     Returns
     -------
@@ -86,6 +88,10 @@ def ecg_wave_components_nsca(x, r_peaks, windows, min_samples=None, keep=None):
     if x.ndim != 2:
         raise ValueError("x must be leads x samples")
     nl, n = x.shape
+    # The number of components kept is a count from 0 to the number of leads.
+    if keep is not None and (keep != int(keep) or not 0 <= keep <= nl):
+        raise ValueError(f"ecg_wave_components_nsca: keep must be an integer from 0 to the number of leads ({nl}), "
+                         f"got {keep}")
     r = np.asarray(r_peaks, dtype=int).ravel()
     # Fewest active samples (count): twice the number of leads, so that the epoch covariance has full rank.
     need = 2 * nl if min_samples is None else int(min_samples)

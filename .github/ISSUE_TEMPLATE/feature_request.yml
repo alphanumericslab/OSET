@@ -1,5 +1,5 @@
 name: Feature request
-description: A new function, method or option, or a change of behaviour.
+description: A new function, method or option, or a change of behavior.
 labels: [enhancement]
 body:
   - type: markdown

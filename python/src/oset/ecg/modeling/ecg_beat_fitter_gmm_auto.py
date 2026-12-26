@@ -159,7 +159,7 @@ def ecg_beat_fitter_gmm_auto(ecg_mean, phase, approach, stopth, divisions, maxit
     -------
     params : ndarray or None
         Fitted parameters [alpha_1..L, b_1..L, theta_1..L] (amplitudes alpha in the unit of
-        ecg_mean, widths b and centres theta in rad; None if no candidate set could be tried).
+        ecg_mean, widths b and centers theta in rad; None if no candidate set could be tried).
     model : ndarray
         Fitted model of the smoothed beat (length N; unit of ecg_mean).
     error_pct : float

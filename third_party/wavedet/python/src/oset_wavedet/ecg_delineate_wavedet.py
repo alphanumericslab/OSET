@@ -17,7 +17,7 @@ and results obtained with it are those of this reimplementation, not of wavedet.
 
 The port follows the MATLAB code line by line (MATLAB file:line in the comments); the corrections made for OSET's
 comparisons are each behind a param (the fix_* entries of DEFAULTS; params={'faithful': True} restores the
-original behaviour).
+original behavior).
 
 Not ported: the internal QRS detector of wavedet (the R peaks are given); the 3-lead spatial-loop mode, which
 wavedet_3D.m cannot reach in ecg-kit 1.0 (it reads the signal with linear indexing, wavedet_3D.m:1078); the online
@@ -53,11 +53,11 @@ References:
     Laguna P, Jane R, Caminal P. Automatic detection of wave boundaries in multilead ECG signals:
     validation with the CSE database. Comput Biomed Res 1994;27(1):45-60 (the single-lead rules).
 
-Licence:
-    GPL-2.0. Derived from ecg-kit (https://github.com/marianux/ecg-kit), whose licence is the GNU General
+License:
+    GPL-2.0. Derived from ecg-kit (https://github.com/marianux/ecg-kit), whose license is the GNU General
     Public License v2.0 (full text: the LICENSE file of the oset-wavedet package, third_party/wavedet/LICENSE);
-    this port is a derivative work under the same licence and keeps the attribution above. It is kept in
-    third_party/wavedet/ under that licence, apart from OSET (an optional extra: pip install ./third_party/wavedet/python),
+    this port is a derivative work under the same license and keeps the attribution above. It is kept in
+    third_party/wavedet/ under that license, apart from OSET (an optional extra: pip install ./third_party/wavedet/python),
     and is called from OSET through oset.ecg.delineation.ecg_delineate_wavedet.
 
 The Open-Source Electrophysiological Toolbox (OSET)
@@ -201,7 +201,7 @@ DEFAULTS = {
     "fix_qrsoff_typo": True,
     # SLR.m:151 onsets = [1 4 6] (6 is the QRS end), so the multilead T onset is always NaN; fixed: [1 4 7]
     "fix_slr_ton": True,
-    # on a flat (quantised) stretch the WT is 0 +/- 1e-15 and the zero crossings there depend on rounding;
+    # on a flat (quantized) stretch the WT is 0 +/- 1e-15 and the zero crossings there depend on rounding;
     # fixed: WT values below the FIR error bound set to 0 (platform-independent results)
     "fix_wt_roundoff": True,
     # qrswavef.m:232 with no slope around the R peak (dermax = 0) returns QRSon = R-2, QRSoff = R+2;
@@ -267,7 +267,7 @@ def ecg_delineate_wavedet(data, fs, ecg_rpeaks_index, params=None, leads=None):
     ecg_rpeaks_index : array_like
         0-based R-peak samples (required), increasing.
     params : dict, optional
-        Overrides of DEFAULTS. {'faithful': True} turns every fix off (the original's behaviour).
+        Overrides of DEFAULTS. {'faithful': True} turns every fix off (the original's behavior).
     leads : sequence of int, optional
         Row indexes of the leads to delineate (default all).
 

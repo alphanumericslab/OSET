@@ -19,6 +19,8 @@ Revision History:
     2026: A negative T onset is clipped at sample 0 (it was read from the end of the record); a T window with no
         sample in the record gives NaN for that beat without a RuntimeWarning; a NaN or None in `usable` is read
         as False (NaN was True)
+    2026 (v5.1.0): One channel given as a column (n x 1) is read as one channel, as in MATLAB (it was read as n
+        channels of one sample and returned NaN for each)
 
 Authors:
     Reza Sameni, 2026
@@ -81,7 +83,9 @@ def t_wave_alternans_index(x, fs, qrs_onsets, t_onsets, t_offsets, usable=None, 
     >>> amp, share, n = t_wave_alternans_index(x, fs, qrs_on, t_on, t_off, usable=is_dominant)  # doctest: +SKIP
     >>> suspect = (amp > 20) & (share > 0.8)  # illustrative limits, set by the caller  # doctest: +SKIP
     """
-    x = np.atleast_2d(np.asarray(x, dtype=float))
+    x = np.asarray(x, dtype=float)
+    # Any vector (1-D, 1 x n or n x 1) is one channel, as in MATLAB.
+    x = x.reshape(1, -1) if x.ndim <= 1 or 1 in x.shape else x
     nch, n = x.shape
     # Fiducials as float arrays, None read as NaN.
     f = lambda v: np.array([np.nan if u is None else float(u) for u in v], dtype=float)

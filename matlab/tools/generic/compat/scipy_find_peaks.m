@@ -2,7 +2,7 @@ function [peaks, props] = scipy_find_peaks(x, height, distance)
 % scipy_find_peaks - Local maxima of a signal with scipy.signal.find_peaks semantics (height, distance).
 %
 %   Finds the local maxima of a 1-D signal as scipy.signal.find_peaks does:
-%   a sample (or a flat plateau) higher than both neighbours, a plateau
+%   a sample (or a flat plateau) higher than both neighbors, a plateau
 %   reported at its middle sample (the lower middle for an even width; on
 %   0-based indexes, as scipy), the first and last samples never peaks.
 %   The peaks are then kept by height (height(1) <= x <= height(2)) and by
@@ -111,7 +111,7 @@ end
 function keep = select_by_distance(peaks, priority, distance)
 % select_by_distance - Peaks kept by the minimum-distance rule (scipy
 % _select_by_peak_distance). The peaks are visited from the highest
-% priority (height) down; each one still kept removes its neighbours, on
+% priority (height) down; each one still kept removes its neighbors, on
 % both sides, that are closer than ceil(distance) samples. peaks must be
 % increasing; keep is a logical row of the size of peaks.
 np_ = numel(peaks);

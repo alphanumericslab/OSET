@@ -5,6 +5,10 @@ Revision History:
     2008: First release
     2023: Renamed from the deprecated version DipoleGeneratorAbnormal
     2026: Python port (0-based Markov states)
+    2026 (v5.1.0): The first sample is the Gaussian sum of the initial beat type S0 at the initial
+        phase, also for N = 1 (it was assigned inside the integration loop, which does not run
+        for N = 1, and was returned as 0; when the phase wrapped at the very first step it used
+        the next beat type)
 
 Authors:
     Reza Sameni, 2008-2026
@@ -58,7 +62,7 @@ def vcg_gen_abnormal(N, fs, f, alpha, b, theta, theta0, STM, S0):
     b : sequence of dict, or dict
         Kernel widths, as alpha (STD in radians).
     theta : sequence of dict, or dict
-        Kernel centres, as alpha (radians).
+        Kernel centers, as alpha (radians).
     theta0 : float
         Initial phase in radians.
     STM : array_like
@@ -80,8 +84,8 @@ def vcg_gen_abnormal(N, fs, f, alpha, b, theta, theta0, STM, S0):
     - STM is usually asymmetric, e.g. a high probability of staying in the
       normal state and of returning to it after an abnormal beat.
     - The state is updated at the sample where the phase wraps, so the new
-      beat type applies from that sample; the first beat uses S0 (unless
-      theta0 is within one step of +pi).
+      beat type applies from that sample; the first beat uses S0 (when
+      theta0 is within one step of +pi, only its first sample does).
     - Because the coordinates are integrated, the dipole is continuous at the
       switch between beat types; the integration has no baseline restoring
       term, so any kernel mass left at +-pi at a switch accumulates as a
@@ -113,6 +117,9 @@ def vcg_gen_abnormal(N, fs, f, alpha, b, theta, theta0, STM, S0):
     out = {k: np.zeros(N) for k in "xyz"}
     phi[0] = theta0
     state = int(np.ravel(S0)[0])
+    # Initial values: the Gaussian sums of the initial beat type at the initial phase
+    for k in "xyz":
+        out[k][0] = kernel_sum(alpha[state][k], b[state][k], wrap(theta0 - theta[state][k]))
     # Forward-Euler integration of the phase and of the derivatives of the Gaussian sums
     for i in range(N - 1):
         phi[i + 1] = phi[i] + w * dt
@@ -121,11 +128,8 @@ def vcg_gen_abnormal(N, fs, f, alpha, b, theta, theta0, STM, S0):
             phi[i + 1] -= 2 * np.pi
             state = markov_model_next_state_gen(STM, state)
         for k in "xyz":
-            # Wrapped phase distances to the kernel centres of the current beat type
+            # Wrapped phase distances to the kernel centers of the current beat type
             d = wrap(phi[i] - theta[state][k])
-            # Initial value: the Gaussian sum at the initial phase
-            if i == 0:
-                out[k][0] = kernel_sum(alpha[state][k], b[state][k], d)
             # dc/dt = -sum_k w alpha_k / b_k^2 d_k exp(-d_k^2 / (2 b_k^2))
             out[k][i + 1] = out[k][i] - dt * kernel_derivative_sum(w, alpha[state][k], b[state][k], d)
     return out, phi

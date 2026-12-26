@@ -381,7 +381,7 @@ end
 function plot_ranked_ics(s, I, e, e_max, fs, tw, ttl)
 % The ICs s in the order I (most fetal-like first) over the time window tw
 % (s); the ICs with a fit residual e < e_max (the fetal ICs) in red, the
-% others in gray; each panel labelled with its rank, IC number and e; the
+% others in gray; each panel labeled with its rank, IC number and e; the
 % number of fetal ICs is added to the title
 t = (0 : size(s, 2)-1)/fs;
 keep = t >= tw(1) & t <= tw(2);

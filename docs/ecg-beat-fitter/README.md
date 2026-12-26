@@ -16,7 +16,7 @@ extended Kalman filter and smoother `ecg_den_ekf_smoother` (ECG denoising) and b
 |---|---|
 | `ecg_beat_fitter_gmm_gui` | **Interactive**: place, drag, resize and delete kernels on the beat, fit, export |
 | `ecg_beat_fitter_gmm` | From given initial parameters (Levenberg-Marquardt with the analytic Jacobian, optional bounds) |
-| `ecg_beat_fitter_gmm_optimize` | From kernels at given samples (each parameter within +/-2 of its start) |
+| `ecg_beat_fitter_gmm_optimize` | From kernels at given samples (each parameter bounded around its start: the amplitudes within +/-2 times the peak absolute amplitude of the beat, the widths and centers within +/-2 rad; optional inputs) |
 | `ecg_beat_fitter_gmm_auto_segments` | Automatic: six placement rules on the segments between zero crossings; the best is kept |
 | `ecg_beat_fitter_gmm_auto` | Automatic: peaks, zero crossings, uniform points and random trials until a target error |
 
@@ -65,7 +65,7 @@ also assigned to the base workspace (variable `OptimumParams`, or the 4th input)
 
 ## Examples
 
-- `examples/{matlab,python}/ecg/example_ecg_beat_fitter_gmm`: automatic and interactive fits of a
+- `{matlab,python}/examples/ecg/example_ecg_beat_fitter_gmm`: automatic and interactive fits of a
   mean beat and the synthetic ECG of the fitted kernels (paired, same results).
 - `python/notebooks/ecg/tutorial_ecg_beat_fitting.ipynb`: every fitter, the scripted GUI and ECG
   denoising with the extended Kalman smoother.

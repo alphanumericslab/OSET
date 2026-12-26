@@ -195,7 +195,7 @@ fig.tight_layout()
 # ## peak_det_matched_filter_robust: no threshold, adaptive passes
 # The ECG is correlated with a template (the QRS complex of the first annotated beat, +/- 50 ms) and
 # the R peaks are the maxima of the output within +/- half a beat period at the maximum rate `fmax`,
-# with no amplitude threshold, so that a few large artefacts do not hide the beats. The window must
+# with no amplitude threshold, so that a few large artifacts do not hide the beats. The window must
 # then match the heart rate: with `fmax` = 1.8 Hz it is shorter than the RR interval, and a second
 # pass (`itr` = 2) resets it from the median RR interval of the first.
 # %%
@@ -244,7 +244,7 @@ print(f"peak_det_matched_filter_segment: {int(np.sum(rr_corrected != rr_raw))} R
 # **Figure 5. The RR correction repairs the RR series, not the peaks.** Top: lead 2 from 338 to
 # 347 s, where the heart rate is a little slower (RR about 790 ms) and the search window of a 1.5 Hz
 # rate (about 670 ms) lets a second envelope bump, on the small positive wave after each QRS, through.
-# Bottom: the RR intervals over the 15 min, detected (grey) and corrected (red). What to look for: the
+# Bottom: the RR intervals over the 15 min, detected (gray) and corrected (red). What to look for: the
 # extra peaks split RR intervals into short pairs; isolated ones (near 112, 316 and 397 s, and the
 # long interval at 474 s) differ from the running median by more than 200 ms and are replaced by it.
 # In the runs of extra peaks (118 to 122 s and 339 to 346 s) the running median of 5 beats is itself

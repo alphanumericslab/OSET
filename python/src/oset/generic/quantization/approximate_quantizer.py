@@ -59,7 +59,7 @@ def approximate_quantizer(data, gain_mode, bias_mode):
 
     Examples
     --------
-    12-bit signed integers, centred on the median, and their reconstruction:
+    12-bit signed integers, centered on the median, and their reconstruction:
 
     >>> x = np.array([0.1, 0.2, 1.5, 0.15, -0.3])
     >>> u, gain, bias = approximate_quantizer(x, "max_plus_eps", "median")

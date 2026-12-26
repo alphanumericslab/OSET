@@ -8,6 +8,9 @@ Revision History:
     2026: The 'J' method uses the excess kurtosis (kurtosis - 3), as in eq. (5.35) of
           the reference; computed directly. The method argument is documented.
     2026: Python port (Reza Sameni)
+    2026 (v5.1.0): A channel whose index is undefined (zero variance, e.g. an all-zero channel, or a
+          NaN sample) gets NaN and is ranked last in either ranking mode (it was ranked first in
+          'descend' mode)
 
 Authors:
     Reza Sameni, Giulia Baldazzi, 2008-2023
@@ -22,8 +25,8 @@ https://github.com/alphanumericslab/OSET
 
 import numpy as np
 
-from oset._compat import sort_rank, std
-from oset.sqi._common import as_matrix, check_ranking_mode
+from oset._compat import std
+from oset.sqi._common import as_matrix, check_ranking_mode, rank_nan_last
 
 
 def sqi_negentropy(x, ranking_mode=None, method=None):
@@ -45,7 +48,8 @@ def sqi_negentropy(x, ranking_mode=None, method=None):
       k2b = 24/(16 sqrt(3) - 27).
 
     'Ja' and 'Jb' use non-polynomial functions that are more robust to outliers than the
-    moment-based 'J'.
+    moment-based 'J'. A channel whose index is undefined (a constant channel, e.g. all zeros, or a
+    channel containing a NaN sample) gets a NaN index and is ranked last in either ranking mode.
 
     Parameters
     ----------
@@ -60,9 +64,11 @@ def sqi_negentropy(x, ranking_mode=None, method=None):
     Returns
     -------
     index : ndarray
-        Negentropy estimate of each channel (unitless).
+        Negentropy estimate of each channel (unitless); NaN for a constant channel or a channel
+        with a NaN sample.
     rank : ndarray of int
-        0-based channel numbers sorted by index in ``ranking_mode``.
+        0-based channel numbers sorted by index in ``ranking_mode``, the channels with a NaN
+        index last.
 
     References
     ----------
@@ -78,7 +84,11 @@ def sqi_negentropy(x, ranking_mode=None, method=None):
     index = np.zeros(x.shape[0])
     for i in range(x.shape[0]):
         # Zero mean and unit variance: the approximations assume a standardized variable
-        xi = (x[i] - np.mean(x[i])) / std(x[i])
+        sd = std(x[i])
+        if not sd > 0:  # constant channel (0/0) or NaN sample: the index is undefined
+            index[i] = np.nan
+            continue
+        xi = (x[i] - np.mean(x[i])) / sd
         g = np.exp(-xi ** 2 / 2)
         if method == "J":
             index[i] = np.mean(xi ** 3) ** 2 / 12 + (np.mean(xi ** 4) / np.mean(xi ** 2) ** 2 - 3) ** 2 / 48
@@ -88,4 +98,5 @@ def sqi_negentropy(x, ranking_mode=None, method=None):
         else:
             k2b = 24 / (16 * np.sqrt(3) - 27)
             index[i] = k1 * np.mean(xi * g) ** 2 + k2b * (np.mean(g) - np.sqrt(1 / 2)) ** 2
-    return index, sort_rank(index, ranking_mode)
+    # Rank the channels; an undefined (NaN) index is ranked last in either order
+    return index, rank_nan_last(index, ranking_mode)

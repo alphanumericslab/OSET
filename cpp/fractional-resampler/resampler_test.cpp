@@ -8,13 +8,21 @@
 %       one-shot conversion for rates 0.5, 1, 1.5 and 2 (and fractional-phase rates), both
 %       overloads, all orders, with constants, ramps, impulses and a sine; every returned slot
 %       written and none beyond; invalid arguments rejected.
+%   2026 (v5.1.0): End-point rule: the total count equals floor((N - 1) * q / p) + 1 in integer
+%       arithmetic for rates p/q (including 1/91 with N = 4 and 1.1 with N = 34, 188), the last
+%       output of such a stream is the last input sample, ramps, a long record and several
+%       chunkings; counts above INT_MAX throw std::length_error without writing or changing the
+%       state; tiny and huge rates return at once.
 %
 % Reza Sameni, 2012-2026 The Open-Source Electrophysiological Toolbox
 % https://github.com/alphanumericslab/OSET
 
 */
 
+#include <climits>
+#include <algorithm>
 #include <cmath>
+#include <functional>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -259,6 +267,119 @@ int main(int argc, char* argv[])
         int c = r.resample(&one, y, 1);
         c += r.flush(y + c);
         check(c == 1 && y[0] == 4.5, "single-sample stream");
+    }
+
+    // End-point rule (v5.1.0): for a rate p/q the outputs are m = 0 .. floor((N - 1) * q / p)
+    // (integer arithmetic), whatever the rounding of m * rate; totalCount(), one-shot and
+    // streamed conversions agree, and an output on the last sample is that sample.
+    {
+        for (int p = 1; p <= 40; p++)
+            for (int q = 1; q <= 100; q += (q < 40 ? 1 : 17))
+                for (int total = 1; total <= 200; total += (total < 40 ? 1 : 7))
+                {
+                    const double rate = static_cast<double>(p) / q;
+                    const long long expected = (static_cast<long long>(total - 1) * q) / p + 1;
+                    for (int order = 2; order <= 4; order++)
+                    {
+                        Resampler r(rate, order);
+                        const std::string name = "end point, rate " + std::to_string(p) + "/" + std::to_string(q) +
+                                                 ", order " + std::to_string(order) + ", N " + std::to_string(total);
+                        check(r.totalCount(total) == expected, name + ": totalCount");
+                        std::vector<double> x(static_cast<size_t>(total));
+                        for (int i = 0; i < total; i++)
+                            x[static_cast<size_t>(i)] = 0.5 * i - 3;  // ramp
+                        std::vector<double> y(static_cast<size_t>(expected) + 4, -12345.0);
+                        int c = r.resample(x.data(), y.data(), total);
+                        c += r.flush(y.data() + c);
+                        check(c == expected, name + ": resample() + flush() count " + std::to_string(c) +
+                                                 ", expected " + std::to_string(expected));
+                        if (c != expected)
+                            continue;
+                        check(y[static_cast<size_t>(c)] == -12345.0, name + ": nothing written beyond the count");
+                        if ((static_cast<long long>(total - 1) * q) % p == 0)  // the last output is on the last sample
+                            check(y[static_cast<size_t>(c - 1)] == x.back(), name + ": last output is the last sample");
+                        // linear interpolation reproduces a ramp up to the end (orders 3 and 4
+                        // use the constant extension there): output m is 0.5 * m * rate - 3
+                        const double last = 0.5 * (c - 1) * rate - 3;
+                        if (order == 2)
+                            check(std::fabs(y[static_cast<size_t>(c - 1)] - last) <= 1e-9, name + ": ramp value at the end");
+                    }
+                }
+        // The cases of the 2026-12-25 audit
+        for (int order = 2; order <= 4; order++)
+        {
+            check(Resampler(1.0 / 91, order).totalCount(4) == 274, "rate 1/91, N 4: 274 outputs");
+            check(Resampler(1.1, order).totalCount(34) == 31, "rate 1.1, N 34: 31 outputs");
+            check(Resampler(1.1, order).totalCount(188) == 171, "rate 1.1, N 188: 171 outputs");
+            const std::vector<double> x = {2, -1, 7, 4.25};
+            const std::vector<double> one = oneShot(x, 1.0 / 91, order);
+            check(one.size() == 274 && one.back() == 4.25 && one.front() == 2, "rate 1/91, N 4: last output is x[3]");
+            for (const std::vector<int>& blocks : {std::vector<int>{1}, std::vector<int>{2}, std::vector<int>{3, 1}, std::vector<int>{1, 3}})
+                check(streamed(x, 1.0 / 91, order, blocks, "rate 1/91 streamed") == one,
+                      "rate 1/91: streaming equals one-shot");
+        }
+        // A long record (200001 samples, rate 0.1: 2000001 outputs), one-shot and in chunks
+        {
+            const int total = 200001;
+            std::vector<double> x(static_cast<size_t>(total));
+            for (int i = 0; i < total; i++)
+                x[static_cast<size_t>(i)] = 0.25 * i;
+            for (int order = 2; order <= 4; order++)
+            {
+                Resampler r(0.1, order);
+                check(r.totalCount(total) == 2000001, "long record: totalCount");
+                std::vector<double> y(2000001 + 8, -1.0);
+                int c = 0, pos = 0;
+                const int blocks[3] = {65536, 1, 4097};
+                for (int b = 0; pos < total; b++)
+                {
+                    const int blockLen = std::min(blocks[b % 3], total - pos);
+                    const int predicted = r.outputCount(blockLen);
+                    const int got = r.resample(x.data() + pos, y.data() + c, blockLen);
+                    if (got != predicted)
+                        check(false, "long record: outputCount predicts the block count");
+                    c += got;
+                    pos += blockLen;
+                }
+                c += r.flush(y.data() + c);
+                check(c == 2000001, "long record: " + std::to_string(c) + " outputs, expected 2000001");
+                check(y[2000000] == x.back() && y[2000001] == -1.0, "long record: last output is the last sample");
+                double worst = 0;
+                for (int m = 1000; m < c - 1000; m += 997)  // away from the ends (constant extension)
+                    worst = std::max(worst, std::fabs(y[static_cast<size_t>(m)] - 0.25 * (m * 0.1)));
+                check(worst <= 1e-9, "long record: ramp reproduced");
+            }
+        }
+    }
+
+    // Output counts beyond INT_MAX and extreme rates (v5.1.0)
+    {
+        auto throwsLength = [](const std::function<void()>& f) {
+            try { f(); } catch (const std::length_error&) { return true; }
+            return false;
+        };
+        for (int order = 2; order <= 4; order++)
+        {
+            Resampler r(1e-3, order);  // 3,000,000 samples would give 2,999,998,001 outputs
+            check(throwsLength([&] { r.outputCount(3000000); }), "outputCount above INT_MAX throws length_error");
+            check(throwsLength([&] { r.totalCount(3000000); }), "totalCount above INT_MAX throws length_error");
+            double x[4] = {1, 2, 3, 4}, y[4000] = {0};
+            check(throwsLength([&] { r.resample(x, y, 3000000); }) && y[0] == 0,
+                  "resample() above INT_MAX throws before writing");
+            // the state is unchanged: the stream goes on with a short block
+            check(r.outputCount(4) == r.resample(x, y, 4) && y[0] == 1, "resample() after a refused call");
+            Resampler tiny(1e-12, order);  // formerly did not return
+            check(throwsLength([&] { tiny.outputCount(3); }), "rate 1e-12: outputCount throws at once");
+            check(throwsLength([&] { tiny.resample(x, y, 4); }) && throwsLength([&] { tiny.totalCount(4); }),
+                  "rate 1e-12: resample and totalCount throw at once");
+            Resampler fine(1e-6, order);  // about 2e9 outputs: counted in closed form
+            const int big = fine.outputCount(2001);
+            check(big > 1990000000 && big <= 2000000000, "rate 1e-6: " + std::to_string(big) + " outputs counted at once");
+            Resampler huge(1e300, order);  // only output 0 lies in the stream
+            int c = huge.resample(x, y, 4);
+            c += huge.flush(y + c);
+            check(c == 1 && y[0] == 1 && huge.totalCount(4) == 1, "rate 1e300: one output");
+        }
     }
 
     // Invalid arguments

@@ -11,13 +11,15 @@ Revision History:
         MATLAB.
     2026: Lag search shared with find_in_phase_samples: window t + min(RR) ... t + max(RR) and
         circular phase distance (the window t + prd - wlen ... t + prd + wlen contained t itself
-        when wlen >= prd, e.g. one missed or false R-peak, so that A equalled B)
+        when wlen >= prd, e.g. one missed or false R-peak, so that A equaled B)
     2026: Lags restricted to the next phase cycle by find_in_phase_samples: when max(RR) >=
         2*min(RR) (e.g. a missed R-peak) the window also held the beat after next, whose sample was
         paired whenever its phase was closer. A single-channel x may be a column vector (it raised
         an indexing error).
     2026: A and B are averages over the NN reference samples (they were the sums); new input legacy
-        returns the sums (matlab_issues item 212)
+        returns the sums
+    2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
+        removed; the text states each change.
 
 Authors:
     Reza Sameni, 2008-2026

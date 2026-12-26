@@ -23,7 +23,7 @@ from oset.ecg.modeling._common import gmm_params, wrap
 def ecg_gen_from_phase(params, phase):
     """Synthetic ECG from a cardiac phase signal using a Gaussian mixture model.
 
-    Each ECG wave (P, Q, R, S, T) is modelled as a Gaussian kernel in the
+    Each ECG wave (P, Q, R, S, T) is modeled as a Gaussian kernel in the
     cardiac phase domain, as in the dynamical ECG model of McSharry et al.
     (2003). Given a phase signal phase(n) in [-pi, pi] (0 at the R-peaks,
     e.g. from phase_calculator), the synthetic ECG is
@@ -32,7 +32,7 @@ def ecg_gen_from_phase(params, phase):
         d_k(n) = mod(phase(n) - theta_k + pi, 2 pi) - pi,
 
     where alpha_k, b_k and theta_k are the amplitude, width (STD, radians)
-    and centre (radians) of kernel k. Because the model is driven by the
+    and center (radians) of kernel k. Because the model is driven by the
     phase, every beat is stretched or compressed to the local RR interval of
     the reference ECG. Typical use: rebuild an ECG from the parameters fitted
     to a beat by ecg_beat_fitter_gmm, or generate a reference signal aligned
@@ -42,7 +42,7 @@ def ecg_gen_from_phase(params, phase):
     ----------
     params : dict or array_like
         Kernel parameters: a dict with keys 'alpha' (amplitudes, signal
-        units), 'b' (widths, STD in radians) and 'theta' (centres in
+        units), 'b' (widths, STD in radians) and 'theta' (centers in
         radians), each of length L, or the flat vector [alpha, b, theta] of
         length 3L.
     phase : array_like
@@ -58,7 +58,7 @@ def ecg_gen_from_phase(params, phase):
     -----
     The phase distance d_k is fully wrapped to [-pi, pi) (MATLAB's mod), as in
     ecg_gen_gmm and the VCG generators: the model is 2 pi-periodic in the
-    phase, so a kernel centred near +pi (e.g. a wide T-wave kernel) continues
+    phase, so a kernel centered near +pi (e.g. a wide T-wave kernel) continues
     across the beat boundary into the start of the next beat, and the
     synthetic ECG is continuous at the phase wrap.
 
@@ -78,7 +78,7 @@ def ecg_gen_from_phase(params, phase):
     # Sum of the Gaussian kernels evaluated at the phase distances
     x = np.zeros_like(phase)
     for a, bj, th in zip(alpha, b, theta):
-        # Phase distance to the kernel centre, wrapped to [-pi, pi) (MATLAB mod)
+        # Phase distance to the kernel center, wrapped to [-pi, pi) (MATLAB mod)
         dtheta = wrap(phase - th)
         x = x + a * np.exp(-dtheta ** 2 / (2 * bj ** 2))
     return x

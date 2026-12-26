@@ -8,7 +8,9 @@ outside every checkout; ``archive.cache_root``), keyed by the content of the cod
 that computes it (the files of the imported oset package and ``RAW_CODE``; of config/methods.json only the fields
 that define a call, ``CALL_FIELDS``, so a new label keeps the cache), the protocol parameters it depends on
 (``RAW_PROTOCOL_KEYS``) and the record's data files (``data.fingerprint``: headers and annotations by content,
-signals by size and time). The scoring (references, matching, statistics), the reports and the figures are
+signals by size and time) and, for an external method, the version of the tool that computes it
+(``external_salt``: the installed neurokit2 version, the content hash of the ecg-kit tree, the PTB-XL+ files of
+ECGDeli), so the outputs of another version of a tool are never reused under the new version's name. The scoring (references, matching, statistics), the reports and the figures are
 recomputed from the cache on every run, so a change of the protocol re-scores without delineating
 again, and a killed run resumes where it stopped.
 
@@ -139,10 +141,54 @@ def calibration_salt(method):
     return None
 
 
+@cache
+def external_tool(method):
+    """The external tool behind method key `method` ("neurokit2", "ecgkit" or "ecgdeli"), else None: a method with
+    "external": true in config/methods.json, named by its key."""
+    ext = any(m.get("key") == method and m.get("external")
+              for v in config.methods().values() if isinstance(v, list) for m in v)
+    if not ext:
+        return None
+    return next((t for pre, t in (("neurokit", "neurokit2"), ("ecgkit", "ecgkit"), ("ecgdeli", "ecgdeli"))
+                 if str(method).startswith(pre)), "external")
+
+
+def external_version(tool):
+    """The version of an external tool as a string: the installed neurokit2 version, the sha256 of the ecg-kit tree
+    under $ECGKIT_ROOT, the version and checksum of the PTB-XL+ ECGDeli files. Raises when the tool cannot be found."""
+    if tool == "neurokit2":
+        from benchmarks.common.external import neurokit
+        return f"neurokit2=={neurokit.version()}"
+    if tool == "ecgkit":
+        from benchmarks.common.external import ecgkit
+        return f"ecgkit:{ecgkit.tree_hash()}"
+    if tool == "ecgdeli":
+        from benchmarks.common.external import ecgdeli
+        return "ecgdeli:" + json.dumps(ecgdeli.provenance(), sort_keys=True)
+    return str(tool)
+
+
+@cache
+def external_salt(method):
+    """The part of an external method's cache key that names the tool version (``external_version`` of its tool;
+    "unavailable" when the tool is not found, e.g. in a replay, which computes nothing), else None for an OSET
+    method, whose key is unchanged. Without it the outputs of an older neurokit2 or of another ecg-kit tree would
+    be reused, and reported under the version now installed."""
+    tool = external_tool(method)
+    if tool is None:
+        return None
+    try:
+        return external_version(tool)
+    except Exception:           # noqa: BLE001 - a missing tool has no version; nothing is computed with it
+        return "unavailable"
+
+
 def cache_path(stage, db, method, rec, code=(), extra=None):
-    """The cache file of (stage, database, method, record): .cache/<stage>/<db>/<method>/<rec>_<key>.json. `code`
-    (files relative to benchmarks/) and `extra` (JSON-serializable parameters) join the key of a section-owned stage
-    (own_digest); the keys of the other stages are unchanged."""
+    """The cache file of (stage, database, method, record): <cache>/<stage>/<db>/<method>/<rec>_<key>.json
+    (<cache>: $OSET_BENCH_CACHE, outside every checkout). `code` (files relative to benchmarks/) and `extra`
+    (JSON-serializable parameters) join the key of a section-owned stage (own_digest), the calibration file of a
+    method that reads one (calibration_salt) and the tool version of an external method (external_salt) join it
+    too; the keys of the other stages and methods are unchanged."""
     # The key covers the code, the raw protocol parameters and the record's data files (item 134 of review 8538c64).
     parts = [stage, db, method, rec, data.fingerprint(db, rec)]
     if code or extra is not None:
@@ -150,6 +196,9 @@ def cache_path(stage, db, method, rec, code=(), extra=None):
     salt = calibration_salt(method)
     if salt is not None:
         parts.append(salt)
+    ext = external_salt(method)
+    if ext is not None:
+        parts.append({"external": ext})
     return CACHE / stage / db / method / f"{rec}_{cache_key(*parts)}.json"
 
 

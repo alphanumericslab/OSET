@@ -19,7 +19,7 @@ function v = wavedet_col(w, i, s)
 % Outputs:
 %   v - scalar, or [] when i is empty
 %
-% Licence:
+% License:
 %   GPL-2.0 (derived from ecg-kit, https://github.com/marianux/ecg-kit; full
 %   text in third_party/wavedet/LICENSE).
 %

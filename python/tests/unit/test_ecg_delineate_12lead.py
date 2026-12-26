@@ -2,7 +2,7 @@
 
 ecg_delineate_12lead is compared, exactly, with the outputs of the original ecg-diagnosis code
 (ecg_diagnosis.delineate.core.build_context) stored in tests/reference/ecg_diagnosis_data/ecg_delineate_12lead/
-(see PROVENANCE.txt there) for the sample records ecg_0006 and ecg_0007 (10 s), ecg_0006 with added pace spikes and
+(see ORIGIN.txt there) for the sample records ecg_0006 and ecg_0007 (10 s), ecg_0006 with added pace spikes and
 a synthetic 12-lead ECG at a non-integer fs, ecg_0006 and the synthetic ECG with bayes_reference="cardiologists",
 ecg_0006 with other options (LSIM, a median baseline, extremes, the lead T end) and ecg_0006's lead II alone. The points, R peaks and beat groups are compared exactly; the average
 beats within 1e-6 uV (the filters' rounding differs by about 1e-10 uV between NumPy/SciPy versions).
@@ -438,7 +438,7 @@ def test_partial_window_and_per_beat_failures_are_recorded(monkeypatch):
 FAST_FS = 500.0         # Hz
 FAST_RR_S = 0.46        # s: about 130 bpm, where a 700 ms window holds the next beat
 FAST_S = 8.0            # s: length of the fast synthetic ECG
-QRS_BEFORE_R_S = 0.04   # s: the Q wave's centre (20 ms) plus two of its widths: the QRS onset before the R peak
+QRS_BEFORE_R_S = 0.04   # s: the Q wave's center (20 ms) plus two of its widths: the QRS onset before the R peak
 
 
 def _fast_synthetic():

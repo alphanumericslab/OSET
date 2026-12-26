@@ -40,12 +40,17 @@ LEAD_PREFERENCE = ("MLII", "II")
 
 
 def nk():
-    """The neurokit2 module; raises Unavailable naming the package when it is not installed."""
+    """The neurokit2 module; raises Unavailable naming the package when it is not installed, or when the installed
+    version is not TESTED_VERSION (the rows are labeled with that version, so another one is not run under it)."""
     try:
         import neurokit2
     except ImportError as e:
         raise Unavailable(f"NeuroKit2 R-peak detectors: the package neurokit2 is not installed (pip install "
                           f"neurokit2=={TESTED_VERSION}; benchmark-only, not an oset dependency): {e}") from e
+    if str(getattr(neurokit2, "__version__", "")) != TESTED_VERSION:
+        raise Unavailable(f"NeuroKit2 R-peak detectors: neurokit2 {getattr(neurokit2, '__version__', '?')} is installed, the "
+                          f"benchmark rows are those of neurokit2=={TESTED_VERSION} (pip install "
+                          f"neurokit2=={TESTED_VERSION}, or change TESTED_VERSION and the labels together)")
     return neurokit2
 
 

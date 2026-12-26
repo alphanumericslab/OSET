@@ -48,7 +48,8 @@
           "compare": "close"
         }
       ],
-      "expect_error": true
+      "expect_error": true,
+      "error_match": "fc must be in the open interval"
     }
   ]
 }

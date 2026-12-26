@@ -1,4 +1,4 @@
-"""Filters by task: lowpass, bandpass and notch filters, Kalman and smoothness-prior filters, baseline wander removal, adaptive (LMS, RLS) and nonlinear (outlier, median, trimmed, saturation) filters (oset.generic.filters).
+"""Filters by task: lowpass, bandpass and notch filters, Kalman and smoothness-prior filters, the extended Kalman filter and smoother of a state-space model, baseline wander removal, adaptive (LMS, RLS) and nonlinear (outlier, median, trimmed, saturation) filters (oset.generic.filters).
 
 MATLAB counterparts: matlab/tools/generic/filters/. The functions are also available as oset.generic.<name>.
 
@@ -40,6 +40,7 @@ from .saturation_tanh import saturation_tanh
 from .sig_trend import sig_trend
 from .smoothness_prior_filter_kalman import smoothness_prior_filter_kalman
 from .smoothness_prior_filter_tikhonov import smoothness_prior_filter_tikhonov
+from .state_space_filter_ekf import state_space_filter_ekf
 from .tf_filter_kalman import tf_filter_kalman
 from .trimmed_filter import trimmed_filter
 
@@ -78,6 +79,7 @@ __all__ = [
     "sig_trend",
     "smoothness_prior_filter_kalman",
     "smoothness_prior_filter_tikhonov",
+    "state_space_filter_ekf",
     "tf_filter_kalman",
     "trimmed_filter",
 ]

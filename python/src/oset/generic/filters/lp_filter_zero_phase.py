@@ -6,6 +6,8 @@ Revision History:
     2023: Renamed from deprecated version LPFilter()
     2026: Warning for fc > 0.5 (aliased cut-off), suppressed by free_alias
     2026: Python version rewritten from the MATLAB code (MATLAB filtfilt padding, matrix input).
+    2026 (v5.1.0): A column vector (N, 1) is one channel, filtered along its length and
+        returned as a column, as in MATLAB (it raised a padding-length error).
 
 Authors:
     Reza Sameni, 2006-2026
@@ -38,7 +40,8 @@ def lp_filter_zero_phase(x, fc, free_alias=False):
     Parameters
     ----------
     x : array_like
-        Vector or matrix of input data (channels x samples). Any amplitude unit.
+        Vector or matrix of input data (channels x samples). A vector in any orientation (1-D,
+        1 x N or N x 1) is one channel, filtered along its length. Any amplitude unit.
     fc : float
         -3 dB cut-off frequency normalized by the sampling frequency (cut-off in Hz / fs),
         smaller than 1; the valid range is 0 < fc <= 0.5 (see Notes).
@@ -80,5 +83,8 @@ def lp_filter_zero_phase(x, fc, free_alias=False):
     # analytically derived (see Mitra, 2010)
     alpha = (1 - k * np.cos(2 * np.pi * fc)
              - np.sqrt(2 * k * (1 - np.cos(2 * np.pi * fc)) - k**2 * np.sin(2 * np.pi * fc) ** 2)) / (1 - k)
-    # Forward-backward filtering of each channel along the samples
-    return filtfilt([1 - alpha], [1, -alpha], np.asarray(x, dtype=float), axis=-1)
+    # Forward-backward filtering of each channel along the samples (an (N, 1) column is one
+    # channel, filtered along its length)
+    x = np.asarray(x, dtype=float)
+    axis = 0 if x.ndim == 2 and x.shape[1] == 1 else -1
+    return filtfilt([1 - alpha], [1, -alpha], x, axis=axis)

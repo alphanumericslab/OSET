@@ -54,8 +54,7 @@ end
 
 function test_fuzzy_c_means_is_scale_invariant(tc)
 % x and 1000 x (e.g. mV and uV): the same centers (relative) and memberships; with an exponent close to 1 the
-% terms dist^(-2/(m-1)) underflow at 1000 x, which made every center and membership NaN (pre-release review,
-% item 17); the default exponent 2 is the control (as the Python test).
+% terms dist^(-2/(m-1)) underflow at 1000 x, which made every center and membership NaN; the default exponent 2 is the control (as the Python test).
 X = [0; 10; 20; 30];
 for m = [1.001 1.01 2]
     [c1, U1] = fcm_scaled(X, m, 1, 10, 1e-5);
@@ -129,7 +128,7 @@ tc.verifyEqual(a, b, 'RelTol', 1e-12);
 end
 
 function test_gmm_pdf_all_missing_observation_errors(tc)
-% matlab_issues item 107: an observation with all dimensions missing errors
+% an observation with all dimensions missing errors
 % (mvnpdf with no columns), as in the Python port; gmm_pdf_fast does not
 Y = [0.1 NaN 0.3; 0.4 NaN NaN];
 tc.verifyError(@() gmm_pdf(1, zeros(2, 1), eye(2), Y, 1, [0; 2], 1), ...
@@ -139,7 +138,7 @@ tc.verifyTrue(all(isfinite(b)));
 end
 
 function test_em_lsim_requires_plot_field(tc)
-% matlab_issues item 107: extra.plot is read without isfield (as Python)
+% extra.plot is read without isfield (as Python)
 [d, s] = two_state(40, 15, 0);
 extra = struct('sigma_diag', 1, 'check_convergence', 1, 'left2right', 1);
 tc.verifyError(@() em_lsim({d; s}, [2 2], [1 1], 5, extra, model()), ?MException);

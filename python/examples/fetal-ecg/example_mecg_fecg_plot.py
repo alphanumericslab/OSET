@@ -111,7 +111,7 @@ plt.show()
 #
 # **Figure: the maternal and fetal beats of abdominal channel 1.** The fetal QRS complexes (blue
 # triangles) are several times smaller than the maternal ones (red triangles); the fetal beat that
-# falls on a maternal QRS (shaded) is hidden in it, which is why the maternal ECG must be cancelled
+# falls on a maternal QRS (shaded) is hidden in it, which is why the maternal ECG must be canceled
 # before the fetal ECG can be measured beat by beat.
 # %%
 x = data[0]

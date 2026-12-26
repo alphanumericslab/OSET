@@ -5,7 +5,9 @@ median segment.
 Revision History:
     2026: First release (ecg-diagnosis project, R90)
     2026: The min_keep fallback sorts stably (equal correlations keep the earlier beats; the default sort could
-        pick any) (OSET review, RQ-942)
+        pick any)
+    2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
+        removed; the text states each change.
 
 Authors:
     Reza Sameni, 2026
@@ -30,7 +32,7 @@ def beat_select_similar(x, positions, start, end, min_corr=0.9, max_rel_rms=0.5,
     are used" (Philips DXL Physician's Guide, Rev J, pp. 19, 166); the whole beat is then the segment. Neither gives
     the similarity measure or its limit.
 
-    Method. Each lead of each segment is centred (minus its mean, so a baseline offset does not count) and the
+    Method. Each lead of each segment is centered (minus its mean, so a baseline offset does not count) and the
     leads are concatenated. The reference is the sample-by-sample median segment of the group, robust to the
     outlying beats being rejected. For each beat, the correlation coefficient with the median segment measures the
     shape match, and the ratio of the RMS of the difference to the RMS of the median segment measures the amplitude

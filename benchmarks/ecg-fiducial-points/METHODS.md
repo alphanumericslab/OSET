@@ -1,9 +1,26 @@
 # ECG fiducial points: method profiles
 
 > [!NOTE]
-> Run `20261224T162447Z_93b9d5c` (OSET commit 93b9d5c, 2026-12-24T16:24:47+00:00; test set: validation_disclosed). The rules, colours, data-use labels and caveats are on one page: [HOW-TO-READ.md](../HOW-TO-READ.md).
+> Run `20261224T162447Z_93b9d5c` (OSET commit 93b9d5c, 2026-12-24T16:24:47+00:00; test set: validation_disclosed). The rules, colors, data-use labels and caveats are explained in [How to read these pages](../HOW-TO-READ.md).
 
-The methods, the data they were scored on, and one profile per method: functions in both languages, inputs and outputs, training data, strengths and weaknesses tied to the run's numbers, run time, and a call in Python and MATLAB. Short names as in [README.md](README.md).
+## Data: training, validation and unseen test
+
+Training, validation and the unseen test set, per database, reported separately: the databases are never pooled, and an unseen test set shares no record with training or validation. **Training**: records used to fit or tune a method; **validation**: records the numbers on these pages come from; **unseen test set**: records held out of every fit, tuning and choice, scored once. A database without an unseen test set gives validation numbers only, never test numbers. Subjects are given where the database names them (PTB-XL: patients).
+
+| Database | Reference | In the database | Training (fit or tuning) | Validation | Unseen test set |
+|---|---|---|---|---|---|
+| LUDB | human annotations, 12 leads | 200 records | 100 records, to fit the shipped cardiologist-trained fusion and develop OSET's delineators; 200 records in 5 folds, for the cross-fitted fusion, each fold scored by the calibration fitted on the other four | 100 records, seen during development | **none**: every record was seen during development |
+| QTDB | human annotations (q1c), 2 leads | 105 records | 52 records, to develop OSET's delineators | 53 records, seen during development | **none**: every record was seen during development |
+| PTB-XL | GE 12SL and the University of Glasgow Program (Uni-G; PTB-XL+) | 21,799 records (18,869 subjects) | 400 records (399 subjects), to fit the shipped 12SL-trained fusion; 15,409 records (13,538 subjects), folds 1-8, for the benchmark-only refits (12SL refit, Uni-G fusion) | 1,420 records (1,318 subjects), fold 9, not seen during development | 1,341 records (1,233 subjects), fold 10, **scored once** |
+| MIT-BIH noise stress test | beats of the clean records | 12 records (2 subjects) | none set aside | 12 records (2 subjects), every noisy record, seen during development; its two clean records are in MIT-BIH DS1 | **none**: every record was seen during development |
+| BUT PDB | human P-wave annotations | 50 records | none set aside | 50 records, every record, seen during development | **none**: every record was seen during development |
+| PWAVE | human P-wave annotations | 12 records | none set aside | 12 records, every record, seen during development | **none**: every record was seen during development |
+
+- LUDB: The tuning and validation halves are record-disjoint (the database does not name its subjects); the cross-fitted fusion is the only method fitted on validation records, by 5-fold cross-validation, never on the fold it scores.
+- QTDB: The tuning and validation halves are record-disjoint (the database does not name its subjects).
+- PTB-XL: Patient-disjoint: no patient has records in two of the training, validation and test lists, and every patient with a record used during development (the legacy and ecg-diagnosis lists) is left out of folds 9 and 10 (0 subjects shared between any two of its 4 lists, config/split_subjects.json).
+
+The methods, the data they were scored on, and one profile per method: functions in both languages, inputs and outputs, training data, strengths and weaknesses tied to the run's numbers, run time, and a call in Python and MATLAB. Short names as on [the results page](README.md).
 
 ```mermaid
 flowchart LR
@@ -29,7 +46,7 @@ Every OSET method is one call of [`ecg_delineate_12lead`](../../python/src/oset/
 |  | ECGDeli | ECGDeli's points as precomputed by PTB-XL+ (PTB-XL only, never run) | – | not run |
 |  | NK2 dwt, NK2 cwt, NK2 peak | NeuroKit2 0.3.0 ecg_delineate, each method | none | not timed |
 
-**The fusion's calibrations (distributed with OSET: human annotations sha256 04f7a9ec126e…, 12SL sha256 bd892a911f26…; fitted at OSET a87ff870).** Each input is corrected by its average offset on the calibration records and weighted by non-negative minimum-variance weights. The fused SD is **predicted** from the calibration records' covariance, not measured: it lies 0.4 to 16 % below the smallest input SD. The input errors correlate at 0.29 to 1.00 over both calibrations (0.50 to 1.00 for 12SL). A correlation printed as 1.00 (QRS end (human annotations), P onset (12SL), P end (12SL)) comes from inputs that share code: on those points two configurations return nearly the same mark, so their errors move together. The same points carry the weights of 0.00: the minimum-variance (BLUE) weights are bounded at 0, and with two nearly identical inputs the covariance is close to singular, so the solution puts the weight on one of them and 0 on the other. The fused SD is then that of the remaining inputs. Offsets, SDs, correlation matrices and weights: [LEADERBOARD.md](LEADERBOARD.md#the-fusions-calibrations).
+**The fusion's calibrations (distributed with OSET: human annotations sha256 04f7a9ec126e…, 12SL sha256 bd892a911f26…; fitted at OSET a87ff870).** Each input is corrected by its average offset on the calibration records and weighted by non-negative minimum-variance weights. The fused SD is **predicted** from the calibration records' covariance, not measured: it lies 0.4 to 16 % below the smallest input SD. The input errors correlate at 0.29 to 1.00 over both calibrations (0.50 to 1.00 for 12SL). A correlation printed as 1.00 (QRS end (human annotations), P onset (12SL), P end (12SL)) comes from inputs that share code: on those points two configurations return nearly the same mark, so their errors move together. The same points carry the weights of 0.00: the minimum-variance (BLUE) weights are bounded at 0, and with two nearly identical inputs the covariance is close to singular, so the solution puts the weight on one of them and 0 on the other. The fused SD is then that of the remaining inputs. Offsets, SDs, correlation matrices and weights: [the full method comparison](LEADERBOARD.md#the-fusions-calibrations).
 
 **Data.**
 
@@ -73,7 +90,7 @@ qt_ms = 1000*(g.Toff - g.QRSon)/fs;
 | Functions | [`ecg_delineate_12lead`](../../python/src/oset/ecg/delineation/ecg_delineate_12lead.py) ([MATLAB](../../matlab/tools/ecg/delineation/ecg_delineate_12lead.m)) with `bayes_reference='cardiologists'`; points: [`ecg_delineate_fusion_bayes`](../../python/src/oset/ecg/delineation/ecg_delineate_fusion_bayes.py) ([MATLAB](../../matlab/tools/ecg/delineation/ecg_delineate_fusion_bayes.m)) |
 | Input, output | multilead ECG in µV (the 12 standard leads expected; fewer accepted); finds its own R peaks; returns global, per-lead and per-beat P onset, peak and end, QRS onset and end, T onset, peak and end; needs OSET wavedet: the reimplementation ships in the optional extra oset[wavedet] (its terms: third_party/wavedet) |
 | Trained on | the LUDB tuning half, 100 records (calibration distributed with OSET, sha256 04f7a9ec126e…, b4f986a1 2026-12-23); the benchmark scores 5-fold cross-fitted calibrations |
-| Strengths | QRS onset +0.6 ± 9.4 ms, RMS lower by 5.6 ms [-7.5, -4.1] against OSET per-beat median (200 records) |
+| Strengths | QRS onset +0.6 ± 9.4 ms, RMS lower by 5.6 ms (95 % CI 4.1 to 7.5 ms) against OSET per-beat median (200 records) |
 | Weaknesses | scored on LUDB only; no unseen human-annotation test |
 | Run time | as OSET fusion (12SL): the same chain, another calibration |
 
@@ -98,8 +115,8 @@ qt_ms = 1000*(g.Toff - g.QRSon)/fs;
 | Functions | [`ecg_delineate_12lead`](../../python/src/oset/ecg/delineation/ecg_delineate_12lead.py) ([MATLAB](../../matlab/tools/ecg/delineation/ecg_delineate_12lead.m)); points: [`ecg_delineate_fusion_bayes`](../../python/src/oset/ecg/delineation/ecg_delineate_fusion_bayes.py) ([MATLAB](../../matlab/tools/ecg/delineation/ecg_delineate_fusion_bayes.m)) |
 | Input, output | multilead ECG in µV (the 12 standard leads expected; fewer accepted); finds its own R peaks; returns global, per-lead and per-beat P onset, peak and end, QRS onset and end, T onset, peak and end; needs OSET wavedet: the reimplementation ships in the optional extra oset[wavedet] (its terms: third_party/wavedet) |
 | Trained on | GE 12SL on 400 PTB-XL tuning records (sha256 bd892a911f26…, b4f986a1 2026-12-23) |
-| Strengths | PTB-XL fold 9 QT +1.3 ± 15.4 ms, RMS lower by 1.8 ms [-2.6, -1.1] against OSET per-beat median |
-| Weaknesses | against the LUDB human annotations: QRS onset RMS higher by 3.6 ms [+2.6, +4.7] (12SL's convention) |
+| Strengths | PTB-XL fold 9 QT +1.3 ± 15.4 ms, RMS lower by 1.8 ms (95 % CI 1.1 to 2.6 ms) against OSET per-beat median |
+| Weaknesses | against the LUDB human annotations: QRS onset RMS higher by 3.6 ms (95 % CI 2.6 to 4.7 ms) (12SL's convention) |
 | Run time | 5 min per hour of 12-lead ECG (median) |
 
 ```python
@@ -123,7 +140,7 @@ qt_ms = 1000*(g.Toff - g.QRSon)/fs;
 | Functions | [`ecg_delineate_12lead`](../../python/src/oset/ecg/delineation/ecg_delineate_12lead.py) ([MATLAB](../../matlab/tools/ecg/delineation/ecg_delineate_12lead.m)); points: [`ecg_delineate_wavedet`](../../python/src/oset/ecg/delineation/ecg_delineate_wavedet.py) ([MATLAB](../../matlab/tools/ecg/delineation/ecg_delineate_wavedet.m)) |
 | Input, output | multilead ECG in µV (the 12 standard leads expected; fewer accepted); finds its own R peaks; returns global, per-lead and per-beat P onset, peak and end, QRS onset and end, T onset, peak and end; the reimplementation ships in the optional extra oset[wavedet] (its terms: third_party/wavedet) |
 | Trained on | none |
-| Strengths | LUDB QRS onset +6.4 ± 9.7 ms, RMS lower by 3.0 ms [-4.2, -1.7] |
+| Strengths | LUDB QRS onset +6.4 ± 9.7 ms, RMS lower by 3.0 ms (95 % CI 1.7 to 4.2 ms) |
 | Weaknesses | PTB-XL QRS duration +16.1 ± 9.5 ms against +1.0 ± 8.9 ms for OSET per-beat median |
 | Run time | 61 s per hour of 12-lead ECG (median) |
 
@@ -149,7 +166,7 @@ qt_ms = 1000*(g.Toff - g.QRSon)/fs;
 | Input, output | multilead ECG in µV (the 12 standard leads expected; fewer accepted); finds its own R peaks; returns global, per-lead and per-beat P onset, peak and end, QRS onset and end, T onset, peak and end |
 | Trained on | none |
 | Strengths | PTB-XL QT +1.8 ± 18.1 ms |
-| Weaknesses | LUDB QRS onset RMS higher by 1.5 ms [+0.6, +2.5] |
+| Weaknesses | LUDB QRS onset RMS higher by 1.5 ms (95 % CI 0.6 to 2.5 ms) |
 | Run time | 45 s per hour of 12-lead ECG (median) |
 
 ```python
@@ -171,10 +188,10 @@ qt_ms = 1000*(g.Toff - g.QRSon)/fs;
 |---|---|
 | What it is | LSIM-Deli: a latent structure influence model (coupled hidden Markov models) per lead; a beat's global point is the median over the leads |
 | Functions | [`ecg_delineate_12lead`](../../python/src/oset/ecg/delineation/ecg_delineate_12lead.py) ([MATLAB](../../matlab/tools/ecg/delineation/ecg_delineate_12lead.m)); points: [`ecg_delineate_lsim`](../../python/src/oset/ecg/delineation/ecg_delineate_lsim.py) ([MATLAB](../../matlab/tools/ecg/delineation/ecg_delineate_lsim.m)) |
-| Input, output | multilead ECG in µV (the 12 standard leads expected; fewer accepted); finds its own R peaks; returns global, per-lead and per-beat P onset, peak and end, QRS onset and end, T onset, peak and end; random initialisation (seed OSET's random stream for repeatable points) |
+| Input, output | multilead ECG in µV (the 12 standard leads expected; fewer accepted); finds its own R peaks; returns global, per-lead and per-beat P onset, peak and end, QRS onset and end, T onset, peak and end; random initialization (seed OSET's random stream for repeatable points) |
 | Trained on | none (fitted per record) |
 | Strengths | QTDB QRS onset +3.2 ± 11.5 ms |
-| Weaknesses | LUDB QT RMS higher by 5.9 ms [+3.4, +8.9] |
+| Weaknesses | LUDB QT RMS higher by 5.9 ms (95 % CI 3.4 to 8.9 ms) |
 | Run time | 98 min per hour of 12-lead ECG (median) |
 
 ```python

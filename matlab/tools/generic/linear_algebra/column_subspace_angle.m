@@ -19,6 +19,8 @@ function [ang, theta_min, theta_max, theta_mean, theta_med] = column_subspace_an
 % Inputs:
 %   A: Matrix with dimensions M x N1 (N1 column vectors).
 %   B: Matrix with dimensions M x N2 (N2 column vectors).
+%   A single direction is an M x 1 column (a row vector is a 1 x N matrix
+%   of N one-dimensional columns).
 %
 % Outputs:
 %   ang: Angles (in degrees) between the columns of A and the columns of B
@@ -39,6 +41,8 @@ function [ang, theta_min, theta_max, theta_mean, theta_med] = column_subspace_an
 %       parallel columns).
 %   2026: An all-zero column gives NaN angles and NaN statistics, as in
 %       Python (the clamp turned its NaN cosine into an angle of 0 degrees).
+%   2026 (v5.1.0): Python fixed to read a 1-D array as one column vector;
+%       results unchanged here.
 %
 % Authors:
 %   Reza Sameni, 2015-2023

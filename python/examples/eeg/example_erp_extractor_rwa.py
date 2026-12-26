@@ -123,7 +123,7 @@ print(f"{stacked_t.shape[1]} target and {stacked_n.shape[1]} non-target trials; 
 # The RWA weight of trial $k$ is $w_k = (1/\sigma_k^2) / \sum_j (1/\sigma_j^2)$, with $\sigma_k^2$ the
 # variance of the trial's residual around the mean of the trials (computed here from the stacked
 # trials, as `robust_weighted_average` does). The image shows the target trials of the channel of
-# largest P300, sorted by weight (largest weight at the top; colour scale clipped at the 95th
+# largest P300, sorted by weight (largest weight at the top; color scale clipped at the 95th
 # percentile of the amplitudes, so that the artifact trial saturates), and below it the three averages.
 # %%
 X = stacked_t[ch]                                 # trials x samples

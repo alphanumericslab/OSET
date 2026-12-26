@@ -1,19 +1,23 @@
 # oset.generic.modeling: Python
 
-Signal and system modeling: time-varying AR models (Kalman), innovations filter design and polynomial fitting.
+Signal and system modeling: time-varying AR models (Kalman), sliding-window linear dynamics and AR modal analysis, state-space model identification by expectation-maximization, sliding exponential fits, innovations filter design and polynomial fitting.
 
 Python subpackage `oset.generic.modeling`; the MATLAB counterparts are in [matlab/tools/generic/modeling/](../../../../../matlab/tools/generic/modeling/).
 
 ```python
-from oset.generic.modeling import polynomial_fit
+from oset.generic.modeling import exponential_fit_sliding
 ```
 
-## Functions (4)
+## Functions (8)
 
 | Function | Description | MATLAB | Python | Examples | Match | Authors |
 |---|---|---|---|---|---|---|
+| `exponential_fit_sliding` | Local exponential growth or decay rate of a positive signal, by log-linear regression in a sliding window | [x](../../../../../matlab/tools/generic/modeling/exponential_fit_sliding.m) | [exponential_fit_sliding.py](../modeling/exponential_fit_sliding.py) | [nb](../../../../notebooks/generic/example_exponential_fit_sliding.ipynb) · [m](../../../../../matlab/examples/generic/example_exponential_fit_sliding.m) | numerical (<= 1e-12) | Reza Sameni |
+| `linear_dynamics_identify_ls` | Time-varying linear dynamics of a multichannel signal, fitted by least squares in a sliding window | [x](../../../../../matlab/tools/generic/modeling/linear_dynamics_identify_ls.m) | [linear_dynamics_identify_ls.py](../modeling/linear_dynamics_identify_ls.py) | [nb](../../../../notebooks/generic/example_modal_analysis_ar.ipynb) · [m](../../../../../matlab/examples/generic/example_modal_analysis_ar.m) | numerical (<= 1e-12) | Reza Sameni |
+| `modal_analysis_ar` | Damped oscillatory modes of a signal, from autoregressive models in a sliding window | [x](../../../../../matlab/tools/generic/modeling/modal_analysis_ar.m) | [modal_analysis_ar.py](../modeling/modal_analysis_ar.py) | [nb](../../../../notebooks/generic/example_modal_analysis_ar.ipynb) · [m](../../../../../matlab/examples/generic/example_modal_analysis_ar.m) | numerical (<= 1e-8) | Reza Sameni |
 | `polynomial_fit` | Polynomial fit over a signal segment using least squares or pseudo-inversion | [x](../../../../../matlab/tools/generic/modeling/polynomial_fit.m) | [polynomial_fit.py](../modeling/polynomial_fit.py) | [nb](../../../../notebooks/generic/example_baseline_outlier_filters.ipynb) · [m](../../../../../matlab/examples/generic/example_baseline_outlier_filters.m) | numerical (<= 1e-12) | Reza Sameni |
 | `spatio_temp_innovs_flt_designer` | Designs an innovations filter from ensembles of multichannel random processes | [x](../../../../../matlab/tools/generic/modeling/spatio_temp_innovs_flt_designer.m) | [spatio_temp_innovs_flt_designer.py](../modeling/spatio_temp_innovs_flt_designer.py) | [nb](../../../../notebooks/generic/example_spatio_temp_innovs_flt_designer.ipynb) · [m](../../../../../matlab/examples/generic/example_spatio_temp_innovs_flt_designer.m) | numerical (<= 1e-8) | Reza Sameni |
+| `state_space_identify_em` | Observation matrix and noise covariances of a linear state-space model with known dynamics, by expectation-maximization | [x](../../../../../matlab/tools/generic/modeling/state_space_identify_em.m) | [state_space_identify_em.py](../modeling/state_space_identify_em.py) | [nb](../../../../notebooks/generic/example_state_space_identify_em.ipynb) · [m](../../../../../matlab/examples/generic/example_state_space_identify_em.m) | numerical (<= 1e-12) | Reza Sameni |
 | `tvar_identify_kalman` | Time-variant autoregressive (AR) model coefficients estimated by a Kalman filter and smoother | [x](../../../../../matlab/tools/generic/modeling/tvar_identify_kalman.m) | [tvar_identify_kalman.py](../modeling/tvar_identify_kalman.py) | [nb](../../../../notebooks/generic/tutorial_kalman_filters.ipynb) · [m](../../../../../matlab/examples/modeling/example_ar_noise_synthesis.m) | numerical (<= 1e-12) | Reza Sameni |
 | `tvar_identify_kalman_adaptive` | Kalman filter and smoother identification of a time-varying autoregressive (TV-AR) model | [x](../../../../../matlab/tools/generic/modeling/tvar_identify_kalman_adaptive.m) | [tvar_identify_kalman_adaptive.py](../modeling/tvar_identify_kalman_adaptive.py) | [nb](../../../../notebooks/generic/example_notch_kalman_filters.ipynb) · [m](../../../../../matlab/examples/generic/example_notch_kalman_filters.m) | numerical (<= 1e-8) | Reza Sameni |
 

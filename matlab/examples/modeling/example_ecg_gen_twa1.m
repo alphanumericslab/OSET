@@ -48,7 +48,7 @@
 % What to look for: the T-wave amplitudes of the A and B beats differ by twice the fluctuation
 % factor (+/- 10% of the T-wave); respiration adds a slow beat-to-beat modulation of the same order;
 % with TWA the STM sits at the corner of perfect alternation (p_LH, p_HL = 1) at 20 dB and moves
-% towards the centre as the SNR decreases, while without TWA it stays near the Brownian and
+% toward the center as the SNR decreases, while without TWA it stays near the Brownian and
 % white-noise points; at 5 dB, with fewer than 50 beats, the two cases are no longer well separated
 % (Koscova et al., 2026, recommend at least 30 beats and show that detection improves with more).
 %
@@ -98,7 +98,7 @@ N = round(T * fs);
 % The R-peaks are where the phase crosses 0 (the output starts at a random sample, so the first
 % R-peak in the record may belong to either state); the T-wave peak of every beat is the largest
 % absolute value between 150 ms after the R-peak and the end of the beat. The beats with a T-wave
-% peak larger than the median (in absolute value) are labelled A, the others B.
+% peak larger than the median (in absolute value) are labeled A, the others B.
 time = (0 : N - 1) / fs;
 r1 = find(phi(2 : end) >= 0 & phi(1 : end - 1) < 0) + 1; % R-peaks: the phase crosses 0
 ends1 = [find(diff(phi) < -pi), N]; % beat ends: the phase wraps
@@ -113,7 +113,7 @@ t1 = ecg(t_peak1);
 is_a1 = abs(t1) > median(abs(t1)); % state A: the larger T-waves
 fprintf('part 1: %d beats; median T-wave peak (parameter-set units): A %.0f, B %.0f\n', ...
     length(r1), median(t1(is_a1)), median(t1(~is_a1)));
-CA = [0.84 0.15 0.16]; CB = [0.12 0.47 0.71]; % colours of the A and B beats
+CA = [0.84 0.15 0.16]; CB = [0.12 0.47 0.71]; % colors of the A and B beats
 
 % **Figure 1.** Four seconds of the ECG with TWA (top, A and B above the beats) and the cardiac
 % phase (bottom); dashed lines: the R-peaks.
@@ -144,7 +144,7 @@ for m = 1 : 2
     end
 end
 
-% **Figure 2.** The T-wave peak of every beat, coloured by state (top), and three consecutive T-waves
+% **Figure 2.** The T-wave peak of every beat, colored by state (top), and three consecutive T-waves
 % with their peak values (bottom; the y-axis is set to the T-wave range, so the QRS complexes are
 % clipped).
 figure('Position', [50 50 1400 800]);
@@ -177,7 +177,7 @@ grid on
 %% Part 2: TWA on an ECG lead in mV
 %% The lead model
 % Lead II of the Dower transform of the VCG kernels shared by the modeling examples (`_dipole`;
-% amplitudes in mV, widths and centres in rad): a lead of the dipole model is a sum of the kernels of
+% amplitudes in mV, widths and centers in rad): a lead of the dipole model is a sum of the kernels of
 % the three axes weighted by the lead vector, so its Gaussian parameters are those of the three axes
 % put together. 40 s at 500 Hz, 70 bpm, 10% heart rate and 5% kernel variations (beat-to-beat T-wave
 % fluctuations that are not alternans). The T-wave segment starts 60 ms after the R-peak (after the
@@ -284,7 +284,7 @@ ta_true_r = t_amplitudes(x_twa_r, ok2);
 ta_off_r = t_amplitudes(x_off_r, ok2);
 
 % **Figure 4.** The T-wave amplitude per beat (µV) without TWA and with TWA, without (top) and with
-% respiration (bottom), coloured by state. With respiration the T-wave amplitude also follows r(t),
+% respiration (bottom), colored by state. With respiration the T-wave amplitude also follows r(t),
 % with a beat-to-beat change of the same order as the alternans, so the difference of consecutive
 % beats is no longer a measure of TWA.
 bn = 1 : length(ok2);
@@ -357,7 +357,7 @@ for m = 1 : 3
     fprintf('SNR %d dB: %d R-peaks detected for %d beats\n', snrs(m), length(det), length(ok2));
 end
 
-% **Figure 6.** The measured T-wave amplitudes (dots, coloured by the state of the nearest true
+% **Figure 6.** The measured T-wave amplitudes (dots, colored by the state of the nearest true
 % beat) and the ground truth (line), at the three SNRs.
 figure('Position', [50 50 1400 1000]);
 ax = gobjects(1, 3);

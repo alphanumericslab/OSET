@@ -165,9 +165,10 @@ fig.suptitle("ECG denoising with the EKF and EKS (3-6 s)", fontsize=13)
 
 # %% [markdown]
 # ## Error envelopes
-# (a) One QRS complex (0.1 s before to 0.15 s after an R-peak): the EKS output with its 1 and 3 sigma
+# (a) One full beat of the EKS output and the clean ECG, with the span of the zoom shaded. (b) The zoom on
+# its QRS complex (0.1 s before to 0.15 s after the R-peak): the EKS output with its 1 and 3 sigma
 # envelopes ($\pm\sqrt{P}$ and $\pm 3\sqrt{P}$, `PSmoothed` being the smoother's error variance of the
-# ECG state) and the clean ECG. (b) The EKS error (clean minus EKS) over 3-6 s with the same
+# ECG state) and the clean ECG. (c) The EKS error (clean minus EKS) over 3-6 s with the same
 # envelopes centered on zero.
 #
 # What to look for: the clean ECG stays inside the 3 sigma envelope, which widens on the QRS complex
@@ -177,21 +178,28 @@ fig.suptitle("ECG denoising with the EKF and EKS (3-6 s)", fontsize=13)
 r0 = r_peaks[np.argmin(np.abs(t[r_peaks] - 4.5))]  # the R-peak closest to 4.5 s
 beat = (t >= t[r0] - 0.1) & (t <= t[r0] + 0.15)
 sd_eks = np.sqrt(PSmoothed)
-fig, ax = plt.subplots(2, 1, figsize=(14, 8), layout="constrained")
+full = (t >= t[r0] - 0.35) & (t <= t[r0] + 0.5)  # the whole beat: P, QRS and T
+fig, axd = plt.subplot_mosaic([["beat", "qrs"], ["error", "error"]], figsize=(14, 8), layout="constrained")
+axd["beat"].plot(t[full], data1[full], "k", lw=1.5, label="clean ECG")
+axd["beat"].plot(t[full], Xeks[full], "r", lw=1, label="EKS output")
+axd["beat"].axvspan(t[r0] - 0.1, t[r0] + 0.15, color="tab:blue", alpha=0.12, lw=0, label="the zoom of (b)")
+axd["beat"].set_title("(a) One beat: the EKS output follows the clean ECG")
+axd["beat"].legend(loc="upper right")
+ax = [axd["qrs"], axd["error"]]
 ax[0].fill_between(t[beat], Xeks[beat] - 3 * sd_eks[beat], Xeks[beat] + 3 * sd_eks[beat], color="m", alpha=0.15,
                    label="EKS $\\pm 3\\sigma$")
 ax[0].fill_between(t[beat], Xeks[beat] - sd_eks[beat], Xeks[beat] + sd_eks[beat], color="c", alpha=0.4,
                    label="EKS $\\pm 1\\sigma$")
 ax[0].plot(t[beat], data1[beat], "k", lw=1.5, label="clean ECG")
 ax[0].plot(t[beat], Xeks[beat], "r", lw=1, label="EKS output")
-ax[0].set_title("(a) One QRS complex: the EKS output and its error envelopes")
+ax[0].set_title("(b) Zoom on the QRS complex: the EKS output and its error envelopes")
 ax[0].legend(loc="upper right", ncol=2)
 ax[1].fill_between(t[zoom], -3 * sd_eks[zoom], 3 * sd_eks[zoom], color="m", alpha=0.15, label="$\\pm 3\\sigma$")
 ax[1].fill_between(t[zoom], -sd_eks[zoom], sd_eks[zoom], color="c", alpha=0.4, label="$\\pm 1\\sigma$")
 ax[1].plot(t[zoom], data1[zoom] - Xeks[zoom], "k", lw=0.8, label="error: clean ECG minus EKS output")
-ax[1].set_title("(b) EKS error and its envelopes (3-6 s)")
+ax[1].set_title("(c) EKS error and its envelopes (3-6 s)")
 ax[1].legend(loc="upper right", ncol=3)
-for a in ax:
+for a in axd.values():
     a.grid(True)
     a.set_xlabel("time (s)")
     a.set_ylabel("amplitude (mV)")
@@ -213,7 +221,7 @@ print(f"RMS error of the EKS / mean envelope sigma = "
 
 # %% [markdown]
 # What to look for: (a) the EKF improves the SNR by about 8 dB and the EKS by about 10 dB; (b) the
-# coverage is above the 68/95/99.7% of a calibrated Gaussian error: the envelopes are conservative
+# coverage is above the 68/95/99.7% of a nominal Gaussian error: the envelopes are conservative
 # (the estimated error variance is larger than the actual one, as the printed RMS error over the
 # mean envelope shows), partly because `Q` is scaled up by `q_scale`.
 # %%
@@ -225,7 +233,7 @@ ax[0].set_ylabel("SNR (dB)")
 ax[0].set_ylim(0, 1.2 * max(snrs))
 ax[0].set_title("(a) Output SNR")
 xk = np.arange(3)
-for off, cov, c, name in ((-0.25, [68.27, 95.45, 99.73], "0.7", "calibrated Gaussian"), (0, coverage[0], "g", "EKF"),
+for off, cov, c, name in ((-0.25, [68.27, 95.45, 99.73], "0.7", "nominal Gaussian"), (0, coverage[0], "g", "EKF"),
                           (0.25, coverage[1], "r", "EKS")):
     ax[1].bar_label(ax[1].bar(xk + off, cov, 0.25, color=c, label=name), fmt="%.1f", fontsize=8)
 ax[1].set_xticks(xk, ["1 sigma", "2 sigma", "3 sigma"])

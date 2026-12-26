@@ -37,7 +37,8 @@
           "rtol": 1e-10
         }
       ],
-      "expect_error": true
+      "expect_error": true,
+      "error_match": "must be at least the signal length"
     },
     {
       "name": "pad_ecg",

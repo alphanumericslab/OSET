@@ -3,7 +3,7 @@ function amp = rhythm12_p_amplitude_avf(v)
 %
 %   Private helper of rhythm_analysis_12lead (_p_amplitude_avf of the
 %   Python version). The sinus P wave is upright in lead aVF (the atrial
-%   depolarisation runs from the sinus node down towards the AV node); a P
+%   depolarization runs from the sinus node down toward the AV node); a P
 %   wave inverted or flat there suggests an ectopic (low atrial or
 %   junctional) origin. The aVF lead of the average beat is cut from the P
 %   onset to the P offset (both included, clipped to the beat), referred to

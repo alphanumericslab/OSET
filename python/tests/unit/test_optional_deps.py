@@ -34,7 +34,7 @@ def test_ecg_delineate_wavedet_without_wavedet(monkeypatch):
     with pytest.raises(ModuleNotFoundError, match=r'ecg_delineate_wavedet needs wavedet.*pip install \./third_party/wavedet/python') as err:
         ecg_delineate_wavedet(np.zeros((1, 1000)), 500, [500])
     assert err.value.name == "oset_wavedet"
-    # the message points to third_party/README.md for the terms and names no licence (maintainer, 2026-12-23)
+    # the message points to third_party/README.md for the terms and names no license (maintainer, 2026-12-23)
     assert "third_party/README.md" in str(err.value)
     assert not re.search(r"licen[cs]e|GPL|BSD", str(err.value), re.IGNORECASE)
 

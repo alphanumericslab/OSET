@@ -34,7 +34,8 @@ function [ECG_mean, ECG_median, ECG_cov, ECG_mean_robust, ECG_median_robust, sta
 % Outputs:
 %   ECG_mean: Mean beat, width x channels (units of data)
 %   ECG_median: Median beat, width x channels (units of data)
-%   ECG_cov: Beat covariance matrices, width x width x channels ((units of data)^2)
+%   ECG_cov: Beat covariance matrices, width x width x channels ((units of data)^2). The
+%       covariance over the beats needs at least two beats: NaN with one.
 %   ECG_mean_robust: Robust weighted mean beat, width x channels (units of data)
 %   ECG_median_robust: Robust weighted median beat, width x channels (units of data)
 %   stacked_beats: Stacked beats, beats x width x channels (units of data)
@@ -57,6 +58,8 @@ function [ECG_mean, ECG_median, ECG_cov, ECG_mean_robust, ECG_median_robust, sta
 %   2023: Renamed from deprecated version TimeDomainECGFeatures
 %   2026: An empty params.window selects the rectangular window, as in
 %       ecg_features_phase_domain (it selected the Hamming window).
+%   2026 (v5.1.0): ECG_cov is NaN with a single beat (it was filled with the variance of that
+%       beat over its samples; NaN in Python)
 %
 % Authors:
 %   Reza Sameni, 2022-2023
@@ -83,7 +86,7 @@ else
 end
 
 % Window applied to the beats for the covariance and the SQI (tapers the beat edges, which hold the
-% neighbouring beats); rectangular by default
+% neighboring beats); rectangular by default
 if ~isfield(params, 'window') || isempty(params.window) || isequal(params.window, false)
     window = ones(1, params.width); % rectangular window
 else
@@ -104,7 +107,13 @@ for ch = 1 : size(data, 1)
 
     ECG_mean(:, ch) = mean(stacked_beats(:, :, ch), 1); % Compute mean beat
     ECG_median(:, ch) = median(stacked_beats(:, :, ch), 1); % Compute median beat
-    ECG_cov(:, :, ch) = cov(stacked_beats(:, :, ch) .* (ones(n_beats, 1) * window)); % Compute beat covariance matrix
+    if n_beats > 1
+        ECG_cov(:, :, ch) = cov(stacked_beats(:, :, ch) .* (ones(n_beats, 1) * window)); % Compute beat covariance matrix
+    else
+        % one beat: the covariance over the beats is undefined (cov would read the single row as a
+        % vector and return its variance over the samples)
+        ECG_cov(:, :, ch) = NaN;
+    end
     
     % Robust averages: beats weighted by the inverse of their residual variance (noisy beats count less)
     [ECG_mean_robust(:, ch), ~, ECG_median_robust(:, ch), ~] = robust_weighted_average(stacked_beats(:, :, ch));

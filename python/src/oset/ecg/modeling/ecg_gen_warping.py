@@ -65,8 +65,8 @@ def ecg_gen_warping(N, fs, params, phase_bins, warping_order):
         - 'b': widths of the kernels (length L, STD in radians);
         - 'delta_b': beat-wise width deviation, as a fraction (factor uniform
           in 1 +/- delta_b/2, clipped at 0);
-        - 'theta': centres of the kernels (length L, radians; the R-wave at 0);
-        - 'delta_theta': beat-wise centre deviation, as a fraction (factor
+        - 'theta': centers of the kernels (length L, radians; the R-wave at 0);
+        - 'delta_theta': beat-wise center deviation, as a fraction (factor
           uniform in 1 +/- delta_theta/2);
         - 'randomize_start' (optional): True to start the output at a random
           sample of the first average beat (uniform in 1..round(fs/f), 1-based),
@@ -86,7 +86,7 @@ def ecg_gen_warping(N, fs, params, phase_bins, warping_order):
 
     Notes
     -----
-    - The centre deviations are relative to theta_k, so a kernel at
+    - The center deviations are relative to theta_k, so a kernel at
       theta_k = 0 (the R-wave) is never shifted.
     - Random numbers come from the OSET generator (oset.generic.random.rng), which
       reproduces MATLAB's rand/randi stream; seed it for reproducible output.

@@ -78,7 +78,8 @@
           "compare": "exact"
         }
       ],
-      "expect_error": true
+      "expect_error": true,
+      "error_match": "tau must be a positive integer smaller than the number of samples"
     }
   ]
 }

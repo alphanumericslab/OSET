@@ -6,7 +6,7 @@ function [A, B] = PiCAMatrixes1(x, peaks)
 %   averages). Otherwise the same as pica_matrices.
 %
 % Revision History:
-%   2026: Calls pica_matrices with legacy = true (matlab_issues item 212).
+%   2026: Calls pica_matrices with legacy = true.
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET

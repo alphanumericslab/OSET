@@ -85,7 +85,7 @@ t = np.arange(3600) / fs
 # ## Preprocessing
 # The drift is removed by subtracting two cascaded moving averages of 200 samples (0.56 s), the
 # powerline line by a zero-phase notch at `f0` (60 Hz for this American recording; 50 Hz in
-# Europe/Asia), and the signal is band-pass filtered between 20 Hz (removes the movement artefacts
+# Europe/Asia), and the signal is band-pass filtered between 20 Hz (removes the movement artifacts
 # and the residual drift, as recommended for surface EMG) and 150 Hz (below the Nyquist frequency of
 # 180 Hz; surface EMG sampled at 1 kHz or more is usually band-limited to about 450 Hz). The
 # spectra of trial 1 before and after: the power below 20 Hz and above 150 Hz is removed; this
@@ -220,7 +220,7 @@ for k in range(3):
 # segments, 256-point DFT) gives the mean frequency $\mathrm{MNF} = \sum f P(f) / \sum P(f)$ and the
 # median frequency MDF, which splits the power in two halves, both within the EMG band (the MDF is
 # quantized by the 1.4-Hz bins of the DFT). During a
-# sustained fatiguing contraction they decrease (slower conduction of the muscle fibres); here
+# sustained fatiguing contraction they decrease (slower conduction of the muscle fibers); here
 # they fluctuate without a trend, as expected from this data.
 # %%
 win, step = int(fs), int(fs / 2)

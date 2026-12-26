@@ -61,6 +61,14 @@ function extract_ecg_features( input_path, output_path, opts)
 %       Pre_R_peak_segment and Post_R_peak_segment (summing to 1) split the
 %       beat window around the R-peak; see extract_ecg_features_leadwise for
 %       the other options.
+%       The defaults are set for records sampled above 200 Hz (e.g. 500 Hz):
+%       f_notch and the upper band edges must be below fs/2, so the default
+%       high_pass_fre_leadwise = 100 Hz needs fs > 200 Hz. For a lower rate
+%       give a lower high_pass_fre_leadwise (e.g. 40 Hz at fs = 100 Hz) and,
+%       below fs = 120 Hz, a mains frequency f_notch below fs/2 (50 Hz at
+%       fs = 100 Hz is not: such records cannot be notched); otherwise every
+%       record is reported with the error of
+%       preprocess_ecg_leads_for_leadwise_features and skipped.
 %
 % Outputs:
 %   None; the features are written to CSV files.
@@ -93,6 +101,9 @@ function extract_ecg_features( input_path, output_path, opts)
 %       records
 %   2026: A missing WFDB-x (OSET:missingDependency) stops the run instead of
 %       failing every record
+%   2026 (v5.1.0): Help: the default filter settings need fs > 200 Hz; a
+%       setting at or above fs/2 is reported per record with a message that
+%       names it (preprocess_ecg_leads_for_leadwise_features)
 %
 % Authors:
 %   Seyedeh Somayyeh Mousavi and Reza Sameni, 2026

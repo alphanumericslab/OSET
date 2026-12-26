@@ -7,8 +7,8 @@ ecg_delineate_wavedet.py); with every fix off the port reproduces qrswavef.m.
 
 Method (Martinez et al. 2004, secs. II-D.1 and II-D.2): around each R peak, the WT at scale 2^2 has a pair of modulus
 maxima of opposite sign, the steepest slopes before and after the main wave. Further significant maxima beyond
-them (thresholds relative to the largest |WT| near the R peak) reveal the neighbouring waves, whose peaks are
-the zero crossings of the WT at scale 2^1 between consecutive maxima. The waves are labelled Q, R, S, R' from
+them (thresholds relative to the largest |WT| near the R peak) reveal the neighboring waves, whose peaks are
+the zero crossings of the WT at scale 2^1 between consecutive maxima. The waves are labeled Q, R, S, R' from
 the polarity of the main wave and the waves found. The QRS onset (end) is searched before the outer maximum of
 the first wave (after that of the last wave) with the threshold factor of that wave. Time limits from the onset
 to the first wave and from the last wave to the end then reject waves too far from the main one.
@@ -34,8 +34,8 @@ References:
     Demski A, Llamedo Soria M. ecg-kit: a Matlab toolbox for cardiovascular signal processing. J Open
     Res Softw 2016;4:e8. doi:10.5334/jors.86
 
-Licence:
-    GPL-2.0 (the licence of ecg-kit; full text in the LICENSE file of the oset-wavedet package,
+License:
+    GPL-2.0 (the license of ecg-kit; full text in the LICENSE file of the oset-wavedet package,
     third_party/wavedet/LICENSE).
 
 The Open-Source Electrophysiological Toolbox (OSET)
@@ -86,7 +86,7 @@ def qrswavef(w, time, fs, p):
     w: the WT excerpt (rows = samples, columns = scales 1..5); time: 1-based local R samples; fs: Hz; p: the
     params. Returns a dict of lists, one value per beat (1-based local samples, NaN where not found): QRSon, Q,
     R, S, Rprima, QRSoff, and piconset, the WT maximum the onset was searched from. Raises MatlabError where
-    the original raises (an index outside the excerpt, an impossible labelling).
+    the original raises (an index outside the excerpt, an impossible labeling).
     """
     N = w.shape[0]
     f = fs

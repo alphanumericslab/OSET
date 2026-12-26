@@ -33,7 +33,7 @@ function [ECGmean, ECGsd] = avg_beat_calculator(x, peaks, wlen, varargin)
 % Outputs:
 %   ECGmean: Mean beat (1 x 2*wlen), in the units of x.
 %   ECGsd: Sample-wise standard deviation of the beats (1 x 2*wlen; units of x),
-%       normalised by the number of beats N (not N - 1).
+%       normalized by the number of beats N (not N - 1).
 %
 % Example:
 %   % Average beat and beat-to-beat variability of an ECG lead (row vector,
@@ -90,7 +90,7 @@ for i = 1:N
     ECG(i, :) = x(I(i) - wlen + 1:I(i) + wlen) - offset;
 end
 
-% Ensemble mean and SD over the beats (SD normalised by N)
+% Ensemble mean and SD over the beats (SD normalized by N)
 ECGmean = mean(ECG, 1);
 ECGsd = std(ECG, 1, 1);
 end

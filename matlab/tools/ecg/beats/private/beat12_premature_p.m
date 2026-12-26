@@ -31,7 +31,9 @@ function [bi, out] = beat12_premature_p(v, a, bi, cls, p)
 % Revision History:
 %   2026: First release (Python, ecg-diagnosis project); MATLAB port
 %   2026: The correlation lag is the parameter p_corr_lag_ms (was a module
-%       constant) (ecg-diagnosis RQ-949)
+%       constant)
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2026

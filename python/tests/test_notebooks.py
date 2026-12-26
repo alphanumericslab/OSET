@@ -1,5 +1,13 @@
-"""The notebooks of python/notebooks (and of its per-domain folders) run without errors (marker: examples)."""
+"""The notebooks of python/notebooks (and of its per-domain folders) run without errors (marker: examples).
 
+The notebooks are read with nbformat and run with nbclient in a python3 kernel (ipykernel), which the `dev` extra
+installs (pip install -e "./python[dev]"). In a base installation, without them, the notebook tests are skipped
+with that reason; in a run that must execute the notebooks (a release run, the development environment) set
+OSET_REQUIRE_NOTEBOOKS=1: the missing packages, a missing datasets/ folder or an empty list of notebooks are
+then failures, so that a green run never means "no notebook was executed".
+"""
+
+import os
 from pathlib import Path
 
 import pytest
@@ -8,9 +16,38 @@ from optional_deps import skip_if_missing_tool, skip_without_optional
 ROOT = Path(__file__).resolve().parents[2]
 NB_DIR = ROOT / "python" / "notebooks"
 NOTEBOOKS = sorted(p for p in NB_DIR.rglob("*.ipynb") if ".ipynb_checkpoints" not in p.parts)
-nbformat = pytest.importorskip("nbformat")
-nbclient = pytest.importorskip("nbclient")
-needs_data = pytest.mark.skipif(not (ROOT / "datasets").exists(), reason="datasets/ not available")
+REQUIRED = os.environ.get("OSET_REQUIRE_NOTEBOOKS", "") not in ("", "0")  # the notebooks must be executed
+
+
+def notebook_tools(required=REQUIRED):
+    """(nbformat, nbclient), the packages that read and run the notebooks. Without them: an ImportError naming
+    the install command when the notebooks must be executed (`required`), else the module is skipped with it."""
+    import importlib
+
+    how = 'the notebook tests need nbformat, nbclient and ipykernel: pip install -e "./python[dev]"'
+    try:
+        return importlib.import_module("nbformat"), importlib.import_module("nbclient")
+    except ImportError as err:
+        if required:
+            raise ImportError(f"OSET_REQUIRE_NOTEBOOKS is set, but {how}") from err
+        pytest.skip(how, allow_module_level=True)
+
+
+nbformat, nbclient = notebook_tools()
+needs_data = pytest.mark.skipif(not REQUIRED and not (ROOT / "datasets").exists(), reason="datasets/ not available")
+
+
+def test_notebooks_are_executed_when_required():
+    """With OSET_REQUIRE_NOTEBOOKS=1 the run must really execute the notebooks: they are found, their data is
+    there and a python3 kernel is installed (otherwise this test says what is missing, instead of a run that
+    passes with every notebook skipped). Without the variable it only checks that the notebooks are found."""
+    assert NOTEBOOKS, f"no notebook found under {NB_DIR}"
+    if not REQUIRED:
+        return
+    assert (ROOT / "datasets").exists(), "OSET_REQUIRE_NOTEBOOKS is set, but datasets/ is not available"
+    from jupyter_client.kernelspec import KernelSpecManager
+    assert "python3" in KernelSpecManager().find_kernel_specs(), \
+        'OSET_REQUIRE_NOTEBOOKS is set, but there is no python3 kernel: pip install -e "./python[dev]"'
 
 
 @pytest.mark.examples

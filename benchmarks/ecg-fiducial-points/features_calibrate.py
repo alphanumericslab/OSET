@@ -7,7 +7,7 @@ training records only, and write them as JSON in oset/data.
 
 The training values are written next to each calibration (oset/data/ecg_features_12lead_fusion_<reference>_
 training_values.json): the databases and records of the training units, the reference intervals and every method's
-intervals (ms; null where not given), in unit order, with the provenance (OSET commit, datasets, split lists).
+intervals (ms; null where not given), in unit order; the file records the datasets, the split lists and the OSET commit (its `provenance` field).
 With --from-values FILE no record is read and the calibration is refitted from the stored values; it reproduces the
 calibration written with them exactly.
 
@@ -245,7 +245,7 @@ def training_values(reference, workers, limit, use_cache=True):
 
 
 def _provenance(reference):
-    """The provenance of the values: oset_commit is the commit whose code produced them (HEAD), marked "+dirty" when
+    """The dataset, split and OSET commit recorded with the values (the `provenance` field): oset_commit is the commit whose code produced them (HEAD), marked "+dirty" when
     python/src or benchmarks have uncommitted changes other than package data and results (a calibration written
     by an earlier run is not code)."""
     h, _ = metadata.oset_commit()

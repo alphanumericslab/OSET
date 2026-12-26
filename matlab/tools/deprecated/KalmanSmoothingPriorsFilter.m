@@ -20,7 +20,7 @@ function varargout = KalmanSmoothingPriorsFilter(varargin)
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
 warning('KalmanSmoothingPriorsFilter has been deprecated. Use smoothness_prior_filter_kalman instead.');
-for k = numel(varargin) + 1 : 10
+for k = numel(varargin) + 1 : 11
     varargin{k} = [];
 end
 if isempty(varargin{4})
@@ -51,5 +51,8 @@ if isempty(varargin{9})
 end
 if isempty(varargin{10})
     varargin{10} = 'one-step-prediction'; % the legacy H-infinity output y3
+end
+if isempty(varargin{11})
+    varargin{11} = 'legacy'; % the absolute H-infinity bound theta = 1 of the original
 end
 [varargout{1:nargout}] = smoothness_prior_filter_kalman(varargin{:});

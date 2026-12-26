@@ -18,14 +18,16 @@ function y = bp_filter_dft_windowed(x, fc, bw, wname)
 %   y = bp_filter_dft_windowed(x, fc, bw, wname)
 %
 % Inputs:
-%   x: Input data, channels x samples (a row vector for a single channel). Any amplitude unit.
+%   x: Input data, vector or matrix (channels x samples). A vector in any
+%       orientation is one channel, and the output has the orientation of
+%       the input. Any amplitude unit.
 %   fc: Center frequency, normalized by the sampling frequency.
 %   bw: Bandwidth, normalized by the sampling frequency.
 %   wname: Window, as accepted by MATLAB's window function: a function
 %       handle (e.g. @hamming, @hann, @blackman, @rectwin).
 %
 % Outputs:
-%   y: Filtered data (channels x samples), real. Units of x.
+%   y: Filtered data, real, same size as x. Units of x.
 %
 % Requirements:
 %   Signal Processing Toolbox (window)
@@ -42,12 +44,20 @@ function y = bp_filter_dft_windowed(x, fc, bw, wname)
 %       1-based index: the band was one bin low) and mirrored to N - k + 1
 %       only for 1 <= k < N/2 (a band reaching DC indexed N + 1 and errored,
 %       and a Nyquist bin was windowed twice); bins kept from DC to Nyquist
+%   2026 (v5.1.0): A column vector is one channel, processed along its
+%       length and returned as a column, as in Python (it stopped with an error
+%       on incompatible sizes).
 %
 % Authors:
 %   Reza Sameni, 2010-2026
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
+
+% A vector in any orientation is one channel: a column is processed along its length and returned
+% as a column
+col_in = iscolumn(x) && ~isscalar(x);
+if col_in, x = x.'; end
 
 N = size(x, 2); % number of samples (DFT length)
 
@@ -67,3 +77,4 @@ mirror = k >= 1 & 2 * k ~= N; % bins with a distinct negative-frequency bin N - 
 S1(:, N - k(mirror) + 1) = repmat(w(mirror), size(S, 1), 1) .* S(:, N - k(mirror) + 1); % same weights, negative frequencies
 
 y = real(ifft(S1, N, 2)); % real() removes the rounding residue of the symmetric spectrum
+if col_in, y = y.'; end

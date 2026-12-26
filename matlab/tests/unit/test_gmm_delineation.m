@@ -140,7 +140,7 @@ tc.verifyEqual(qtIntGausFit_v3(d.x', d.fs, d.R, 2, 2), qt_int_gaus_fit(d.x, d.fs
 end
 
 function test_ecg_waves_soi_k_uses_the_next_rr_for_s_and_t(tc)
-% matlab_issues item 80: S offset and T onset/offset scale with the RR interval after the beat
+% S offset and T onset/offset scale with the RR interval after the beat
 rp = [201 601 1101 1451 1951 2301]'; t = 1 : 2600; ecg = zeros(1, 2600);
 for r = rp'
     ecg = ecg + exp(-(t - r).^2/32) - 0.2*exp(-(t - r - 12).^2/32) ...

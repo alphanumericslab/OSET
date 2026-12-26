@@ -30,7 +30,7 @@
 % (`ecg_delineate_avg_beat`).
 %
 % What to look for: the trimmed mean and the median beats are nearly identical on this regular
-% record, and both resist a beat corrupted by an artefact that pulls the plain mean away; all beats
+% record, and both resist a beat corrupted by an artifact that pulls the plain mean away; all beats
 % but the last one (shifted by the edge transient of the high-pass filter at the end of the record)
 % are similar in their ST-T segment; the T wave, and to a lesser degree the small P wave, are
 % synchronous with the beats, while a window of the TP segment (no wave) is not. Try a smaller trim,
@@ -39,7 +39,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 
@@ -91,7 +91,7 @@ legend([h_med, h_trim, h_beats(1)], 'median beat', 'trimmed mean (25 %)', 'indiv
 
 %% One corrupted beat: mean, median and trimmed mean
 % The robust averages earn their keep when a beat is corrupted. Here a copy of the record gets an
-% artefact on one beat (beat 5): a Gaussian bump of 1000 uV and 40 ms width (SD) at 150 ms after
+% artifact on one beat (beat 5): a Gaussian bump of 1000 uV and 40 ms width (SD) at 150 ms after
 % its R-peak, on every lead (as an electrode movement would add), and the three averages are
 % compared with the median beat of the clean record. What to look for in the figure (lead V2, the
 % ST-T segment): the mean beat carries one ninth of the bump (about 110 uV), the median and the
@@ -114,7 +114,7 @@ plot(tb, avg(lead, :), 'Color', [0.6 0.6 0.6], 'LineWidth', 3);
 styles = {'-', '--', ':'}; scol = {line_colors(1, :), 'k', line_colors(3, :)};
 for i = 1 : 3, plot(tb, avgs{i}(lead, :), styles{i}, 'Color', scol{i}, 'LineWidth', 1.5); end
 xlim([-100 600]); ylim([-300 1300]);
-title('One corrupted beat of nine: the mean moves by a ninth of the artefact, the median and the trimmed mean do not');
+title('One corrupted beat of nine: the mean moves by a ninth of the artifact, the median and the trimmed mean do not');
 xlabel('time from the R-peak (ms)'); ylabel('V2 (uV)');
 legend([{'the corrupted beat', 'median beat of the clean record'}, avg_names], 'Location', 'eastoutside');
 

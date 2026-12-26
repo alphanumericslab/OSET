@@ -9,7 +9,7 @@ $\alpha(t) x(t) + \beta(t)$.
 The method equalizes every beat to the reference beat: it removes the baseline wander and the
 gain drifts of the electrodes, but also the physiological beat-to-beat changes of the QRS amplitude,
 such as the respiratory modulation of the R-peaks. It suits records where such changes are
-artefacts (or are not of interest), not the study of amplitude modulations.
+artifacts (or are not of interest), not the study of amplitude modulations.
 
 What to look for: the gains change by a few percent from beat to beat and the offsets drift by up
 to 0.5 mV; after the correction every R-peak has the height of the reference beat and the baseline

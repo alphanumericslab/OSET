@@ -1,12 +1,12 @@
-function [out, why] = atrial12_select_p(v, a, merged, p)
+function [out, why, judged] = atrial12_select_p(v, a, merged, p)
 % atrial12_select_p - The atrial events of discrete P activity (stage 5 of atrial_activity_12lead): atrial_event_select on the candidate events, then a second look for the P wave of a dominant beat still without one.
 %
 %   _select_p and _fill_missing_p of the Python version. One P wave per beat
 %   (the beat's own, else the latest candidate at a PR within
 %   select_pr_range_ms); the other candidates only when they lie on the
 %   marched atrial rhythm faster than the ventricles (its cycle below
-%   (1 - pp_constant_tol_pct/100) times the p.march_rr_stat, 'median' or
-%   'mean', of the RR intervals; correlation at least
+%   (1 - pp_constant_tol_pct/100) times the p.march_select_rr_stat, 'mean'
+%   (default) or 'median', of the RR intervals; correlation at least
 %   select_rhythm_corr_min) or match the P template outside the QRS-T
 %   complexes (at least the selection threshold; select_hidden_corr_min
 %   inside them). A P wave in the ST-T residue of the cancellation is
@@ -23,7 +23,7 @@ function [out, why] = atrial12_select_p(v, a, merged, p)
 %   select_fill_edge_ms of the record start.
 %
 % Syntax:
-%   [events, why] = atrial12_select_p(v, a, merged, p)
+%   [events, why, judged] = atrial12_select_p(v, a, merged, p)
 %
 % Inputs:
 %   v: The view of the delineation (detections_12lead_view)
@@ -36,12 +36,21 @@ function [out, why] = atrial12_select_p(v, a, merged, p)
 %   events: k x 3 [onset (1-based sample), corr, from_beat] selected events,
 %       sorted by onset
 %   why: 1 x candidates cell of the reasons of atrial_event_select
+%   judged: n x 3 [onset, corr, from_beat] candidates given to
+%       atrial_event_select, in the order of why: merged plus the P waves of
+%       non-dominant beats added here
 %
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project)
-%   2026: The correlation lag is the parameter p_corr_lag_ms (was a module constant) (ecg-diagnosis RQ-949)
+%   2026: The correlation lag is the parameter p_corr_lag_ms (was a module constant)
 %   2026: march_rr_stat ('median' default, or 'mean') is the RR statistic of the test of a marched atrial rhythm
 %         faster than the ventricles (was the mean RR) (OSET review)
+%   2026 (v5.1.0): The RR statistic of the march test is p.march_select_rr_stat ('mean' by default: more P waves
+%         than QRS complexes; the median lost the blocked P waves of Wenckebach sequences longer than 4:3)
+%   2026 (v5.1.0): Third output judged, the candidates the reasons belong to (atrial_activity_12lead returns them
+%         as candidates)
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -54,8 +63,10 @@ fs = v.fs;
 nb = numel(v.beats);
 rr = rr_interval_series(double([v.beats.r_peak]), fs);
 % the march counts only when its atrial cycle is faster than the ventricles (non-conducted P waves, AV block); the
-% ventricular cycle is the march_rr_stat (median or mean) of the RR intervals
-if strcmp(p.march_rr_stat, 'mean')
+% ventricular cycle is the march_select_rr_stat of the RR intervals (mean by default: 'more P waves than QRS
+% complexes' holds when the atrial cycle is below the mean RR; in a Wenckebach sequence the median RR is one of
+% the conducted, shortening RR intervals and falls below the PP interval for 5:4 and longer sequences)
+if strcmp(p.march_select_rr_stat, 'mean')
     rr_ref = mean(rr);
 else
     rr_ref = median(rr);
@@ -118,6 +129,7 @@ pt = @(k) arrayfun(@(b) detections_12lead_number(b.points, k), v.beats);
     'pr_tol_ms', p.select_pr_tol_ms, 'qrs_ms', qrs_ms, 'edge_ms', p.select_edge_ms);
 out = items(keep, 1 : 3);
 why = reshape(why, 1, []);
+judged = items(:, 1 : 3);                        % the candidates the reasons belong to
 % second look for the P wave of a dominant beat the record-wide threshold missed
 if p.select_fill
     out = fill_missing_p(v, a, out, th, p);

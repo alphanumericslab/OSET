@@ -1,4 +1,4 @@
-function out = ecg_delineate_avg_beat(avg, fs, r_index, params, opts)
+function out = ecg_delineate_avg_beat(avg, fs, r_index, rr_ms, params, opts)
 % ecg_delineate_avg_beat - Fiducial points of multilead average (median) beats:
 %   global points by multilead methods and the points of every lead, delineated on
 %   the average beats themselves.
@@ -55,9 +55,9 @@ function out = ecg_delineate_avg_beat(avg, fs, r_index, params, opts)
 %   - U wave (per lead): the largest deflection from the line joining the signal at
 %     T end + u_gap_ms and at the end of the search window (T end + u_search_ms,
 %     before the next P wave or QRS), when it reaches u_min_uv and u_noise_k times the
-%     beat's high-frequency noise (robust SD), with the T wave's polarity
-%     (u_concordant); onset and end by the Zhang indicator. Otherwise [] (absent);
-%     left out when there is no room to look.
+%     beat's high-frequency noise (robust SD: 1.4826 x the median absolute
+%     deviation), with the T wave's polarity (u_concordant); onset and end by the
+%     Zhang indicator. Otherwise [] (absent); left out when there is no room to look.
 %   - P wave: searched before the QRS onset (back to p_search_ms, and not before the
 %     previous beat's T end when the RR interval is given). It is present when its
 %     largest amplitude over the leads reaches p_min_uv; otherwise all P points are []
@@ -86,14 +86,22 @@ function out = ecg_delineate_avg_beat(avg, fs, r_index, params, opts)
 %
 % Syntax:
 %   out = ecg_delineate_avg_beat(avg, fs, r_index)
-%   out = ecg_delineate_avg_beat(avg, fs, r_index, params)
-%   out = ecg_delineate_avg_beat(..., Name=Value)
+%   out = ecg_delineate_avg_beat(avg, fs, r_index, rr_ms)
+%   out = ecg_delineate_avg_beat(avg, fs, r_index, rr_ms, params)
+%   out = ecg_delineate_avg_beat(..., sv_leads=sv_leads, next_ms=next_ms)
+%   The argument order is that of the Python function. The call form of
+%   version 5.0.0, ecg_delineate_avg_beat(avg, fs, r_index, params, rr_ms=rr_ms,
+%   ...), is still accepted: a struct in the fourth place is params, and rr_ms
+%   may be given by name.
 %
 % Inputs:
 %   avg: Average beats, leads x samples (uV), one common time axis (a vector is
 %       one lead, either orientation)
 %   fs: Sampling frequency (Hz)
 %   r_index: Alignment sample (R peak) of the average beats (1-based)
+%   rr_ms (optional): Median RR interval of the averaged beats (ms); bounds the T
+%       search and the start of the P search. [] (default): only the absolute
+%       limits apply
 %   params (optional): Struct of overrides of the defaults; [] for none. The field
 %       names and defaults are those of the Python DEFAULTS (listed in
 %       private/avg_beat_defaults.m, with a comment per field); a Python None is []
@@ -104,16 +112,21 @@ function out = ecg_delineate_avg_beat(avg, fs, r_index, params, opts)
 %       'half_gaussian'), t_off_lead_rule ('aha4' or []), p_bound_rule ('zhang',
 %       'level', 'both', 'half_gaussian', 'tangent'), p_reference ('qrs_onset',
 %       'tp_pr_line'), p_end_edge_rule ('knee', 'slope_min', []), p_onset_edge_rule
-%       ([], 'knee', 'not_found'), t_min_uv (20), p_min_uv (20), u_min_uv (25)
+%       ([], 'knee', 'not_found'), t_min_uv (20), p_min_uv (20), u_min_uv (25).
+%       A field that is not a parameter (a misspelt name), and a rule parameter
+%       whose value is not one of its documented values (curve_stat,
+%       qrs_off_floor, t_end_rule, t_off_lead_rule, t_lead_edge_rule, tan_slope,
+%       tan_baseline, hg_peak_rule, p_reference, p_bound_rule, p_slope_sides,
+%       p_end_edge_rule, p_onset_edge_rule), is an error
 %   Name-Value options:
-%   rr_ms: Median RR interval of the averaged beats (ms); bounds the T search and
-%       the start of the P search. [] (default): only the absolute limits apply
 %   sv_leads: Leads entering the multilead (global) curves (1-based); [] (default)
 %       for all. For 12 leads, the 8 independent ones (I, II, V1-V6) avoid weighting
 %       the limb leads twice
 %   next_ms: Time from the R peak of the averaged beats to the next beat (ms), e.g.
-%       a low percentile of the following RR intervals; bounds the T search.
-%       Default rr_ms
+%       a low percentile of the following RR intervals; bounds the T search,
+%       with or without rr_ms. Default rr_ms. (The rule that drops a T-peak
+%       candidate in the next beat's P-wave zone, t_peak_max_corr_ms, needs
+%       rr_ms.)
 %
 % Outputs:
 %   out: Struct with the fixed fields
@@ -129,12 +142,18 @@ function out = ecg_delineate_avg_beat(avg, fs, r_index, params, opts)
 %           'rms'), t_rms, p_rms (uV) and t_search_end (the last sample of the T
 %           search, 1-based)
 %
+% Notes:
+%   Errors: ecg_delineate_avg_beat:params (a field of params that is not a parameter;
+%   params or rr_ms given twice), ecg_delineate_avg_beat:<name> (the rule
+%   parameter <name> has an unknown value), ecg_delineate_avg_beat:curve_leads
+%   (curve_stat 'std' or 'std_signal' with fewer than two curve leads)
+%
 % Example:
 %   % 12-lead median beat avg (leads x samples, uV) at fs = 500 Hz, R peak at
 %   % sample 301, median RR 850 ms, standard lead order (I, II, III, aVR,
 %   % aVL, aVF, V1-V6); the global curves on I, II and V1-V6; global QT and
 %   % QRS duration in ms
-%   out = ecg_delineate_avg_beat(avg, 500, 301, [], rr_ms=850, sv_leads=[1 2 7:12]);
+%   out = ecg_delineate_avg_beat(avg, 500, 301, 850, [], sv_leads=[1 2 7:12]);
 %   g = out.global_points;
 %   qt_ms = (g.t_offset - g.qrs_onset) * 1000 / 500;
 %   qrs_ms = (g.qrs_offset - g.qrs_onset) * 1000 / 500;
@@ -178,6 +197,11 @@ function out = ecg_delineate_avg_beat(avg, fs, r_index, params, opts)
 %   2026: MATLAB port of the Python version (ecg-diagnosis project), kept in
 %       sync with it; qrs_peak_search_ms and next_qrs_skip_ms made parameters
 %       (formerly fixed at 60 and 100 ms; values unchanged)
+%   2026 (v5.1.0): rr_ms is the fourth input and params the fifth, as in Python
+%       (the 5.0.0 form, params fourth and rr_ms by name, is still accepted);
+%       next_ms bounds the T search also when rr_ms is not given (it was
+%       ignored); a field of params that is not a parameter and an unknown value
+%       of a rule parameter are errors (they were accepted silently)
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -189,20 +213,62 @@ arguments
     avg {mustBeNumeric}
     fs (1,1) double {mustBePositive}
     r_index (1,1) double
+    rr_ms = []
     params = []
     opts.rr_ms = []
     opts.sv_leads = []
     opts.next_ms = []
 end
-rr_ms = opts.rr_ms;
+% The call form of 5.0.0 had params in the fourth place and rr_ms by name: a struct there is params.
+if isstruct(rr_ms)
+    if ~isempty(params)
+        error('ecg_delineate_avg_beat:params', ['a struct in the fourth place is params (the 5.0.0 call form): ' ...
+            'params cannot be given a second time']);
+    end
+    params = rr_ms;
+    rr_ms = [];
+end
+if ~isempty(opts.rr_ms)
+    if ~isempty(rr_ms)
+        error('ecg_delineate_avg_beat:params', 'rr_ms is given twice (by position and by name)');
+    end
+    rr_ms = opts.rr_ms;
+end
 sv_leads = opts.sv_leads;
 next_ms = opts.next_ms;
 
 p = avg_beat_defaults();
 if isstruct(params)
+    % A misspelt parameter or rule name would silently run the defaults (or another rule): both are errors.
     fn = fieldnames(params);
+    unknown = fn(~cellfun(@(f) isfield(p, f), fn));   % (isfield of an empty list is a scalar)
+    if ~isempty(unknown)
+        error('ecg_delineate_avg_beat:params', ...
+            'params: unknown parameter(s) %s (the names are those of avg_beat_defaults)', ...
+            strjoin(sort(unknown(:).'), ', '));
+    end
     for i = 1 : numel(fn)
         p.(fn{i}) = params.(fn{i});
+    end
+end
+% The values each rule parameter accepts ([] where the rule can be switched off; the Python RULE_VALUES).
+rules = {'curve_stat', {'rms', 'std', 'std_signal'}, false; 'qrs_off_floor', {'after_min', 'percentile'}, false; ...
+    't_end_rule', {'fusion', 'zhang', 'tangent', 'half_gaussian'}, false; 't_off_lead_rule', {'aha4'}, true; ...
+    't_lead_edge_rule', {'window', 'bound'}, false; 'tan_slope', {'raw', 'half_gaussian', 'poly3'}, false; ...
+    'tan_baseline', {'hg_level', 'reference', 'segment_line'}, false; ...
+    'hg_peak_rule', {'detected', 'envelope_poly'}, false; 'p_reference', {'qrs_onset', 'tp_pr_line'}, false; ...
+    'p_bound_rule', {'zhang', 'level', 'both', 'half_gaussian', 'tangent'}, false; ...
+    'p_slope_sides', {'end', 'both', 'onset'}, false; 'p_end_edge_rule', {'knee', 'slope_min'}, true; ...
+    'p_onset_edge_rule', {'knee', 'not_found'}, true};
+for i = 1 : size(rules, 1)
+    v = p.(rules{i, 1});
+    is_text = ischar(v) || (isstring(v) && isscalar(v));
+    none_ok = rules{i, 3} && isnumeric(v) && isempty(v);
+    if ~none_ok && ~(is_text && any(strcmp(v, rules{i, 2})))
+        if is_text, shown = sprintf('''%s''', char(v)); else, shown = sprintf('a value of class %s', class(v)); end
+        allowed = strjoin(cellfun(@(c) sprintf('''%s''', c), rules{i, 2}, 'UniformOutput', false), ', ');
+        if rules{i, 3}, allowed = [allowed ', []']; end
+        error(['ecg_delineate_avg_beat:' rules{i, 1}], 'param %s: %s is not one of %s', rules{i, 1}, shown, allowed);
     end
 end
 has_rr = truthy(rr_ms);
@@ -222,9 +288,6 @@ if isempty(p.t_curve_leads), t_idx = idx; else, t_idx = double(p.t_curve_leads(:
 xq = lp(x, fs, p.lp_qrs_hz);
 d = gradient_samples(xq) * fs / 1000.0;             % uV/ms
 stat = p.curve_stat;
-if ~any(strcmp(stat, {'rms', 'std', 'std_signal'}))
-    error('ecg_delineate_avg_beat:curve_stat', 'param curve_stat: ''%s'' is not ''rms'', ''std'' or ''std_signal''', stat);
-end
 across = @(v, rows) across_leads(v, rows, stat);
 % The global QRS curve: the spatial velocity (root sum of squares of the lead slopes), or the SD across leads
 % of the slopes ('std') or of the low-passed signal ('std_signal').
@@ -386,12 +449,11 @@ p1 = find_p(p_a0, ctx);
 
 % T wave. End of the T search: R + t_end_max_ms, and t_end_before_next_ms before the next QRS onset when the
 % RR (or next_ms) is known.
-t_end = n;
-if has_rr
-    if truthy(next_ms), nxt = next_ms; else, nxt = rr_ms; end
-    t_end = min([t_end, r + ms(p.t_end_max_ms), g_on + ms(nxt - p.t_end_before_next_ms)]);
-else
-    t_end = min(t_end, r + ms(p.t_end_max_ms));
+t_end = min(n, r + ms(p.t_end_max_ms));
+% The time to the next beat: next_ms when given (also without rr_ms), else the median RR.
+if truthy(next_ms), nxt = next_ms; else, nxt = rr_ms; end
+if truthy(nxt)
+    t_end = min(t_end, g_on + ms(nxt - p.t_end_before_next_ms));
 end
 % ... and before another QRS complex inside the window (a premature beat that follows most averaged beats)
 % The next QRS: the velocity above next_qrs_frac of the QRS's range, from next_qrs_skip_ms after the QRS offset.
@@ -962,12 +1024,12 @@ end
 if strcmp(stat, 'rms')
     c = sqrt(mean(v(rows, :) .^ 2, 1));
 else
-    c = std(v(rows, :), 1, 1);     % numpy std: normalised by the number of leads
+    c = std(v(rows, :), 1, 1);     % numpy std: normalized by the number of leads
 end
 end
 
 function loc = local_max(seg)
-% The interior samples j (1-based in seg) with seg(j) >= both neighbours.
+% The interior samples j (1-based in seg) with seg(j) >= both neighbors.
 L = numel(seg);
 if L < 3
     loc = zeros(1, 0);

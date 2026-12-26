@@ -10,6 +10,6 @@
     {"name": "wmedian", "args": [{"input": "randn_1x1000"}, "wmedian", 7, 1, {"value": [0, 0.1, 0.2, 0.4, 0.2, 0.1, 0]}], "outputs": [{"name": "y", "compare": "exact"}]},
     {"name": "max_min", "args": [{"input": "plateaus_1x400"}, "max", 6], "outputs": [{"name": "y", "compare": "exact"}]},
     {"name": "min", "args": [{"input": "plateaus_1x400"}, "min", 5], "outputs": [{"name": "y", "compare": "exact"}]},
-    {"name": "window_too_long", "args": [{"value": [1, 2, 3]}, "median", 5], "outputs": [{"name": "y", "compare": "exact"}], "expect_error": true}
+    {"name": "window_too_long", "args": [{"value": [1, 2, 3]}, "median", 5], "outputs": [{"name": "y", "compare": "exact"}], "expect_error": true, "error_match": "Window length exceeds the input vector length"}
   ]
 }

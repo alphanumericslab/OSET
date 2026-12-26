@@ -1,0 +1,90 @@
+{
+  "function": "exponential_fit_sliding",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "causal_bp",
+      "args": [
+        {
+          "input": "bp_synthetic_100"
+        },
+        101,
+        100.0
+      ],
+      "outputs": [
+        {
+          "name": "rate",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "fit",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "centered_even_window_eda",
+      "args": [
+        {
+          "input": "eda_synthetic_50"
+        },
+        50,
+        50.0,
+        false
+      ],
+      "outputs": [
+        {
+          "name": "rate",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "fit",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "two_samples_default_fs",
+      "args": [
+        {
+          "input": "erp_curve"
+        },
+        2
+      ],
+      "outputs": [
+        {
+          "name": "rate",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "fit",
+          "compare": "close",
+          "rtol": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "not_positive",
+      "args": [
+        {
+          "input": "ecg_1k"
+        },
+        100,
+        1000.0
+      ],
+      "outputs": [
+        {
+          "name": "rate",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "x should be strictly positive and finite"
+    }
+  ]
+}

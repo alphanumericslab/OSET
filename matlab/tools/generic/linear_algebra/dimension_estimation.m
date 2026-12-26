@@ -45,7 +45,9 @@ function [lambda, AIC, MDL, NEW, ENSTh, ENS, fhand] = dimension_estimation(x, no
 %   [lambda, AIC, MDL, NEW, ENSTh, ENS, fhand] = dimension_estimation(x, noisevar, flagplot, ens_rule)
 %
 % Inputs:
-%   x: Input data matrix (L x N), L channels and N samples. Any amplitude unit.
+%   x: Input data matrix (L x N), L channels and N samples. A row vector is
+%       one channel (L = 1), for which the only eigenvalue is the variance of
+%       x and AIC = MDL = 0. Any amplitude unit.
 %   noisevar: Noise variance (per channel, in the squared units of x); used
 %       for ENS only.
 %   flagplot (optional): true to plot the normalized eigenvalues, the three
@@ -126,10 +128,12 @@ function [lambda, AIC, MDL, NEW, ENSTh, ENS, fhand] = dimension_estimation(x, no
 %       ones (geomean errored on the rounded-negative eigenvalues). Plots: the
 %       threshold line is drawn at noisevar*ENSTh (the detection threshold; it
 %       was at ENSTh + noisevar), the first min(N, L) eigenvalues are plotted
-%       (error for N < L) and the natural-log axis is no longer labelled dB.
+%       (error for N < L) and the natural-log axis is no longer labeled dB.
 %       ens_rule option: 'mp' uses the Marchenko-Pastur edge
 %       (1 + sqrt(L/N))^2 as ENS threshold; 'bbp' (default) keeps
 %       1 + sqrt(L/N). The threshold plot label follows the rule.
+%   2026 (v5.1.0): Python fixed to accept a single channel, as here (it
+%       raised an error); results unchanged here.
 %
 % Authors:
 %   Reza Sameni, 2013-2026

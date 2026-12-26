@@ -16,7 +16,7 @@ tc.verifySize(skw, [3 1]); tc.verifySize(m, [3 1]); tc.verifySize(sd, [3 1]);
 end
 
 function test_equals_matlab_skewness(tc)
-% item 102: identical to skewness(data, flag, 2), NaN samples ignored; independent of the mean
+% identical to skewness(data, flag, 2), NaN samples ignored; independent of the mean
 rng(5); X = [-log(rand(1, 100)); randn(1, 100).^3 + 4; rand(1, 100)]; X(3, 7) = NaN;
 tc.verifyTrue(isequaln(skew(X), skewness(X, 1, 2)));
 tc.verifyTrue(isequaln(skew(X, 0), skewness(X, 0, 2)));

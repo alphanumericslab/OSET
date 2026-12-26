@@ -7,6 +7,8 @@ Revision History:
     2026: Cut-off corrected as in MATLAB: Omega_c = 2*tan(pi*fc) put the -3 dB point near 2*fc;
         the zero-phase filter is now at -3 dB at fc, as lp_filter_zero_phase; 0 < fc < 0.5
         required
+    2026 (v5.1.0): A column vector (N, 1) is one channel, filtered along its length and
+        returned as a column, as in MATLAB (it raised a padding-length error).
 
 Authors:
     Reza Sameni, 2026
@@ -41,8 +43,8 @@ def lp_filter_zero_phase_2nd(x, fc):
     Parameters
     ----------
     x : array_like
-        Input data, a vector or a matrix (channels x samples), filtered along the last axis.
-        Any amplitude unit.
+        Input data, a vector or a matrix (channels x samples). A vector in any orientation (1-D,
+        1 x N or N x 1) is one channel, filtered along its length. Any amplitude unit.
     fc : float
         -3 dB cut-off frequency of the zero-phase (forward-backward) filter, normalized by
         the sampling frequency, 0 < fc < 0.5 (as ``lp_filter_zero_phase``); for example
@@ -89,5 +91,8 @@ def lp_filter_zero_phase_2nd(x, fc):
     a0 = 1 + np.sqrt(2) * wc + wc2
     b = (wc2 / a0) * np.array([1.0, 2.0, 1.0])  # double zero at z = -1 (Nyquist)
     a = np.array([1.0, 2 * (wc2 - 1) / a0, (1 - np.sqrt(2) * wc + wc2) / a0])
-    # Forward-backward filtering along the samples: zero phase, squared magnitude.
-    return filtfilt(b, a, np.asarray(x, dtype=float), axis=-1)
+    # Forward-backward filtering along the samples: zero phase, squared magnitude (an (N, 1)
+    # column is one channel, filtered along its length).
+    x = np.asarray(x, dtype=float)
+    axis = 0 if x.ndim == 2 and x.shape[1] == 1 else -1
+    return filtfilt(b, a, x, axis=axis)

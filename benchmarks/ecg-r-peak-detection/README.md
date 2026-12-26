@@ -3,11 +3,11 @@
 Beat detection (Se, PPV) against the beat annotations, and under noise. *How this differs:* R-peak detection comes **before** the [fiducial points](../ecg-fiducial-points/README.md) and the [12-lead measurements](../ecg-12lead-measurements/README.md).
 
 > [!NOTE]
-> Run `20261224T162447Z_93b9d5c` (OSET commit 93b9d5c, 2026-12-24T16:24:47+00:00; test set: validation_disclosed). The rules, colours, data-use labels and caveats are on one page: [HOW-TO-READ.md](../HOW-TO-READ.md).
+> Run `20261224T162447Z_93b9d5c` (OSET commit 93b9d5c, 2026-12-24T16:24:47+00:00; test set: validation_disclosed). The rules, colors, data-use labels and caveats are explained in [How to read these pages](../HOW-TO-READ.md).
 
 ## Data: training, validation and unseen test
 
-Training, validation and the unseen test set, per database, never mixed. **Training**: records used to fit or tune a method; **validation**: records the numbers on these pages come from; **unseen test set**: records held out of every fit, tuning and choice, scored once. A database without an unseen test set gives validation numbers only, never test numbers. Subjects are given where the database names them (PTB-XL: patients).
+Training, validation and the unseen test set, per database, reported separately: the databases are never pooled, and an unseen test set shares no record with training or validation. **Training**: records used to fit or tune a method; **validation**: records the numbers on these pages come from; **unseen test set**: records held out of every fit, tuning and choice, scored once. A database without an unseen test set gives validation numbers only, never test numbers. Subjects are given where the database names them (PTB-XL: patients).
 
 | Database | Reference | In the database | Training (fit or tuning) | Validation | Unseen test set |
 |---|---|---|---|---|---|
@@ -20,15 +20,17 @@ Training, validation and the unseen test set, per database, never mixed. **Train
 
 ## 0. The answer
 
-The reference is the beat annotations. OSET 12-lead pipeline on MIT-BIH DS1 (2-lead ambulatory records, seen during development) finds 99.73 [99.48, 99.90] % of the beats with a PPV of 99.49 [98.83, 99.93] %; OSET likelihood ENV finds 99.54 % (Se lower by 0.19 points [-0.34, -0.05]) and Pan-Tompkins (OSET) 95.65 %.
+The reference is the beat annotations. OSET 12-lead pipeline on MIT-BIH DS1 (2-lead ambulatory records, seen during development) finds 99.73 [99.48, 99.90] % of the beats with a PPV of 99.49 [98.83, 99.93] %; OSET likelihood ENV finds 99.54 % (Se lower by 0.19 points (95 % CI 0.05 to 0.34 points)) and Pan-Tompkins (OSET) 95.65 %.
 
 **Against human annotations**
 
 | Situation | Reference | Method | Measured result (paired 95 % CI) | Data use | Caveat |
 |---|---|---|---|---|---|
 | Beat detection, 2-lead ambulatory | beat labels | OSET 12-lead pipeline | Se 99.73 [99.48, 99.90] %; every other detector's Se is lower, paired CI below 0 (largest upper bound -0.05 points) | [MIT-BIH DS1, 22 records](mitdb/results/LATEST/report.md), validation (seen) | paced records (open point) [1] |
-| Beat detection, resting 12-lead | human QRS annotations | tie between the OSET detectors | OSET 12-lead pipeline, OSET likelihood ENV, OSET likelihood EIG-ENV k=3: Se 100 %, PPV 100 %; paired Se: no difference detected for any OSET detector (CI includes 0) | [LUDB](ludb/results/LATEST/report.md), validation (seen), 100 records | tie |
+| Beat detection, resting 12-lead | human QRS annotations | no OSET detector singled out | OSET 12-lead pipeline, OSET likelihood ENV, OSET likelihood EIG-ENV k=3: Se 100 %, PPV 100 %; paired Se: the CI includes 0 for every OSET detector, so the direction is unresolved | [LUDB](ludb/results/LATEST/report.md), validation (seen), 100 records | direction unresolved |
 | Beat detection, noisy recordings | beat labels | descriptive, no recommendation | PPV at 0 dB: OSET likelihood ENV 64.1 %, OSET 12-lead pipeline 59.0 % | [noise stress test](nstdb/results/LATEST/report.md), validation (seen) | 2 source records, one noise type [2] |
+
+*Robust bias: the median over records of each record's median error. Robust SD: 1.4826 × the median absolute deviation (MAD) of those record medians.*
 
 1. On the 4 paced records the pipeline's R peak lies +73.6 [+0.0, +88.9] ms from the reference R (robust bias).
 2. The bootstrap resamples the (record, segment) units of 12 noisy records built from 2 MIT-BIH records, so its intervals are not a paired test across subjects. At 0 dB the shared OSET R peaks keep Se 90.9 %; the delineator with the highest share (OSET LSIM) keeps 30.6 % of its clean QRS onsets within the CSE tolerance.
@@ -57,9 +59,9 @@ Two kinds of beat annotation are used and scored separately: MIT-BIH's beat labe
 
 ![Missed beats and false detections per detector](figures/q1_missed_and_false.png)
 
-OSET 12-lead pipeline misses 0.27 % of the MIT-BIH DS1 beats, Pan-Tompkins (OSET) 16 times as many. Missed beats (100 − Se) and false detections (100 − PPV), % of beats, each in its own panel, log scale (0 drawn at the left edge), per database: MIT-BIH DS1 (22 records, 2 leads, 360 Hz), the MIT-BIH paced records (4), LUDB (100 records, 12 leads, 500 Hz); reference: the human beat labels (MIT-BIH) and the LUDB human QRS annotations grouped into beats. Detectors: OSET 12-lead pipeline, the R peaks of the delineation chain on all leads; OSET likelihood ENV, EIG and EIG-ENV k, the likelihood detector with its multilead modes; Pan-Tompkins (OSET), OSET's implementation of the published method, with and without the refractory period. Marker: the score; bar: its 95 % CI; faded: the paired CI against the reference row includes 0.
+OSET 12-lead pipeline misses 0.27 % of the MIT-BIH DS1 beats, Pan-Tompkins (OSET) 16 times as many. Missed beats (100 − Se) and false detections (100 − PPV), % of beats, each in its own panel, log scale (0 drawn at the left edge), per database: MIT-BIH DS1 (22 records, 2 leads, 360 Hz), the MIT-BIH paced records (4), LUDB (100 records, 12 leads, 500 Hz); reference: the human beat labels (MIT-BIH) and the LUDB human QRS annotations grouped into beats. Detectors: OSET 12-lead pipeline, the R peaks of the delineation chain on all leads; OSET likelihood ENV, EIG and EIG-ENV k, the likelihood detector with its multilead modes; Pan-Tompkins (OSET), OSET's implementation of the published method, with and without the refractory period; NeuroKit2's detectors (external, gray and hollow) where the run scored them. Marker: the score; bar: its 95 % CI; faded: the paired 95 % CI against the reference row includes 0, or the detector has no paired test in this run. Beyond the axis (drawn as an arrow on the edge): NeuroKit2 Engelse-Zeelenberg on MIT-BIH paced, 73.8 % missed beats.
 
-**Table 1. On DS1 OSET 12-lead pipeline has the highest Se (99.73 %); in PPV no difference is detected for 7 of the 12 other detectors.** Se and PPV (%) with the R-peak timing error (robust statistics). Bold: the paired 95 % CI against the reference row excludes 0 above. Detectors with identical outputs are merged. The record sets differ in their detector sets and reference rows (MIT-BIH DS1: reference row OSET 12-lead pipeline; not scored: OSET likelihood EIG-ENV k=3; MIT-BIH paced: reference row OSET 12-lead pipeline; not scored: OSET likelihood EIG-ENV k=3; LUDB: reference row OSET likelihood ENV; not scored: OSET likelihood EIG-ENV k=2).
+**Table 1. On DS1 OSET 12-lead pipeline has the highest Se (99.73 %); in PPV no difference is detected for 7 of the 12 other detectors with a paired test.** Se and PPV (%) with the R-peak timing error (robust statistics). Bold: the paired 95 % CI against the reference row lies wholly above 0 (not adjusted for the number of comparisons). Detectors whose stored scores are equal in every column (identical detections) are merged. The record sets differ in their detector sets and reference rows (MIT-BIH DS1: reference row OSET 12-lead pipeline; not scored: OSET likelihood EIG-ENV k=3; MIT-BIH paced: reference row OSET 12-lead pipeline; not scored: OSET likelihood EIG-ENV k=3; LUDB: reference row OSET likelihood ENV; not scored: OSET likelihood EIG-ENV k=2).
 
 *MIT-BIH DS1* (data use: development (DS1); reference row: OSET 12-lead pipeline)
 
@@ -70,14 +72,14 @@ OSET 12-lead pipeline misses 0.27 % of the MIT-BIH DS1 beats, Pan-Tompkins (OSET
 | OSET likelihood EIG-ENV k=1 | 99.38 [98.92, 99.74] | 99.26 [98.13, 99.95] | +2.8 [+0.0, +2.8] | 4.1 |
 | OSET likelihood EIG-ENV k=2 | 99.56 [99.25, 99.81] | 99.50 [98.88, 99.91] | +1.4 [+0.0, +2.8] | 2.1 |
 | OSET 12-lead pipeline (ref.) | 99.73 [99.48, 99.90] | 99.49 [98.83, 99.93] | +1.4 [+0.0, +2.8] | 2.1 |
-| Pan-Tompkins (OSET) | 95.65 [91.27, 99.27] | 98.80 [97.21, 99.84] | +2.8 [+0.0, +2.8] | 2.1 |
-| Pan-Tompkins, no refractory (OSET) | 95.85 [91.55, 99.49] | 98.14 [95.86, 99.69] | +2.8 [+0.0, +2.8] | 2.1 |
+| Pan-Tompkins (OSET) | 95.65 [91.27, 99.27] | 98.80 [97.21, 99.84] | +2.8 [+1.4, +2.8] | 2.1 |
+| Pan-Tompkins, no refractory (OSET) | 95.85 [91.55, 99.49] | 98.14 [95.86, 99.69] | +2.8 [+1.4, +2.8] | 2.1 |
 | NeuroKit2 (neurokit) | 97.83 [95.07, 99.74] | 99.34 [98.36, 99.91] | +0.0 [+0.0, +0.0] | 0.0 |
 | NeuroKit2 Hamilton 2002 | 96.64 [94.26, 98.32] | 93.81 [89.81, 96.84] | +50.0 [+36.1, +63.9] | 20.6 |
 | NeuroKit2 Engelse-Zeelenberg | 87.27 [78.60, 94.23] | **99.73** [99.26, 99.98] | +2.8 [+2.8, +2.8] | 0.0 |
 | NeuroKit2 Christov 2004 | 98.29 [97.04, 99.28] | 92.90 [87.99, 96.59] | +0.0 [-5.6, +2.8] | 6.2 |
 | NeuroKit2 Elgendi 2010 | 97.93 [94.66, 99.77] | 97.82 [94.25, 99.67] | +72.2 [+69.4, +75.0] | 4.1 |
-| NeuroKit2 Kalidas 2017 | 98.05 [96.47, 99.27] | 98.38 [96.08, 99.75] | +34.7 [+30.6, +36.1] | 6.2 |
+| NeuroKit2 Kalidas 2017 | 98.05 [96.47, 99.27] | 98.38 [96.08, 99.75] | +34.7 [+31.9, +36.1] | 6.2 |
 
 *MIT-BIH paced* (data use: paced records (in neither DS1 nor DS2); reference row: OSET 12-lead pipeline)
 
@@ -102,10 +104,10 @@ OSET 12-lead pipeline misses 0.27 % of the MIT-BIH DS1 beats, Pan-Tompkins (OSET
 | Detector | Se (%) [95 % CI] | PPV (%) [95 % CI] | R robust bias (ms) [95 % CI] | R robust SD (ms) |
 |---|---|---|---|---|
 | OSET likelihood ENV (ref.) | 100.00 [100.00, 100.00] | 100.00 [100.00, 100.00] | +4.0 [+4.0, +6.0] | 3.0 |
-| OSET likelihood EIG | 99.78 [99.32, 100.00] | 100.00 [100.00, 100.00] | +4.0 [+4.0, +5.0] | 3.0 |
-| OSET likelihood EIG-ENV k=1 | identical to OSET likelihood EIG (merged) | | | |
-| OSET likelihood EIG-ENV k=3 | identical to OSET likelihood ENV (merged) | | | |
-| OSET 12-lead pipeline | identical to OSET likelihood ENV (merged) | | | |
+| OSET likelihood EIG | 99.78 [99.32, 100.00] | 100.00 [100.00, 100.00] | +4.0 [+4.0, +5.5] | 3.0 |
+| OSET likelihood EIG-ENV k=1 | 99.78 [99.32, 100.00] | 100.00 [100.00, 100.00] | +4.0 [+4.0, +6.0] | 3.0 |
+| OSET likelihood EIG-ENV k=3 | 100.00 [100.00, 100.00] | 100.00 [100.00, 100.00] | +4.0 [+4.0, +6.0] | 3.0 |
+| OSET 12-lead pipeline | 100.00 [100.00, 100.00] | 100.00 [100.00, 100.00] | +4.0 [+4.0, +6.0] | 3.0 |
 | Pan-Tompkins (OSET) | 99.12 [97.37, 100.00] | 95.54 [92.09, 98.58] | +4.0 [+2.0, +4.0] | 3.0 |
 | Pan-Tompkins, no refractory (OSET) | 99.12 [97.37, 100.00] | 92.49 [88.16, 96.61] | +4.0 [+2.0, +4.0] | 3.0 |
 | NeuroKit2 (neurokit) | 98.13 [95.51, 99.89] | 99.89 [99.66, 100.00] | +4.0 [+2.0, +4.0] | 3.0 |
@@ -129,7 +131,7 @@ OSET 12-lead pipeline misses 0.27 % of the MIT-BIH DS1 beats, Pan-Tompkins (OSET
 
 ![Se and PPV against the signal-to-noise ratio](figures/robustness_snr.png)
 
-PPV at 0 dB: NeuroKit2 Engelse-Zeelenberg 65.7 %, OSET likelihood ENV 64.1 %, OSET likelihood EIG-ENV k=2 63.7 %, OSET likelihood EIG-ENV k=1 60.3 %, NeuroKit2 Kalidas 2017 60.1 %, OSET likelihood EIG 60.1 %, OSET 12-lead pipeline 59.0 %, NeuroKit2 Elgendi 2010 54.5 %, NeuroKit2 Hamilton 2002 52.9 %, NeuroKit2 (neurokit) 52.1 %, Pan-Tompkins (OSET) 46.8 %, Pan-Tompkins, no refractory (OSET) 45.3 %, NeuroKit2 Christov 2004 43.0 %; Se at 0 dB of OSET 12-lead pipeline 91.7 %. Se and PPV (%) against the signal-to-noise ratio of the MIT-BIH noise stress test (2 source records, 12 noisy records, 2 leads, 360 Hz; reference: the clean records' human beat labels), each in its own panel, for the headline detectors (OSET 12-lead pipeline, OSET likelihood ENV, OSET likelihood EIG-ENV k=1, Pan-Tompkins (OSET)); markers are offset slightly in x so that the CI bars do not hide each other; bars: 95 % CIs that resample (record, segment) units of 2 source records, not subjects, so they are descriptive. Every detector: [LEADERBOARD.md](LEADERBOARD.md).
+PPV at 0 dB: NeuroKit2 Engelse-Zeelenberg 65.7 %, OSET likelihood ENV 64.1 %, OSET likelihood EIG-ENV k=2 63.7 %, OSET likelihood EIG-ENV k=1 60.3 %, NeuroKit2 Kalidas 2017 60.1 %, OSET likelihood EIG 60.1 %, OSET 12-lead pipeline 59.0 %, NeuroKit2 Elgendi 2010 54.5 %, NeuroKit2 Hamilton 2002 52.9 %, NeuroKit2 (neurokit) 52.1 %, Pan-Tompkins (OSET) 46.8 %, Pan-Tompkins, no refractory (OSET) 45.3 %, NeuroKit2 Christov 2004 43.0 %; Se at 0 dB of OSET 12-lead pipeline 91.7 %. Se and PPV (%) against the signal-to-noise ratio of the MIT-BIH noise stress test (2 source records, 12 noisy records, 2 leads, 360 Hz; reference: the clean records' human beat labels), each in its own panel, for the headline detectors (OSET 12-lead pipeline, OSET likelihood ENV, OSET likelihood EIG-ENV k=1, Pan-Tompkins (OSET), NeuroKit2 Engelse-Zeelenberg); markers are offset slightly in x so that the CI bars do not hide each other; bars: 95 % CIs that resample (record, segment) units of 2 source records, not subjects, so they are descriptive. A noisy record is scored on its six whole two-minute noisy segments (minutes 5 to 27); the last noisy stretch, cut short by the end of the record after about 66 s, is not scored. Every detector: [the detector comparison](LEADERBOARD.md).
 
 ## 4. Limits, and what each claim rests on
 
@@ -143,7 +145,7 @@ Every scored record was seen during development; MIT-BIH DS2 (the test list of d
 | Noise (Figure 2) | [noise stress test](nstdb/results/LATEST/report.md) | 2 (12 noisy) | 1693 beats per SNR | validation (seen) |
 
 - The noise stress test has 2 source records and one noise type.
-- No external detector is compared yet; Pan-Tompkins is OSET's implementation of a published method.
+- Pan-Tompkins is OSET's implementation of a published method. The external detectors are NeuroKit2's, run on one lead with NeuroKit2's own cleaning and defaults (the Methods table below); no other external detector is compared.
 
 **Methods.**
 
@@ -151,7 +153,8 @@ Every scored record was seen during development; MIT-BIH DS2 (the test list of d
 |---|---|---|---|
 | OSET 12-lead pipeline (default) | OSET 12-lead pipeline | [`ecg_delineate_12lead`](../../python/src/oset/ecg/delineation/ecg_delineate_12lead.py) ([MATLAB](../../matlab/tools/ecg/delineation/ecg_delineate_12lead.m)) | the R peaks of the delineation chain (`out["r_peaks"]`), all leads |
 | OSET likelihood detectors | OSET likelihood ENV, EIG, EIG-ENV k | [`peak_det_likelihood`](../../python/src/oset/ecg/peak_detection/peak_det_likelihood.py) ([MATLAB](../../matlab/tools/ecg/peak_detection/peak_det_likelihood.m)) | `params=None` (ENV), `{'MULTILEAD_MODE': 'EIG'}` or `{'MULTILEAD_MODE': 'EIG-ENV', 'NUM_EIG_COMPONENTS': k}` |
-| Classical baseline (OSET implementation) | Pan-Tompkins (OSET), no refractory | [`peak_det_modified_pan_tompkins`](../../python/src/oset/ecg/peak_detection/peak_det_modified_pan_tompkins.py) ([MATLAB](../../matlab/tools/ecg/peak_detection/peak_det_modified_pan_tompkins.m)) | defaults; `refractory=False` for the pre-2026 behaviour |
+| Classical baseline (OSET implementation) | Pan-Tompkins (OSET), no refractory | [`peak_det_modified_pan_tompkins`](../../python/src/oset/ecg/peak_detection/peak_det_modified_pan_tompkins.py) ([MATLAB](../../matlab/tools/ecg/peak_detection/peak_det_modified_pan_tompkins.m)) | defaults; `refractory=False` for the pre-2026 behavior |
+| External (benchmark-only, not OSET; never a reference) | NeuroKit2 (neurokit), NeuroKit2 Hamilton 2002, NeuroKit2 Engelse-Zeelenberg, NeuroKit2 Christov 2004, NeuroKit2 Elgendi 2010, NeuroKit2 Kalidas 2017 | `neurokit2.ecg_peaks` (NeuroKit2 0.3.0) | `nk.ecg_peaks(nk.ecg_clean(lead, fs, method), fs, method, correct_artifacts=False)` on one lead in mV (MLII or II, else the record's first signal); [common/external/README.md](../common/external/README.md) |
 
 ```python
 from oset.ecg.peak_detection import peak_det_likelihood
@@ -162,4 +165,4 @@ _, _, r_peaks, _ = peak_det_likelihood(ecg, fs)   # ecg: channels x samples; r_p
 [~, ~, r_peaks] = peak_det_likelihood(ecg, fs);   % ecg: channels x samples; r_peaks: 1-based indexes
 ```
 
-Reports: [MIT-BIH](mitdb/results/LATEST/report.md), [LUDB](ludb/results/LATEST/report.md), [noise stress test](nstdb/results/LATEST/report.md); every detector: [LEADERBOARD.md](LEADERBOARD.md).
+Reports: [MIT-BIH](mitdb/results/LATEST/report.md), [LUDB](ludb/results/LATEST/report.md), [noise stress test](nstdb/results/LATEST/report.md); every detector: [the detector comparison](LEADERBOARD.md).

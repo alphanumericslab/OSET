@@ -8,6 +8,8 @@ Revision History:
     2026: Python implementation
     2026: Renamed from conditional_median_filter (purpose-based names; the MATLAB name
         conditional_median_filter remains as a deprecated wrapper)
+    2026 (v5.1.0): A column vector (N, 1) is accepted and returned as a column, as in MATLAB
+        (the lowpass step raised a padding-length error).
 
 Authors:
     Reza Sameni, 2024-2026
@@ -28,10 +30,10 @@ def outlier_filter_median(data_in, wlen, threshold, fc):
     """Outlier replacement by a conditional median filter, followed by lowpass smoothing.
 
     A conditional (switching) median filter: unlike a plain median filter, which replaces every
-    sample, it replaces only the samples that deviate from the centred sliding-window median by
+    sample, it replaces only the samples that deviate from the centered sliding-window median by
     more than an absolute threshold, and the NaN samples, by that local median; the other samples
     are kept unchanged. The median ignores NaNs, so isolated spikes and gaps are filled from their
-    neighbours. Samples whose whole window is NaN stay NaN in ``data_out``; in the smoothed output
+    neighbors. Samples whose whole window is NaN stay NaN in ``data_out``; in the smoothed output
     they are replaced by the global median of ``data_out`` before a zero-phase lowpass filter
     (``lp_filter_zero_phase``) smooths the result. Typical uses are the cleaning of beat-to-beat
     series (RR intervals, heart rate, QT) and other slowly varying trends with occasional spikes
@@ -40,10 +42,11 @@ def outlier_filter_median(data_in, wlen, threshold, fc):
     Parameters
     ----------
     data_in : array_like
-        Input vector (any amplitude unit); may contain outliers or NaNs.
+        Input vector in any orientation (1-D, 1 x N or N x 1; any amplitude unit); may contain
+        outliers or NaNs. The outputs have the shape of ``data_in``.
     wlen : int
         Sliding window length (samples, odd; an even length is incremented with a warning). The
-        window is centred and shrinks at the borders.
+        window is centered and shrinks at the borders.
     threshold : float
         Absolute deviation from the local median above which a sample is an outlier (units of
         ``data_in``).
@@ -69,7 +72,7 @@ def outlier_filter_median(data_in, wlen, threshold, fc):
     >>> rr_clean, rr_smooth = outlier_filter_median(rr, 5, 0.2, 0.1)  # doctest: +SKIP
     """
     data_in = np.asarray(data_in, dtype=float)
-    # Odd window length (a centred window)
+    # Odd window length (a centered window)
     if wlen % 2 == 0:
         wlen += 1
         warnings.warn("wlen needs to be odd, increasing it by 1", stacklevel=2)

@@ -33,6 +33,9 @@ function bi = beat12_inputs(v, a, p)
 %   2026: First release (Python, ecg-diagnosis project); MATLAB port
 %   2026: The atrial (P-wave) prematurity test uses p_premature_ratio (was
 %       premature_ratio, the ventricular RR-ratio limit)
+%   2026 (v5.1.0): An incomplete beat (label 0: no cluster, no points) gets
+%       the dominant cluster's median onset-to-R distance, kept inside the
+%       record
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -59,6 +62,13 @@ for k = unique(labels)
         f = m & ~isfinite(on);
         on(f) = r(f) + fill;
     end
+end
+% An incomplete beat (label 0: no cluster, no points) gets the dominant cluster's median distance, kept inside the
+% record: the beat is still a QRS complex of the record for the RR and PR relations of its neighbors
+d0 = on(labels == 1) - r(labels == 1);
+inc = labels < 1 & ~isfinite(on);
+if any(inc) && any(isfinite(d0))
+    on(inc) = min(max(r(inc) + median(d0(isfinite(d0))), 1), size(v.signals, 2));
 end
 qrs = (off - on) * c.ms_per_s / v.fs;
 pr = nan(1, nb);

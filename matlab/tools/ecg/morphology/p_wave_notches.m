@@ -6,7 +6,7 @@ function res = p_wave_notches(x, fs, p_onset, p_offset, params)
 %   between the two peaks of a notch is the notch interval ('widely notched P wave (40 ms or
 %   more)', Hancock et al. 2009, AHA/ACCF/HRS recommendations, part V, p. 998).
 %
-%   Method. The beat is smoothed by a centred moving average (smooth_ms) and referred to the raw
+%   Method. The beat is smoothed by a centered moving average (smooth_ms) and referred to the raw
 %   sample at P onset. The P window is cut into one-signed parts (split_signed); parts whose peak
 %   stays below part_min_uV are dropped, so a small dip across the level does not split a wave.
 %   Each part is passed to wave_notches with slurs off: a notch is a local minimum between two

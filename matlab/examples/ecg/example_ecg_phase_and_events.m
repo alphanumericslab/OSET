@@ -26,7 +26,7 @@
 % What to look for: the in-phase samples are one RR interval apart, and the ECG is strongly
 % correlated with itself one beat later; the time- and phase-domain average beats have the same
 % P, QRS and T waves, but the phase kernel lowers the narrow R-wave by about a quarter (a wider kernel
-% lowers it more); cancelling the template leaves a small residual, mostly beat-to-beat baseline steps,
+% lowers it more); canceling the template leaves a small residual, mostly beat-to-beat baseline steps,
 % and the beat SNRs are high on this clean record. Try another lead, or a record with a variable heart
 % rate (the phase-domain tools follow it).
 %
@@ -37,7 +37,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 
@@ -183,7 +183,7 @@ legend(labels, 'Location', 'northeastoutside', 'FontSize', 8);
 %
 % What to look for in the first figure: (left) the stacked beats and their median template; (right) the SNR of
 % each beat, lowest for the beats that differ most from the template.
-width = 2*wlen + 1; % samples: odd window centred on the R-peak
+width = 2*wlen + 1; % samples: odd window centered on the R-peak
 inner = r(2 : end - 1);
 [stacked, n_nonzero] = event_stacker(x, inner, width);
 template = median(stacked, 1);

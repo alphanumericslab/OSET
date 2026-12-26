@@ -25,7 +25,7 @@ def gaussian_mixture_model(params, t):
 
         x(t) = sum_k alpha_k exp(-(t - theta_k)^2 / (2 b_k^2))
 
-    with amplitudes alpha_k, widths (STD) b_k and centres theta_k. Unlike
+    with amplitudes alpha_k, widths (STD) b_k and centers theta_k. Unlike
     ecg_gen_from_phase and ecg_gen_gmm, the distance t - theta_k is not
     wrapped, so t may be a time axis as well as a phase axis. In OSET it
     builds the template beats of the beat-by-beat ECG generators
@@ -37,7 +37,7 @@ def gaussian_mixture_model(params, t):
     ----------
     params : dict or array_like
         Kernel parameters: a dict with keys 'alpha' (amplitudes, any unit), 'b' (widths,
-        STD, units of t) and 'theta' (centres, units of t), each of length L,
+        STD, units of t) and 'theta' (centers, units of t), each of length L,
         or the flat vector [alpha, b, theta] of length 3L.
     t : array_like
         Time or phase samples at which the mixture is evaluated (any shape).
@@ -60,7 +60,7 @@ def gaussian_mixture_model(params, t):
     """
     alpha, b, theta = gmm_params(params)
     t = np.asarray(t, dtype=float)
-    # Sum of the kernels, with the plain (unwrapped) distance to each centre
+    # Sum of the kernels, with the plain (unwrapped) distance to each center
     x = np.zeros_like(t)
     for a, bj, th in zip(alpha, b, theta):
         x = x + a * np.exp(-(t - th) ** 2 / (2 * bj ** 2))

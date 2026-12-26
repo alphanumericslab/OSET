@@ -12,8 +12,8 @@ The check is strict:
   with zero off-diagonal entries;
 * non-negative integer counts, with the mode that follows from them ("covariance" exactly when there are at least
   2 methods and n_covariance >= max(n_needed, m + 1));
-* trim_sd finite and > 0, sd_floor finite and >= 0 or null, and a provenance of exactly "dataset", "split" and
-  "oset_commit".
+* trim_sd finite and > 0, sd_floor finite and >= 0 or null, and a `provenance` field with exactly the three
+  entries "dataset", "split" and "oset_commit" (a string or null each).
 
 A file must be plain JSON (UTF-8; the non-standard NaN and Infinity literals are refused: null stands for a value
 that could not be estimated). A calibration that fails raises oset.generic.statistics.FusionCalibrationError (a
@@ -21,6 +21,7 @@ ValueError) naming the first violation. The schema is in the docstring of oset.g
 
 Revision History:
     2026: First release (ecg-diagnosis project)
+    2026 (v5.1.0): Help: the provenance field is described by its three entries.
 
 Authors:
     Reza Sameni, 2026

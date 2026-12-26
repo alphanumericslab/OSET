@@ -1,10 +1,11 @@
-% The chapter of the EMG, PPG and acoustic domains of the OSET user's manual: oset.emg,
-% oset.ppg and oset.acoustic (Python), matlab/tools/emg, ppg and acoustic (MATLAB).
+% The chapter of the EMG, PPG, blood pressure, EDA, respiration and acoustic domains of the
+% OSET user's manual: oset.emg, oset.ppg, oset.bp, oset.eda, oset.resp and oset.acoustic
+% (Python), matlab/tools/emg, ppg, bp, eda, resp and acoustic (MATLAB).
 % The signatures are copied from the code (check_manual.py --print-signature NAME).
-\chapter{EMG, PPG and acoustic cardiac signals}
+\chapter{EMG, PPG, blood pressure, EDA, respiration and acoustic signals}
 \label{chap:other-modalities}
 
-Three small domains cover the modalities other than the ECG and the EEG:
+Six small domains cover the modalities other than the ECG and the EEG:
 \begin{itemize}
 \item \code{emg} (\file{matlab/tools/emg/}, \code{oset.emg}): onset detection and
   quantification of the surface electromyogram (EMG) in motor tasks
@@ -12,9 +13,17 @@ Three small domains cover the modalities other than the ECG and the EEG:
 \item \code{ppg} (\file{matlab/tools/ppg/}, \code{oset.ppg}): fiducial points and pulse
   timing features of the photoplethysmogram (PPG), with the beats given by the ECG R-peaks
   (\cref{sec:ppg-functions});
+\item \code{bp} (\file{matlab/tools/bp/}, \code{oset.bp}): systolic, diastolic, mean and
+  pulse pressure trends of a continuous blood pressure (BP) waveform (\cref{sec:bp});
+\item \code{eda} (\file{matlab/tools/eda/}, \code{oset.eda}): rising and falling segments of
+  the electrodermal activity (EDA), the skin conductance (\cref{sec:eda});
+\item \code{resp} (\file{matlab/tools/resp/}, \code{oset.resp}): breath detection in a
+  respiration signal, respiration estimated from the ECG and fusion of the estimates of
+  several channels (\cref{sec:resp});
 \item \code{acoustic} (\file{matlab/tools/acoustic/}, \code{oset.acoustic}): beat detection
   in acoustic and vibrational cardiac signals, the seismocardiogram (SCG), the
-  phonocardiogram (PCG) and one-dimensional Doppler signals (\cref{sec:acoustic-functions}).
+  phonocardiogram (PCG) and one-dimensional Doppler signals, and a generator of
+  continuous-wave Doppler ultrasound signals (\cref{sec:acoustic-functions}).
 \end{itemize}
 \oset{} has no function dedicated to the electrohysterogram (EHG). The general-purpose tools
 of \cref{chap:generic} (filters, time-frequency analysis, statistics) and the source
@@ -27,7 +36,7 @@ integer, signals are channels $\times$ samples, and sample indexes are 1-based i
 
 \begin{table}[htbp]
 \centering
-\caption{The functions of the EMG, PPG and acoustic domains}
+\caption{The functions of the EMG, PPG, blood pressure, EDA, respiration and acoustic domains}
 \label{tab:emg-functions}
 \begin{tabularx}{\linewidth}{@{}lL@{}}
 \toprule
@@ -48,9 +57,27 @@ integer, signals are channels $\times$ samples, and sample indexes are 1-based i
 \code{ppg\_interval\_features} & PPG pulse timing features: mean, RMSSD and SD of the
   beat-wise PPG intervals \cite{elgendi2012analysis,taskforce1996heart} \\
 \midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small bp} \\
+\code{bp\_features} & Systolic, diastolic, mean and pulse pressure trends of a continuous
+  blood pressure waveform \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small eda} \\
+\code{eda\_features} & Rising and falling segment features of an electrodermal activity (EDA)
+  signal \cite{boucsein2012electrodermal} \\
+\midrule
+\multicolumn{2}{@{}l}{\sffamily\bfseries\small resp} \\
+\code{resp\_features} & Breath detection and breath-to-breath period of a respiration
+  signal \\
+\code{resp\_est\_ecg} & Respiration estimate from the R-peak amplitude modulation of the
+  ECG \cite{moody1985derivation,charlton2016assessment} \\
+\code{resp\_fusion\_pca} & Fusion of the respiration estimates of several channels by their
+  first principal component \cite{jolliffe2002principal} \\
+\midrule
 \multicolumn{2}{@{}l}{\sffamily\bfseries\small acoustic} \\
 \code{peak\_det\_acoustic} & Detects heart beats in acoustic cardiac signals (SCG, PCG, 1-D
   Doppler) for heart rate analysis \cite{percival2000wavelet,schmidt2010segmentation,liu2016open} \\
+\code{doppler\_gen\_cw} & Baseband signal of a continuous-wave (CW) Doppler ultrasound device
+  observing a moving reflector \cite{evans2000doppler} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -107,8 +134,9 @@ constant (zero variance).}
 \begin{lstlisting}[language=Python,style=signature]
 emg_quantification(emg_data, fs, emg_onset_sampl, duration=None, ecg_baseline_windows=None, envelope_baseline_windows=None)
 \end{lstlisting}
-Estimates the ECG that contaminates each trial (a 1--30\,Hz band-pass, zero-phase, smoothed
-by two moving averages) and subtracts it, aligns the trials on their onsets, rectifies and
+Removes the ECG that contaminates each trial by subtracting the 1--30\,Hz component of the
+trial (a zero-phase band-pass, smoothed by two moving averages; the EMG content of that band
+is removed with the ECG, and the content above about 40\,Hz is kept), aligns the trials on their onsets, rectifies and
 averages them, and smooths the average by two moving averages: the result is the quantified
 EMG, whose peak (activation strength) and slope after the onset (activation speed) are
 typical measures.
@@ -118,14 +146,15 @@ typical measures.
 \item[fs] Sampling frequency (Hz).
 \item[emg\_onset\_sampl] Onset sample of each trial (1-based in MATLAB, 0-based in Python),
   e.g. from \code{emg\_onset}; a trial with a NaN onset is skipped with a warning.
-\item[duration] Duration kept after the onset (s). Default 2.
+\item[duration] Duration kept after the onset (s). Default 2. A trial that ends before its
+  onset plus this duration is an error that names the trial.
 \item[ecg\_baseline\_windows] Lengths of the two moving averages that smooth the ECG
   estimate (s; a scalar is used for both). Default $[20, 40]/2048$\,s (9.8 and 19.5\,ms).
 \item[envelope\_baseline\_windows] Lengths of the two moving averages of the envelope (s).
   Default $[200, 200]/2048$\,s (97.7\,ms each).
 \end{params}
-\returns{The quantified EMG (units of the EMG), the synchronized ECG-free trials, the ECG
-estimates and the time vector (s).}
+\returns{The quantified EMG (units of the EMG), the synchronized trials after the ECG
+removal, the ECG estimates (the subtracted 1--30\,Hz components) and the time vector (s).}
 \references{\cite{seraj2019essential,ricamato2005quantification}}
 
 \apientry{emg\_trials\_from\_bdf}{Read EEG/EMG trials from BioSemi BDF files}
@@ -261,6 +290,201 @@ notebook \file{python/notebooks/ecg/tutorial\_vcg\_and\_ppg.ipynb} demonstrates 
 synthetic PPG built on the R-peaks of an ECG sample record.
 
 % ==========================================================================================
+\section{Blood pressure (BP)}
+\label{sec:bp}
+
+\apientry{bp\_features}{Systolic, diastolic, mean and pulse pressure trends}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+features = bp_features(bp, fs, f_pulse, f_trend, valid_range)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+bp_features(bp, fs, f_pulse, f_trend=0.05, valid_range=None)
+\end{lstlisting}
+Removes the slow trend of a continuous blood pressure waveform (zero-phase lowpass at
+\code{f\_trend}), finds the systolic peak and the diastolic trough of every beat in a sliding
+window of one expected pulse period, interpolates the beat values between the beats, adds the
+trend back and smooths the two envelopes with the same lowpass filter.
+\begin{params}
+\item[bp] Continuous blood pressure waveform (arterial line or volume clamp), a vector of any
+  orientation, in mmHg or any pressure unit (the outputs are in the unit of \code{bp}),
+  without NaN.
+\item[fs] Sampling frequency (Hz).
+\item[f\_pulse] Expected pulse rate (Hz), e.g.\ 1.2 for 72 beats per minute; beats faster
+  than about twice this rate are missed.
+\item[f\_trend] Cut-off frequency (Hz) of the trend and of the smoothing of the envelopes,
+  below \code{f\_pulse}. Default 0.05.
+\item[valid\_range] Acceptable range of the waveform, $[\min, \max]$ in the unit of
+  \code{bp}; the time series are NaN where the waveform is outside it. Default: no range.
+\end{params}
+\returns{\code{features}, a structure (MATLAB) or dict (Python): the time series \code{sbp}
+and \code{dbp} (systolic and diastolic pressures), \code{map} (the mean arterial pressure
+approximated by $\mathrm{SBP}/3 + 2\,\mathrm{DBP}/3$), \code{pp} (pulse pressure,
+$\mathrm{SBP} - \mathrm{DBP}$) and \code{avg} (the lowpass trend of the waveform, its time
+average), of the length of the waveform; the sample indexes of the systolic peaks and
+diastolic troughs, \code{sbp\_indexes} and \code{dbp\_indexes} (1-based in MATLAB, 0-based in
+Python); and the pressures at these indexes, \code{sbp\_beats} and \code{dbp\_beats}.}
+\raises{If the input is not a vector of at least three samples or has NaN, a frequency or the
+range is out of range, or fewer than two systolic peaks or diastolic troughs are found.}
+
+The envelopes follow the changes slower than \code{f\_trend}; the beat-to-beat values are in
+\code{sbp\_beats} and \code{dbp\_beats}. The example
+\file{matlab/examples/generic/example\_bp\_features.m} (and
+\file{python/examples/generic/example\_bp\_features.py}) applies the function to a synthetic
+pressure waveform of known systolic and diastolic trends.
+
+% ==========================================================================================
+\section{Electrodermal activity (EDA)}
+\label{sec:eda}
+
+\apientry{eda\_features}{Rising and falling segments of the skin conductance}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+features = eda_features(eda, fs, f_smooth, f_peaks)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+eda_features(eda, fs, f_smooth, f_peaks=1.0)
+\end{lstlisting}
+A skin conductance response is a fast rise of the conductance followed by a slow recovery.
+The function smooths the EDA (zero-phase lowpass at \code{f\_smooth}), divides it at its local
+maxima and minima, and describes every rising segment (from a trough to the next peak) and
+every falling segment (from a peak to the next trough) by its level change, its duration, and
+the mean and the median of the smoothed EDA over it.
+\begin{params}
+\item[eda] EDA signal (skin conductance), a vector of any orientation, in \textmu S or any
+  unit (the amplitude outputs are in the unit of \code{eda}), without NaN.
+\item[fs] Sampling frequency (Hz).
+\item[f\_smooth] Cut-off frequency (Hz) of the smoothing of the EDA and of the feature
+  series, below \code{fs}/2.
+\item[f\_peaks] Maximum rate of the responses (Hz): one maximum and one minimum are kept per
+  window of 1/\code{f\_peaks} seconds. Default 1.
+\end{params}
+\returns{\code{features}, a structure (MATLAB) or dict (Python): the smoothed EDA
+\code{eda\_lp}; the time series \code{rise\_amp}, \code{rise\_width}, \code{rise\_avg},
+\code{rise\_median}, \code{fall\_amp}, \code{fall\_width}, \code{fall\_avg} and
+\code{fall\_median}, of the length of the signal (\code{amp}: absolute level change,
+\code{avg} and \code{median}: in the unit of \code{eda}; \code{width}: in s; all NaN when the
+record has no segment of that kind); the sample indexes of the maxima and minima,
+\code{peak\_indexes} and \code{nadir\_indexes}; and \code{rise\_segments} and
+\code{fall\_segments}, with the onset, offset, \code{amp}, \code{width}, \code{avg} and
+\code{median} of every segment. The indexes are 1-based in MATLAB and 0-based in Python.}
+\references{\cite{boucsein2012electrodermal}}
+\raises{If the input is not a vector of at least three samples or has NaN, or a frequency is
+out of range.}
+
+The segments describe the signal as it is, tonic level included: no decomposition into tonic
+and phasic components is made, and a slow drift is measured as a long segment. The example
+\file{matlab/examples/generic/example\_eda\_features.m} (and
+\file{python/examples/generic/example\_eda\_features.py}) applies the function to a synthetic
+skin conductance with known responses.
+
+% ==========================================================================================
+\section{Respiration}
+\label{sec:resp}
+
+The domain \code{resp} detects the breaths of a respiration signal (\code{resp\_features}),
+estimates the respiration from an ECG lead when no respiration sensor is available
+(\code{resp\_est\_ecg}) and combines the estimates of several leads
+(\code{resp\_fusion\_pca}).
+
+\apientry{resp\_features}{Breaths and breath-to-breath period}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+features = resp_features(rsp, fs, spike_threshold, f_resp, f_trend, f_smooth, spike_wlen_s, k_sigma, num_rounds, min_height)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+resp_features(rsp, fs, spike_threshold, f_resp=0.25, f_trend=0.05, f_smooth=5.0, spike_wlen_s=0.016, k_sigma=6.0, num_rounds=2, min_height=0.0)
+\end{lstlisting}
+For a respiration signal of a belt, of the airflow, of the thoracic impedance or derived from
+another signal. Narrow spikes are replaced by the local median, the signal is smoothed, its
+slow trend is removed and the remaining large excursions (motion artifacts) are softly
+saturated. The breaths are the maxima of the result in a sliding window of one expected
+respiratory period, which is updated from the median breath interval at each round.
+\begin{params}
+\item[rsp] Respiration signal, a vector of any orientation (any unit), increasing with
+  inspiration, without NaN.
+\item[fs] Sampling frequency (Hz).
+\item[spike\_threshold] Deviation from the local median above which a sample is replaced, in
+  the unit of \code{rsp}.
+\item[f\_resp] Initial respiratory rate (Hz). Default 0.25 (15 breaths per minute).
+\item[f\_trend] Cut-off frequency of the trend (Hz), below \code{f\_resp}. Default 0.05.
+\item[f\_smooth] Cut-off frequency of the smoothing (Hz), above \code{f\_resp} and below
+  \code{fs}/2. Default 5.
+\item[spike\_wlen\_s] Window of the median filter (s), about twice the width of the spikes.
+  Default 0.016; the window has an odd number of samples, at least 3.
+\item[k\_sigma] Saturation level, in standard deviations of the detrended signal. Default 6.
+\item[num\_rounds] Rounds of the breath detection, 1 to 3. Default 2.
+\item[min\_height] Minimum height of a breath, in standard deviations of the detrended signal
+  above its mean. Default 0: the maxima below the mean are rejected; a value such as 0.3 also
+  rejects the ripple of a breathing pause.
+\end{params}
+\returns{\code{features}, a structure (MATLAB) or dict (Python): \code{breath\_indexes}, the
+sample indexes of the breaths (end of inspiration; 1-based in MATLAB, 0-based in Python);
+\code{period}, the breath-to-breath interval (s), one per breath, and \code{rate}, 60 divided
+by the period (breaths per minute); and the intermediate signals \code{refined} (spikes
+replaced), \code{smoothed}, \code{detrended} (trend removed and saturated) and
+\code{normalized} (zero mean and unit variance), of the length of \code{rsp}.}
+\raises{If the input is not a vector of at least three samples, has NaN or is constant, a
+frequency or \code{num\_rounds} is out of range, or fewer than two breaths are found.}
+
+\apientry{resp\_est\_ecg}{Respiration from the R-peak amplitudes of an ECG lead}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[respiration, time] = resp_est_ecg(ecg, fs, peak_indexes, resp_band, fs_out, order)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+resp_est_ecg(ecg, fs, peak_indexes, resp_band=(0.1, 0.5), fs_out=10.0, order=3)
+\end{lstlisting}
+Breathing moves the heart relative to the electrodes and changes the thoracic impedance,
+which modulates the amplitude of the R wave. The amplitudes of a single-lead ECG (any
+amplitude unit, baseline wander removed) at its R-peaks (\code{peak\_indexes}, at least two;
+1-based in MATLAB, 0-based in Python) are interpolated on a uniform time grid of
+\code{fs\_out} (Hz; monotone piecewise cubic interpolation), band-pass filtered in
+\code{resp\_band} (Hz, by default 0.1 to 0.5\,Hz, 6 to 30 breaths per minute; a zero-phase
+Butterworth filter of order \code{order}) and normalized.
+\returns{The respiration estimate (dimensionless: zero mean and unit variance between the
+first and last R-peaks; its sign depends on the lead) and the time of its samples (s, from
+the first ECG sample).}
+\references{\cite{moody1985derivation,charlton2016assessment}}
+\raises{If the ECG is not a vector, fewer than two R-peaks are given or one is outside the
+ECG, or the band or a sampling frequency is out of range.}
+
+The heart beats sample the respiration: a respiratory rate above half the heart rate is
+aliased and cannot be recovered.
+
+\apientry{resp\_fusion\_pca}{Fusion of the respiration estimates of several channels}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[pc1, explained, channels] = resp_fusion_pca(resp, reference, min_valid)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+resp_fusion_pca(resp, reference=None, min_valid=0.8)
+\end{lstlisting}
+Respiration is common to the channels (for example the estimates of \code{resp\_est\_ecg} on
+several ECG leads), while the estimation errors are mostly specific to each channel. The
+channels (channels $\times$ samples on a common time base, any unit; NaN where missing) are
+standardized, and their first principal component is returned as the common respiration.
+\returns{The fused respiration (dimensionless, of unit variance; NaN at the samples where one
+of the channels used is missing); the fraction of the variance of the standardized channels
+that it explains; and the channels used, those with at least the fraction \code{min\_valid}
+of valid samples and a nonzero variance. The output correlates positively with the channel
+\code{reference} (default, or when that channel is not used: the channel of largest absolute
+loading). The channel numbers are 1-based in MATLAB and 0-based in Python.}
+\references{\cite{jolliffe2002principal}}
+\raises{If the input is not a matrix, \code{min\_valid} is out of range, fewer than two
+channels can be used, or fewer than three samples are valid in all of them.}
+
+The example \file{matlab/examples/ecg/example\_ecg\_derived\_respiration.m} (and
+\file{python/examples/ecg/example\_ecg\_derived\_respiration.py}) estimates the respiration
+of a synthetic ECG with a known respiration and of the 12-lead sample record
+\code{ecg\_0009}, fuses the estimates of the leads and detects the breaths.
+
+% ==========================================================================================
 \section{Acoustic and vibrational cardiac signals}
 \label{sec:acoustic-functions}
 
@@ -339,3 +563,51 @@ out = peak_det_acoustic(x, fs, {"verbose": False, "plot_results": False, "plot_i
 peak_indexes, hr, hr_smoothed = out[:3]
 print(f"{len(peak_indexes)} beats, median heart rate {np.median(hr):.1f} bpm")
 \end{lstlisting}
+
+\apientry{doppler\_gen\_cw}{Continuous-wave Doppler ultrasound baseband signal}
+\langlabel{MATLAB}
+\begin{lstlisting}[language=Matlab,style=signature]
+[x, f_doppler] = doppler_gen_cw(velocity, fs, f_carrier, depth, attenuation, reflectivity, theta, leakage, c)
+\end{lstlisting}
+\langlabel{Python}
+\begin{lstlisting}[language=Python,style=signature]
+doppler_gen_cw(velocity, fs, f_carrier, depth, attenuation, reflectivity=1.0, theta=0.0, leakage=0.0, c=1540.0)
+\end{lstlisting}
+The complex baseband signal, after quadrature demodulation by the carrier, of a
+continuous-wave Doppler ultrasound device that observes a single reflector in a homogeneous
+medium:
+\[
+x(t) = \ell + \rho\, e^{-2\alpha d(t)}\, e^{-j 4\pi f_0 d(t)/c},
+\]
+with $d(t)$ the distance of the reflector from the transducer, \code{depth} minus the
+integral of the velocity along the beam, $v(t)\cos\theta$. Its instantaneous frequency is the
+Doppler shift $2 f_0 v(t) \cos\theta / c$. The direct coupling of the transmitter to the
+receiver (the leakage $\ell$) does not travel through the tissue and appears as a constant
+term.
+\begin{params}
+\item[velocity] Velocity $v$ of the reflector (m/s), a vector of any orientation, positive
+  toward the transducer for $\theta = 0$.
+\item[fs] Sampling frequency of the velocity and of the output (Hz), more than twice the
+  largest Doppler shift.
+\item[f\_carrier] Ultrasound carrier frequency $f_0$ (Hz).
+\item[depth] Distance of the reflector from the transducer at the first sample (m).
+\item[attenuation] Amplitude attenuation coefficient $\alpha$ of the tissue at $f_0$, one way
+  (Np/m: the value in dB/m divided by 8.686).
+\item[reflectivity] Amplitude reflection coefficient $\rho$ of the reflector (dimensionless,
+  0 to 1). Default 1.
+\item[theta] Angle $\theta$ between the motion of the reflector and the beam (rad).
+  Default 0.
+\item[leakage] Direct transmitter-to-receiver coupling $\ell$, as an amplitude relative to
+  the transmitted wave (dimensionless). Default 0.
+\item[c] Speed of sound (m/s). Default 1540, the conventional soft-tissue average.
+\end{params}
+\returns{The complex baseband signal (amplitude relative to the transmitted wave,
+dimensionless; in-phase and quadrature components) and the Doppler shift at each sample (Hz),
+positive for a motion toward the transducer.}
+\references{\cite{evans2000doppler}}
+\raises{If the largest Doppler shift is not below \code{fs}/2, the reflector reaches the
+transducer, or \code{fs}, \code{f\_carrier}, \code{depth} or \code{c} is not positive.}
+
+The example \file{matlab/examples/modeling/example\_doppler\_gen\_cw.m} (and
+\file{python/examples/modeling/example\_doppler\_gen\_cw.py}) generates the signal of a moving
+wall and recovers its velocity from the instantaneous frequency of the signal.

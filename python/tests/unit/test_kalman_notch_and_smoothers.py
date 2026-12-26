@@ -1,5 +1,6 @@
 """Kalman notch filters, transfer-function and smoothness-prior Kalman smoothers."""
 
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -114,7 +115,7 @@ def _lag_mse(y, s):
 
 
 def test_kalman_outputs_are_the_modeled_signal_in_every_mode():
-    # matlab_issues item 92: the outputs were the first state, which is the modeled signal s(n)
+    # the outputs were the first state, which is the modeled signal s(n)
     # only in the observer form (one sample ahead in the controller form, one sample late in
     # 'corrected'). Every signal output must now be closest to s(n) at lag 0.
     from scipy.signal import lfilter
@@ -208,7 +209,7 @@ def test_smoothness_prior_kalman_default_start_is_accurate(offset, Q):
 
 
 def test_smoothness_prior_kalman_leading_zeros():
-    # item 91: Q adapts to 0 while the window is all zeros; the full-rank P0 keeps the a priori
+    # Q adapts to 0 while the window is all zeros; the full-rank P0 keeps the a priori
     # covariance invertible (was LinAlgError)
     _, x = _sine_test(0)
     x = np.concatenate([np.zeros(3), x])
@@ -219,7 +220,7 @@ def test_smoothness_prior_kalman_leading_zeros():
 
 
 def test_smoothness_prior_kalman_explicit_legacy_start():
-    # the legacy initial values, passed explicitly, give the legacy behaviour: the smoother
+    # the legacy initial values, passed explicitly, give the legacy behavior: the smoother
     # pinned to the first sample, the divergence with an offset, the order-3 smoother skipped
     s, x = _sine_test(5)
     X0, P0 = _legacy_start(x, 2, 1e-6)
@@ -257,7 +258,7 @@ def test_smoothness_prior_kalman_initial_value_sizes():
 
 
 def test_smoothness_prior_hinf_y3_is_the_a_posteriori_estimate():
-    # item 191: y3 is the a posteriori H-infinity estimate H x(k|k), aligned with x (was the
+    # y3 is the a posteriori H-infinity estimate H x(k|k), aligned with x (was the
     # one-step prediction H x(k+1|k) = H A x(k|k), one sample ahead); 'one-step-prediction' keeps it
     fs = 200.0
     t = np.arange(4000) / fs
@@ -290,7 +291,7 @@ def test_smoothness_prior_hinf_y3_is_the_a_posteriori_estimate():
 
 
 def test_lp_filter_kalman_effective_response_and_q_mode():
-    # item 189: in steady state the smoother response is G = rho Hzp/(1 + rho Hzp), rho = Q/R,
+    # in steady state the smoother response is G = rho Hzp/(1 + rho Hzp), rho = Q/R,
     # Hzp the zero-phase prototype (-3 dB at fc); 'stationary-variance' multiplies Q, hence rho,
     # by (1 + alpha)/(1 - alpha); the default P0 = 1000*Q uses the chosen Q
     from oset._compat import filtfilt, var
@@ -353,7 +354,7 @@ def test_ekf_smoother_tracks_a_synthetic_ecg():
 
 
 def test_ekf_smoother_r_adaptation_uses_the_ecg_window():
-    # item 69: the ECG noise variance is adapted from the ECG innovations of the last
+    # the ECG noise variance is adapted from the ECG innovations of the last
     # r_adapt_wlen_s seconds (formerly one sample of both rows: the window had no effect and 1 sample
     # errored)
     from oset.ecg.modeling import ecg_gen_from_phase
@@ -373,7 +374,7 @@ def test_ekf_smoother_r_adaptation_uses_the_ecg_window():
 
 
 def test_kalman_windows_are_required():
-    # pending decision 21: the innovation and adaptation windows have no default; a missing window is
+    # the innovation and adaptation windows have no default; a missing window is
     # a TypeError naming it, None a ValueError naming it
     fs = 500
     t = np.arange(fs) / fs
@@ -465,18 +466,20 @@ def test_notch_adaptive_defaults_are_scale_invariant():
 
 def test_smoothness_prior_default_q_is_relative_to_r():
     # item 175 (5): default Q = 1e-4*R (computed R/1e4); equal to the former 1e-6 for R = 0.01;
-    # scale-invariant when R scales with x**2 (y1, y2, alpha; the H-infinity y3 is not, its
-    # theta*L'*S*L*P term is not normalized by R); defaults='legacy' gives Q = 1e-6
+    # scale-invariant when R scales with x**2 (y1, y2, alpha; and y3 since v5.1.0, see
+    # test_smoothness_prior_hinf_bound_is_relative_to_r); defaults='legacy' gives Q = 1e-6 (and the
+    # absolute H-infinity bound theta = 1, so only the Kalman outputs 0 to 6 are compared with it)
     x, _ = _pulses_and_line(1.0)
     run = lambda x, R, Q=None, **kw: smoothness_prior_filter_kalman(x, R, 2, Q, None, None, 100, **kw)
     a, b, leg = run(x, 0.01), run(x, 0.01, 1e-6), run(x, 0.01, defaults="legacy")
-    for u, v, w in zip(a, b, leg):
+    for u, v in zip(a, b):
         np.testing.assert_array_equal(u, v)
+    for u, w in zip(a[:7], leg[:7]):
         np.testing.assert_array_equal(u, w)
     a, b, leg, ref = run(x, 0.04), run(x, 0.04, 0.04 / 1e4), run(x, 0.04, defaults="legacy"), run(x, 0.04, 1e-6)
     for u, v in zip(a, b):
         np.testing.assert_array_equal(u, v)
-    for u, v in zip(leg, ref):
+    for u, v in zip(leg[:7], ref[:7]):
         np.testing.assert_array_equal(u, v)
     assert np.max(np.abs(a[1] - leg[1])) > 1e-3
     c = 1000.0
@@ -491,3 +494,90 @@ def test_smoothness_prior_default_q_is_relative_to_r():
     for bad in ("unit", 2):
         with pytest.raises(ValueError, match="defaults"):
             run(x, 0.04, defaults=bad)
+
+
+def _sine_in_noise():
+    """3 Hz unit sine in white noise of standard deviation 0.1, 500 Hz, 5 s (audit 07-01)."""
+    t = np.arange(2500) / 500.0
+    s = np.sin(2 * np.pi * 3 * t)
+    return s + 0.1 * np.random.default_rng(0).standard_normal(t.size), s
+
+
+def test_smoothness_prior_hinf_bound_is_relative_to_r():
+    # audit 07-01 (v5.1.0): theta = theta_rel/R, so y3 scales with x as y1 and y2 do (the absolute
+    # theta = 1 made y3 diverge to 1e9 - 1e36 for c = 10 and 100)
+    x, s = _sine_in_noise()
+    run = lambda c, **kw: smoothness_prior_filter_kalman(c * x, 0.01 * c ** 2, None, None, None, None, 250, **kw)
+    base = run(1.0)
+    assert np.sqrt(np.mean((base[7] - s) ** 2)) < 0.3
+    for c in (1e-3, 10.0, 100.0, 1e3):
+        out = run(c)
+        assert all(np.all(np.isfinite(o)) for o in out)
+        np.testing.assert_allclose(out[7] / c, base[7], rtol=1e-9, atol=1e-9)
+        np.testing.assert_allclose(out[9], base[9], rtol=1e-9, atol=1e-9)  # the gain is dimensionless
+    # the default is theta = 1 at R = 0.01: with a fixed R (gamma = 1) it is the legacy filter
+    new = smoothness_prior_filter_kalman(x, 0.01, None, None, 1, None, 250)
+    leg = smoothness_prior_filter_kalman(x, 0.01, None, None, 1, None, 250, defaults="legacy")
+    np.testing.assert_array_equal(new[7], leg[7])
+    np.testing.assert_array_equal(new[7], smoothness_prior_filter_kalman(x, 0.01, None, None, 1, None, 250,
+                                                                         theta_rel=0.01)[7])
+    # the legacy bound is absolute: it depends on the units (and diverges here)
+    with np.errstate(all="ignore"):
+        legc = smoothness_prior_filter_kalman(10 * x, 1.0, None, None, None, None, 250, defaults="legacy")
+    assert not np.max(np.abs(legc[7] / 10 - base[7])) < 1.0
+    # theta_rel = 0 is the Kalman gain recursion: with fixed Q and R, y3 = y1
+    k = smoothness_prior_filter_kalman(x, 0.01, 2, 1e-6, 1, False, 250, theta_rel=0)
+    np.testing.assert_allclose(k[7], k[0], rtol=1e-6, atol=1e-8)
+    for bad in (-0.1, [0.1, 0.2], "a"):
+        with pytest.raises((ValueError, TypeError)):
+            smoothness_prior_filter_kalman(x, 0.01, None, None, None, None, 250, theta_rel=bad)
+
+
+def test_smoothness_prior_hinf_falls_back_to_kalman_update():
+    # audit 07-01: where the H-infinity filter does not exist (theta_rel >= 1 can violate
+    # 1 + (1/R - theta) H P H' > 0) the Kalman update is used for that sample, with one warning
+    x, _ = _sine_in_noise()
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        out = smoothness_prior_filter_kalman(x, 0.01, None, None, None, None, 250, theta_rel=5.0)
+    msgs = [str(m.message) for m in w if "H-infinity filter does not exist" in str(m.message)]
+    assert len(msgs) == 1 and "first at sample 0" in msgs[0]
+    # no divergence (where the filter exists with such a bound its gain is large, hence the margin)
+    assert all(np.all(np.isfinite(o)) for o in out) and np.max(np.abs(out[7])) < 1e3
+    # no warning with the default bound, nor with the legacy one (unchecked)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        smoothness_prior_filter_kalman(x, 0.01, None, None, None, None, 250)
+        smoothness_prior_filter_kalman(x, 0.01, None, None, None, None, 250, defaults="legacy")
+
+
+def test_smoothness_prior_all_zero_record_gives_zeros():
+    # audit 07-02: the Q adaptation divided by the zero global norm (y1 and y2 were NaN)
+    out = smoothness_prior_filter_kalman(np.zeros(100), 0.01, None, None, None, None, 10)
+    for i in (0, 1, 7):
+        np.testing.assert_array_equal(out[i], np.zeros(100))
+    assert all(np.all(np.isfinite(o)) for o in out)
+
+
+def test_smoothness_prior_positional_order_follows_matlab():
+    # audit 07-03: the 8th to 12th positional arguments are X0, P0, y3_mode, defaults, theta_rel as
+    # in MATLAB (the 8th was hinf, so a ported X0 was silently read as a switch); hinf is keyword-only
+    x, _ = _sine_in_noise()
+    x = x[:400]
+    a = smoothness_prior_filter_kalman(x, 0.01, 1, None, None, None, 50, 5.0)
+    b = smoothness_prior_filter_kalman(x, 0.01, 1, None, None, None, 50, X0=5.0)
+    d = smoothness_prior_filter_kalman(x, 0.01, 1, None, None, None, 50)
+    assert len(a) == 11
+    for u, v in zip(a, b):
+        np.testing.assert_array_equal(u, v)
+    assert abs(a[0][0] - d[0][0]) > 0  # the given initial state is used
+    assert len(smoothness_prior_filter_kalman(x, 0.01, 1, None, None, None, 50, 0.0)) == 11  # X0 = 0, not hinf
+    full = smoothness_prior_filter_kalman(x, 0.01, 2, None, None, None, 50, [x[0], -x[0]], 10.0,
+                                          "one-step-prediction", "legacy", 0.02)
+    kw = smoothness_prior_filter_kalman(x, 0.01, 2, None, None, None, 50, X0=[x[0], -x[0]], P0=10.0,
+                                        y3_mode="one-step-prediction", defaults="legacy", theta_rel=0.02)
+    for u, v in zip(full, kw):
+        np.testing.assert_array_equal(u, v)
+    assert len(smoothness_prior_filter_kalman(x, 0.01, 1, None, None, None, 50, hinf=False)) == 7
+    with pytest.raises(TypeError):
+        smoothness_prior_filter_kalman(x, 0.01, 1, None, None, None, 50, None, None, None, None, None, False)

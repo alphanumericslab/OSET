@@ -20,7 +20,7 @@
 %
 % $$r(n, \tau) = x(n - \tau/2)\, x(n + \tau/2),$$
 %
-% the product of two samples one lag apart and centred on $n$ (the half-lag $\tau/2$ is rounded to
+% the product of two samples one lag apart and centered on $n$ (the half-lag $\tau/2$ is rounded to
 % an integer, so the effective lag is even). It is the kernel of the Wigner-Ville distribution. A
 % single product is noisy, so $r$ is smoothed over time by a moving average of $T$ samples and
 % normalized, at each time, by its largest local RMS value over the lags, which gives $R(n, \tau)$,

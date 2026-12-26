@@ -3,7 +3,7 @@ function ln = segment_line(x, a, b)
 %   curve, as [slope per sample, value at sample index 0]: the baseline
 %   beside a wave, for the tangent intersection of tangent_baseline_bound.
 %
-%   The baseline next to a wave (e.g. the PR or TP segment) is modelled as a
+%   The baseline next to a wave (e.g. the PR or TP segment) is modeled as a
 %   straight line, so that a slow drift of the isoelectric level does not bias
 %   the wave boundary found where the wave's tangent meets it. The line is
 %   fitted by least squares on the absolute 1-based sample axis, so its value

@@ -20,6 +20,8 @@ index measures.
 Revision History:
     2026: First release (ecg-diagnosis project); help text and comments shared with the
         MATLAB port.
+    2026 (v5.1.0): A column vector (samples x 1) is one channel, as in MATLAB (it was taken as
+        one-sample channels, giving an all-zero slope of the wrong shape).
 
 Authors:
     Reza Sameni, 2026
@@ -49,8 +51,8 @@ def sqi_baseline_slope(x, fs, window_s=1.0, median_ms=(200.0, 600.0)):
     Parameters
     ----------
     x : array_like
-        Channels x samples (unit u, e.g. µV), as recorded, not high-pass filtered; a 1-D
-        array is one channel.
+        Channels x samples (unit u, e.g. µV), as recorded, not high-pass filtered; a vector
+        of either orientation (1-D, 1 x samples or samples x 1) is one channel.
     fs : float
         Sampling frequency (Hz).
     window_s : float, optional
@@ -73,10 +75,12 @@ def sqi_baseline_slope(x, fs, window_s=1.0, median_ms=(200.0, 600.0)):
         Channels x samples: the estimated baseline (unit u).
     """
     x = np.atleast_2d(np.asarray(x, dtype=float))
+    if 1 in x.shape:
+        x = x.reshape(1, -1)  # a vector of either orientation is one channel
     n_ch, n = x.shape
     # Baseline: cascaded sliding medians along time, each channel on its own. The first (200 ms) removes the P waves
     # and the QRS complexes, the second (600 ms) the T waves. Each length is rounded to an odd number of samples so
-    # that the median is centred on its sample; the ends are padded with the edge value.
+    # that the median is centered on its sample; the ends are padded with the edge value.
     b = x
     for m in median_ms:
         w = max(1, int(np.round(m * fs / 1000.0)))

@@ -134,7 +134,7 @@ def test_qt_analysis_gaussian_fit(ecg):
 
 
 def test_ecg_waves_soi_k_uses_the_next_rr_for_s_and_t():
-    # matlab_issues item 80: S offset and T onset/offset scale with the RR interval after the beat
+    # S offset and T onset/offset scale with the RR interval after the beat
     rp = np.array([200, 600, 1100, 1450, 1950, 2300])
     t = np.arange(1, 2601)
     ecg = np.zeros(2600)

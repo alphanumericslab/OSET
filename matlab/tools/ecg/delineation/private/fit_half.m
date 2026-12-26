@@ -1,7 +1,7 @@
 function [s, amp, lev, e] = fit_half(t, y, s_grid, shape)
 % fit_half - Best fit of y ~ d + A g(t; s) over the widths of a grid, for
 %   half_gaussian_bounds; g the half-Gaussian exp(-t^2 / (2 s^2)) or the
-%   half raised cosine (shape 'hann'), t measured from the centre (samples).
+%   half raised cosine (shape 'hann'), t measured from the center (samples).
 %
 %   For each width the two coefficients are the closed-form least squares
 %   solution (A = cov(g, y) / var(g), d = mean(y) - A mean(g)), all widths at
@@ -13,7 +13,7 @@ function [s, amp, lev, e] = fit_half(t, y, s_grid, shape)
 %   [s, amp, lev, e] = fit_half(t, y, s_grid, shape)
 %
 % Inputs:
-%   t: Time from the centre (samples), vector.
+%   t: Time from the center (samples), vector.
 %   y: The segment, vector of the length of t.
 %   s_grid: Candidate widths (samples), vector.
 %   shape: 'gauss' (default) or 'hann'.

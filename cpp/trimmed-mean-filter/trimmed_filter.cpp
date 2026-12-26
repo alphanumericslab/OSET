@@ -8,6 +8,9 @@
 %   2026-12-24: Arguments validated before dispatch (window length, mode, alpha for 'trmean'
 %       and 'wmedian', weights and their number for 'wmedian', null pointers), as the MATLAB
 %       and Python trimmed_filter; 'wmedian' is the weighted sum of order statistics.
+%   2026 (v5.1.0): NaN samples sort last, as in the MATLAB and Python trimmed_filter (list.cpp);
+%       the unknown-mode message names the modes of the function that was called (the value
+%       modes for trimmed_filter, the index modes for trimmed_filter_max_min_indexes).
 %
 % Reza Sameni, 2008-2026 The Open-Source Electrophysiological Toolbox
 % https://github.com/alphanumericslab/OSET
@@ -31,7 +34,7 @@ const char* trimmed_filter_error_message(int status)
 	switch (status)
 	{
 		case TRIMMED_FILTER_OK: return "No error.";
-		case TRIMMED_FILTER_UNKNOWN_MODE: return "Invalid mode. Available modes: 'mean', 'median', 'trmean', 'wmedian', 'max', 'min', 'max_index', 'min_index'.";
+		case TRIMMED_FILTER_UNKNOWN_MODE: return "Invalid mode. Available modes: 'mean', 'median', 'trmean', 'wmedian', 'max', 'min' (trimmed_filter); 'max_index', 'min_index' (trimmed_filter_max_min_indexes and the MEX gateway only).";
 		case TRIMMED_FILTER_BAD_WINDOW: return "The window length must be at least 1 and at most the input vector length.";
 		case TRIMMED_FILTER_BAD_ALPHA: return "alpha must be a non-negative integer (a count of samples) smaller than half the window length.";
 		case TRIMMED_FILTER_BAD_WEIGHTS: return "The wmedian mode needs the weights of the sorted window samples (wlen values).";

@@ -8,13 +8,15 @@ Revision History:
     2026: Python port
     2026: Renamed from time_variant_ar_kalman (purpose-based names; the MATLAB name
         time_variant_ar_kalman remains as a deprecated wrapper); renamed again from tvar_kalman
-        to tvar_identify_kalman (matlab_issues item 115), for coherence with the other
+        to tvar_identify_kalman, for coherence with the other
         identification tools (no alias for tvar_kalman)
     2026: The AR model is fitted to the zero-mean signal (the global mean was added to the
         prediction while the regressor used the raw data, so the coefficients depended on the
-        offset) (matlab_issues item 106)
+        offset)
     2026: The sizes of x0 and p0 are checked and p0 may be an order x order matrix; a warning
         when q or R is zero
+    2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
+        removed; the text states each change.
 
 Authors:
     Reza Sameni, 2006-2026

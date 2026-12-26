@@ -2,7 +2,7 @@
 
 OSET is offered under the
 [GNU Affero General Public License, version 3 or later](LICENSE) (AGPL-3.0-or-later) and, by
-separate agreement, under commercial licences ([COMMERCIAL.md](COMMERCIAL.md)). To keep both
+separate agreement, under commercial licenses ([COMMERCIAL.md](COMMERCIAL.md)). To keep both
 possible, the author needs the right to license every contribution, code, documentation or data,
 under each of them. This agreement gives that right while you keep the copyright in your work.
 
@@ -18,26 +18,26 @@ material sent for inclusion in OSET) and confirming so in the pull request.
 - **"Contribution"** means any original work of authorship, including changes to existing work,
   that you submit for inclusion in OSET.
 
-## 2. Copyright licence
+## 2. Copyright license
 
 You grant the author, and the recipients of software the author distributes, a perpetual,
-worldwide, non-exclusive, royalty-free, irrevocable copyright licence to reproduce, prepare
+worldwide, non-exclusive, royalty-free, irrevocable copyright license to reproduce, prepare
 derivative works of, publicly display, publicly perform, sublicense and distribute your
-contributions and such derivative works, under any licence terms, including the GNU Affero
-General Public License, version 3 or later, and commercial licences.
+contributions and such derivative works, under any license terms, including the GNU Affero
+General Public License, version 3 or later, and commercial licenses.
 
-## 3. Patent licence
+## 3. Patent license
 
 You grant the author, and the recipients of software the author distributes, a perpetual,
-worldwide, non-exclusive, royalty-free, irrevocable patent licence to make, have made, use,
-offer to sell, sell, import and otherwise transfer your contributions, where such licence
+worldwide, non-exclusive, royalty-free, irrevocable patent license to make, have made, use,
+offer to sell, sell, import and otherwise transfer your contributions, where such license
 applies only to the patent claims you can license that are necessarily infringed by your
 contribution alone or by its combination with OSET.
 
 ## 4. What you confirm
 
 - Each contribution is your original work, or you have the right to submit it under this
-  agreement. Where a contribution includes work of others, you identify it, with its licence,
+  agreement. Where a contribution includes work of others, you identify it, with its license,
   in the pull request (code of other authors under other terms goes to `third_party/`; see
   [CONTRIBUTING.md](CONTRIBUTING.md)).
 - If your employer or another party has rights in what you create, you have its permission to

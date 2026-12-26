@@ -7,6 +7,8 @@ Revision History:
     2026: Python port (0-based event indexes)
     2026: An event whose window lies outside the signal gives a zero row and num_non_zeros 0 (it
         raised an error)
+    2026 (v5.1.0): Help: the example is self-contained (it defines its synthetic signal, sampling
+        frequency and peak indexes, and imports what it calls) and runs as a doctest.
 
 Authors:
     Reza Sameni, 2020-2026
@@ -65,9 +67,18 @@ def event_stacker(signal, event_indexes, event_bounds, method=None):
 
     Examples
     --------
-    ECG beats from 250 ms before to 450 ms after each R-peak:
+    Beats from 250 ms before to 450 ms after each R-peak (a synthetic record of 10 s at 250 Hz with twelve unit pulses as beats):
 
+    >>> import numpy as np
+    >>> fs = 250.0  # Hz
+    >>> t = np.arange(2500) / fs  # 10 s
+    >>> r_peaks = np.arange(100, 2500, 200)  # one beat every 0.8 s (0-based samples)
+    >>> ecg = 0.01 * np.sin(2 * np.pi * 7.3 * t)  # a synthetic record (arbitrary units)
+    >>> ecg[r_peaks] += 1.0
+    >>> from oset.generic.events import event_stacker
     >>> beats, _ = event_stacker(ecg, r_peaks, np.round(np.array([0.25, 0.45]) * fs))
+    >>> beats.shape
+    (12, 175)
     """
     signal = np.asarray(signal, dtype=float)
     if signal.ndim > 2 or (signal.ndim == 2 and min(signal.shape) != 1):

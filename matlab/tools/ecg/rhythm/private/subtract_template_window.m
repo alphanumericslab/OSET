@@ -61,7 +61,7 @@ sc(den > 0) = num(den > 0)./den(den > 0);
 nan_sc = isnan(sc);
 sc = min(max(sc, scale_range(1)), scale_range(2));
 sc(nan_sc) = NaN;                                          % np.clip keeps NaN
-% Subtract from x, or from base when a part is subtracted from an already partly cancelled residual.
+% Subtract from x, or from base when a part is subtracted from an already partly canceled residual.
 if isempty(base)
     src = x;
 else

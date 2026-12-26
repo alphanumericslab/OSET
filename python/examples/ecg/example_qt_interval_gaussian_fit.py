@@ -243,7 +243,7 @@ plt.show()
 # %% [markdown]
 # ## The worst ML beat at 10 dB SNR
 # **Figure: the worst ML beat at 10 dB SNR.** Inside the Q segment, the ML Q kernel (orange) of the
-# noisy ECG (grey) looks like a good fit, but it is the tail of a kernel centered far outside the
+# noisy ECG (gray) looks like a good fit, but it is the tail of a kernel centered far outside the
 # segment (printed below): its Q onset (center minus 3 widths) is off the axis and the QT is
 # meaningless. The Bayesian kernels (red) stay on the Q and T waves found by the ML fit of the clean
 # ECG (blue). Bounds on the kernel centers (the `lb` and `ub` inputs) are the other remedy.

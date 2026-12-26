@@ -1,4 +1,4 @@
-"""load_mat_v4: little- and big-endian level 4 MAT-files (tracker item 199)."""
+"""load_mat_v4: little- and big-endian level 4 MAT-files."""
 
 import struct
 

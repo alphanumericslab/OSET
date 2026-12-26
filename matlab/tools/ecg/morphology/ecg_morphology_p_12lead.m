@@ -19,7 +19,7 @@ function out = ecg_morphology_p_12lead(delineation, fs, opts)
 %     reading).
 %
 %   Method. The P wave of every lead's average beat, between the delineator's
-%   own P onset and P offset, is the model of one atrial depolarisation. (1)
+%   own P onset and P offset, is the model of one atrial depolarization. (1)
 %   Each lead's P wave is split, against its onset level, into positive and
 %   negative parts, and each part is searched for a notch: two peaks with a
 %   dip between them (p_wave_notches). (2) The notch interval of the record is
@@ -44,7 +44,10 @@ function out = ecg_morphology_p_12lead(delineation, fs, opts)
 %
 % Inputs:
 %   delineation: The output struct of ecg_delineate_12lead; its ECG must
-%       be in microvolts (uV): the absolute thresholds (*_uv, *_uV) are in uV
+%       be in microvolts (uV): the absolute thresholds (*_uv, *_uV) are in uV.
+%       A delineation built by hand must hold the beats (r_peaks and the
+%       beats' points in named_points): the average beats and their points
+%       are read only when it has beats
 %   fs: Sampling frequency (Hz)
 %   Name-Value options:
 %   notch_params: Struct of overrides of the p_wave_notches defaults ([] for
@@ -74,8 +77,10 @@ function out = ecg_morphology_p_12lead(delineation, fs, opts)
 %   notch, and NaN when none of those leads is judged. P_terminal_axis_deg is
 %   NaN without a P wave in I or aVF. P_low_amplitude is [] without judged
 %   leads, without a judged lead among p_low_leads, or with p_low_uv [] and P
-%   waves present. A lead whose average beat contains NaN is not judged ([] in
-%   the per-lead cell arrays).
+%   waves present. A lead whose average beat contains NaN, or whose P wave is
+%   shorter than the p_min_samples of p_wave_notches (4 samples by default),
+%   is not judged ([] in the per-lead cell arrays); the other leads are
+%   measured.
 %
 % References:
 %   E. W. Hancock et al., AHA/ACCF/HRS Recommendations for the standardization
@@ -89,6 +94,9 @@ function out = ecg_morphology_p_12lead(delineation, fs, opts)
 %
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project)
+%   2026 (v5.1.0): A lead whose P wave is shorter than p_min_samples is not
+%       judged ([]) and the other leads are measured (the error of
+%       p_wave_notches stopped the whole record)
 %
 % Authors:
 %   Reza Sameni, 2026

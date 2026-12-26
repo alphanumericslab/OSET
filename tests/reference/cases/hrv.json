@@ -1,0 +1,518 @@
+{
+  "function": "hrv",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "hand_worked",
+      "args": [
+        {
+          "value": [
+            0,
+            1,
+            2.05,
+            3.049,
+            4.068
+          ]
+        },
+        [],
+        [],
+        [],
+        0.001
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "windows": "cell"
+          }
+        }
+      ]
+    },
+    {
+      "name": "synthetic_with_pvcs",
+      "args": [
+        {
+          "input": "hrv_synthetic_times"
+        },
+        {
+          "input": "hrv_synthetic_sinus"
+        },
+        [],
+        [],
+        0.004,
+        {
+          "input": "hrv_synthetic_pvc"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "windows": "cell"
+          }
+        }
+      ]
+    },
+    {
+      "name": "synthetic_all_sinus_no_time_step",
+      "args": [
+        {
+          "input": "hrv_synthetic_times"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "windows": "cell"
+          }
+        }
+      ]
+    },
+    {
+      "name": "synthetic_windows",
+      "args": [
+        {
+          "input": "hrv_synthetic_times"
+        },
+        {
+          "input": "hrv_synthetic_sinus"
+        },
+        0.4,
+        1.5,
+        0.004,
+        {
+          "input": "hrv_synthetic_pvc"
+        },
+        {
+          "struct": {
+            "window": 200,
+            "increment": 100,
+            "thresholds": [
+              10,
+              20,
+              50
+            ],
+            "segment": 120,
+            "min_pvcs": 2,
+            "coverage": 0.9
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "windows": "cell"
+          }
+        }
+      ]
+    },
+    {
+      "name": "long_lomb",
+      "args": [
+        {
+          "input": "hrv_synthetic_long_times"
+        },
+        [],
+        [],
+        [],
+        0.004
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "windows": "cell"
+          }
+        }
+      ]
+    },
+    {
+      "name": "long_fft",
+      "args": [
+        {
+          "input": "hrv_synthetic_long_times"
+        },
+        [],
+        [],
+        [],
+        0.004,
+        [],
+        {
+          "struct": {
+            "method": "fft",
+            "scales": [
+              1,
+              2,
+              5
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "windows": "cell"
+          }
+        }
+      ]
+    },
+    {
+      "name": "long_welch",
+      "args": [
+        {
+          "input": "hrv_synthetic_long_times"
+        },
+        [],
+        [],
+        [],
+        0.004,
+        [],
+        {
+          "struct": {
+            "method": "welch",
+            "scales": [
+              1,
+              2,
+              5
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "windows": "cell"
+          }
+        }
+      ]
+    },
+    {
+      "name": "long_burg",
+      "args": [
+        {
+          "input": "hrv_synthetic_long_times"
+        },
+        [],
+        [],
+        [],
+        0.004,
+        [],
+        {
+          "struct": {
+            "method": "burg",
+            "scales": [
+              1,
+              2,
+              5
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "windows": "cell"
+          }
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "args": [
+        {
+          "input": "hrv_synthetic_times"
+        },
+        {
+          "input": "hrv_synthetic_sinus"
+        },
+        [],
+        [],
+        0.004,
+        {
+          "input": "hrv_synthetic_pvc"
+        },
+        {
+          "struct": {
+            "bands": [
+              0,
+              0.005,
+              0.05,
+              0.2,
+              0.5
+            ],
+            "resample": 8,
+            "lomb_oversampling": 2,
+            "prsa_scale": 3,
+            "prsa_max_change": 0.05,
+            "min_anchors": 5,
+            "dimension": 3,
+            "tolerance": 0.25,
+            "scales": [
+              1,
+              3
+            ],
+            "dfa_min_box": 5,
+            "dfa_crossover": 12,
+            "dfa_per_octave": 6,
+            "hrt_pre": 3,
+            "hrt_post": 10,
+            "hrt_slope": 4,
+            "hrt_prematurity": 0.3,
+            "hrt_pause": 0.3
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "windows": "cell"
+          }
+        }
+      ]
+    },
+    {
+      "name": "previous_band_and_anchor_conventions",
+      "args": [
+        {
+          "input": "hrv_synthetic_times"
+        },
+        {
+          "input": "hrv_synthetic_sinus"
+        },
+        [],
+        [],
+        0.004,
+        {
+          "input": "hrv_synthetic_pvc"
+        },
+        {
+          "struct": {
+            "min_band_cycles": 1,
+            "band_cycles_edge": "upper",
+            "prsa_max_change": 0.2
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "windows": "cell"
+          }
+        }
+      ]
+    },
+    {
+      "name": "long_welch_blocks_of_120_s",
+      "args": [
+        {
+          "input": "hrv_synthetic_long_times"
+        },
+        [],
+        [],
+        [],
+        0.004,
+        [],
+        {
+          "struct": {
+            "method": "welch",
+            "welch_seconds": 120,
+            "scales": [
+              1,
+              2,
+              5
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "windows": "cell"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sample_indexes_non_integer_fs",
+      "args": [
+        {
+          "value": [
+            1,
+            206,
+            409,
+            618,
+            820,
+            1031,
+            1235,
+            1437,
+            1644,
+            1850,
+            2052,
+            2260
+          ]
+        },
+        {
+          "struct": {
+            "time_unit": "samples",
+            "fs": 257.3
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "windows": "cell"
+          }
+        }
+      ]
+    },
+    {
+      "name": "one_interval",
+      "args": [
+        {
+          "value": [
+            0,
+            0.8
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "windows": "cell"
+          }
+        }
+      ]
+    },
+    {
+      "name": "not_increasing",
+      "args": [
+        {
+          "value": [
+            0,
+            0.8,
+            0.8
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "windows": "cell"
+          }
+        }
+      ],
+      "expect_error": true,
+      "error_match": "increasing"
+    }
+  ]
+}

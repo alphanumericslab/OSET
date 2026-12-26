@@ -41,7 +41,7 @@ if ~isnumeric(x) && ~islogical(x) || ~isreal(x)
 end
 x = double(x);
 % Round normally, then redo the exact halves: 2 * round(x / 2) is the even
-% neighbour (x / 2 is then an odd quarter-integer, which round does not tie).
+% neighbor (x / 2 is then an odd quarter-integer, which round does not tie).
 y = round(x);
 tie = abs(x - fix(x)) == 0.5;
 y(tie) = 2 * round(x(tie) / 2);

@@ -135,7 +135,7 @@ def test_model_tangent_is_robust_to_sample_noise():
     """The lead's point (R98): the tangent of a fitted model (half-Gaussian inflection, or a cubic on the limb) is not
     thrown early by noise in the samples' derivative, as the steepest recorded sample is."""
     from oset.ecg.delineation.half_gaussian_bounds import half_gaussian_bounds, model_curve
-    n_seeds = 10                    # count, noise realisations
+    n_seeds = 10                    # count, noise realizations
     noise_uv = 4                    # µV, SD of the white noise
     poly_to = 390                   # samples, end of the limb the cubic is fitted on
     poly_degree = 3                 # degree of the polynomial on the limb (a cubic)
@@ -208,7 +208,7 @@ def test_st_level_from_a_line_fit_is_less_noisy_than_one_sample():
     st_j_uv = 100.0                 # µV, ST level at J
     st_slope = 0.2                  # µV per sample, the ST slope
     at_samples = 40                 # samples, J + 80 ms at 500 Hz
-    n_seeds = 20                    # count, noise realisations
+    n_seeds = 20                    # count, noise realizations
     noise_uv = 10                   # µV, SD of the white noise
     qrs_on = 100                    # samples, QRS onset
     p_off = 60                      # samples, P offset

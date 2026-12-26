@@ -111,8 +111,7 @@ function [h, H2] = equalizer_filter_design(Sx, Sy, params)
 %   2026: flipud -> fliplr (flipud was a no-op on the row vectors used
 %       here, so no symmetrization took place); moved to under-development;
 %       plot_results defaults to false
-%   2026: Fixes (matlab_issues, equalizer_filter_design review, B1-B5): the
-%       impulse response is the N-point inverse DFT of sqrt(H2), of which
+%   2026: Fixes: the impulse response is the N-point inverse DFT of sqrt(H2), of which
 %       the central filter_len taps are kept (the filter_len-point inverse
 %       DFT truncated or zero-padded the spectrum); for an even filter_len
 %       the unpaired tap is zero (the flip-average paired lag l with -l - 1,
@@ -127,6 +126,8 @@ function [h, H2] = equalizer_filter_design(Sx, Sy, params)
 %       checks. Moved to the toolbox (generic/filters)
 %   2026: params.fs has no default (was 1): it is required with
 %       plot_results, the only use of fs (the design is unchanged).
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2025-2026

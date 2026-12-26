@@ -7,32 +7,35 @@ internally (see _matlab_semantics) and are converted to 0-based indexes on outpu
 TODO:
     - P-wave amplitude score: the polarity sign multiplies (P_amp - P_thr), so small inverted P
       waves always score 1; candidate: exp(3*(sign_amp*P_amp - P_thr)/P_thr) or a polarity-free
-      (RMS/power-envelope) measure. Kept for reproducibility (matlab_issues item 73).
+      (RMS/power-envelope) measure. Kept for reproducibility (docs/TODO.md, T02).
     - Noisy-P flag: the P-extremum jitter is measured over all beats, not the cluster's
-      (matlab_issues item 78 (a)); the per-cluster variant was benchmarked with no accuracy
+      (docs/TODO.md, T06); the per-cluster variant was benchmarked with no accuracy
       difference. Kept.
     - Edge beats: the first and last R-peaks get quality 0 and are dropped (all points NaN);
-      the next beats copy their neighbours' R-relative offsets with quality 0, so 4 beats per
+      the next beats copy their neighbors' R-relative offsets with quality 0, so 4 beats per
       record are not delineated (large on 10-s records); positions["R"] returns the input
       R-peaks while the other points use the re-located ones. Candidate: exempt the edge beats
-      from the low-quality removal (matlab_issues item 74). Kept.
+      from the low-quality removal (docs/TODO.md, T03). Kept.
     - QRS-onset guard: if any(this_qrson_index<1) indexes the features with the invalid
       samples (error) and assigns the same cell twice instead of skipping the beat; unreachable
-      through the public interface (matlab_issues item 75). Kept.
+      through the public interface (docs/TODO.md, T07). Kept.
     - Failed LSIM decoding: a NaN from lsim_fit_detect becomes the last sample of the search
-      block (min(length(this_index), NaN)), with no flag (matlab_issues item 77). Kept.
+      block (min(length(this_index), NaN)), with no flag (docs/TODO.md, T01). Kept.
     - With flag_post_processing = 1, the context keeps the QRS onsets from before
-      regularize_interval while the offsets are read after it (matlab_issues item 79). Kept.
+      regularize_interval while the offsets are read after it (docs/TODO.md, T04). Kept.
     - Random state: the fuzzy c-means initialization draws from the global random stream
       (oset._compat), so the delineation depends on what ran earlier in the process; call
       oset.generic.random.rng(seed) before LSIM for reproducible results. Candidate: a local seeded
-      stream (matlab_issues item 139). Kept.
+      stream (docs/TODO.md, T05). Kept.
 
 Revision History:
     2024: First release (MATLAB, Sajjad Karimi and Reza Sameni)
     2026: Python implementation
     2026: Per-beat T-wave minimum: the second minimum only with a positive prominence; the P-wave
         blocks of a noisy cluster are averaged across beats only (a one-beat cluster is unchanged)
+    2026 (v5.1.0): A strip with too few beats for the beat clustering (4 R-peaks, or more with a larger
+        max_clusters) and a constant record without R-peaks return status 'failed' with NaN positions instead of
+        raising; results unchanged otherwise. The TODO items refer to docs/TODO.md.
 
 Authors:
     Sajjad Karimi, Reza Sameni, 2024
@@ -219,7 +222,7 @@ def _cluster_rows(index_clustering, label):
 # Clustering.
 def _xie_beni(data, centers, U, m):
     """Xie-Beni validity index of a fuzzy partition: the fuzzy within-cluster scatter divided by N times the
-    squared minimum distance between distinct centres (smaller is better). Raises MatlabError when all centres
+    squared minimum distance between distinct centers (smaller is better). Raises MatlabError when all centers
     coincide."""
     U = U.T
     num = np.sum((U ** m) * (cdist(data, centers) ** 2))
@@ -247,8 +250,8 @@ def cluster_beats_fcm(features, max_clusters, beat_length):
     """Shape clusters of the beats by fuzzy c-means on the resampled beat blocks.
 
     The fuzzifier is the data-size-dependent exponent of the MATLAB code (clipped to [1, 2]); the number of clusters
-    is chosen by the Xie-Beni index, then reduced while the correlation matrices of the cluster centres (QRS part,
-    first 40% of the block; T part; and their sum) all have a condition number above 10, i.e. while some centres are
+    is chosen by the Xie-Beni index, then reduced while the correlation matrices of the cluster centers (QRS part,
+    first 40% of the block; T part; and their sum) all have a condition number above 10, i.e. while some centers are
     nearly alike.
     Each beat goes to its maximum-membership cluster. Returns (index_clustering, labels): rows
     [inner-beat number (1-based), label] and the distinct labels.
@@ -258,7 +261,7 @@ def cluster_beats_fcm(features, max_clusters, beat_length):
         N, D = features.shape
         expo = 1 + (1418 / N + 22.05) / D ** 2 + (12.33 / N + 0.243) * D ** (-0.0406 * np.log(N) - 0.1134)
         expo = mn(2, mx(expo, 1))
-        # TODO (matlab_issues item 139): see the module docstring
+        # TODO (docs/TODO.md, T05): see the module docstring
         optimal = find_optimal_clusters(features, max_clusters, expo)
         centers, U, _ = fuzzy_c_means(features, optimal, expo, 25)
         num_cluster = optimal
@@ -480,7 +483,7 @@ def lsim_onoff_detection(obs, init_1, init_2, bloks_index, type_det, lock_where,
     for p in range(2, n):
         idx = bloks_index.get(p - 1)
         idx = np.zeros(0) if idx is None else idx
-        # TODO (matlab_issues item 77): see the module docstring
+        # TODO (docs/TODO.md, T01): see the module docstring
         fid[p - 1] = ix(idx, min2(len(idx), mat[p - 1]))
         if p == 2:
             if fid[p - 1] - ix(r, p) + ix(r, 1) > 0:
@@ -603,7 +606,7 @@ def detect_qrs(ctx):
         msq = mx(msq, thr) if change_sign == 1 else mx(s70, thr)
         msq = mn(mx(mx(s70, thr), mround(ix(avg, p) / 5)), msq)
         q_idx = rng(start - msq, start)
-        # TODO (matlab_issues item 75): see the module docstring
+        # TODO (docs/TODO.md, T07): see the module docstring
         if np.any(q_idx < 1):
             ix(ndiff, q_idx)  # MATLAB indexes the features with these samples: error
         temp = ix(den_std, q_idx[:len(q_idx) - 3 * s10]) if change_sign == 1 else ix(den_std, q_idx)
@@ -874,7 +877,7 @@ def detect_qrs(ctx):
         positions["QRSoff"] = regularize_interval(positions["QRSoff"], r, index_clustering, num_cls,
                                                   fs, +1, [0.12, 0.1, 180], [120, 120], 0.1)
     ctx["data_bias"] = data_bias
-    # TODO (matlab_issues item 79): see the module docstring
+    # TODO (docs/TODO.md, T04): see the module docstring
     ctx["ecg_qrson_index"] = qrson
     return positions, ctx
 
@@ -954,7 +957,7 @@ def _select_pair(TF, Pv, temp):
         Pm = ix(P, TF[0]) + abs(ix(temp, TF[0]))
         setx(P, TF[0], 0)
         PU, TFU = mmax(P)
-        if PU > 0:  # the second extremum only with a positive prominence (item 76)
+        if PU > 0:  # the second extremum only with a positive prominence
             TF = [TF[0], TFU]
     else:
         Pm = ix(P, TF[0]) + abs(ix(temp, TF[0]))
@@ -1409,7 +1412,7 @@ def _smooth_cluster_blocks(blocks, blocks_std, rows, k):
     """Moving mean across the beats (rows) of a noisy cluster, in place.
 
     The window k runs along the beats (MATLAB dim 1), so a one-beat cluster is unchanged; before
-    2026 (matlab_issues item 78 (b)) MATLAB's default dimension smoothed a single beat's row along
+    2026 MATLAB's default dimension smoothed a single beat's row along
     its samples instead.
     """
     blocks[rows] = movmean(blocks[rows], k, 1)
@@ -1471,7 +1474,7 @@ def detect_pwave(ctx, positions):
     for ci, c in enumerate(num_cls):
         ind_c = _cluster_rows(index_clustering, c)
         std_index = max_idx if abs(_nanmean(max_val[ind_c - 1])) > abs(_nanmean(min_val[ind_c - 1])) else min_idx
-        # TODO (matlab_issues item 78 (a)): see the module docstring
+        # TODO (docs/TODO.md, T06): see the module docstring
         mn_std = _nanmean(movstd(std_index, [60, 60]))
         if mn_std > s10:
             noisy.set(ci + 1, 1)
@@ -1612,7 +1615,7 @@ def detect_pwave(ctx, positions):
     sign_amp = np.sign(_median(P_amp))
     P_amp = d2 - (np.fmax(d1, d3) if sign_amp > 0 else np.fmin(d1, d3))
     with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
-        # TODO (matlab_issues item 73): see the module docstring
+        # TODO (docs/TODO.md, T02): see the module docstring
         amp_score = np.fmin(1, np.exp(3 * sign_amp * (P_amp - P_thr) / P_thr))
         den = mx(s100 / 2, qrs_dur / 2)
         dur_score = (np.fmin(1, np.exp(-3 * np.abs(Pidx[:, 2] - Pidx[:, 1] - qrs_dur / 2) / den)) +
@@ -1623,7 +1626,7 @@ def detect_pwave(ctx, positions):
     P_score = (amp_score + dur_score + pt_score) / 3
     fcm_in = P_score.copy()
     fcm_in[np.isnan(fcm_in)] = 0.4
-    # TODO (matlab_issues item 139): see the module docstring
+    # TODO (docs/TODO.md, T05): see the module docstring
     centers, U, _ = fuzzy_c_means(fcm_in, 2, 1.1, 25)
     label = np.argmax(U, axis=0) + 1
     cls_max = mmax(centers[:, 0])[1]
@@ -1722,6 +1725,13 @@ def delineate(data, fs, ecg_rpeaks_index=None, flag_post_processing=None, flag_p
     if mode not in ("disabled", "normalized"):
         raise ValueError(f"time_prior_mode must be 'disabled' or 'normalized'; received '{mode}'.")
     if ecg_rpeaks_index is None or np.size(ecg_rpeaks_index) == 0:
+        # A constant (or empty) record has no R peak to detect and no variance for the detector's std ratios:
+        # the documented failure return, with no beat.
+        if data.size == 0 or np.max(data) == np.min(data):
+            warnings.warn("LSIM failed in computing all fiducial points")
+            exitflag = {"status": "failed",
+                        "message": ValueError(f"{name}: the record is constant; no R peak can be detected.")}
+            return _nan_positions(0, np.full(0, np.nan), cutoff), exitflag
         r, cutoff = _detect_rpeaks(data, fs)
     else:
         r = np.asarray(ecg_rpeaks_index, dtype=float).ravel()
@@ -1732,9 +1742,15 @@ def delineate(data, fs, ecg_rpeaks_index=None, flag_post_processing=None, flag_p
     data = data - lp_filter_zero_phase(data, 0.5 / fs)
     r_org = r.copy()
     ind_org = np.arange(1, len(r) + 1)
-    q, r, P_r, max_min_r, _ = preprocess_rpeaks(data, r, fs, mx(2, max_clusters))
+    # The beat clustering of the preprocessing needs more inner beats than clusters; a strip that is too short for
+    # it is a failed delineation (NaN positions, the given R peaks), not an exception.
+    try:
+        q, r, P_r, max_min_r, _ = preprocess_rpeaks(data, r, fs, mx(2, max_clusters))
+    except Exception as err:  # noqa: BLE001 (documented failure return)
+        warnings.warn("LSIM failed in computing all fiducial points")
+        return _nan_positions(len(r_org), r_org.copy(), cutoff), {"status": "failed", "message": err}
     q_tw = q.copy()
-    # TODO (matlab_issues item 74): see the module docstring
+    # TODO (docs/TODO.md, T03): see the module docstring
     rm1 = find(q < (0.5 if flag_post > 0 else 0.4))
     keep = np.ones(len(r), dtype=bool)
     keep[rm1 - 1] = False

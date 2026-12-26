@@ -229,6 +229,32 @@ f = features(delineation([], lead), 'global_intervals', 'lead_extremes');
 verifyAllNaN(tc, f, {'R_amp_uV_V3_', 'QS_complex_V3_', 'QRS_dur_ms'});
 tc.verifyEqual(f.R_amp_uV_V2_, 1000.0);
 tc.verifyFalse(isnan(f.PR_interval_ms));
+% An absent T wave ([] for its three points, e.g. a flat T below t_min_uv): sizes 0, as the P and U waves (v5.1.0,
+% audit 02-02; they were NaN); the QT interval to the absent point is NaN.
+p = c.POINTS; p.t_onset = []; p.t_peak = []; p.t_offset = [];
+f = features(delineation(p));
+tc.verifyEqual([f.T_amp_uV_I_, f.T_depth_uV_I_, f.T_neg_depth_uV_I_], [0.0, 0.0, 0.0]);
+tc.verifyEqual([f.T_area_uVms_I_, f.Tp_amp_uV_I_, f.U_amp_uV_I_], [0.0, 0.0, 0.0]);
+tc.verifyTrue(isnan(f.QT_interval_ms));
+tc.verifyEqual(f.STJ_uV_I_, 0.0);
+% A T wave not delineated (fields left out): not measured, NaN.
+f = features(delineation(drop(c.POINTS, 't_')));
+verifyAllNaN(tc, f, {'T_amp_uV_I_', 'T_depth_uV_I_', 'T_neg_depth_uV_I_'});
+end
+
+function test_p_terminal_force_of_an_entirely_negative_p_wave(tc)
+% Convention stated in the help (ecg-diagnosis review F4): the terminal component of a monophasic inverted P wave
+% in V1 is the whole wave, so the force is the P depth x the P duration (100 uV x 80 ms), not 0.
+c = C();
+knots = c.KNOTS;
+inP = knots(:, 1) >= 131 & knots(:, 1) <= 171;
+knots(inP, 2) = -knots(inP, 2);
+d = delineation();
+d.avg_beat = repmat(beat(knots), numel(c.LEADS), 1);
+f = features(d);
+tc.verifyEqual([f.P_terminal_neg_amp_uV, f.P_terminal_neg_dur_ms], [100.0, 40 * c.MS]);
+tc.verifyEqual(f.P_terminal_force_uVms, 100.0 * 40 * c.MS);
+tc.verifyEqual(f.P_amp_uV_V1_, 0.0); % no upright component
 end
 
 function test_global_intervals_from_points_or_lead_extremes(tc)

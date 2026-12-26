@@ -15,7 +15,7 @@ This example simulates eight bipolar leads for a single fetus (1 kHz, 20 dB SNR)
 (500 Hz, at 0 dB and at 30 dB SNR), with realistic noise from a time-variant AR model of real
 noise records, and separates the mixtures by ICA (JADE; Cardoso and Souloumiac, 1993,
 doi:10.1049/ip-f-2.1993.0054). Since the simulation knows the maternal and fetal dipoles, each
-independent component is labelled automatically by the fraction of its variance explained by
+independent component is labeled automatically by the fraction of its variance explained by
 each dipole (R², a least-squares fit on the three dipole coordinates).
 
 Units: the kernel amplitudes and the lead-field constants of this model are not calibrated (the
@@ -235,7 +235,7 @@ plt.show()
 # ### One channel and its ground truth
 # What to look for: in the channel with the largest fetal share, the mixture follows the maternal
 # contribution (top); the fetal contribution (bottom, blue) is a train of small beats at 2.2 Hz,
-# and what is left after removing the true maternal ECG (grey) is the fetal ECG plus the noise: the
+# and what is left after removing the true maternal ECG (gray) is the fetal ECG plus the noise: the
 # fetal QRS complexes stand out of the noise, the fetal P and T waves barely.
 # %%
 t = np.arange(N) / fs
@@ -260,7 +260,7 @@ plt.show()
 
 # %% [markdown]
 # ### Independent components
-# JADE gives eight components of unit variance, in no particular order. Each one is labelled by the
+# JADE gives eight components of unit variance, in no particular order. Each one is labeled by the
 # dipole that explains most of its variance: maternal or fetal for R² >= 0.5, "partly" for
 # 0.1 <= R² < 0.5, noise otherwise (these thresholds are choices of this example).
 # What to look for: three maternal components (a 3-D dipole spans three dimensions), one clean
@@ -284,7 +284,7 @@ plt.show()
 # What to look for: the components in the order maternal, fetal, partly fetal, noise; the fetal
 # component shows the 2.2 Hz fetal beats, and the partly fetal one shows them with more noise.
 # %%
-plot_components(ic1, labels1, r2_1, order1, fs, [0, 3], "Single fetus: independent components (unit variance), ordered and labelled")
+plot_components(ic1, labels1, r2_1, order1, fs, [0, 3], "Single fetus: independent components (unit variance), ordered and labeled")
 plt.show()
 
 # %% [markdown]
@@ -358,7 +358,7 @@ scale = np.max(np.abs(xm))
 ch = int(np.argmax(np.sum((xf1 + xf2) ** 2, axis=1) / np.sum(xm ** 2, axis=1)))
 
 # %% [markdown]
-# What to look for: at 0 dB the noise (grey) is far larger than the two fetal ECGs; at 30 dB it is
+# What to look for: at 0 dB the noise (gray) is far larger than the two fetal ECGs; at 30 dB it is
 # smaller than them.
 # %%
 t = np.arange(N) / fs
@@ -410,7 +410,7 @@ plt.show()
 # still show beats of both fetuses.
 # %%
 plot_components(ic2[1], labels2[1], r2_2[1], order2[1], fs, [0, 3],
-                f"Twins at {snrs[1]} dB SNR: independent components (unit variance), ordered and labelled")
+                f"Twins at {snrs[1]} dB SNR: independent components (unit variance), ordered and labeled")
 plt.show()
 
 # %% [markdown]

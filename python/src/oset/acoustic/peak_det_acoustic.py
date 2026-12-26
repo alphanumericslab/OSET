@@ -15,7 +15,7 @@ Revision History:
         outputs without plots; hr of a single peak is NaN
     2026: Help: the default 'WAVELET' band (about 2-8 Hz) is stated as the SCG/Doppler setting,
         with a recommended 'CUSTOM' band-pass of about 25-150 Hz for PCG; the default example
-        signal is an SCG (it was called a PCG). No change of behaviour.
+        signal is an SCG (it was called a PCG). No change of behavior.
 
 Authors:
     Reza Sameni, 2024-2026
@@ -59,10 +59,10 @@ def _missing(params, key):
 def _hr_conditional_median(x, max_jump, wlen):
     """Conditional median smoothing of a heart rate series (the legacy HRSmoother2, 'normal' mode).
 
-    The median of each sample's neighbourhood [n - wlen, n + wlen] (truncated at the ends) is
+    The median of each sample's neighborhood [n - wlen, n + wlen] (truncated at the ends) is
     computed; samples deviating from it by max_jump or more are replaced by it, the others are
     kept, so isolated detection errors are corrected without smoothing genuine heart rate
-    changes. NaN samples propagate to the medians of their neighbourhood.
+    changes. NaN samples propagate to the medians of their neighborhood.
     """
     T = len(x)
     med = np.array([np.median(x[max(j - wlen, 0):min(j + wlen, T - 1) + 1]) for j in range(T)])
@@ -109,7 +109,7 @@ def peak_det_acoustic(samples, fs, params=None):
        record.
     5. Heart rate: the beat-to-beat rate 60*fs/diff(peak_indexes) (bpm), smoothed by a
        conditional median filter that replaces the beats deviating by ``hr_max_jumps`` bpm or
-       more from the median of the 2*hr_smoothing_window + 1 neighbouring beats by that median.
+       more from the median of the 2*hr_smoothing_window + 1 neighboring beats by that median.
 
     Optionally, the sliding-window instantaneous amplitude, frequency and bandwidth of the input
     (``instantaneous_signal_params``) and its spectrogram are computed and plotted; they help
@@ -154,7 +154,7 @@ def peak_det_acoustic(samples, fs, params=None):
         - matched_filter_template: beat template of the 'MATCHED' filter (vector, any
           orientation, not longer than the signal; required for 'MATCHED', ValueError
           otherwise). The filter delay is compensated: an event whose template sample L // 2
-          (the centre for an odd template length L) is at sample n gives the matched filter
+          (the center for an odd template length L) is at sample n gives the matched filter
           peak at sample n (the last samples are zero-padded). Default None.
         - h_bp_b, h_bp_a: numerator and denominator coefficients of the 'CUSTOM' filter.
           Default None.
@@ -282,7 +282,7 @@ def peak_det_acoustic(samples, fs, params=None):
         raise ValueError("undefined plot time unit")
     samples = samples - np.mean(samples)
 
-    # instantaneous amplitude, frequency and bandwidth of the input over centred (non-causal)
+    # instantaneous amplitude, frequency and bandwidth of the input over centered (non-causal)
     # rectangular windows (useful for designing custom filters); the instantaneous frequency is
     # smoothed by a second-order difference smoothness prior
     amp_inst = f_inst = f_inst_smoothed = f_hilbert = amp_hilbert = bw_inst = None

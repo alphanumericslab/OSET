@@ -16,6 +16,8 @@ Revision History:
         every entry, a singular matrix)
     2026: Docstring: a DC offset of x is removed with the notch for an offset-dominated x (the
         model has no DC mode); the remedy (Notes)
+    2026 (v5.1.0): Help: the Q range is stated for a peak-normalized input; the Q, R and gamma
+        ranges are starting values, with the check to tune them.
 
 Authors:
     Reza Sameni, 2008-2026
@@ -114,10 +116,13 @@ def notch_filter_kalman(x, f0, fs, r_adapt_wlen_s, Q=None, R=None, gamma=None, X
 
     Notes
     -----
-    For a normalized input signal, 1e-6 < Q < 1e-3 is usually a good range. R is the variance of
-    the signal of interest, less than var(x): depending on the amplitude of the power-line
-    noise, 1e-6*var(x) < R < 0.1*var(x) can be tried, checking the spectrum at f0. With
-    gamma < 1, R is adapted in time; 0.7 < gamma < 0.99 usually gives a reasonable adaptation.
+    The following are starting values, not validated settings. Q: for a peak-normalized input
+    (max(abs(x)) = 1), start between 1e-6 and 1e-3; for another amplitude scale, multiply these
+    values by max(abs(x))^2 (the default Q is 1e-4*max(abs(x))^2). R is the variance of the signal
+    of interest, which is less than var(x): depending on the amplitude of the power-line noise,
+    start between 1e-6*var(x) and 0.1*var(x). With gamma < 1, R is adapted in time; start with gamma
+    between 0.7 and 0.99. To tune Q, R and gamma, inspect the residual spectral peak at f0 and
+    compare the neighboring frequencies before and after filtering.
     Only f0 is removed, not its harmonics: apply the filter to each harmonic if needed.
 
     DC offset: the rotation state model has no DC mode (its eigenvalues are exp(+-1j*w)), so an

@@ -20,10 +20,10 @@ def phase2kernel(phase, num_bins, sigma):
     """Circular kernel representation of a phase time series over uniform phase bins.
 
     Represents the phase of each sample (e.g. the cardiac phase from ``phase_calculator``)
-    by a column of weights over num_bins uniformly spaced phase bins centred at -pi,
+    by a column of weights over num_bins uniformly spaced phase bins centered at -pi,
     -pi + 2*pi/num_bins, ..., pi - 2*pi/num_bins. Each weight is a Gaussian function of the
-    circular distance between the sample phase and the bin centre, so phases near -pi and pi
-    are treated as neighbours and every column is centred at the phase of its sample. The
+    circular distance between the sample phase and the bin center, so phases near -pi and pi
+    are treated as neighbors and every column is centered at the phase of its sample. The
     matrix is a soft (sigma > 0) or hard (sigma = 0) phase-bin assignment, usable to pool
     samples of different beats by phase, e.g. for phase-domain beat averaging or as a
     phase-domain regression basis.
@@ -44,7 +44,7 @@ def phase2kernel(phase, num_bins, sigma):
     -------
     K : ndarray
         num_bins x len(phase) circular kernel matrix (dimensionless weights). Each column
-        corresponds to one time sample and is centred at the phase value of that sample.
+        corresponds to one time sample and is centered at the phase value of that sample.
 
     Raises
     ------

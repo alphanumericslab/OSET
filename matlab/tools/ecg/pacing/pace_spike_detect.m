@@ -10,7 +10,7 @@ function [spikes, amplitude, extent, residual] = pace_spike_detect(x, fs, opts)
 %   unchanged: on a QRS slope the residual is at most about one sample step)
 %   and marks the instants where the residual exceeds amp_th in at least
 %   min_channels channels at once (each channel's residual magnitude is
-%   taken as its largest over the sample and its two neighbours, since the
+%   taken as its largest over the sample and its two neighbors, since the
 %   recorder's anti-alias filter smears a stimulus over one or two samples).
 %   Instants at most merge_ms apart are one stimulus; its sample is the
 %   candidate instant with the largest residual energy summed over the
@@ -27,7 +27,7 @@ function [spikes, amplitude, extent, residual] = pace_spike_detect(x, fs, opts)
 %   of a biventricular pacemaker, 2-11 ms apart (Fairweather et al. 2007),
 %   are resolved only when they are more than merge_ms apart. Signals
 %   recorded by machines that remove or replace the spikes before storing the
-%   samples cannot be analysed this way.
+%   samples cannot be analyzed this way.
 %
 % Syntax:
 %   [spikes, amplitude, extent, residual] = pace_spike_detect(x, fs)
@@ -110,7 +110,7 @@ min_median_samples = opts.min_median_samples;
 x = double(x);
 if isvector(x), x = x(:).'; end
 [n_ch, n] = size(x);
-% Odd median length in samples (at least min_median_samples), so the window is centred on the sample.
+% Odd median length in samples (at least min_median_samples), so the window is centered on the sample.
 w = max(min_median_samples, np_round(median_ms * fs / 1000.0));
 if mod(w, 2) == 0
     w = w + 1;
@@ -118,7 +118,7 @@ end
 % Residual after the sliding median: the narrow spikes stand out, the cardiac waves nearly vanish.
 residual = x - scipy_median_filter(x, w);
 a = abs(residual);
-% Within one sample: the largest magnitude of the sample and its two neighbours (the recorder's anti-alias filter
+% Within one sample: the largest magnitude of the sample and its two neighbors (the recorder's anti-alias filter
 % smears a spike over one or two samples, so the channels may peak one sample apart).
 a1 = a;
 a1(:, 2:end) = max(a1(:, 2:end), a(:, 1:end-1));

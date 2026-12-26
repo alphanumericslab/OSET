@@ -30,7 +30,7 @@ tc.verifySize(res, size(x)); tc.verifyClass(mask, 'logical'); tc.verifySize(mask
 tc.verifySize(win, [numel(rpk) 2]);
 tc.verifyTrue(all(mask(rpk(2 : end - 1))));                 % the QRS complexes are masked
 tc.verifyFalse(any(mask(ppk)));                              % the P waves are not
-% identical beats: the R and T waves are cancelled, the P waves survive
+% identical beats: the R and T waves are canceled, the P waves survive
 tc.verifyLessThan(max(abs(res(:, rpk)), [], 'all'), 0.05*max(abs(x(:, rpk)), [], 'all'));
 tt = rpk(1 : end - 1) + round(0.28*fs);
 tc.verifyLessThan(max(abs(res(:, tt)), [], 'all'), 0.2*min(abs(x(1, tt))));

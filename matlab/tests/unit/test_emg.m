@@ -20,7 +20,7 @@ tc.verifyEqual(size(eeg_read_bdf(bdf(1), 2.5, 'n'), 2), 3*2048);
 end
 
 function test_eeg_read_bdf_record_duration(tc)
-% item 128: each record holds numSam samples per channel (the header field is per record),
+% each record holds numSam samples per channel (the header field is per record),
 % so fs = numSam/RecDur; RecDur*numSam was correct only for 1 s records
 tc.assumeTrue(eeg_read_bdf_available(), 'the BDF reader (third_party/eeg-read-bdf) is not on the path');
 num_sam = 4; num_rec = 3; num_chan = 2;
@@ -113,7 +113,7 @@ tc.verifyEqual(median(q(513:870)), 100, 'RelTol', 0.02);
 end
 
 function test_erp_quantification_events(tc)
-% open item 29: two ERS bumps (10 and 5 samples) and an ERD dip after the trigger (sample 200 at
+% two ERS bumps (10 and 5 samples) and an ERD dip after the trigger (sample 200 at
 % 100 Hz); the reference period [-1.25, -0.25] s starts at sample round(0.75 * fs) = 75
 fs = 100; n = 0 : 499;
 erp = 10 + 0.1 * (-1) .^ n;
@@ -122,7 +122,7 @@ erp(300:304) = erp(300:304) + 5;
 erp(350:359) = erp(350:359) - 5;
 [erd, ers, q] = erp_quantification(erp, fs, 2, [-1.25, -0.25], 3);
 ref = erp(75:175);
-ref_val = mean(ref); s = 3 * std(ref); % band mean +/- 3 sigma (item 57)
+ref_val = mean(ref); s = 3 * std(ref); % band mean +/- 3 sigma
 tc.verifyEqual(erp(1) / q(1) * 100, ref_val, 'RelTol', 1e-12);
 expected = {(sum(erp(260:269)) - (ref_val + s) * 10) / 11, (sum(erp(300:304)) - (ref_val + s) * 5) / 6};
 tc.verifyEqual(ers, expected, 'RelTol', 1e-12); % no sample of the next event included
@@ -136,7 +136,7 @@ tc.verifyEmpty(erd); tc.verifyEqual(numel(ers), 2);
 end
 
 function test_erp_quantification_band(tc)
-% open item 57: the band is mean +/- cof_intv*std (N - 1) of the reference period (was
+% the band is mean +/- cof_intv*std (N - 1) of the reference period (was
 % cof_intv*sqrt(std)); one-sample events 1 above the upper edge and 0.5 below the lower edge
 % have areas (1 - 0)/2 and 0.5/2; a sample just inside the band is no event
 fs = 100; n = 0 : 499;
@@ -152,7 +152,7 @@ tc.verifyEqual(erd, {0.25}, 'AbsTol', 1e-12);
 end
 
 function test_erp_quantification_scale_invariance(tc)
-% open item 57: scaling the ERP by c gives the same events and areas scaled by c (the old
+% scaling the ERP by c gives the same events and areas scaled by c (the old
 % sqrt(std) band found no event at c = 1e-6 and one per sample of the ripple at c = 1e3)
 fs = 100; n = 0 : 499;
 erp = 10 + 0.1 * (-1) .^ n;
@@ -185,7 +185,7 @@ end
 
 function test_single_trial_sampling_rate_and_no_onset(tc)
 % open items 30-32
-% item 30: a single trial (or pertnum = 1) is averaged over trials, not over time
+% a single trial (or pertnum = 1) is averaged over trials, not over time
 rng(4);
 x = randn(1, 6000);
 tc.verifyEqual(emg_quantification({x}, 1000, 2000, 1), emg_quantification({x, x}, 1000, [2000 2000], 1), 'AbsTol', 1e-12);
@@ -196,12 +196,12 @@ tc.verifySize(f1, [1 2500]); tc.verifyEqual(median(f1(201:end-200)), 10, 'AbsTol
 rng(1); [~, f2] = phase_est_tfp(2*cos(2*pi*10*t), 250, 10, 4, [], [], [], 1);
 tc.verifySize(f2, [1 2500]);
 tc.verifySize(tc_plv({randn(3, 4*2048)}, 2048, 2, [8 13], [-1 1], [1 2], 2), [1 2]);
-% item 31: pw_coherence at 512 Hz (the fixed 1024-sample window errored below 1024 Hz)
+% pw_coherence at 512 Hz (the fixed 1024-sample window errored below 1024 Hz)
 eeg = {randn(3, 4*512)}; eeg{1}(2, :) = eeg{1}(1, :);
 w = warning('off', 'all'); C = pw_coherence(eeg, 512, 2, [8 13], [-1 1], 'noplot'); warning(w);
 tc.verifyEqual(diag(C{1}), ones(3, 1), 'AbsTol', 1e-12);
 tc.verifyLessThan(C{1}(1, 3), 0.99); % several Welch segments: not the single-segment value 1
-% item 32: windows scaled to fs (256 Hz trials) and NaN without onset (the trials are BDF files)
+% windows scaled to fs (256 Hz trials) and NaN without onset (the trials are BDF files)
 tc.assumeTrue(eeg_read_bdf_available(), 'the BDF reader (third_party/eeg-read-bdf) is not on the path');
 p = oset_ref.paths();
 [~, ~, fs, onset, onset_time] = evalc_quiet(@() emg_trials_from_bdf(2, 4, 5, [2 4], fullfile(p.inputs, 'emg_trial_256hz_%d.bdf')));
@@ -214,14 +214,14 @@ end
 
 function test_column_vectors_channels_and_nan_onsets(tc)
 % matlab_issues items 118, 123, 125
-% item 118: phase_est accepts a column vector (the result of the row); a matrix is rejected
+% phase_est accepts a column vector (the result of the row); a matrix is rejected
 t = (0:2499)/250; x = 2*cos(2*pi*10*t);
 rng(1); [p_row, f_row] = phase_est(x, 250, 10, 4, 2);
 rng(1); [p_col, f_col] = phase_est(x', 250, 10, 4, 2);
 tc.verifyEqual(p_col, p_row); tc.verifyEqual(f_col, f_row);
 tc.verifyError(@() phase_est([x; x], 250, 10, 4, 2), 'phase_est:signal');
 tc.assumeTrue(eeg_read_bdf_available(), 'the BDF reader (third_party/eeg-read-bdf) is not on the path');
-% item 125: emg_onset takes one channel; emg_trials_from_bdf with a vector emg_ch detects the onset
+% emg_onset takes one channel; emg_trials_from_bdf with a vector emg_ch detects the onset
 % on the first one
 rng(0);
 emg = randn(1, 8000) .* (1 + 9*((1:8000) > 5000));
@@ -232,7 +232,7 @@ p = oset_ref.paths(); f = fullfile(p.inputs, 'emg_trial_%d.bdf');
 [~, ~, ~, onset1] = evalc_quiet(@() emg_trials_from_bdf(2, 4, 5, 2, f));
 tc.verifySize(emg2{1}, [2 6*fs]);
 tc.verifyEqual(onset2, onset1);
-% item 123: a trial with a NaN onset (from emg_onset) is skipped with a warning; none left: error
+% a trial with a NaN onset (from emg_onset) is skipped with a warning; none left: error
 rng(4);
 a = randn(1, 6000); b = randn(1, 6000); c = randn(1, 6000);
 tc.verifyWarning(@() emg_quantification({a, b, c}, 1000, [2000 NaN 1800], 1), 'emg_quantification:nanOnset');
@@ -283,7 +283,7 @@ tc.verifyTrue(all(tcp > 0 & tcp <= 1));
 end
 
 function test_tc_plv_refchan(tc)
-% item 124: the reference channel of pairofint = 'all' is an input (default 6)
+% the reference channel of pairofint = 'all' is an input (default 6)
 rng(7);
 eeg = {randn(7, 4*256), randn(7, 4*256)};
 rng(2); tcp_default = tc_plv(eeg, 256, 2, [8 13], [-1 1], 'all', 2);
@@ -315,7 +315,7 @@ tc.verifyEqual(f, 1:40);
 tc.verifyError(@() trigger_avg_tf_erp(trials, 500, [1 1.2 1.1], 2, 'FFT', []), ?MException);
 end
 
-% item 58: window lengths in seconds, STFT power, CWT (analytic Morlet filterbank)
+% window lengths in seconds, STFT power, CWT (analytic Morlet filterbank)
 function x = burst58(fs, f, T, c, s)
 % tone of f Hz with a Gaussian amplitude burst (x5 at c seconds), sampled at fs
 if nargin < 3, T = 6; c = 3.5; s = 0.3; end
@@ -463,7 +463,7 @@ tc.verifyTrue(isfile('session-filenames.mat'));
 end
 
 function test_item117_time_vec_common_with_the_onset_at_trigger_time_sec(tc)
-% item 117: time_vec was the sample numbers of the last trial / fs (51:1550 here)
+% time_vec was the sample numbers of the last trial / fs (51:1550 here)
 rng(3);
 trials = {randn(1, 2000), randn(1, 2000), randn(1, 2000)}; % 4 s: the synchronized trials are whole
 [ens, ~, trig, tv] = trigger_synch(trials, 500, [1 1.2 1.1], 2, []);
@@ -479,7 +479,7 @@ tc.verifyEqual(tv4, tv);
 end
 
 function test_item120_phase_est_scale_invariant(tc)
-% item 120: the dither was absolute (1e-4): at a scale of 1e-5 the amplitude was 13 times too large
+% the dither was absolute (1e-4): at a scale of 1e-5 the amplitude was 13 times too large
 t = (0:2499)/250;
 x = cos(2*pi*10*t) + 0.3*cos(2*pi*3*t);
 rng(1); [p1, f1, a1] = phase_est(x, 250, 10, 4, 5);
@@ -499,7 +499,7 @@ tc.verifyFalse(any(p0) || any(f0) || any(a0));
 end
 
 function test_item121_pw_coherence_bias_and_band_bins(tc)
-% item 121: two Welch segments per step and the mean over all the bins (about 0.54 for
+% two Welch segments per step and the mean over all the bins (about 0.54 for
 % independent noise, 0.80 for a coherent in-band sinusoid)
 fs = 512; n = 6*fs; t = (0:n-1)/fs;
 rng(121);
@@ -531,4 +531,13 @@ tc.verifyError(@() pw_coherence(white, fs, 3, [20.1 20.2], [-2 2], 'noplot', 0.2
 tc.verifyError(@() pw_coherence(white, fs, 3, [12 32], [-2 2], 'noplot', 0.2, 1), 'pw_coherence:overlap');
 tc.verifyError(@() pw_coherence(white, fs, 3, [12 32], [-2 2], 'noplot', 2, 0.5), 'pw_coherence:segLen');
 warning(w);
+end
+
+function test_sig_trend_needs_three_samples(tc)
+% audit 07-09 (v5.1.0): the help said two samples; a two-sample input stopped inside findpeaks
+tc.verifyError(@() sig_trend([1 2]), 'sig_trend:length');
+[tr, loc] = sig_trend([1 3 2]);
+tc.verifyEmpty(tr); tc.verifyEmpty(loc);
+[tr, loc] = sig_trend([1 3 2 4]');
+tc.verifyEqual(tr(:)', 2.5); tc.verifyEqual(loc(:)', 3);
 end

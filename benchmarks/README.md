@@ -3,22 +3,23 @@
 The benchmark suite of OSET: every OSET method of an application scored on public annotated databases, with one
 report per benchmark and one leaderboard per application. The suite is **not part of the oset package** (the wheel
 and the sdist are built from `python/` only) and uses the public `oset` API only. The rules, the statistics and the
-data-use labels are defined in [PROTOCOL.md](PROTOCOL.md).
+data-use labels are defined in [the protocol](PROTOCOL.md).
 
-**The results:** [OVERVIEW.md](OVERVIEW.md) (which method, for which reference, with the evidence grades), then the
-pages of the applications below; [HOW-TO-READ.md](HOW-TO-READ.md) gives the rules, colours and data-use labels.
+**Start here:** [Which method to use](OVERVIEW.md) recommends a method for each task and reference, with the evidence
+for it. [How to read these pages](HOW-TO-READ.md) explains the colors, statistics and data-use labels.
 
 ## Applications
 
 <!-- index -->
 
-| Application | Leaderboard | Chapter | Benchmarks (newest report) |
-|---|---|---|---|
-| ECG fiducial points (`ecg-fiducial-points/`) | [LEADERBOARD.md](ecg-fiducial-points/LEADERBOARD.md) | [README.md](ecg-fiducial-points/README.md) | [ludb_lead](ecg-fiducial-points/ludb_lead/results/LATEST/report.md), [ludb_across](ecg-fiducial-points/ludb_across/results/LATEST/report.md), [ludb_crossfit](ecg-fiducial-points/ludb_crossfit/results/LATEST/report.md), [qtdb](ecg-fiducial-points/qtdb/results/LATEST/report.md), [wavedet_martinez](ecg-fiducial-points/wavedet_martinez/results/LATEST/report.md), [pwave](ecg-fiducial-points/pwave/results/LATEST/report.md), [ptbxl_12sl](ecg-fiducial-points/ptbxl_12sl/results/LATEST/report.md), [ptbxl_unig](ecg-fiducial-points/ptbxl_unig/results/LATEST/report.md), [features_fusion](ecg-fiducial-points/features_fusion/results/LATEST/report.md), [nstdb](ecg-fiducial-points/nstdb/results/LATEST/report.md), [timing](ecg-fiducial-points/timing/results/LATEST/report.md), [options](ecg-fiducial-points/options/results/LATEST/report.md) |
-| R-peak detection (`ecg-r-peak-detection/`) | [LEADERBOARD.md](ecg-r-peak-detection/LEADERBOARD.md) | [README.md](ecg-r-peak-detection/README.md) | [mitdb](ecg-r-peak-detection/mitdb/results/LATEST/report.md), [ludb](ecg-r-peak-detection/ludb/results/LATEST/report.md), [nstdb](ecg-r-peak-detection/nstdb/results/LATEST/report.md) |
-| ST level (`ecg-st-level/`) | [LEADERBOARD.md](ecg-st-level/LEADERBOARD.md) | [README.md](ecg-st-level/README.md) | [edb](ecg-st-level/edb/results/LATEST/report.md) |
-| 12-lead measurements (`ecg-12lead-measurements/`) | [LEADERBOARD.md](ecg-12lead-measurements/LEADERBOARD.md) | [README.md](ecg-12lead-measurements/README.md) | [ptbxl_12sl](ecg-12lead-measurements/ptbxl_12sl/results/LATEST/report.md) |
-| Wavedet variants (`ecg-wavedet-variants/`) | [LEADERBOARD.md](ecg-wavedet-variants/LEADERBOARD.md) | [README.md](ecg-wavedet-variants/README.md) | [implementations](ecg-wavedet-variants/implementations/results/LATEST/report.md) |
+| Application | Method comparison | Detailed reports |
+|---|---|---|
+| [Multilead delineation of the 12-lead ECG](ecg-delineation-detailed-report/delineation_detailed_report.md)<br>Technical report: the design, the alternatives explored and the validation of the 12-lead delineator | [Validation results](ecg-delineation-detailed-report/delineation_detailed_report.md#v-results) | [Read it on the website](https://sameni.org/OSET/benchmarks/ecg-delineation-detailed-report/delineation_detailed_report.html)<br>[About the files](ecg-delineation-detailed-report/README.md) |
+| [ECG fiducial points](ecg-fiducial-points/README.md)<br>P, QRS and T boundaries and the PR, QRS and QT intervals | [Delineators compared](ecg-fiducial-points/LEADERBOARD.md) | [LUDB, lead by lead](ecg-fiducial-points/ludb_lead/results/LATEST/report.md)<br>[LUDB, across the 12 leads](ecg-fiducial-points/ludb_across/results/LATEST/report.md)<br>[LUDB, cross-fitted fusion](ecg-fiducial-points/ludb_crossfit/results/LATEST/report.md)<br>[QT Database, every annotated beat](ecg-fiducial-points/qtdb/results/LATEST/report.md)<br>[Wavedet against its published results](ecg-fiducial-points/wavedet_martinez/results/LATEST/report.md)<br>[P waves in arrhythmia](ecg-fiducial-points/pwave/results/LATEST/report.md)<br>[PTB-XL against GE 12SL](ecg-fiducial-points/ptbxl_12sl/results/LATEST/report.md)<br>[PTB-XL against the University of Glasgow Program (Uni-G)](ecg-fiducial-points/ptbxl_unig/results/LATEST/report.md)<br>[Fused features or fused points](ecg-fiducial-points/features_fusion/results/LATEST/report.md)<br>[Robustness to noise](ecg-fiducial-points/nstdb/results/LATEST/report.md)<br>[Run time](ecg-fiducial-points/timing/results/LATEST/report.md)<br>[Sensitivity to the options](ecg-fiducial-points/options/results/LATEST/report.md)<br>[Median, mean or trimmed mean over the beats](ecg-fiducial-points/per_beat_merge/results/LATEST/report.md) |
+| [R-peak detection](ecg-r-peak-detection/README.md)<br>Beat detection in ambulatory, 12-lead and noisy ECGs | [Detectors compared](ecg-r-peak-detection/LEADERBOARD.md) | [MIT-BIH arrhythmia database](ecg-r-peak-detection/mitdb/results/LATEST/report.md)<br>[LUDB, 12 leads](ecg-r-peak-detection/ludb/results/LATEST/report.md)<br>[Noise stress test](ecg-r-peak-detection/nstdb/results/LATEST/report.md) |
+| [ST level](ecg-st-level/README.md)<br>ST deviation during ischemic episodes | [ST measurement methods compared](ecg-st-level/LEADERBOARD.md) | [European ST-T database](ecg-st-level/edb/results/LATEST/report.md) |
+| [12-lead measurements](ecg-12lead-measurements/README.md)<br>Amplitudes, durations, ST levels, axes and heart rate | [Measurements compared with GE 12SL](ecg-12lead-measurements/LEADERBOARD.md) | [PTB-XL against GE 12SL](ecg-12lead-measurements/ptbxl_12sl/results/LATEST/report.md) |
+| [Wavedet variants](ecg-wavedet-variants/README.md)<br>OSET's wavedet beside the original ecg-kit code | [Implementations compared](ecg-wavedet-variants/LEADERBOARD.md) | [Accuracy and agreement on the same beats](ecg-wavedet-variants/implementations/results/LATEST/report.md) |
 
 <!-- /index -->
 
@@ -39,16 +40,16 @@ benchmarks/
                      config.py (protocol, lists, frozen-list check, disclosures), data.py (data root, readers, AAMI
                      classes, data fingerprints), matching.py (optimal one-to-one matching), windows.py
                      (overlap-and-discard windows), stats.py (the named statistics, the record bootstrap, the paired
-                     comparisons, the highlight rule, Holm, Benjamini-Hochberg), style.py (figures), metadata.py
-                     (provenance, clean-tree check), report.py (reports, references, leaderboards, the index, the chapters'
+                     comparisons with their unadjusted intervals, the highlight rule), style.py (figures), metadata.py
+                     (run record, clean-tree check), report.py (reports, references, leaderboards, the index, the chapters'
                      generated blocks, LaTeX tables), measure.py (measured values against a reference: the ST-level
                      and measurement sections),
                      models.py (each model's OSET function and source links), report_only.py (--report-only),
                      runner.py (parallel runs, cache), archive.py (the run archive: raw outputs, data-read tape,
                      per-beat tables, WFDB annotation files, manifest, replay)
   ecg-fiducial-points/   README.md (the chapter), LEADERBOARD.md; the benchmarks ludb_lead/, ludb_across/, ludb_crossfit/,
-                     qtdb/, wavedet_martinez/, pwave/, ptbxl_12sl/, ptbxl_unig/, features_fusion/, nstdb/, timing/,
-                     options/; shared:
+                     qtdb/, wavedet_martinez/, pwave/, ptbxl_12sl/, ptbxl_unig/, features_fusion/, per_beat_merge/, nstdb/,
+                     timing/, options/; shared:
                      methods.py, raw.py (the delineator calls), scoring.py (reference beats and keyed rows),
                      framework.py (evaluation, comparisons, report sections), literature.py (published results),
                      ludb.py, bayes_calibrate.py and features_calibrate.py (the calibrations' fitting code),
@@ -66,20 +67,22 @@ benchmarks/
                      validation), pages.py (the benchmark pages of one run: OVERVIEW.md, HOW-TO-READ.md and, per application,
                      README.md, LEADERBOARD.md, METHODS.md, APPENDIX-agreement.md and their figures, with the build
                      checks), pagedata.py (the readers of a run folder), pagestyle.py (the page figures and their
-                     collision and colour checks), figures_fiducial.py and figures_other.py (the figures and tables),
+                     collision and color checks), figures_fiducial.py and figures_other.py (the figures and tables),
                      reference/ (one LUDB beat for the conventions figure, and make_ludb_beat.py that extracts it)
   run_all.py         every benchmark in order, then the leaderboards and the pages
 ```
 
-**The pages.** `python -m benchmarks.common.pages --run RUN_DIR [--out DIR] [--test-run SEALED_DIR]` writes the
+**The pages.** `python -m benchmarks.common.pages --run RUN_DIR [--out DIR] [--test-run SEALED_DIR] [--rescored BENCH_DIR]` writes the
 benchmark pages of one run folder of the archive (default under `benchmarks/`); `--test-run` adds the sealed run that
 scored the PTB-XL test set once, shown beside validation in Section 8 of the fiducial page (`common/test_split.py`); a complete `run_all` and `run_all --from-archive RUN_DIR`
-(without `--only`) end with it. Every number, title and caption comes from the run folder and the checkout's
+(without `--only`) end with it. `--rescored` names a benchmarks folder whose `results/LATEST` hold the
+reports scored from that run's stored outputs (`run_all --from-archive`, which passes it); the pages then read the
+score tables of those reports (`pagedata.rescored`). Every number, title and caption comes from the run folder and the checkout's
 configuration; a figure, table or section whose data the run does not hold is replaced by the note "Not available
 in this run (...)", never drawn from invented values. The build fails on a text collision, a text crossing a line
-or marker, a colour clash or more than eight coloured series in a panel, a table row with a wrong cell count, or an
+or marker, a color clash or more than eight colored series in a panel, a table row with a wrong cell count, or an
 image that no page shows. OVERVIEW.md (the decision table with evidence grades) and HOW-TO-READ.md (the rules,
-colours, data use and who made each reference) are written at the root of the pages.
+colors, data use and who made each reference) are written at the root of the pages.
 
 Each benchmark is a folder `<application>/<benchmark>/` with `benchmark.py` (its protocol in the module docstring
 and `main(argv)`), `__main__.py`, `__init__.py`, and its results in `results/LATEST/` (report.md, scores.csv,
@@ -87,10 +90,10 @@ metadata.json, figures/*.png, and per_record.csv.gz, the compact per-record tabl
 and manifest checksum head the file; a rerun replaces LATEST/). Every per-beat measurement of a run is kept outside
 the repository in the run archive (Running, and PROTOCOL.md, "Stored results").
 
-**Figures.** Every section draws its figures with one style (`common/style.py`): one colour and marker per method
+**Figures.** Every section draws its figures with one style (`common/style.py`): one color and marker per method
 (`METHOD_STYLES`, keyed by the method's key in `config/methods.json`), the same in every section and on the pages
-(an ST-level or measurement row takes the style of the delineator it reads), the colour from the one colour table
-of the suite (`style.METHOD_COLOR`: an 8-slot palette checked for colour-vision deficiency, and a grey for the
+(an ST-level or measurement row takes the style of the delineator it reads), the color from the one color table
+of the suite (`style.METHOD_COLOR`: an 8-slot palette checked for color-vision deficiency, and a gray for the
 methods beyond the eight), text of 8 pt or more at print size, and one forest plot (`style.forest`) and one LaTeX
 table writer (`report.write_latex`) for every section. Each figure is written as a 300-dpi PNG, which the reports
 and chapters embed, and as a vector PDF next to it. The PDFs under `results/` are git-ignored and never linked from
@@ -107,7 +110,7 @@ by "_"), found from the folder names, so `import benchmarks.ecg_fiducial_points.
 From the repository root, with oset, its optional WFDB reader [WFDB-x](https://wfdb-x.org) and the wavedet reimplementation importable
 (`pip install ./third_party/wavedet/python` then `pip install -e "python[wfdb-x,wavedet]"`, or `pip install wfdb-x`
 with `PYTHONPATH=python/src:third_party/wavedet/python/src`). The wavedet reimplementation (GPL-2.0) is kept in
-`third_party/wavedet/` under its own licence; the delineation benchmarks need it (wavedet_martinez, and every
+`third_party/wavedet/` under its own license; the delineation benchmarks need it (wavedet_martinez, and every
 benchmark of the Bayesian fusion, which runs it), and stop with an ImportError naming the extra without it:
 
 ```
@@ -123,7 +126,7 @@ Options: `--methods` (delineation) or `--detectors` (QRS detection), `--workers`
 full run is the default), `--no-cache`, `--out` (another results root: `<out>/<application>/<benchmark>/results/`),
 `--allow-dirty`. A run on a tree with uncommitted changes is refused unless `--allow-dirty` is given; the report
 header then names the commit with `+dirty` and the sha256 of the diff. The databases are read in place, never
-copied; their layout, sources and licences are in `datasets/test-data/README.md`. A benchmark whose databases are
+copied; their layout, sources and licenses are in `datasets/test-data/README.md`. A benchmark whose databases are
 missing prints a message and writes nothing.
 
 The raw output of each method on each record is cached in `$OSET_BENCH_CACHE` (default
@@ -141,7 +144,7 @@ annotation files of every method and reference (`annotations/<db>/<scenario>/<re
 beats (`rep_beats/`), `records.csv`, `scenarios.csv`, `timing.csv`, `failures.csv` and `manifest.json` (commit,
 configuration checksums, software, machine, seeds, the method ids and every column's type and unit). Any table,
 figure or statistic can be computed from it without running a method again; PROTOCOL.md, "Stored results", lists the
-files. A run of the locked test list goes under `$OSET_BENCH_ARCHIVE/sealed/` and leaves only `sealed_run.json`
+files. A run of a test list (`test_set` = `locked`) goes under `$OSET_BENCH_ARCHIVE/sealed/` and leaves only `sealed_run.json`
 (the manifest checksums) in results/LATEST/.
 
 ```
@@ -173,19 +176,22 @@ output and data read from the archive (the data root points at nothing; a missin
 recomputation); it warns when the commit or a configuration file differs from the archived run's.
 `OSET_BENCH_ARCHIVE_MODE=off` writes no archive (the smoke tests).
 `python -m benchmarks.ecg_fiducial_points.archive_analyses --run RUN_DIR` computes the post-hoc analyses of the
-delineation benchmarks from a run folder alone (calibrated baselines, fusion against each method, the spread
+delineation benchmarks from a run folder alone (bias-corrected baselines, fusion against each method, the spread
 decomposition with repeated-measures limits of agreement, best against second, and the patient-clustered bootstrap
 of the PTB-XL scenarios, `patient_bootstrap.csv`: the suite's intervals with the patients as the resampled units, a
 sensitivity beside the record intervals; PROTOCOL.md, "Stored results") into `RUN_DIR/analyses/`.
 
 `--report-only` (`common/report_only.py`) runs no benchmark: it rewrites the text of each stored
 `<application>/<benchmark>/results/LATEST/` (method labels, wording, the Methods table, the bold marks of runs older
-than protocol_version 2) and the leaderboards, and keeps every number; a report whose numbers would move is left as
-it is and listed.
+than the current protocol_version) and the leaderboards, and keeps every number; a report whose numbers would move
+is left as it is and listed, and an application whose report is written from a run archive
+(`ecg-wavedet-variants`) is skipped with the reason.
 
 `python -m benchmarks.config.build_splits` rebuilds the record lists from `config/sources/` and the databases and
 writes `expected_counts.json`; a frozen list that changes is refused by every benchmark until `frozen_lists` is
-updated (PROTOCOL.md).
+updated (PROTOCOL.md). A split with a spent list (the PTB-XL v2 test list, scored once on 2026-12-25) keeps its
+recorded use (`test_locked`, `spent`, `history`, `data_use`) through a rebuild, and a rebuild that would change its
+lists stops.
 
 ## Models and the functions they call
 
@@ -195,7 +201,7 @@ it calls (`function`), the function that computes its points when it is a source
 `params`). A label ending in " (OSET)" is an OSET tool; the references (the cardiologists' annotations, GE 12SL)
 and published results (Martínez et al. 2004) carry no such suffix. The reference row of the delineation benchmarks
 (`reference_method` of `config/protocol.json`) is Per-beat median (OSET), except where
-`reference_method_by_scenario` names another one: on PTB-XL the rows pre-registered for the locked test, the
+`reference_method_by_scenario` names another one: on PTB-XL the rows pre-registered for the test list (scored once, now spent), the
 12SL-trained fusion against 12SL (`ptbxl_12sl`) and the fusion calibrated to Uni-G against Uni-G (`ptbxl_unig`); a
 table without that row falls back to `reference_method`, and every scores.csv row names the row used
 (`reference_row`). `ecg_delineate_12lead`'s own default `fiducial_source` is the Bayesian fusion.
@@ -229,8 +235,8 @@ ECG delineation:
 | Average beat (OSET) | [`ecg_delineate_12lead`](../python/src/oset/ecg/delineation/ecg_delineate_12lead.py) ([MATLAB](../matlab/tools/ecg/delineation/ecg_delineate_12lead.m)); points: [`ecg_delineate_avg_beat`](../python/src/oset/ecg/delineation/ecg_delineate_avg_beat.py) ([MATLAB](../matlab/tools/ecg/delineation/ecg_delineate_avg_beat.m)) | `fiducial_source='average'` | every delineation benchmark but wavedet_martinez, features_fusion and ludb_crossfit |
 | wavedet reimplementation (OSET) | [`ecg_delineate_12lead`](../python/src/oset/ecg/delineation/ecg_delineate_12lead.py) ([MATLAB](../matlab/tools/ecg/delineation/ecg_delineate_12lead.m)); points: [`ecg_delineate_wavedet`](../python/src/oset/ecg/delineation/ecg_delineate_wavedet.py) ([MATLAB](../matlab/tools/ecg/delineation/ecg_delineate_wavedet.m)) | `fiducial_source='wavedet'` | every delineation benchmark but wavedet_martinez, features_fusion and ludb_crossfit |
 | LSIM (OSET) | [`ecg_delineate_12lead`](../python/src/oset/ecg/delineation/ecg_delineate_12lead.py) ([MATLAB](../matlab/tools/ecg/delineation/ecg_delineate_12lead.m)); points: [`ecg_delineate_lsim`](../python/src/oset/ecg/delineation/ecg_delineate_lsim.py) ([MATLAB](../matlab/tools/ecg/delineation/ecg_delineate_lsim.m)) | `fiducial_source='lsim'` | every delineation benchmark but wavedet_martinez, features_fusion and ludb_crossfit |
-| wavedet reimplementation, ecg-kit behaviour (params.faithful), raw signal (OSET) | [`ecg_delineate_wavedet`](../python/src/oset/ecg/delineation/ecg_delineate_wavedet.py) ([MATLAB](../matlab/tools/ecg/delineation/ecg_delineate_wavedet.m)) | `params={'faithful': True}`; R peaks given; the signal as recorded | wavedet_martinez |
-| wavedet reimplementation, ecg-kit behaviour (params.faithful), median baseline removed (OSET) | [`ecg_delineate_wavedet`](../python/src/oset/ecg/delineation/ecg_delineate_wavedet.py) ([MATLAB](../matlab/tools/ecg/delineation/ecg_delineate_wavedet.m)) | `params={'faithful': True}`; R peaks given; median baseline removed first (`baseline_sliding_window`, 200 then 600 ms) | wavedet_martinez |
+| wavedet reimplementation, ecg-kit behavior (params.faithful), raw signal (OSET) | [`ecg_delineate_wavedet`](../python/src/oset/ecg/delineation/ecg_delineate_wavedet.py) ([MATLAB](../matlab/tools/ecg/delineation/ecg_delineate_wavedet.m)) | `params={'faithful': True}`; R peaks given; the signal as recorded | wavedet_martinez |
+| wavedet reimplementation, ecg-kit behavior (params.faithful), median baseline removed (OSET) | [`ecg_delineate_wavedet`](../python/src/oset/ecg/delineation/ecg_delineate_wavedet.py) ([MATLAB](../matlab/tools/ecg/delineation/ecg_delineate_wavedet.m)) | `params={'faithful': True}`; R peaks given; median baseline removed first (`baseline_sliding_window`, 200 then 600 ms) | wavedet_martinez |
 | wavedet reimplementation, OSET corrections, median baseline removed (OSET) | [`ecg_delineate_wavedet`](../python/src/oset/ecg/delineation/ecg_delineate_wavedet.py) ([MATLAB](../matlab/tools/ecg/delineation/ecg_delineate_wavedet.m)) | `params=None`; R peaks given; median baseline removed first (`baseline_sliding_window`, 200 then 600 ms) | wavedet_martinez |
 | Fused points (OSET) | [`ecg_delineate_12lead`](../python/src/oset/ecg/delineation/ecg_delineate_12lead.py) ([MATLAB](../matlab/tools/ecg/delineation/ecg_delineate_12lead.m)) | `bayes_reference='<ref>'` | features_fusion |
 | Fused features (OSET) | [`fusion_blue`](../python/src/oset/generic/statistics/fusion_blue.py) ([MATLAB](../matlab/tools/generic/statistics/fusion_blue.m)) | `gate=40.0` | features_fusion |
@@ -349,7 +355,7 @@ Wavedet variants (`ecg-wavedet-variants/implementations`: the errors of the fidu
 ## Tests
 
 `python/tests/test_benchmarks_smoke.py` checks the shared code on synthetic data with known answers (matching,
-bootstrap, robust statistics, the bold rule, Holm, BH), the application aliases, the stored lists, the frozen-list
+bootstrap and its paired differences, robust statistics, the bold rule), the application aliases, the stored lists, the frozen-list
 check and the cross-fitting folds, and, with the databases present, the counts. Its slow test
 `test_wavedet_reproduces_martinez_2004` runs `ecg_fiducial_points.wavedet_martinez` and compares the reimplementation
 with Martínez et al. 2004, Table III, within one s_CSE per point: the P end s, QRS onset s, QRS end m and s and T end
@@ -363,7 +369,8 @@ m and s agree; the P onset m and s, P end m and QRS onset m do not, and are stri
   `requires_param` the installed oset must document).
 - A benchmark: a folder `<application>/<benchmark>/` whose `main(argv)` returns None after printing a "skipped"
   message when `common.data.require(...)` fails, writes its run folder with `common.report.run_dir` and
-  `common.report.finish` (with its data-use label), bolds only by `common.stats.highlight` (Holm within the stated family), and is listed in
+  `common.report.finish` (with its data-use label), bolds only by `common.stats.highlight` (the paired 95 % interval excludes 0 on the side of a lower error; not
+  adjusted for the number of comparisons, which the report states), and is listed in
   `common/report.py` (`ORDER`, which `run_all.py` follows) and in the smoke test.
 - An application: a folder `ecg-<name>/` (imported as `benchmarks.ecg_<name>` without further registration) with an
   `__init__.py`, a `README.md` (its chapter) and a row in `common/report.APPLICATIONS` and `ORDER`; its

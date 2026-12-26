@@ -1,6 +1,6 @@
 """The data splits of the benchmark pages: per database, the records and subjects used to train (fit or tune) a
 method, to validate it, and the unseen test set, in the standard machine-learning layout (training, validation and
-test never mixed; a database without an unseen test set says so).
+test reported separately, the databases never pooled; a database without an unseen test set says so).
 
 Every benchmark page opens with this table (benchmarks/common/pages.py; the chapter of ecg-wavedet-variants), and
 the user's manual prints it (``latex``). Inputs, all in config/: data_splits.json (which list trains, validates and
@@ -122,7 +122,8 @@ def _prefixes(db):
 
 def markdown(dbs=None, lead=True):
     """The table in Markdown, with its lead sentence and notes."""
-    head = ("Training, validation and the unseen test set, per database, never mixed. **Training**: records used to "
+    head = ("Training, validation and the unseen test set, per database, reported separately: the databases are never "
+            "pooled, and an unseen test set shares no record with training or validation. **Training**: records used to "
             "fit or tune a method; **validation**: records the numbers on these pages come from; **unseen test "
             "set**: records held out of every fit, tuning and choice, scored once. A database without an unseen test "
             "set gives validation numbers only, never test numbers. Subjects are given where the database names "

@@ -39,14 +39,15 @@ function [rr_corrected, rr_intervals, peak_indexes] = peak_det_matched_filter_se
 %
 % Outputs:
 %   rr_corrected: RR intervals in samples, with the outliers replaced by
-%       their smoothed values; row vector of length K-1.
+%       their smoothed values; row vector of length K-1 (1 x 0 when fewer
+%       than two peaks are detected).
 %   rr_intervals: raw RR intervals of the detected peaks, in samples; row
-%       vector of length K-1.
+%       vector of length K-1 (1 x 0 when fewer than two peaks are detected).
 %   peak_indexes: sample indexes (1-based) of the K detected peaks; row
 %       vector.
 %
 % Notes:
-%   - For an odd wlen the compensated envelope is the centred moving
+%   - For an odd wlen the compensated envelope is the centered moving
 %     average; for an even wlen a half-sample delay remains.
 %   - The last samples of the outputs are zeros (delay compensation), so a
 %     beat at the very end of the record may be missed.
@@ -64,6 +65,8 @@ function [rr_corrected, rr_intervals, peak_indexes] = peak_det_matched_filter_se
 %       peak_det_matched_filter_pwr_env (the peaks were about wlen/2 samples
 %       late).
 %   2026: A column-vector x errored; x is now read as a row.
+%   2026 (v5.1.0): With fewer than two detected peaks the RR outputs are
+%       empty (1 x 0) (it errored with "Window length must be greater than 0.").
 %
 % Authors:
 %   Reza Sameni, 2018-2026
@@ -98,15 +101,20 @@ peak_indexes = find(matched_peaks);
 % RR-interval correction: intervals far from their trimmed-filter smoothed
 % value (missed or extra beats) are replaced by it
 rr_intervals = diff(peak_indexes);
-if length(rr_intervals) < PP_diff_wlen
-    PP_diff_wlen = length(rr_intervals);
-end
-PeakToPeak_differences_smoothed = trimmed_filter(rr_intervals, type, PP_diff_wlen);
+if numel(peak_indexes) < 2 % no RR interval
+    rr_intervals = zeros(1, 0);
+    rr_corrected = zeros(1, 0);
+else
+    if length(rr_intervals) < PP_diff_wlen
+        PP_diff_wlen = length(rr_intervals);
+    end
+    PeakToPeak_differences_smoothed = trimmed_filter(rr_intervals, type, PP_diff_wlen);
 
-PeakToPeak_gaps = rr_intervals - PeakToPeak_differences_smoothed;
-erroneous_locs = find(abs(PeakToPeak_gaps) > PP_diff_th);
-rr_corrected = rr_intervals;
-rr_corrected(erroneous_locs) = PeakToPeak_differences_smoothed(erroneous_locs);
+    PeakToPeak_gaps = rr_intervals - PeakToPeak_differences_smoothed;
+    erroneous_locs = find(abs(PeakToPeak_gaps) > PP_diff_th);
+    rr_corrected = rr_intervals;
+    rr_corrected(erroneous_locs) = PeakToPeak_differences_smoothed(erroneous_locs);
+end
 
 if(plotflag == 1)
     t = (0:length(x)-1)/fs;

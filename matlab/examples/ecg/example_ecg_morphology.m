@@ -41,7 +41,7 @@
 clear
 close all
 clc
-% matplotlib's default colour cycle (tab10): the figures have the same colours as in the Python twin
+% matplotlib's default color cycle (tab10): the figures have the same colors as in the Python twin
 line_colors = [0.122 0.467 0.706; 1.000 0.498 0.055; 0.173 0.627 0.173; 0.839 0.153 0.157; 0.580 0.404 0.741;
     0.549 0.337 0.294; 0.890 0.467 0.761; 0.498 0.498 0.498; 0.737 0.741 0.133; 0.090 0.745 0.812];
 
@@ -61,8 +61,10 @@ fprintf('%d beats; median-beat points: Pon %g, QRSon %g, QRSoff %g, Ton %g, Toff
 
 %% QRS waves of every lead
 % qrs_wave_segments splits the QRS complex of each lead into waves (named by sign and order, amplitude in uV
-% against the level at the QRS onset); rs_interval is the time from the QRS onset to the nadir of the first
-% S wave (ms; NaN without an RS complex).
+% against the level at the QRS onset); rs_interval is the RS interval of Brugada et al. 1991
+% (doi:10.1161/01.CIR.83.5.1649): the time from the onset of the R wave to the nadir of the S wave (ms), of a
+% complex that begins with an R wave followed by an S wave only. A complex with a Q wave before the R wave (qRS),
+% a QS complex, a monophasic R or an rSR' complex is not an RS complex and has no RS interval (NaN).
 waves = cell(1, numel(LEADS));
 for i = 1:numel(LEADS)
     waves{i} = qrs_wave_segments(avg(i, :), fs, g.QRSon, g.QRSoff);
@@ -75,7 +77,7 @@ for i = 1:numel(LEADS)
 end
 
 %%
-% The figure zooms on the QRS complex of V1, V2 and V5, with every wave found by qrs_wave_segments labelled by its
+% The figure zooms on the QRS complex of V1, V2 and V5, with every wave found by qrs_wave_segments labeled by its
 % name and its amplitude against the QRS-onset level (the dotted line). What to look for: V1 is a small r followed
 % by a deep S (rS), V2 a larger r and the deepest S of the record, V5 a single tall R: the R wave grows and the S
 % wave shrinks from V1 to V5.

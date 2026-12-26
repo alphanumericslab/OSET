@@ -1,6 +1,6 @@
 # 12-lead measurements: PTB-XL against GE 12SL
 
-OSET 93b9d5c, 2026-12-24. Protocol: benchmarks/PROTOCOL.md (protocol_version 2); the benchmark review of 2026-12-20 (OSET development records); this benchmark's protocol is in the module docstring of `benchmarks/ecg-12lead-measurements/ptbxl_12sl/benchmark.py`.
+OSET 93b9d5c, 2026-12-24. Protocol: benchmarks/PROTOCOL.md (protocol_version 3); this benchmark's protocol is in the module docstring of `benchmarks/ecg-12lead-measurements/ptbxl_12sl/benchmark.py`.
 
 ## Summary
 
@@ -82,7 +82,7 @@ Every OSET row: `ecg_features_12lead` on each 500 Hz PTB-XL record (µV, its twe
 
 ## Results
 
-Errors: method − 12SL in the entry's unit; the record is the bootstrap unit (B = 4000, seed 0). Paired comparisons with ecg_features_12lead, default delineation (OSET): per entry ΔMAE / SD(12SL) on the keys both give, per family Δ family score on the entries both give; Holm within each table, Benjamini-Hochberg across both (49 tests, 2.5 expected below α = 0.05 by chance). Bold: the paired 95 % interval excludes 0 after Holm adjustment within its table. Per-entry tables: [appendix.md](appendix.md); LaTeX: [tables/headline.tex](tables/headline.tex).
+Errors: method − 12SL in the entry's unit; the record is the bootstrap unit (B = 4000, seed 0). Paired comparisons with ecg_features_12lead, default delineation (OSET): per entry ΔMAE / SD(12SL) on the keys both give, per family Δ family score on the entries both give, each with its 95 % interval. Bold: that interval excludes 0 below. The intervals are not adjusted for the number of comparisons: of the 49 comparisons of this report, 2.5 are expected to exclude 0 by chance alone when no method differs. Per-entry tables: [appendix.md](appendix.md); LaTeX: [tables/headline.tex](tables/headline.tex).
 
 **Identical outputs**: ecg_features_12lead, per-beat median delineation (OSET) = ecg_features_12lead, default delineation (OSET) on P_DurFull, Q_Dur, R_Dur, S_Dur, Rp_Dur, P+_Amp, Q_Amp, R_Amp, S_Amp, Rp_Amp, Sp_Amp, QRS_AmpPP, T_Amp, ST_Amp, ST_Amp116, ST_Amp18, R_AxisFrontal_Global, P_AxisFront_Global, HR_Ventr_Global, RR_Mean_Global, QRS_Count_Global. The default delineation fuses the global points only; its per-lead points are the per-beat median's, so the per-lead entries of the two OSET rows agree exactly.
 
@@ -96,9 +96,9 @@ Errors: method − 12SL in the entry's unit; the record is the bootstrap unit (B
 
 ## Figures
 
-![Family score (the median over the family's entries of MAE / SD(12SL), the mean absolute error over the spread of 12SL's values: 0 identical, 1 an error as large as the spread) per method, with its 95 % record-bootstrap interval; colour: the method (the same in every section).](figures/family.png)
+![Family score (the median over the family's entries of MAE / SD(12SL), the mean absolute error over the spread of 12SL's values: 0 identical, 1 an error as large as the spread) per method, with its 95 % record-bootstrap interval; color: the method (the same in every section).](figures/family.png)
 
-Family score (the median over the family's entries of MAE / SD(12SL), the mean absolute error over the spread of 12SL's values: 0 identical, 1 an error as large as the spread) per method, with its 95 % record-bootstrap interval; colour: the method (the same in every section).
+Family score (the median over the family's entries of MAE / SD(12SL), the mean absolute error over the spread of 12SL's values: 0 identical, 1 an error as large as the spread) per method, with its 95 % record-bootstrap interval; color: the method (the same in every section).
 
 ![MAE / SD(12SL) of the global entries per method, with its 95 % record-bootstrap interval; (≈): an approximate correspondence, not in the family scores.](figures/entries_global.png)
 
@@ -134,12 +134,9 @@ The ecg-diagnosis project compared its GE measurement dictionary, computed from 
 2. Strodthoff N, et al. PTB-XL+, a comprehensive electrocardiographic feature dataset. Sci Data. 2023;10:279. https://physionet.org/content/ptb-xl-plus/1.0.1/
 3. PTB-XL+ 1.0.1 (PhysioNet): doi:10.13026/g6h6-7g88; the article: Strodthoff N, Mehari T, Nagel C, et al. Sci Data. 2023;10:279. doi:10.1038/s41597-023-02153-8.
 4. Pilia N, Nagel C, Lenis G, Becker S, Dössel O, Loewe A. ECGdeli - An open source ECG delineation toolbox for MATLAB. SoftwareX. 2021;13:100639. doi:10.1016/j.softx.2020.100639.
-5. Benchmark review: 2026-12-20 (OSET development records), items 68-77 and 123-140.
-6. Efron B, Tibshirani RJ. An Introduction to the Bootstrap. New York: Chapman & Hall; 1993 (percentile intervals).
-7. Holm S. A simple sequentially rejective multiple test procedure. Scand J Stat. 1979;6:65-70.
-8. Benjamini Y, Hochberg Y. Controlling the false discovery rate: a practical and powerful approach to multiple testing. J R Stat Soc B. 1995;57:289-300.
-9. Bland JM, Altman DG. Statistical methods for assessing agreement between two methods of clinical measurement. Lancet. 1986;1:307-310.
-10. Goldberger AL, et al. PhysioBank, PhysioToolkit, and PhysioNet. Circulation. 2000;101:e215-e220.
+5. Efron B, Tibshirani RJ. An Introduction to the Bootstrap. New York: Chapman & Hall; 1993 (percentile intervals).
+6. Bland JM, Altman DG. Statistical methods for assessing agreement between two methods of clinical measurement. Lancet. 1986;1:307-310.
+7. Goldberger AL, et al. PhysioBank, PhysioToolkit, and PhysioNet. Circulation. 2000;101:e215-e220.
 
 ## How to reproduce
 

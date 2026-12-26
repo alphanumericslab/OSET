@@ -19,7 +19,7 @@ SYNTH_RR_S = 0.86           # s: RR interval of the synthetic ECG
 SYNTH_NOISE_UV = 10.0       # uV: SD of the white noise
 SYNTH_WANDER_UV = 100.0     # uV: amplitude of the baseline wander
 SYNTH_WANDER_HZ = 0.25      # Hz: frequency of the baseline wander
-#: (centre s from the R peak, width s, amplitude uV) of the Gaussian waves of a beat: P, Q, R, S, T
+#: (center s from the R peak, width s, amplitude uV) of the Gaussian waves of a beat: P, Q, R, S, T
 SYNTH_WAVES = ((-0.17, 0.022, 120.0), (-0.02, 0.008, -80.0), (0.0, 0.010, 1200.0), (0.03, 0.012, -250.0),
                (0.28, 0.045, 300.0))
 #: unitless: gain of each of the 12 leads

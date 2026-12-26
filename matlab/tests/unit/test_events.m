@@ -24,7 +24,7 @@ x(4, :) = x(4, :) + 2 * randn(1, 50);
 tc.verifyLessThan(std(mn - beat), 0.03); tc.verifyNotEqual(idx, 4);
 [~, vr, ~, ~, ~, ~, idx1] = robust_weighted_average(beat);
 tc.verifyEqual(idx1, 1); tc.verifyEqual(vr, zeros(size(beat)));
-% item 109: beats with zero residual variance (identical, exactly representable) gave NaN weights
+% beats with zero residual variance (identical, exactly representable) gave NaN weights
 b = [1 2 3 4];
 [mn, ~, md] = robust_weighted_average(repmat(b, 3, 1));
 tc.verifyEqual(mn, b); tc.verifyEqual(md, b);
@@ -47,7 +47,7 @@ for k = 1 : 6
     tc.verifyEqual(out2{k}, out1{k}, 'AbsTol', 1e-12);
 end
 tc.verifyEqual(out2{7}, out1{7});
-% Partial NaN rows: the weights are renormalised over the available ensembles
+% Partial NaN rows: the weights are renormalized over the available ensembles
 xn = x; xn(2, 1:5) = NaN; xn(4, 20) = NaN; xn(:, 30) = NaN;
 [mn, vr_mn, md] = robust_weighted_average(xn, 'omitnan');
 tc.verifyTrue(all(isfinite(mn(1:29)))); tc.verifyTrue(all(isfinite(md(1:29))));
@@ -65,7 +65,7 @@ tc.verifyError(@() robust_weighted_average(x, 'skipnan'), 'robust_weighted_avera
 end
 
 function test_robust_weighted_average_no_ensemble(tc)
-% matlab_issues item 187: N = 0 gives empty outputs (best_beat_index was 1), as in Python
+% N = 0 gives empty outputs (best_beat_index was 1), as in Python
 out = cell(1, 7);
 [out{:}] = robust_weighted_average(zeros(0, 7));
 for k = 1 : 6

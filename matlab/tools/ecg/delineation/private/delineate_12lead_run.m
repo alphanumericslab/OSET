@@ -35,7 +35,7 @@ function out = delineate_12lead_run(ecg, fs, leads, p, fallback)
 %   out: Struct of the results in the delineator's naming (see ecg_delineate_12lead
 %       for the public layout): fs, leads, signals, r_peaks, params, filters,
 %       filter_info, pace_spikes, pace_spike_ends, failure, bayes, fallback,
-%       partial_window, per_beat_failed; with R peaks also avg, avg_center,
+%       partial_window, per_beat_failed, per_beat_points; with R peaks also avg, avg_center,
 %       avg_points, global_points, own_points, avg_beats_used, labels, lags,
 %       cluster_corr, rr_ms, rr_next_ms, p_sync, global_multilead,
 %       global_extremes, sv_leads, curves, beats, clusters, beat_corr,
@@ -68,6 +68,14 @@ function out = delineate_12lead_run(ecg, fs, leads, p, fallback)
 %       paced_spike_extra_ms (default unchanged)
 %   2026: wavedet ('required' or 'exclude') checked; 'exclude' with
 %       fiducial_source 'wavedet' is an ecg_delineate_12lead:param error
+%   2026 (v5.1.0): cluster_exclude_incomplete (default true): a beat the record does not wholly contain gets no
+%         cluster (label 0), is not dominant, enters no average beat and gets no points; the results carry
+%         incomplete (logical per beat). When no beat is complete, every beat is clustered as before
+%   2026 (v5.1.0): bayes_gate_ms is checked at the start
+%       (ecg_delineate_12lead:param naming it); a per-beat delineation that
+%       raises counts as a beat without the waves in the majority rule of the
+%       per-beat median (it was left out of the count); rr_ms passed to
+%       ecg_delineate_avg_beat by position
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -106,6 +114,11 @@ if strcmp(p.wavedet, 'exclude') && strcmp(p.fiducial_source, 'wavedet')
     error('ecg_delineate_12lead:param', ['wavedet ''exclude'' with fiducial_source ''wavedet'': the wavedet marks ' ...
         'cannot be excluded']);
 end
+% The fusion's outlier gate (ms), named as the caller passed it (fusion_blue would name its own gate).
+g = p.bayes_gate_ms;
+if ~(isnumeric(g) && isempty(g)) && ~(isnumeric(g) && isreal(g) && isscalar(g) && isfinite(g) && g > 0)
+    error('ecg_delineate_12lead:param', 'bayes_gate_ms: %s is not None or a finite number > 0 (ms)', py_repr(g));
+end
 n = size(raw, 2);
 % Pace spikes, detected on the independent leads, are removed before filtering (12SL removes them too, GE 12SL
 % Physician's Guide, p. 22); their ends are kept for the paced-onset clamp.
@@ -139,7 +152,8 @@ end
 r = detect_r_peaks(x, fs, p, c);
 out = struct('fs', fs, 'leads', {leads}, 'signals', x, 'r_peaks', r, 'params', p, 'filters', finfo.text, ...
     'filter_info', finfo, 'pace_spikes', double(spikes(:).'), 'pace_spike_ends', zeros(1, 0), 'failure', [], ...
-    'bayes', [], 'fallback', {fallback}, 'partial_window', [], 'per_beat_failed', []);
+    'bayes', [], 'fallback', {fallback}, 'partial_window', [], 'per_beat_failed', [], ...
+    'per_beat_points', []);
 if ~isempty(spikes)
     out.pace_spike_ends = double(extent(2, :));
 end
@@ -150,8 +164,17 @@ end
 
 % Beats grouped by QRS shape; cluster 1 is the dominant shape. A beat's alignment sample is its R peak moved by
 % its template lag.
-[labels, lags, corr] = beat_clustering_correlation(x, fs, r, corr_threshold=p.cluster_corr, ...
-    amp_ratio=p.cluster_amp_ratio, width_tol_ms=p.cluster_width_tol_ms, tie_beats=p.cluster_tie_beats);
+% A beat the record does not wholly contain (its window leaves the record or enters a flat run of all recorded
+% leads at the record's edge; the run is looked for on the recorded ECG, since the filters turn it into a
+% transient) is incomplete: no cluster (label 0), not dominant, no points. When no beat is complete, every beat is
+% clustered (a record of edge beats only is still delineated); incomplete reports the beats either way.
+ckw = {'corr_threshold', p.cluster_corr, 'amp_ratio', p.cluster_amp_ratio, ...
+    'width_tol_ms', p.cluster_width_tol_ms, 'tie_beats', p.cluster_tie_beats, 'edge_signal', raw};
+[labels, lags, corr, incomplete] = beat_clustering_correlation(x, fs, r, ...
+    'exclude_incomplete', logical(p.cluster_exclude_incomplete), ckw{:});
+if ~any(labels == 1)
+    [labels, lags, corr, incomplete] = beat_clustering_correlation(x, fs, r, 'exclude_incomplete', false, ckw{:});
+end
 normal = labels == 1;
 pos = r + lags;
 sv = curve_leads(leads, p, c);
@@ -167,9 +190,12 @@ fsrc = p.fiducial_source;
 switch fsrc
     case 'average'
     case {'per_beat_median', 'bayes'}
-        [outs, beat_fails] = delineate_12lead_per_beat_outs(x, fs, pos(normal), size(avg, 2), center, rr, ...
+        [outs, beat_fails, idx] = delineate_12lead_per_beat_outs(x, fs, pos(normal), size(avg, 2), center, rr, ...
             rr_next, p.delineator, sv);
-        dl = delineate_12lead_merge_beat_points(dl, outs);
+        % The beats' own points are kept as they enter the merge (info.per_beat_points).
+        dominant = find(normal);
+        out.per_beat_points = delineate_12lead_per_beat_points(dl, outs, numel(beat_fails), dominant(idx));
+        dl = delineate_12lead_merge_beat_points(dl, outs, numel(beat_fails));
     case {'wavedet', 'lsim'}
         dl = delineate_12lead_merge_beat_points(dl, external_outs(x, fs, pos(normal), center, size(avg, 2), p, ...
             fsrc, pos, c));
@@ -222,6 +248,7 @@ out.avg_beats_used = avg_beats_used;
 out.labels = labels;
 out.lags = lags;
 out.cluster_corr = corr;
+out.incomplete = incomplete;
 out.rr_ms = rr;
 out.rr_next_ms = rr_next;
 out.p_sync = p_sync;
@@ -235,7 +262,7 @@ out.curves = dl.curves;
 nb = numel(r);
 beats = struct('r_peak', num2cell(r), 'normal', num2cell(normal), 'points', {struct()}, ...
     'template', num2cell(labels));
-ks = unique(labels);
+ks = unique(labels(labels >= 1));    % an incomplete beat (label 0) has no cluster and gets no points
 clusters = struct('n', cell(1, max(ks)), 'points', [], 'p_note', []);
 beat_corr = repmat({struct()}, 1, nb);
 beat_p_corr = NaN(1, nb);
@@ -338,7 +365,7 @@ function b = baseline(x, fs, method, p)
 % 'lp': a zero-phase low-pass at baseline_lp_hz; 'median_200_600': two cascaded medians of baseline_median_ms
 % and baseline_median2_ms (de Chazal et al. 2004); 'mdmn': a median then a moving mean; 'md_md_mn': the two
 % medians then a moving mean of baseline_median_ms. Window lengths are odd sample counts so that the median is
-% centred. ecg_delineate_12lead:param for another method.
+% centered. ecg_delineate_12lead:param for another method.
 n = @(ms) max(1, bitor(np_round(ms * fs / 1000.0), 1));     % odd window lengths (samples)
 w1 = p.baseline_median_ms; w2 = p.baseline_median2_ms;
 switch method
@@ -449,7 +476,7 @@ end
 
 function dl = avg_beat(avg, fs, center, rr, delineator, sv, rr_next)
 % ecg_delineate_avg_beat, its global extremes in the chain's convention ([] where no lead has the point).
-dl = ecg_delineate_avg_beat(avg, fs, center, delineator, rr_ms=rr, sv_leads=sv, next_ms=rr_next);
+dl = ecg_delineate_avg_beat(avg, fs, center, rr, delineator, sv_leads=sv, next_ms=rr_next);
 f = fieldnames(dl.global_extremes);
 for i = 1 : numel(f)
     v = dl.global_extremes.(f{i});
@@ -717,6 +744,8 @@ if isempty(v)
     s = 'None';
 elseif ischar(v) || isstring(v)
     s = ['''' char(v) ''''];
+elseif islogical(v) && isscalar(v)
+    if v, s = 'True'; else, s = 'False'; end
 else
     s = num2str(v);
 end

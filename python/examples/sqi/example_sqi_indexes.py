@@ -22,7 +22,7 @@ stretch, spikes, clipping) and shows what moves each index, with a summary table
 
 What to look for: the maternal indexes (pseudo-periodicity, beat shape) rank the thoracic channels 6-8 first;
 among the abdominal channels, the fetal matched filters pick the one where the fetal QRS complexes
-stand out best. On the degraded copies, no index sees every artefact, and some react to an artefact as if
+stand out best. On the degraded copies, no index sees every artifact, and some react to an artifact as if
 the channel were cleaner (the negentropy to spikes, the zero crossings to wander and spikes). Try another
 rough heart rate (e.g. the fetal 2.2 Hz in `sqi_pseudo_periodicity`) and see how the ranking changes.
 
@@ -53,7 +53,7 @@ from oset.sqi import (
     sqi_zero_crossing,
 )
 
-# Colours (RGB), the same in the MATLAB twin
+# Colors (RGB), the same in the MATLAB twin
 C_MATERNAL = (1.000, 0.498, 0.055)  # maternal R-peaks
 C_ABD = (0.122, 0.467, 0.706)       # abdominal channels, degraded copies
 C_THOR = (0.498, 0.498, 0.498)      # thoracic channels, the clean channel
@@ -125,7 +125,7 @@ fig.tight_layout()
 plt.show()
 
 # %% [markdown]
-# *Figure: the channels (blue: abdominal; grey: thoracic) with the maternal R-peaks. What to look for: the
+# *Figure: the channels (blue: abdominal; gray: thoracic) with the maternal R-peaks. What to look for: the
 # thoracic channels 6-8, where the maternal ECG is clean and repeats at the orange lines, have the highest
 # pseudo-periodicity (0.97 to 0.98); the abdominal channels mix the maternal and the faster, smaller fetal
 # beats, and channels 1 and 4, where the fetal ECG and the noise are largest relative to the maternal
@@ -179,7 +179,7 @@ for name, row in zip(NAMES, table):
 
 # %% [markdown]
 # The clean channel and five of the degraded copies, over 2 to 8 s (the flat stretch included), each drawn
-# over the clean channel (grey):
+# over the clean channel (gray):
 # %%
 panel = ["clean", "noise 10 dB", "noise 0 dB", "baseline wander", "flat lead", "spikes", "clipping"]
 seg = (t >= 2.0) & (t < 8.0)
@@ -194,7 +194,7 @@ for a in ax[:, 0]:
 for a in (ax[-1, 0], ax[-2, 1]):
     a.set_xlabel("time (s)")
     a.xaxis.set_tick_params(labelbottom=True)
-fig.suptitle("The clean channel 8 (grey) and its degraded copies (blue)")
+fig.suptitle("The clean channel 8 (gray) and its degraded copies (blue)")
 fig.tight_layout()
 plt.show()
 
@@ -227,7 +227,7 @@ plt.show()
 # times, then never), so they detect strong noise but do not grade it; the saturation detector hardly moves,
 # since noise is not saturation.*
 #
-# The table below gathers every index (row) for every condition (column): the colour is the change from the
+# The table below gathers every index (row) for every condition (column): the color is the change from the
 # clean channel, scaled per index by its largest change over the conditions (red: the index rises; blue: it
 # falls), the raw value is written in each cell.
 # %%
@@ -253,14 +253,14 @@ fig.tight_layout()
 plt.show()
 
 # %% [markdown]
-# *Figure: how each index reacts to each artefact. What to look for: no index sees everything, and some
+# *Figure: how each index reacts to each artifact. What to look for: no index sees everything, and some
 # react the wrong way. The spikes raise the negentropy and lower the zero crossings, as a cleaner ECG would;
 # the wander lowers the zero crossings to almost none, again as if the channel were cleaner, while the
 # negentropy collapses. The periodicity indexes fall with noise, wander and spikes, but not for a flat
 # stretch; the saturation detector flags the clipping clearly (3.16 % of the samples, against at most 0.2 %
 # otherwise), and the beat shape variability and the negentropy fall with it. The two periodicity indexes take the same values here except
 # for the flat lead and the clipping, which change the beat shapes but not their timing. To choose an index,
-# read the row of the artefact you expect.*
+# read the row of the artifact you expect.*
 #
 # %% [markdown]
 # ## Fetal QRS matched filters

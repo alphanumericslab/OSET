@@ -23,7 +23,7 @@
 % fetal components may be split or mixed with noise when the fetal ECG is weak. Prior knowledge can
 % help: if the fetal R-peaks are known, an artificial channel with impulses at the fetal R-peaks can
 % be appended to the data before ICA. This channel shares the fetal beat timing with the fetal ECG
-% and guides the separation towards it; it is set to zero after the separating matrix is estimated,
+% and guides the separation toward it; it is set to zero after the separating matrix is estimated,
 % so it does not appear in the components.
 %
 % What to look for: the impulse channel needs every fetal R-peak, so the peaks are detected with

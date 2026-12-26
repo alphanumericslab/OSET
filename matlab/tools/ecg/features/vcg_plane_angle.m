@@ -102,7 +102,7 @@ function deg = vcg_plane_angle(v, opts)
 %
 % Revision History:
 %   2026: First release (ecg-diagnosis project); MATLAB port of the Python version
-%   2026: Option convention ('posterior', the default and previous behaviour, or 'anterior') for the sense of the horizontal-plane angle; references replaced by sources of the frame and of both conventions; a single vector given as 1 x 3 or 3 x 1 is read as a vector (Python as MATLAB)
+%   2026: Option convention ('posterior', the default and previous behavior, or 'anterior') for the sense of the horizontal-plane angle; references replaced by sources of the frame and of both conventions; a single vector given as 1 x 3 or 3 x 1 is read as a vector (Python as MATLAB)
 %
 % Authors:
 %   Reza Sameni, 2026

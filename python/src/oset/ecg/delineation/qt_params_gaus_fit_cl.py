@@ -8,7 +8,9 @@ Revision History:
         is channels x samples; with several channels, p0, lb and ub are taken column by column, and a single column
         is shared by all channels. Shares its implementation with qt_params_gaus_fit (_qt_params).
     2026: Help: the unbounded automatic Gaussian fits are documented (negative widths swap the
-        wave boundaries; the QTs are not range-checked); matlab_issues item 52, kept unbounded
+        wave boundaries; the QTs are not range-checked); kept unbounded
+    2026 (v5.1.0): Help: a single value of rpeaks is always the heart rate (a single R-peak is given as a binary
+        vector); the pointers to a file outside the toolbox are removed
 
 Authors:
     Davood Fattahi, 2021
@@ -33,7 +35,7 @@ def qt_params_gaus_fit_cl(ecg, fs, rpeaks=None, p0=None, soi=None, lb=None, ub=N
     Gaussian kernels g(t) = sum_i a_i exp(-(t - c_i)^2 / (2 b_i^2)) (t in s from the R-peak) is
     fitted by least squares (gaus_fit) to a segment of interest before the R-peak (Q wave) and
     one after it (T wave). Since a Gaussian has no natural end, the wave boundaries are placed
-    beta widths from the centre: onset = c - beta b and offset = c + beta b of the first kernel
+    beta widths from the center: onset = c - beta b and offset = c + beta b of the first kernel
     (beta = 3 covers 99.7% of the kernel's area). The QT interval is the T-wave offset minus
     the Q-wave onset. With a prior on the kernel parameters, the fit is maximum a posteriori
     instead.

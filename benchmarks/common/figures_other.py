@@ -42,6 +42,28 @@ def qrs_rows(lst):
     return out
 
 
+#: the columns of an R-peak scores row that are not numbers of the detector's output
+QRS_TEXT_COLUMNS = ("detector", "bold_se", "bold_ppv", "identical_to")
+
+
+def same_detections(a, b):
+    """Two R-peak score rows of one record set with the same detections: every stored number equal (counts, Se,
+    PPV, the timing statistics, their intervals and the paired differences), not a few summaries, which the sample
+    period quantizes (five detectors of LUDB share tp, fp, fn, robust bias and robust SD with different outputs)."""
+    keys = (set(a) | set(b)) - set(QRS_TEXT_COLUMNS)
+    same = lambda x, y: x == y or (isinstance(x, float) and isinstance(y, float) and math.isnan(x) and math.isnan(y))
+    return all(same(a.get(k), b.get(k)) for k in keys)
+
+
+def qrs_twin(rows, k, seen):
+    """The earlier detector of `seen` whose detections `k` repeats, or None: the benchmark's own ``identical_to``
+    column where it is filled, else ``same_detections``."""
+    named = rows[k].get("identical_to")
+    if isinstance(named, str) and named:
+        return named if named in seen else None
+    return next((j for j in seen if same_detections(rows[j], rows[k])), None)
+
+
 def qrs_table():
     head = ["Detector", "Se (%) [95 % CI]", "PPV (%) [95 % CI]", "R robust bias (ms) [95 % CI]", "R robust SD (ms)"]
     lines = []
@@ -57,14 +79,12 @@ def qrs_table():
             r = rows.get(k)
             if r is None:
                 continue
-            twin = next((j for j in seen if all(rows[j][c] == r[c] for c in ("tp", "fp", "fn", "r_robust_bias",
-                                                                              "r_robust_sd"))), None)
+            twin = qrs_twin(rows, k, seen)
             if twin is not None:
                 lines.append(f"| {m.short} | identical to {Q[twin].short} (merged) | | | |")
                 continue
             seen.append(k)
-            bs = D.finite(r.get("d_se_low", math.nan)) and r["d_se_low"] > 0
-            bp = D.finite(r.get("d_ppv_low", math.nan)) and r["d_ppv_low"] > 0
+            bs, bp = D.marked(r, "d_se", higher=True), D.marked(r, "d_ppv", higher=True)   # the bold rule
             lines.append(
                 f"| {m.short}{' (ref.)' if k == ref else ''} | {bold(f1(100 * r['se'], 2), bs)} "
                 f"[{f1(100 * r['se_low'], 2)}, {f1(100 * r['se_high'], 2)}] | {bold(f1(100 * r['ppv'], 2), bp)} "
@@ -189,8 +209,15 @@ def st_table():
 
 
 # -------------------------------------------------------------------------------------------- round-6 figures
+MISS_XLIM = (0.01, 30)   # % of beats, log axis: a larger value is drawn as an arrow on the edge and returned
+
+
 def fig_qrs_misses(path, title=None):
-    """Missed beats and false detections in two panels (two quantities, two axes); rows: the beat lists."""
+    """Missed beats and false detections in two panels (two quantities, two axes); rows: the beat lists. A marker
+    is faded when the paired 95 % CI against the list's reference row includes 0 or the detector has no paired test
+    (three states in the scores, two styles, both named in the legend). Returns the values beyond the axis,
+    [(quantity, beat list, detector key, value %)], for the caption."""
+    clipped = []
     # about 0.13 in per detector and beat list (the legend below): the detectors of a list stay apart
     fig, axes = plt.subplots(1, 2, figsize=(S.DOUBLE_IN, 1.9 + 0.13 * len(Q) * len(QRS_LISTS)))
     drawn = set()
@@ -202,25 +229,48 @@ def fig_qrs_misses(path, title=None):
             for k, r in qrs_rows(lst).items():
                 v = max(100 * (1 - r[key]), 0.0)
                 lo, hi = 100 * (1 - r[f"{key}_high"]), 100 * (1 - r[f"{key}_low"])
-                dlo, dhi = r.get(f"d_{key}_low", math.nan), r.get(f"d_{key}_high", math.nan)
-                tie = k != ref and D.finite(dlo, dhi) and dlo <= 0 <= dhi
+                tie = k != ref and D.paired_side(r, f"d_{key}") in (0, None)   # includes 0, or not compared
                 vals[(label, k)] = (max(v, 0.012), max(lo, 0.012), max(hi, 0.012), not tie)
                 drawn.add(k)
-        S.dodged_rows(ax, labels, list(Q.values()), vals, (0.01, 30), log=True,
-                      ref_lines=[(0.1, "0.1 %"), (1, "1 %"), (10, "10 %")], show_labels=i == 0,
-                      xlabel=f"{what}, % of beats (log; 0 at 0.012)", title=what[0].upper() + what[1:],
-                      letter=S.LETTERS[i], spread=0.42)
+        out = S.dodged_rows(ax, labels, list(Q.values()), vals, MISS_XLIM, log=True,
+                            ref_lines=[(0.1, "0.1 %"), (1, "1 %"), (10, "10 %")], show_labels=i == 0,
+                            xlabel=f"{what}, % of beats (log; 0 at 0.012)", title=what[0].upper() + what[1:],
+                            letter=S.LETTERS[i], spread=0.42)
+        clipped += [(what.split(" (")[0], row, k, v) for row, k, v in out]
     handles = [S.handle(m) for k, m in Q.items() if k in drawn]  # the detectors drawn only
     handles.append(Line2D([], [], ls="", marker="o", ms=S.MS, color=S.INK, mec="white", alpha=0.35,
-                          label="faded: the paired 95 % CI includes 0"))
+                          label="faded: the paired 95 % CI includes 0, or no paired test"))
+    handles.append(Line2D([], [], ls="", marker=">", ms=S.MS, color=S.INK, mec="white",
+                          label=f"arrow: beyond the axis ({MISS_XLIM[1]:g} %)"))
     S.bottom_legend(fig, handles, ncol=3)
     S.save(fig, path, title)
+    return clipped
+
+
+def clipped_note(clipped):
+    """The caption sentence naming the values ``fig_qrs_misses`` drew as arrows ("" when none)."""
+    if not clipped:
+        return ""
+    return (" Beyond the axis (drawn as an arrow on the edge): "
+            + "; ".join(f"{Q[k].short} on {row}, {v:.1f} % {what}" for what, row, k, v in clipped) + ".")
 
 
 SNR_HEADLINE = ("pipeline", "likelihood", "likelihood_eig_env_k1", "modified_pan_tompkins")
-SNR_GROUPS = (("pipeline", "likelihood", "likelihood_eig", "likelihood_eig_env_k1"),
-              ("likelihood_eig_env_k2", "likelihood_eig_env_k3", "modified_pan_tompkins",
-               "modified_pan_tompkins_no_refractory"))
+SNR_PER_PANEL = 4   # detectors in one panel of the every-detector figure
+
+
+def snr_scored(rows=None):
+    """The detectors of the registry the run scored on the noise stress test, in the registry's order."""
+    rows = D.qrs_scores("nstdb") if rows is None else rows
+    have = {r["detector"] for r in rows}
+    return [k for k in Q if k in have]
+
+
+def snr_groups(rows=None):
+    """The detectors of the every-detector figure, in panels of SNR_PER_PANEL: every scored detector of the
+    registry (the list is built from the run, so a detector added to the registry is drawn)."""
+    keys = snr_scored(rows)
+    return [keys[i:i + SNR_PER_PANEL] for i in range(0, len(keys), SNR_PER_PANEL)]
 
 
 def _snr_series(rows, keys, key):
@@ -234,10 +284,11 @@ def _snr_series(rows, keys, key):
     return series
 
 
-def fig_qrs_snr(path, title=None, keys=SNR_HEADLINE):
-    """Se and PPV against the SNR for the headline detectors (the full set: fig_qrs_snr_all, LEADERBOARD)."""
+def fig_qrs_snr(path, title=None, keys=SNR_HEADLINE, also=()):
+    """Se and PPV against the SNR for the headline detectors and those of `also` (a detector the title names is
+    drawn); the full set: fig_qrs_snr_all, LEADERBOARD. Returns the keys drawn."""
     rows = D.qrs_scores("nstdb")
-    keys = [k for k in keys if any(r["detector"] == k for r in rows)]
+    keys = [k for k in list(keys) + [k for k in also if k not in keys] if any(r["detector"] == k for r in rows)]
     fig, axes = plt.subplots(1, 2, figsize=(S.DOUBLE_IN, 4.2))  # tall: the curves near 100 % stay apart
     for i, (ax, key, name) in enumerate(zip(axes, ("se", "ppv"), ("Se", "PPV"))):
         S.curves_vs_snr(ax, _snr_series(rows, keys, key), f"{name} (%)", f"{name} against the beat labels",
@@ -248,17 +299,21 @@ def fig_qrs_snr(path, title=None, keys=SNR_HEADLINE):
 
 
 def fig_qrs_snr_all(path, title=None):
-    """LEADERBOARD: every detector, in small multiples of at most four (Se top, PPV bottom)."""
+    """LEADERBOARD: every detector the run scored, in small multiples of at most four (Se top, PPV bottom).
+    Returns the keys drawn."""
     rows = D.qrs_scores("nstdb")
-    groups = [[k for k in g if any(r["detector"] == k for r in rows)] for g in SNR_GROUPS]
+    groups = snr_groups(rows)
+    first = [1 + sum(len(g) for g in groups[:j]) for j in range(len(groups))]   # running count of the detectors
     fig, axes = plt.subplots(2, len(groups), figsize=(S.DOUBLE_IN, 5.2), squeeze=False, sharey="row")
     for j, g in enumerate(groups):
         for i, (key, name) in enumerate((("se", "Se"), ("ppv", "PPV"))):
             ax = axes[i, j]
             S.curves_vs_snr(ax, _snr_series(rows, g, key), f"{name} (%)" if j == 0 else "",
-                            f"{name}, detectors {4 * j + 1}–{4 * j + len(g)}", letter=S.LETTERS[i * len(groups) + j])
+                            f"{name}, detectors {first[j]}–{first[j] + len(g) - 1}",
+                            letter=S.LETTERS[i * len(groups) + j])
     S.bottom_legend(fig, [S.handle(Q[k], ls="-") for g in groups for k in g], ncol=4)
     S.save(fig, path, title)
+    return [k for g in groups for k in g]
 
 
 def paced_row():
@@ -379,7 +434,9 @@ ST_SHORT = {"EDB reading": "EDB reading", "J + 80/60 ms, line on the ST segment,
             "ecg_features_12lead STJ_iso_uV, J point, PQ and TP level": "STJ_iso_uV (J, PQ/TP level)"}
 
 
-READING_MARKERS = ("o", "^", "v", "<", ">", "p", "h", "8", "X", "P", "d", "*", "H")
+#: the markers of the readings that are not in the registry, in order of appearance: one shape class each
+#: (S.marker_shape: no "H" beside "h", no "D" beside "d") and none of the gray registry rows' shapes
+READING_MARKERS = ("o", "^", "v", "<", ">", "p", "h", "8", "X", "P", "d", "*")
 
 
 def fig_st(path, title=None):
@@ -394,9 +451,10 @@ def fig_st(path, title=None):
         short = who.replace("OSET ", "") if reading == "EDB reading" else ST_SHORT.get(reading, reading)
         if k in S.ST:
             m = S.ST[k]
-        else:  # another reading of OSET per-beat median: neutral grey, told apart by marker and name
+        else:  # another reading of OSET per-beat median: neutral gray, told apart by marker and name
+            other = sum(1 for x in rr if x["m"].key not in S.ST)      # the readings drawn so far
             m = S.Method(f"st_reading_{len(rr)}", short, S.METHOD_GREY,
-                         READING_MARKERS[len(rr) % len(READING_MARKERS)])
+                         READING_MARKERS[other % len(READING_MARKERS)])
         rr.append({"m": m,
                    "label": (f"OSET {short}, EDB reading" if reading == "EDB reading"
                              else f"OSET per-beat median, {short}"),

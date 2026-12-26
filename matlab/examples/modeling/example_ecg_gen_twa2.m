@@ -58,7 +58,7 @@ teta0 = -pi / 3; % initial phase (rad)
 
 %% The two beat models
 % Both beat types use the VCG kernels shared by the modeling examples (`_dipole`; amplitudes in mV,
-% widths and centres in rad). In state 1 (B) the largest T-wave kernel of each axis is reduced:
+% widths and centers in rad). In state 1 (B) the largest T-wave kernel of each axis is reduced:
 % x from 0.39 to 0.29 mV, y from 0.08 to 0.01 mV and z from -0.35 to -0.25 mV.
 tetai(1).x = [-1.09, -0.83, -0.19, -.07, 0, .06, 0.22, 1.2, 1.42, 1.68, 2.9];
 alphai(1).x = [0.03, .08, -0.13, .85, 1.11, .75, 0.06, 0.1, 0.17, 0.39, .03];
@@ -106,7 +106,7 @@ reversals = find(st_rev(2 : end) == st_rev(1 : end - 1)) + 1; % beats repeating 
 fprintf('%d beats; phase reversals at beats [%s] (1-based)\n', length(st_rev), strjoin(compose('%d', reversals), ', '));
 
 %% T-wave amplitude per beat
-% The lead with the largest A - B difference of the T-wave is analysed. The T-wave amplitude of a
+% The lead with the largest A - B difference of the T-wave is analyzed. The T-wave amplitude of a
 % beat is the mean over 80 ms around the T-wave peak delay of the mean A beat, minus the mean over
 % the 20 ms before the QRS onset (taken 60 ms before the R-peak), in µV: the definition of
 % `t_wave_alternans_index`. Beats that are incomplete at the ends of the record are left out.
@@ -126,7 +126,7 @@ t_idx = find(t_mask);
 [~, i] = max(abs(mean_a(lead, t_mask)));
 kt = t_idx(i);
 d_t = kt - 1 - pre; % T-wave peak delay (samples)
-fprintf('analysed lead %s: T-wave peak %.0f ms after the R-peak\n', LEADS{lead}, 1000 * d_t / fs);
+fprintf('analyzed lead %s: T-wave peak %.0f ms after the R-peak\n', LEADS{lead}, 1000 * d_t / fs);
 t_amplitudes = @(x, peaks) arrayfun(@(r) 1000 * (mean(x(r + d_t - hw : r + d_t + hw)) - ...
     mean(x(r - q_off - ref_len : r - q_off - 1))), peaks); % T-wave amplitude (µV) of x (mV) at the R-peaks
 
@@ -138,7 +138,7 @@ for c = 1 : 2
     rr{c} = r(keep); sts{c} = st(keep);
     ta{c} = t_amplitudes(ecg{c}(lead, :), rr{c});
 end
-CA = [0.84 0.15 0.16]; CB = [0.12 0.47 0.71]; % colours of the A and B beats
+CA = [0.84 0.15 0.16]; CB = [0.12 0.47 0.71]; % colors of the A and B beats
 AB = 'AB';
 
 % **Figure 1.** Five seconds of six leads (mV, each on its own scale) with the beat type above every
@@ -166,7 +166,7 @@ title(ax(1), '12-lead TWA of the two-state dipole model (six leads shown; A: nor
 xlabel(ax(end), 'Time (s)');
 linkaxes(ax, 'x');
 
-% **Figure 2.** The phase reversals: the analysed lead with the beat types above the beats (top),
+% **Figure 2.** The phase reversals: the analyzed lead with the beat types above the beats (top),
 % the beat-type sequence (middle) and the T-wave amplitude per beat (bottom, µV), for the chain with
 % reversals; the dashed lines mark the beats that repeat the previous type.
 r_rev = rr{2}; rp = r_peaks{2};
@@ -200,7 +200,7 @@ set(gca, 'YDir', 'reverse'); ylim([-0.3 1.3]);
 title('Beat-type sequence');
 ax(2) = subplot(6, 1, 5 : 6);
 hold on
-k_of = arrayfun(@(r) find(rp == r, 1), r_rev); % beat index of every analysed R-peak
+k_of = arrayfun(@(r) find(rp == r, 1), r_rev); % beat index of every analyzed R-peak
 bt = 1 : length(r_rev);
 plot(bt, ta{2}, '-', 'Color', [0.7 0.7 0.7], 'HandleVisibility', 'off');
 plot(bt(sts{2} == 0), ta{2}(sts{2} == 0), 'o', 'Color', CA, 'MarkerFaceColor', CA);
@@ -218,7 +218,7 @@ end
 
 % **Figure 3.** Zoom on the three beats around the first reversal with their T-wave amplitudes (µV):
 % two consecutive beats of the same type.
-k1 = max(find(k_of == k_mid, 1) - 1, 1); % analysed beat before the reversal
+k1 = max(find(k_of == k_mid, 1) - 1, 1); % analyzed beat before the reversal
 zs = r_rev(k1) - pre : r_rev(k1 + 2) + post - 1;
 figure('Position', [50 50 1400 500]);
 plot(t(zs), 1000 * ecg{2}(lead, zs), 'k', 'LineWidth', 1);

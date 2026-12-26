@@ -24,12 +24,14 @@ function varargout = phase_features(phase_sig1,  fs, Th, varargin)
 %   [PR, PS, PL, PDV, PD] = phase_features(phase_sig1, fs, Th, phase_sig2)
 %
 % Inputs:
-%   phase_sig1: Unwrapped phase sequence (rad), 1 x N; or two sequences as
-%       the rows of a 2 x N matrix.
+%   phase_sig1: Unwrapped phase sequence (rad), a vector of N samples (any
+%       orientation); or two sequences as the rows of a 2 x N matrix.
 %   fs: Sampling frequency (Hz).
 %   Th: Threshold (rad per sample) of the phase variation that marks a phase
 %       shift event.
-%   phase_sig2 (optional): Second unwrapped phase sequence (rad), 1 x N.
+%   phase_sig2 (optional): Second unwrapped phase sequence (rad), a vector
+%       of N samples (any orientation).
+%   The outputs are 1 x N whatever the orientation of the inputs.
 %
 % Outputs:
 %   One sequence (all 1 x N):
@@ -89,6 +91,8 @@ function varargout = phase_features(phase_sig1,  fs, Th, varargin)
 %   2026: One sequence: the first difference of the phase is padded with its
 %       last value instead of 0. The 0 pad gave a spurious phase shift event
 %       at sample N-1 whenever 2*pi*f/fs >= Th, and IF(N) = 0.
+%   2026 (v5.1.0): A phase sequence given as a column vector is one sequence
+%       (it was rejected as a matrix of more than two channels).
 %
 % Authors:
 %   Esmaeil Seraj and Reza Sameni, 2012-2017
@@ -98,9 +102,15 @@ function varargout = phase_features(phase_sig1,  fs, Th, varargin)
 % https://github.com/alphanumericslab/OSET
 
 % Inputs: two 1 x N sequences of the same length, or one sequence (1 x N or 2 x N)
+if isvector(phase_sig1)
+    phase_sig1 = phase_sig1(:)'; % a vector of any orientation is one sequence
+end
 [m1, n1] = size(phase_sig1);
 if nargin==4
     phase_sig2 = varargin{1};
+    if isvector(phase_sig2)
+        phase_sig2 = phase_sig2(:)';
+    end
     [m2, n2] = size(phase_sig2);
     if m1~=1 || m2~=1
         error('***Phase Sequences Must Contain Only One Channel of Information***')

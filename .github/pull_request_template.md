@@ -10,7 +10,7 @@
 - [ ] The helps state the units of every input and output; `fs` is a float in Hz; no hard-coded tuning values (they are inputs); the help layout of `docs/code-comments.md`, with references and DOIs.
 - [ ] A renamed function keeps its old name (`deprecations.csv`, `python devtools/sync_deprecations.py`).
 - [ ] The generated files are up to date (`python devtools/folder_readmes.py`, `contributors.py`, `matlab_requirements.py`, `example_notebooks.py`; `python/tests/test_codebase.py` passes).
-- [ ] `ruff check python tools benchmarks` is clean; `bash cpp/run_tests.sh` passes if `cpp/` changed.
+- [ ] `ruff check python devtools benchmarks` is clean; `bash cpp/run_tests.sh` passes if `cpp/` changed.
 - [ ] No patient data or private recordings anywhere in the change; examples and tests use `datasets/sample-data/` or synthetic signals.
-- [ ] Code of other authors under other terms is in `third_party/`, with its licence file and a row in `third_party/README.md`.
-- [ ] I submit this contribution under the Contributor License Agreement (`CLA.md`): I have the right to submit it, and the author may license it under the AGPL-3.0-or-later and under commercial licences.
+- [ ] Code of other authors under other terms is in `third_party/`, with its license file and a row in `third_party/README.md`.
+- [ ] I submit this contribution under the Contributor License Agreement (`CLA.md`): I have the right to submit it, and the author may license it under the AGPL-3.0-or-later and under commercial licenses.

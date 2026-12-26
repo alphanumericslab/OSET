@@ -4,7 +4,8 @@ function [ranking, score, details] = sqi_rank_channels(x, sqis)
 %   Each entry of the list sqis names a signal quality index (SQI) function
 %   and how to read it. The function is called on the channels x samples
 %   matrix x (followed by the extra arguments of the entry) and its first
-%   output is the index of every channel (channels x 1). For each entry, the
+%   output is the index of every channel (channels values, in the channel
+%   order; see Voters below). For each entry, the
 %   channels get a rank from 1 (best) to the number of channels:
 %     - by default, by sorting the index: decreasing order when a higher
 %       index is better ('higher'), increasing order when a lower index is
@@ -29,6 +30,18 @@ function [ranking, score, details] = sqi_rank_channels(x, sqis)
 %   weights as inputs. ECGChannelRanking remains as a deprecated wrapper
 %   that calls this function with its legacy list.
 %
+%   Voters: a voter must return one value per channel, in the channel order
+%   (as the sqi_* index functions do). The six ranking functions
+%   sqi_rank_non_gaussianity, sqi_rank_periodicity,
+%   sqi_rank_power_variability, sqi_rank_pseudo_periodicity,
+%   sqi_rank_rpeak_amplitude and sqi_rank_spectral_energy return their
+%   values sorted (best first) with the channel order as second output;
+%   when one of them is given by name or as a handle to the function itself
+%   (e.g. @sqi_rank_periodicity), both outputs are read and the values are
+%   put back in the channel order before the vote. This is not done for any
+%   other handle (e.g. an anonymous function that calls one of them): the
+%   order of its output cannot be known.
+%
 % Syntax:
 %   [ranking, score, details] = sqi_rank_channels(x, sqis)
 %
@@ -39,7 +52,11 @@ function [ranking, score, details] = sqi_rank_channels(x, sqis)
 %   sqis: Struct array, one element per index, with the fields:
 %       name: SQI function, by name (e.g. 'sqi_negentropy') or as a function
 %           handle, called as name(x, args{:}); its first output is the
-%           index of each channel (channels x 1, in the unit of that SQI).
+%           index of each channel (channels values, in the unit of that
+%           SQI), one value per channel in the channel order. The six
+%           sorted-output ranking functions (see Voters above) are also
+%           accepted, by name or as a handle to the function itself: their
+%           values are put back in the channel order.
 %       args (optional): Cell array of the extra arguments passed after x
 %           (in the units of that SQI function, e.g. a window length in
 %           samples); a numeric vector is taken as a list of numeric
@@ -62,6 +79,10 @@ function [ranking, score, details] = sqi_rank_channels(x, sqis)
 %       rank: Rank of each channel for each entry (channels x entries, 1 =
 %           best).
 %
+% Requirements:
+%   Signal Processing Toolbox, optional (via sqi_fetal_band_energy): only for the index
+%     sqi_fetal_band_energy at fs other than 1000 Hz
+%
 % Example:
 %   % The indexes and weights of ECGChannelRanking (2008), without its
 %   % saturation test, for a signal x (channels x samples) sampled at fs Hz
@@ -72,12 +93,24 @@ function [ranking, score, details] = sqi_rank_channels(x, sqis)
 %       'better', {'higher', 'higher', 'lower', 'higher', 'lower'});
 %   [ranking, score, details] = sqi_rank_channels(x, sqis);
 %   % A hard threshold entry: channels with more than 30% of samples above
-%   % 0.95 times their maximum get the worst rank
+%   % 0.95 times their maximum get the worst rank. The two threshold fields
+%   % are first added to the entries of the list (empty: rank by sorting),
+%   % since all the elements of a struct array have the same fields
+%   [sqis.threshold] = deal([]);
+%   [sqis.threshold_side] = deal('');
 %   sqis(end+1) = struct('name', @(x) sqi_level_crossing(x, 0.95*max(x, [], 2), max(x, [], 2)), ...
 %       'args', {{}}, 'weight', 1, 'better', '', 'threshold', 30, 'threshold_side', 'above');
+%   [ranking, score, details] = sqi_rank_channels(x, sqis);
 %
 % Revision History:
 %   2026: First release (generalizes ECGChannelRanking, 2008)
+%   2026 (v5.1.0): The six sqi_rank_* functions that return sorted values are
+%       accepted as voters: their values are put back in the channel order
+%       (the sorted values were read as if in the channel order, so the
+%       scores went to the wrong channels). The help example of a threshold
+%       entry runs (it appended a struct with two more fields).
+%   2026 (v5.1.0): Requirements section added (the index sqi_fetal_band_energy needs the
+%       Signal Processing Toolbox at fs other than 1000 Hz).
 %
 % Authors:
 %   Reza Sameni, 2008-2026
@@ -135,13 +168,24 @@ for k = 1 : K
         end
     end
 
-    % Index of each channel: first output of the SQI function
-    ind = fn(x, args{:});
+    % Index of each channel: first output of the SQI function. The ranking functions that
+    % return the values sorted, with the channel order as second output, are read with both
+    sorted_output = any(strcmp(label, {'sqi_rank_non_gaussianity', 'sqi_rank_periodicity', ...
+        'sqi_rank_power_variability', 'sqi_rank_pseudo_periodicity', 'sqi_rank_rpeak_amplitude', ...
+        'sqi_rank_spectral_energy'}));
+    if sorted_output
+        [ind, order] = fn(x, args{:});
+    else
+        ind = fn(x, args{:});
+    end
     if numel(ind) ~= L1
         error('sqi_rank_channels:index', ...
             'SQI entry %d (%s) returned %d values for %d channels.', k, label, numel(ind), L1);
     end
     ind = double(ind(:));
+    if sorted_output
+        ind(order(:)) = ind; % back in the channel order
+    end
     index(:, k) = ind;
 
     if ~isempty(threshold)

@@ -2,7 +2,7 @@ function varargout = SQI3(varargin)
 % SQI3 - Deprecated: use sqi_rank_non_gaussianity instead.
 %
 %   SQI3(x) uses x as given (sqi_rank_non_gaussianity(x, false)), the
-%   legacy behaviour.
+%   legacy behavior.
 %
 % Revision History:
 %   2026: Passes standardize = false (sqi_rank_non_gaussianity now

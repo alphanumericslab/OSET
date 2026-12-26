@@ -1,0 +1,105 @@
+{
+  "function": "ecg_image_grid_size_matched_filter",
+  "domain": "ecg",
+  "cases": [
+    {
+      "name": "default",
+      "args": [
+        {
+          "input": "ecg_page_240x320"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "grid_sizes",
+          "compare": "exact"
+        },
+        {
+          "name": "prominences",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "sizes",
+          "compare": "exact"
+        },
+        {
+          "name": "power",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ],
+      "random": 1
+    },
+    {
+      "name": "options",
+      "args": [
+        {
+          "input": "ecg_page_240x320"
+        },
+        4,
+        20,
+        3,
+        8,
+        90,
+        {
+          "special": "nan"
+        },
+        1.5
+      ],
+      "outputs": [
+        {
+          "name": "grid_sizes",
+          "compare": "exact"
+        },
+        {
+          "name": "prominences",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "sizes",
+          "compare": "exact"
+        },
+        {
+          "name": "power",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ],
+      "random": 2
+    },
+    {
+      "name": "sizes",
+      "args": [
+        {
+          "input": "ecg_page_240x320"
+        },
+        5,
+        5
+      ],
+      "outputs": [
+        {
+          "name": "grid_sizes",
+          "compare": "exact"
+        },
+        {
+          "name": "prominences",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "sizes",
+          "compare": "exact"
+        },
+        {
+          "name": "power",
+          "compare": "close",
+          "rtol": 1e-09
+        }
+      ],
+      "expect_error": true,
+      "error_match": "2 <= min_size < max_size"
+    }
+  ]
+}

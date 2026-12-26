@@ -68,7 +68,8 @@
           "compare": "close"
         }
       ],
-      "expect_error": true
+      "expect_error": true,
+      "error_match": "fl may not exceed 0\\.5"
     }
   ]
 }

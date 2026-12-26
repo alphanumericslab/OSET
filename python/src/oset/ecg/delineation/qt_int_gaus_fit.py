@@ -7,10 +7,12 @@ Revision History:
     2026: Renamed qt_int_gaus_fit_v1/v2/v3; Python port (scipy least squares); a scalar rpeaks
         (heart rate) is passed to the R-peak detector (v2 and v3 used it as an R-peak index)
     2026: Help: the unbounded automatic Gaussian fits are documented (negative widths swap the
-        wave boundaries; the QTs are not range-checked); matlab_issues item 52, kept unbounded
+        wave boundaries; the QTs are not range-checked); kept unbounded
     2026: Merges the former qt_int_gaus_fit_v1, qt_int_gaus_fit_v2 and qt_int_gaus_fit_v3, which
         differed only in the segments of interest, into one function with the required
         soi_method 'fixed' (v1), 'rr' (v2) or 'knots' (v3); same outputs
+    2026 (v5.1.0): with 'rr' and 'knots', a single detected R-peak gives one QT (it was read as a heart rate and
+        the detector was run again) and no detected R-peak gives an empty output
 
 Authors:
     Davood Fattahi, 2021
@@ -27,6 +29,7 @@ https://github.com/alphanumericslab/OSET
 
 import numpy as np
 
+from oset.ecg.delineation._qt_params import qt_params_engine
 from oset.ecg.delineation.ecg_waves_soi_k import ecg_waves_soi_k
 from oset.ecg.delineation.ecg_waves_soi_rr import ecg_waves_soi_rr
 from oset.ecg.delineation.qt_params_gaus_fit_cl import qt_params_gaus_fit_cl
@@ -38,7 +41,7 @@ _SOI_METHODS = ("fixed", "rr", "knots")
 def qt_int_gaus_fit(ecg, fs, soi_method, rpeaks=None, beta_q=None, beta_t=None):
     """QT interval of every beat from Gaussian fits of the Q and T waves.
 
-    The ECG of each beat is modelled, on a short segment around the Q wave and on one around
+    The ECG of each beat is modeled, on a short segment around the Q wave and on one around
     the T wave, by one Gaussian kernel each, a exp(-(t - c)^2 / (2 b^2)), fitted by
     qt_params_gaus_fit_cl (nonlinear least squares, i.e. maximum likelihood under white Gaussian
     noise, with an automatic initialization) after referring the Q segment to the isoelectric
@@ -98,7 +101,7 @@ def qt_int_gaus_fit(ecg, fs, soi_method, rpeaks=None, beta_q=None, beta_t=None):
     R upstroke the fits, and the QT, can differ.
 
     The Gaussian fits are unbounded (automatic initialization of qt_params_gaus_fit_cl;
-    matlab_issues item 52, kept as in the original): a fitted width can be negative (about one
+    kept as in the original): a fitted width can be negative (about one
     beat-lead in three on QTDB and LUDB), which swaps the onset and offset of that wave and
     shortens the QT, and the QTs are not range-checked: they can be negative or longer than 0.7
     s. Callers should screen them (e.g. keep 0.2 to 0.6 s, as qt_estimator_sum_of_gaussians does
@@ -142,4 +145,7 @@ def qt_int_gaus_fit(ecg, fs, soi_method, rpeaks=None, beta_q=None, beta_t=None):
     # One Gaussian per wave and beat; None keeps the default boundary factor (3, set in
     # qt_params_gaus_fit_cl). The QT interval is the fifth output.
     beta = {"q": beta_q, "t": beta_t}
-    return qt_params_gaus_fit_cl(x, fs, rpeaks, None, soi, None, None, beta)[4]
+    if soi_method == "fixed":
+        return qt_params_gaus_fit_cl(x, fs, rpeaks, None, soi, None, None, beta)[4]
+    # 'rr' and 'knots': the R-peaks are indexes here whatever their number (one R-peak is not a heart rate).
+    return qt_params_engine(True, x, fs, rpeaks, None, soi, None, None, beta, rpeaks_are_indexes=True)[4]

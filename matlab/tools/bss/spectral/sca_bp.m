@@ -89,15 +89,18 @@ function [y, W, A] = sca_bp(x, fl, fu, varargin)
 %   2023: Renamed from deprecated version SCAmodified. Corrected a frequency binning bug.
 %   2026: Renamed sca_bp (spectral_component_analysis_bp remains as an
 %       alias). Generalized eigenvalue decomposition by the shared gevd_spd
-%       (C regularized when it is not positive definite, matlab_issues
-%       item 132; results unchanged otherwise); new input legacy (the
+%       (C regularized when it is not positive definite; results unchanged
+%       otherwise); new input legacy (the
 %       previous eig(B, C, 'chol')).
 %   2026: Deterministic signs of the components (the entry of largest
 %       magnitude of each row of W is positive, also with legacy = true),
-%       so that MATLAB and Python give identical results (matlab_issues
-%       item 140).
+%       so that MATLAB and Python give identical results.
 %   2026: Python's 'DESIGN_FILTER' error names the Signal Processing Toolbox
 %       (was DSP System Toolbox), as the Requirements here; code unchanged.
+%   2026 (v5.1.0): The error for an undefined filtering method has an identifier
+%       (sca_bp:method).
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2009-2026
@@ -132,7 +135,7 @@ switch method
         hdf1 = convert(Hd,'df1'); % Convert the filter to direct form I
         x_filtered = filter(hdf1, x, 2); % Causal filtering along the samples (dimension 2)
     otherwise
-        error('Undefined filtering method');
+        error('sca_bp:method', 'Undefined filtering method');
 end
 
 % In-band (B) and total (C) energy matrices; the generalized Rayleigh

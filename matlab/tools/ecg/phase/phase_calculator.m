@@ -16,7 +16,7 @@ function [phase, phasepos] = phase_calculator(peaks)
 %   phase used by the ECG dynamical model and the extended Kalman filter
 %   (Sameni et al., 2007), by periodic component analysis (Sameni et al.,
 %   2008) and by the OSET phase-domain beat averaging, denoising and
-%   modelling functions.
+%   modeling functions.
 %
 % Syntax:
 %   [phase, phasepos] = phase_calculator(peaks)

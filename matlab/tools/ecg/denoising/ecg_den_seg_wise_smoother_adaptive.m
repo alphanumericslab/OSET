@@ -85,6 +85,12 @@ function [x_smoothed1, x_smoothed2, optim_lambdas1, optim_lambdas2, cc1, ee1, cc
 %     forgetting factor and the bisection bracket of modes 2, 3, 6 and 7.
 %     legacy = true keeps the former coupling (one factor carried from
 %     channel to channel and the matrix 2-norm of the multichannel x).
+%   - Zero energy: an all-zero channel is returned as zeros, with zero costs,
+%     in every mode (in modes 4 and 5 the ratio of the signal RMS to the
+%     segment RMS, 0/0, is taken as 1; see optimal_smoothness_factor). An
+%     all-zero segment of a nonzero channel gets an infinite factor in modes
+%     4 and 5 (the limit below); with FORGETTING_FACTOR = 0 the previous
+%     factor is kept.
 %   - An infinite factor (lambda = Inf: mode 0 with SmoothnessFactor = Inf,
 %     mode 3 when even maximal smoothing stays within the noise level,
 %     modes 4 and 5 on an all-zero segment) gives the limit of the
@@ -132,6 +138,14 @@ function [x_smoothed1, x_smoothed2, optim_lambdas1, optim_lambdas2, cc1, ee1, cc
 %       channels (with FORGETTING_FACTOR < 1, in modes 4 and 5, and through
 %       the bisection bracket of modes 2, 3, 6 and 7). Single-channel results
 %       are unchanged; legacy = true keeps the former coupling.
+%   2026 (v5.1.0): The second-round smoothness costs (cc2/ee2 and the
+%       L-curves) include the boundary residual, the part of b that no
+%       segment can cancel (see optimal_smoothness_factor); they were too
+%       small, and in modes 2 and 6 the second-round factor was selected
+%       for a smoothness cost above the target, so x_smoothed2 changes in
+%       these modes. An all-zero channel (modes 4 and 5) or a zero segment
+%       with FORGETTING_FACTOR = 0 returned NaN: a zero channel is returned
+%       as zeros with zero costs.
 %
 % Authors:
 %   Reza Sameni, 2015-2026
@@ -182,9 +196,9 @@ else
 end
 
 if nargin > 9 && ~isempty(varargin{8})
-    LCurveSweepFator = varargin{8};
+    LCurveSweepFactor = varargin{8};
 else
-    LCurveSweepFator = 25;
+    LCurveSweepFactor = 25;
 end
 
 if nargin > 10 && ~isempty(varargin{9})
@@ -314,7 +328,7 @@ for k = 1 : length(knots0) - 1
         else
             lambda0 = lambdas(ch);
         end
-        [lambda, cc, ee, L_curveC, L_curveE] = optimal_smoothness_factor(xx_tilde, b_tilde, s_tilde, mode, SmoothnessFactor, lambda0, signorm(ch), ACCURACY, MAX_ITERATION, FORGETTING_FACTOR, LCurveSweepLength, LCurveSweepFator, legacy);
+        [lambda, cc, ee, L_curveC, L_curveE] = optimal_smoothness_factor(xx_tilde, b_tilde, s_tilde, mode, SmoothnessFactor, lambda0, signorm(ch), ACCURACY, MAX_ITERATION, FORGETTING_FACTOR, LCurveSweepLength, LCurveSweepFactor, legacy);
         lambdas(ch) = lambda;
 
         optim_lambdas1(ch, indexes) = lambda;
@@ -389,7 +403,7 @@ for k = 1 : length(knots) - 1
         else
             lambda0 = lambdas(ch);
         end
-        [lambda, cc, ee, L_curveC, L_curveE] = optimal_smoothness_factor(xx_tilde, b_tilde, s_tilde, mode, SmoothnessFactor, lambda0, signorm(ch), ACCURACY, MAX_ITERATION, FORGETTING_FACTOR, LCurveSweepLength, LCurveSweepFator, legacy);
+        [lambda, cc, ee, L_curveC, L_curveE] = optimal_smoothness_factor(xx_tilde, b_tilde, s_tilde, mode, SmoothnessFactor, lambda0, signorm(ch), ACCURACY, MAX_ITERATION, FORGETTING_FACTOR, LCurveSweepLength, LCurveSweepFactor, legacy);
         lambdas(ch) = lambda;
 
         optim_lambdas2(ch, indexes) = lambda;

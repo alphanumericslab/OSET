@@ -5,6 +5,8 @@ Revision History:
     2023: First release.
     2026: Python port.
     2026: A one-sample record is returned unchanged, as in MATLAB (it raised an AxisError).
+    2026 (v5.1.0): A column vector (N, 1) is one channel, processed along its length and
+        returned as a column (it was read as N one-sample channels and returned unchanged).
 
 Authors:
     Reza Sameni, 2023-2026
@@ -36,9 +38,9 @@ def outlier_filter(x_raw, method, half_wlen, percentile):
     Parameters
     ----------
     x_raw : array_like
-        Raw input signal, 1-D (one channel) or 2-D (channels x samples); any amplitude unit. A 2-D column (N, 1) is
-        taken as N one-sample channels (returned unchanged, as any one-sample record); pass a 1-D
-        array or a row for a single channel.
+        Raw input signal, a vector or a matrix (channels x samples); any amplitude unit. A vector
+        in any orientation (1-D, 1 x N or N x 1) is one channel, and the output has the shape of
+        the input.
     method : {'MEAN', 'MEDIAN'}
         Local average used as reference and replacement (required; any other value raises
         ValueError).
@@ -61,7 +63,8 @@ def outlier_filter(x_raw, method, half_wlen, percentile):
     >>> rr_clean = outlier_filter(rr, "MEDIAN", 5, 90)  # doctest: +SKIP
     """
     x = np.asarray(x_raw, dtype=float)
-    x2 = np.atleast_2d(x)
+    # A vector in any orientation is one channel: an (N, 1) column is processed along its length
+    x2 = x.T if x.ndim == 2 and x.shape[1] == 1 else np.atleast_2d(x)
     if method == "MEAN":
         op = np.mean
     elif method == "MEDIAN":

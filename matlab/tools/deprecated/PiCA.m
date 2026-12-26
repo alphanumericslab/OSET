@@ -12,9 +12,9 @@ function [y, W, A] = PiCA(x, peaks1, varargin)
 %
 % Revision History:
 %   2026: Calls pica with legacy = true; warning identifier
-%       OSET:PiCA:deprecated (matlab_issues item 132).
+%       OSET:PiCA:deprecated.
 %   2026: legacy = true also keeps the matrices summed over the reference
-%       samples (pica averages them, matlab_issues item 212).
+%       samples (pica averages them).
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET

@@ -40,7 +40,7 @@ clc
 
 %% Synthetic recording
 % The channel activity, the common-mode interference and the drifts are kept separately, to measure
-% the cancellation afterwards.
+% the cancellation afterward.
 rng(1);
 fs = 500; % sampling frequency (Hz)
 n = 10*fs; % 10 s

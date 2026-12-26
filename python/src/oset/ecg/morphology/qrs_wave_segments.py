@@ -4,10 +4,10 @@ level, and label them Q, R, S, R', S', ... for the shape detections of oset.ecg.
 
     waves = qrs_wave_segments(x, fs, qrs_onset, qrs_offset, params)
 
-A deflection is a stretch between crossings of the reference level whose peak reaches `min_amp_uV`; neighbouring
+A deflection is a stretch between crossings of the reference level whose peak reaches `min_amp_uV`; neighboring
 stretches of the same sign separated only by smaller pieces are one wave (a notched R is one R). The first positive
 wave is R, a negative wave before it Q, after it S; later waves R', S', R'', ... A complex whose only wave is
-negative is labelled QS; several negative waves without a positive one are each labelled Q. Amplitudes are signed
+negative is labeled QS; several negative waves without a positive one are each labeled Q. Amplitudes are signed
 (negative for Q, S).
 
 A terminal wave must turn back (`terminal_return`): the last wave of a complex with more than one wave counts only
@@ -23,6 +23,8 @@ Revision History:
     2026: First release (ecg-diagnosis project)
     2026: terminal_return: a terminal wave must turn back from the J level
     2026: A beat with a NaN sample raises ValueError("beat contains NaN"); the params help lists all six options
+    2026 (v5.1.0): The error of a missing or too short window is a WaveWindowError (a ValueError; same message),
+        which the 12-lead detectors read as "lead not measured". Levels on a threshold: see _morphology_common
 
 Authors:
     Reza Sameni, 2026
@@ -39,6 +41,7 @@ https://github.com/alphanumericslab/OSET
 import numpy as np
 
 from oset.ecg.morphology._morphology_common import (
+    WaveWindowError,
     as_index,
     beat_array,
     level_at,
@@ -87,14 +90,15 @@ def qrs_wave_segments(x, fs, qrs_onset, qrs_offset, params=None):
     Raises
     ------
     ValueError
-        "beat contains NaN" when any sample of `x` is NaN, in the window or not (checked before the window).
+        "beat contains NaN" when any sample of `x` is NaN, in the window or not (checked before the window);
+        when a QRS point is missing or `qrs_offset` is not after `qrs_onset`.
     """
     p = dict(DEFAULTS, **(params or {}))
     x = beat_array(x)      # ValueError when a sample is NaN
     n = len(x)
     on, off = as_index(qrs_onset, n), as_index(qrs_offset, n)
     if on is None or off is None or off <= on:
-        raise ValueError("qrs_wave_segments: need qrs_onset < qrs_offset inside the beat")
+        raise WaveWindowError("qrs_wave_segments: need qrs_onset < qrs_offset inside the beat")
     # Reference level at QRS onset; split the QRS window into one-signed deflections against it.
     base = level_at(x, on, fs, p["level_half_ms"])
     y = smooth(x, fs, p["smooth_ms"])[on:off + 1] - base

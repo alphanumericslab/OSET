@@ -1,7 +1,7 @@
 """Signal quality indexes of fetal ECG channels: which channels of a maternal-fetal recording carry the fetal ECG.
 
 In a recording of the abdomen of a pregnant woman, every channel mixes the strong maternal ECG, the small fetal
-ECG and noise. After the maternal ECG is cancelled, the channels are rated by how much fetal ECG they carry.
+ECG and noise. After the maternal ECG is canceled, the channels are rated by how much fetal ECG they carry.
 These indexes rate each channel from a different angle:
 
 - `sqi_fetal_band_energy`: the percentage of the channel energy in the fetal ECG band (about 9 to 61 Hz);
@@ -53,7 +53,7 @@ from oset.sqi import (
     sqi_rank_voting,
 )
 
-# Colours (RGB), the same in the MATLAB twin
+# Colors (RGB), the same in the MATLAB twin
 C_MATERNAL = (1.000, 0.498, 0.055)  # maternal R-peaks
 C_FETAL = (0.173, 0.627, 0.173)     # fetal R-peaks
 C_ABD = (0.122, 0.467, 0.706)       # abdominal channels
@@ -64,7 +64,7 @@ C_THOR = (0.498, 0.498, 0.498)      # thoracic channels
 # The baseline wander (zero-phase lowpass, 1 Hz cut-off, below the heart rates) is removed; the amplitude units
 # of the record are not documented, the indexes do not depend on them. The maternal R-peaks are detected by
 # `peak_det_likelihood` on the thoracic channel T3, where the maternal ECG is clean. The maternal ECG is then
-# cancelled in all channels by periodic component analysis (`pica`, at the maternal R-peaks): its three most
+# canceled in all channels by periodic component analysis (`pica`, at the maternal R-peaks): its three most
 # maternal components are removed. The fetal R-peaks are detected on the residual of A1 by
 # `peak_det_local_search` at the rough fetal heart rate of 2.2 Hz (132 bpm).
 # %%
@@ -190,7 +190,7 @@ a.set_xticks(np.arange(raw.shape[1]))
 a.set_xticklabels([s.replace(" (", "\n(") for s in labels] + ["reference:\nbeat SNR (dB)"], fontsize=9)
 a.set_yticks(np.arange(n_ch))
 a.set_yticklabels([f"{names[c]} (vote {s:.2f})" for c, s in zip(consensus, vote)])
-a.set_title("Six indexes per channel, channels in consensus order (best on top); colour: 1 = most fetal-like")
+a.set_title("Six indexes per channel, channels in consensus order (best on top); color: 1 = most fetal-like")
 fig.tight_layout()
 plt.show()
 
@@ -265,7 +265,7 @@ for a, lab, v, r in zip(ax.ravel(), labels, values, rho):
     a.set_title(f"{lab}: rho = {r:+.2f}", fontsize=10)
 for a in ax[1]:
     a.set_xlabel("fetal beat SNR (dB)")
-fig.suptitle(f"Each index against the reference (blue: abdominal, grey: thoracic); consensus rho = {rho_vote:+.2f}")
+fig.suptitle(f"Each index against the reference (blue: abdominal, gray: thoracic); consensus rho = {rho_vote:+.2f}")
 fig.tight_layout()
 plt.show()
 

@@ -7,23 +7,25 @@ Revision History:
     2023: Released as tvar_kalman_sys_identify, adapted from arma_kalman_filter (the TV-ARMA
         Kalman filter renamed in 2023 from KalmanARFilter; now arma_filter_kalman) to identify
         TV-AR coefficients. (The original line "Renamed from deprecated version KalmanARFilter()"
-        was inaccurate; corrected 2026-12-21, matlab_issues item 115.)
+        was inaccurate; corrected 2026-12-21.)
     2026: Python port; fixes shared with MATLAB: argument order of predict_forward,
         Q * eye(L) process noise (a scalar Q was added to every covariance entry), zero initial
         coefficients, NaN samples skipped
     2026: Renamed from tvar_kalman_sys_identify (purpose-based names; the MATLAB name
         tvar_kalman_sys_identify remains as a deprecated wrapper), then from tvar_kalman_adaptive
-        to tvar_identify_kalman_adaptive (matlab_issues item 115), for coherence with the other
+        to tvar_identify_kalman_adaptive, for coherence with the other
         identification tools (no alias for tvar_kalman_adaptive)
     2026: The innovations monitor window is a required input in samples (innov_wlen, 6th argument;
         was the optional wlen, by default round(0.1 * len(y))); Q, R and gamma accept None
     2026: Optional initial values X0 and P0; the default P0 is a large multiple of the identity,
         independent of Q (it was 1e8 * Q, so with Q = 0 the gain was zero and the coefficients
         never moved); Q is required (its default var(y) carried the signal's units squared,
-        whereas the coefficients have no units) (matlab_issues item 110)
+        whereas the coefficients have no units)
     2026: A warning when the given Q or R is zero; Q = 0 (recursive least squares) stays
         supported and its zero-Q warning is expected
     2026: A one-element array Q or P0 is a scalar, as in MATLAB (it was rejected as not L x L)
+    2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
+        removed; the text states each change.
 
 Authors:
     Reza Sameni, 2020-2026

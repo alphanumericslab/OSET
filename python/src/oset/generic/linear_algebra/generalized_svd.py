@@ -5,6 +5,8 @@ Revision History:
     2019: First release.
     2023: Renamed from deprecated version GeneralizedSVD().
     2026: Python port.
+    2026 (v5.1.0): A 1-D A is one column vector (m x 1, with a 1 x 1 column metric Y); it was
+        read as a 1 x n matrix.
 
 Authors:
     Reza Sameni, 2019-2026
@@ -34,7 +36,8 @@ def generalized_svd(A, X, Y):
     Parameters
     ----------
     A : array_like
-        m x n matrix.
+        m x n matrix; a 1-D array is one column vector (m x 1; Y is then 1 x 1). Give a
+        1 x n array for a single row.
     X : array_like
         m x m symmetric positive definite matrix, row metric of A.
     Y : array_like
@@ -61,7 +64,9 @@ def generalized_svd(A, X, Y):
     decomposition (GSVD)," in N. J. Salkind (Ed.), Encyclopedia of Measurement
     and Statistics, Thousand Oaks, CA: Sage, pp. 907-912, 2007.
     """
-    A = np.atleast_2d(np.asarray(A, dtype=float))
+    # A 1-D array is one column, not a one-row matrix
+    A = np.asarray(A, dtype=float)
+    A = A[:, None] if A.ndim == 1 else np.atleast_2d(A)
     # Map to the Euclidean metric with the symmetric square roots of the metrics
     x = np.real(sqrtm(np.atleast_2d(np.asarray(X, dtype=float))))
     y = np.real(sqrtm(np.atleast_2d(np.asarray(Y, dtype=float))))

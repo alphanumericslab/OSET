@@ -13,7 +13,7 @@
 %   2026: The two legacy scripts are one example (snake_case). R-peaks by
 %       peak_det_likelihood and the expected lags RR(n), RR(n)+RR(n+1) on the
 %       map; sqrt(|r|) image with a colourbar, lag axis l/fs, a zoom; the
-%       outer product with axes in s, a diverging colour scale and a zoom.
+%       outer product with axes in s, a diverging color scale and a zoom.
 %       Python twin: python/examples/ecg/example_ecg_phase_wrapping.py
 %   2026: Renamed from test_ecg_phase_wrapping (the test_ prefix is reserved for the unit tests).
 %
@@ -140,7 +140,7 @@ sgtitle('The lag at which beats line up follows the RR interval');
 %
 %% A zoom on four beats
 % The map between 2 and 5.5 s and for lags of 0.6 to 1.8 s, with the same circles, and with the
-% lines of constant $n + \ell = t_k$ (dashed grey, slope -1) through the later R-peaks $t_k$: along
+% lines of constant $n + \ell = t_k$ (dashed gray, slope -1) through the later R-peaks $t_k$: along
 % such a line the delayed sample $x(n + \ell)$ stays on the QRS peak of beat $k$, and the products
 % form the diagonal streaks of the map; the faint vertical lines at the R-peak times are the products
 % with the QRS peak at $n$ itself.
@@ -188,8 +188,8 @@ fprintf('R-peaks of the 5 s (s): %s ; QRS peak of the segment at %.3f s into it\
     mat2str(round((r_peaks2 - 1)/fs, 3)), (k_qrs - 1)/fs);
 
 % (a) The 5 s of ECG with its R-peaks and the segment $y$ shaded. (b) The outer product, with the
-% time of $x$ (s) horizontally and the time within the segment (s) vertically, in a diverging colour
-% scale centred on zero (red positive, blue negative, in a.u.$^2$), clipped at a quarter of the
+% time of $x$ (s) horizontally and the time within the segment (s) vertically, in a diverging color
+% scale centered on zero (red positive, blue negative, in a.u.$^2$), clipped at a quarter of the
 % largest value so that the weaker products (the P and T waves, the QRS of the segment against the
 % whole of $x$) are visible; the QRS-QRS products saturate. The dotted line is the row of the
 % segment's QRS peak. (c) A zoom on one beat of $x$ (0.9 to 1.25 s) and the QRS of the segment.
@@ -199,7 +199,7 @@ fprintf('R-peaks of the 5 s (s): %s ; QRS peak of the segment at %.3f s into it\
 % segment scaled by $x(n)$, and the whole pattern repeats at every beat.
 t2 = (0 : length(x) - 1)/fs;
 tk = (0 : length(y) - 1)/fs;
-lim = 0.25*max(abs(r2(:))); % colour scale clipped at a quarter of the largest product
+lim = 0.25*max(abs(r2(:))); % color scale clipped at a quarter of the largest product
 cmap = interp1([0 0.5 1], [0.02 0.19 0.38; 0.97 0.97 0.97; 0.40 0 0.05], linspace(0, 1, 256)); % blue-white-red
 figure('Position', [50 50 1400 800]);
 tiledlayout(3, 3, 'TileSpacing', 'compact');

@@ -7,8 +7,8 @@ function [avg, n_beats] = avg_beat_multilead(x, peaks, pre, post, opts)
 %   The beats are stacked as beats x leads x samples and averaged over the
 %   beats at every sample, lead by lead. Beats whose window leaves the record
 %   contribute only their samples inside it (NaN outside; the median or mean
-%   ignores them), and NaN values of the signal are left out per lead and per
-%   sample. The default is the median beat, the representative complex of the
+%   ignores them), and NaN or infinite values of the signal are left out per
+%   lead and per sample. The default is the median beat, the representative complex of the
 %   diagnostic programs (GE 12SL: "A median is better than an average"), which
 %   is insensitive to a few ectopic or noisy beats. Each beat keeps its level
 %   as recorded (no per-beat offset): amplitudes are later measured against
@@ -37,10 +37,16 @@ function [avg, n_beats] = avg_beat_multilead(x, peaks, pre, post, opts)
 %       beat, so outlying beats are down-weighted).
 %       'best_beat': one recorded beat, the beat closest to the median beat
 %       (least squared deviation summed over all leads, so all leads come
-%       from the same beat), which carries no averaging artifacts.
-%       The robust and best-beat methods use only the beats whose window
-%       lies wholly inside the record; with fewer than two such beats the
-%       median of all beats is returned.
+%       from the same beat), which carries no averaging artifacts. Among
+%       beats equally close (within a relative 1e-9; always the case with
+%       exactly two whole beats, whose median is their mean) the earliest is
+%       returned.
+%       The robust and best-beat methods use only the whole beats: the beats
+%       whose window lies wholly inside the record and has no NaN or infinite
+%       sample in any lead (one missing sample in one lead leaves the beat
+%       out of all leads). With fewer than two whole beats the median of all
+%       beats is returned. n_beats is the coverage of all beats, not of the
+%       whole beats.
 %   min_beats: A sample of a lead covered by fewer finite beat values is
 %       NaN in that lead. Default 1.
 %
@@ -74,6 +80,13 @@ function [avg, n_beats] = avg_beat_multilead(x, peaks, pre, post, opts)
 %       avg_beat_calculator; robust weighted averages and best beat added;
 %       n_beats is the minimum coverage over the leads and min_beats applies
 %       per lead; MATLAB port
+%   2026 (v5.1.0): Infinite samples are left out like NaN samples (the count
+%       left them out but the mean and median kept them, so the average was
+%       Inf). 'best_beat': among beats equally close to the median beat
+%       (always the case with two whole beats) the earliest is returned (the
+%       choice depended on round-off and differed between MATLAB and Python).
+%       Help: the robust and best-beat methods use the beats without a
+%       missing sample in any lead.
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -111,6 +124,7 @@ for i = 1 : nb
         stack(i, :, a - lo + 1 : b - lo) = reshape(x(:, a + 1 : b), [1, nch, b - a]); % offsets inside the window
     end
 end
+stack(~isfinite(stack)) = NaN; % infinite samples are missing, like NaN
 count = reshape(sum(isfinite(stack), 1), nch, w); % leads x samples: finite beat values
 % The coverage of a sample is that of its least covered lead
 if nch > 0
@@ -125,7 +139,8 @@ else
     avg = reshape(median(stack, 1, 'omitnan'), nch, w);
 end
 % The robust and best-beat methods need whole beats: only the beats whose window lies wholly
-% inside the record. With fewer than two such beats the median above is kept.
+% inside the record and has no missing sample in any lead. With fewer than two such beats the
+% median above is kept.
 full = false(nb, 1);
 if nb > 0
     full = all(isfinite(reshape(stack, nb, [])), 2);
@@ -134,9 +149,12 @@ if ismember(method, {'robust_median', 'robust_mean', 'best_beat'}) && sum(full) 
     s = stack(full, :, :);
     if strcmp(method, 'best_beat')
         % The recorded beat with the least squared deviation from the median beat, summed over
-        % leads and samples
+        % leads and samples; among beats equally close (up to round-off: e.g. two whole beats,
+        % whose median is their mean) the earliest. The relative tolerance 1e-9 is far above the
+        % round-off of the sums of squares and far below any real difference
         md0 = median(s, 1);
-        [~, j] = min(sum(sum((s - md0).^2, 3), 2));
+        dev = sum(sum((s - md0).^2, 3), 2);
+        j = find(dev <= min(dev) * (1 + 1e-9), 1);
         avg = reshape(s(j, :, :), nch, w);
     else
         % Leski's robust weighted average, lead by lead

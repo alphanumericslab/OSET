@@ -87,7 +87,7 @@ tc.verifyLessThan(mean((y2b - s).^2), mean((x - s).^2));
 end
 
 function test_kalman_outputs_are_the_modeled_signal_in_every_mode(tc)
-% matlab_issues item 92: the outputs were the first state, which is the modeled signal s(n)
+% the outputs were the first state, which is the modeled signal s(n)
 % only in the observer form (one sample ahead in the controller form, one sample late in
 % 'corrected'). Every signal output must now be closest to s(n) at lag 0.
 rng(92); w = randn(1, 4000); v = 2*randn(1, 4000);
@@ -190,7 +190,7 @@ end
 end
 
 function test_smoothness_prior_kalman_leading_zeros(tc)
-% item 91: Q adapts to 0 while the window is all zeros; the full-rank P0
+% Q adapts to 0 while the window is all zeros; the full-rank P0
 % keeps the a priori covariance invertible (was NaN with warnings)
 [~, x] = make_sine_signal(0);
 x = [0; 0; 0; x];
@@ -201,7 +201,7 @@ tc.verifyTrue(all(isfinite(e2)));
 end
 
 function test_smoothness_prior_kalman_explicit_legacy_start(tc)
-% the legacy initial values, passed explicitly, give the legacy behaviour:
+% the legacy initial values, passed explicitly, give the legacy behavior:
 % the smoother pinned to the first sample, the divergence with an offset,
 % the order-3 smoother skipped
 [s, x] = make_sine_signal(5);
@@ -227,13 +227,14 @@ k = cell(1, 8);
 tc.verifyEqual(k{1}, a{1});
 % and the legacy H-infinity output (item 191: the one-step prediction)
 p = cell(1, 8);
-[p{:}] = smoothness_prior_filter_kalman(x, 0.09, 2, 1e-6, 1, false, 100, X0, P0, 'one-step-prediction');
+% (and the legacy absolute H-infinity bound theta = 1, audit 07-01)
+[p{:}] = smoothness_prior_filter_kalman(x, 0.09, 2, 1e-6, 1, false, 100, X0, P0, 'one-step-prediction', 'legacy');
 tc.verifyEqual(k{8}, p{8});
 tc.verifyNotEqual(k{8}, a{8});
 end
 
 function test_smoothness_prior_hinf_y3_is_the_a_posteriori_estimate(tc)
-% item 191: y3 is the a posteriori H-infinity estimate H*x(k|k), aligned with x (was the
+% y3 is the a posteriori H-infinity estimate H*x(k|k), aligned with x (was the
 % one-step prediction H*x(k+1|k) = H*A*x(k|k), one sample ahead); 'one-step-prediction' keeps it
 fs = 200; t = (0 : 3999)/fs;
 s = sin(2*pi*3*t) + 0.5*sin(2*pi*7*t);
@@ -261,7 +262,7 @@ tc.verifyError(@() smoothness_prior_filter_kalman(x, 0.09, 2, 0.1, 1, false, 100
 end
 
 function test_lp_filter_kalman_effective_response_and_q_mode(tc)
-% item 189: in steady state the smoother response is G = rho*Hzp/(1 + rho*Hzp), rho = Q/R,
+% in steady state the smoother response is G = rho*Hzp/(1 + rho*Hzp), rho = Q/R,
 % Hzp the zero-phase prototype (-3 dB at fc); 'stationary-variance' multiplies Q, hence rho,
 % by (1 + alpha)/(1 - alpha); the default P0 = 1000*Q uses the chosen Q
 n = 2^16; fc = 0.05;
@@ -333,7 +334,7 @@ tc.verifySize(Peks, [2 2 n]);
 end
 
 function test_notch_column_input_gives_rows(tc)
-% item 93: a column input gives the same row outputs as the row input
+% a column input gives the same row outputs as the row input
 fs = 500; t = (0 : 2*fs - 1)/fs; x = sin(2*pi*1.3*t) + 0.5*sin(2*pi*50*t);
 for f = {@notch_filter_kalman, @notch_filter_kalman_ar, @notch_filter_kalman_adaptive}
     [y1, y2] = f{1}(x, 50, fs, 0.5);
@@ -343,7 +344,7 @@ end
 end
 
 function test_ekf_smoother_r_adaptation_uses_the_ecg_window(tc)
-% item 69: the ECG noise variance is adapted from the ECG innovations of the last
+% the ECG noise variance is adapted from the ECG innovations of the last
 % r_adapt_wlen_s seconds (formerly one sample of both rows: the window had no effect and 1 sample
 % errored)
 fs = 250; w = 2*pi*1.2; n = 4*fs;
@@ -359,7 +360,7 @@ tc.verifyTrue(all(isfinite(y1(:))));
 end
 
 function test_kalman_windows_are_required(tc)
-% pending decision 21: the innovation and adaptation windows have no default; a missing or
+% the innovation and adaptation windows have no default; a missing or
 % empty window raises an error that names it
 fs = 500; t = (0 : fs - 1)/fs; x = sin(2*pi*1.3*t) + 0.5*sin(2*pi*50*t);
 tc.verifyError(@() notch_filter_kalman(x, 50, fs), 'notch_filter_kalman:r_adapt_wlen_s');
@@ -434,8 +435,9 @@ end
 
 function test_smoothness_prior_default_q_is_relative_to_r(tc)
 % item 175 (5): default Q = 1e-4*R (computed R/1e4); equal to the former 1e-6 for R = 0.01;
-% scale-invariant when R scales with x^2 (y1, y2, alpha; the H-infinity y3 is not, its
-% theta*L'*S*L*P term is not normalized by R); defaults = 'legacy' gives Q = 1e-6
+% scale-invariant when R scales with x^2 (y1, y2, alpha; and y3 since v5.1.0, see
+% test_smoothness_prior_hinf_bound_is_relative_to_r); defaults = 'legacy' gives Q = 1e-6 (and the
+% absolute H-infinity bound theta = 1, so only the Kalman outputs 1 to 7 are compared with it)
 x = pulses_and_line(1);
 n = 11;
 a = cell(1, n); b = cell(1, n); leg = cell(1, n); ref = cell(1, n); z = cell(1, n);
@@ -443,13 +445,13 @@ a = cell(1, n); b = cell(1, n); leg = cell(1, n); ref = cell(1, n); z = cell(1, 
 [b{:}] = smoothness_prior_filter_kalman(x, 0.01, 2, 1e-6, [], [], 100);
 [leg{:}] = smoothness_prior_filter_kalman(x, 0.01, 2, [], [], [], 100, [], [], [], 'legacy');
 tc.verifyEqual(a, b);
-tc.verifyEqual(leg, b);
+tc.verifyEqual(leg(1 : 7), b(1 : 7));
 [a{:}] = smoothness_prior_filter_kalman(x, 0.04, 2, [], [], [], 100);
 [b{:}] = smoothness_prior_filter_kalman(x, 0.04, 2, 0.04/1e4, [], [], 100);
 [leg{:}] = smoothness_prior_filter_kalman(x, 0.04, 2, [], [], [], 100, [], [], [], 'legacy');
 [ref{:}] = smoothness_prior_filter_kalman(x, 0.04, 2, 1e-6, [], [], 100);
 tc.verifyEqual(a, b);
-tc.verifyEqual(leg, ref);
+tc.verifyEqual(leg(1 : 7), ref(1 : 7));
 tc.verifyGreaterThan(max(abs(a{2} - leg{2})), 1e-3);
 c = 1000;
 [z{:}] = smoothness_prior_filter_kalman(c*x, 0.04*c^2, 2, [], [], [], 100);
@@ -466,4 +468,83 @@ tc.verifyError(@() smoothness_prior_filter_kalman(x, 0.04, 2, [], [], [], 100, [
     'smoothness_prior_filter_kalman:defaults');
 tc.verifyError(@() smoothness_prior_filter_kalman(x, 0.04, 2, [], [], [], 100, [], [], [], 2), ...
     'smoothness_prior_filter_kalman:defaults');
+end
+
+function [x, s] = sine_in_noise()
+% 3 Hz unit sine in white noise of standard deviation 0.1, 500 Hz, 5 s (audit 07-01)
+t = (0 : 2499)/500;
+s = sin(2*pi*3*t);
+rs = RandStream('mt19937ar', 'Seed', 0);
+x = s + 0.1*randn(rs, 1, numel(t));
+end
+
+function test_smoothness_prior_hinf_bound_is_relative_to_r(tc)
+% audit 07-01 (v5.1.0): theta = theta_rel/R, so y3 scales with x as y1 and y2 do (the absolute
+% theta = 1 made y3 diverge to 1e9 - 1e36 for c = 10 and 100)
+[x, s] = sine_in_noise();
+base = cell(1, 11); out = cell(1, 11);
+[base{:}] = smoothness_prior_filter_kalman(x, 0.01, [], [], [], [], 250);
+tc.verifyLessThan(sqrt(mean((base{8} - s).^2)), 0.3);
+for c = [1e-3 10 100 1e3]
+    [out{:}] = tc.verifyWarningFree(@() smoothness_prior_filter_kalman(c*x, 0.01*c^2, [], [], [], [], 250));
+    tc.verifyTrue(all(cellfun(@(o) all(isfinite(o(:))), out)));
+    tc.verifyEqual(out{8}/c, base{8}, 'RelTol', 1e-9, 'AbsTol', 1e-9);
+    tc.verifyEqual(out{10}, base{10}, 'RelTol', 1e-9, 'AbsTol', 1e-9); % the gain is dimensionless
+end
+% the default is theta = 1 at R = 0.01: with a fixed R (gamma = 1) it is the legacy filter
+new = cell(1, 8); leg = cell(1, 8); th = cell(1, 8);
+[new{:}] = smoothness_prior_filter_kalman(x, 0.01, [], [], 1, [], 250);
+[leg{:}] = smoothness_prior_filter_kalman(x, 0.01, [], [], 1, [], 250, [], [], [], 'legacy');
+[th{:}] = smoothness_prior_filter_kalman(x, 0.01, [], [], 1, [], 250, [], [], [], [], 0.01);
+tc.verifyEqual(new{8}, leg{8});
+tc.verifyEqual(new{8}, th{8});
+% the legacy bound is absolute: it depends on the units (and diverges here)
+[leg{:}] = smoothness_prior_filter_kalman(10*x, 1, [], [], [], [], 250, [], [], [], 'legacy');
+tc.verifyFalse(max(abs(leg{8}/10 - base{8})) < 1);
+% theta_rel = 0 is the Kalman gain recursion: with fixed Q and R, y3 = y1
+[th{:}] = smoothness_prior_filter_kalman(x, 0.01, 2, 1e-6, 1, false, 250, [], [], [], [], 0);
+tc.verifyEqual(th{8}, th{1}, 'RelTol', 1e-6, 'AbsTol', 1e-8);
+for bad = {-0.1, [0.1 0.2], 'a'}
+    tc.verifyError(@() smoothness_prior_filter_kalman(x, 0.01, [], [], [], [], 250, [], [], [], [], bad{1}), ...
+        'smoothness_prior_filter_kalman:theta_rel');
+end
+end
+
+function test_smoothness_prior_hinf_falls_back_to_kalman_update(tc)
+% audit 07-01: where the H-infinity filter does not exist (theta_rel >= 1 can violate
+% 1 + (1/R - theta)*H*P*H' > 0) the Kalman update is used for that sample, with one warning
+x = sine_in_noise();
+out = cell(1, 11);
+[out{:}] = tc.verifyWarning(@() smoothness_prior_filter_kalman(x, 0.01, [], [], [], [], 250, [], [], [], [], 5), ...
+    'smoothness_prior_filter_kalman:hinfExistence');
+lastwarn('');
+[out{:}] = smoothness_prior_filter_kalman(x, 0.01, [], [], [], [], 250, [], [], [], [], 5);
+tc.verifySubstring(lastwarn, 'first at sample 1;');
+% no divergence (where the filter exists with such a bound its gain is large, hence the margin)
+tc.verifyTrue(all(cellfun(@(o) all(isfinite(o(:))), out)) && max(abs(out{8})) < 1e3);
+% no warning with the legacy bound (unchecked)
+[out{:}] = tc.verifyWarningFree(@() smoothness_prior_filter_kalman(x, 0.01, [], [], [], [], 250, [], [], [], 'legacy'));
+end
+
+function test_smoothness_prior_all_zero_record_gives_zeros(tc)
+% audit 07-02: the Q adaptation divided by the zero global norm (y1 and y2 were NaN)
+out = cell(1, 11);
+[out{:}] = smoothness_prior_filter_kalman(zeros(1, 100), 0.01, [], [], [], [], 10);
+for i = [1 2 8]
+    tc.verifyEqual(out{i}, zeros(1, 100));
+end
+tc.verifyTrue(all(cellfun(@(o) all(isfinite(o(:))), out)));
+end
+
+function test_deprecated_wrapper_keeps_the_legacy_hinf_bound(tc)
+% audit 07-01: KalmanSmoothingPriorsFilter keeps the absolute bound theta = 1 of the original
+x = sine_in_noise();
+x = x(1 : 600);
+warning('off', 'all'); c = onCleanup(@() warning('on', 'all'));
+k = cell(1, 8); n = cell(1, 8);
+[k{:}] = KalmanSmoothingPriorsFilter(x, 0.09, 2, 1e-6, 0.9, true, 100);
+[n{:}] = KalmanSmoothingPriorsFilter(x, 0.09, 2, 1e-6, 0.9, true, 100, [], [], [], [], 1/0.09);
+tc.verifyNotEqual(k{8}, n{8});
+[n{:}] = KalmanSmoothingPriorsFilter(x, 0.09, 2, 1e-6, 0.9, true, 100, [], [], [], 'legacy');
+tc.verifyEqual(k, n);
 end

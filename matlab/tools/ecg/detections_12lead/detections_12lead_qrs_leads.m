@@ -1,10 +1,10 @@
 function out = detections_12lead_qrs_leads(v, window)
-% detections_12lead_qrs_leads - QRS window on the average beat of every lead whose QRS can be analysed.
+% detections_12lead_qrs_leads - QRS window on the average beat of every lead whose QRS can be analyzed.
 %
 %   Internal helper of the 12-lead detectors (MATLAB port of
 %   oset.ecg._detections_12lead.qrs_leads); not part of the public API.
 %
-%   A lead's QRS can be analysed when it has an average beat and numeric QRS
+%   A lead's QRS can be analyzed when it has an average beat and numeric QRS
 %   onset and offset points, the offset after the onset; other leads are left
 %   out. window selects the QRS bounds:
 %   - 'union' widens the lead's own window to the record's (global) QRS
@@ -48,7 +48,7 @@ g = v.detection_points;
 [g_on, g_on_ok] = detections_12lead_number(g, 'qrs_onset');
 [g_off, g_off_ok] = detections_12lead_number(g, 'qrs_offset');
 out = struct('lead', {}, 'beat', {}, 'onset', {}, 'offset', {});
-% A failed delineation has no average beats: no lead to analyse.
+% A failed delineation has no average beats: no lead to analyze.
 if isempty(v.avg)
     out = reshape(out, 1, 0);
     return

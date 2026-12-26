@@ -5,6 +5,8 @@ Revision History:
     2026: First release (Python port of the MATLAB version)
     2026: Any failure of the computation (not only ValueError, IndexError and LinAlgError) gives NaN
         features, as MATLAB's catch; the R-peaks are converted inside the try
+    2026 (v5.1.0): feature_info gives the unit "%" (it was "scalar", the label of unitless ratios,
+        for values in percent); values unchanged
 
 Authors:
     Seyedeh Somayyeh Mousavi, Sajjad Karimi, Reza Sameni, 2026
@@ -25,8 +27,8 @@ def ecg_svd_features(data, R_peak_indexes, number_eigenvalues):
     """Normalized singular values of the stacked ECG beats (beat-to-beat morphology variability).
 
     The beats are stacked around the R-peaks into a matrix with one beat per row
-    (``event_stacker``), each in a window centred on its R-peak and as wide as the median RR
-    interval (made odd so that the R-peak is the centre sample; beats cut by the record edges
+    (``event_stacker``), each in a window centered on its R-peak and as wide as the median RR
+    interval (made odd so that the R-peak is the center sample; beats cut by the record edges
     are zero-padded). The singular values of this matrix are normalized to their sum and the
     first ``number_eigenvalues`` of them are returned in percent.
 
@@ -51,7 +53,7 @@ def ecg_svd_features(data, R_peak_indexes, number_eigenvalues):
         beat matrix has fewer singular values. All NaN when the features cannot be computed
         (fewer than 2 R-peaks, a NaN R-peak, or any other failure, e.g. non-numeric data).
     feature_info : dict
-        'names' (svd1, svd2, ...), 'units' and 'description' lists.
+        'names' (svd1, svd2, ...), 'units' ("%") and 'description' lists.
 
     Examples
     --------
@@ -73,7 +75,7 @@ def ecg_svd_features(data, R_peak_indexes, number_eigenvalues):
             raise ValueError("Need at least 2 valid R-peaks to compute RR intervals.")
         if np.any(np.isnan(R)):
             raise ValueError("NaN R-peak index.")  # MATLAB: the indexing fails, NaN features
-        # Window as wide as the median RR, made odd so the R-peak is the centre sample
+        # Window as wide as the median RR, made odd so the R-peak is the center sample
         width = mround(np.median(rr))
         if width % 2 == 0:
             width += 1
@@ -86,6 +88,6 @@ def ecg_svd_features(data, R_peak_indexes, number_eigenvalues):
         vec[np.isinf(vec)] = np.nan
     except Exception:  # noqa: BLE001 - any failure gives NaN features (as MATLAB's catch)
         vec = np.full(n, np.nan)
-    info = {"names": [f"svd{k}" for k in range(1, n + 1)], "units": ["scalar"] * n,
-            "description": [f"Normalized SVD value {k}" for k in range(1, n + 1)]}
+    info = {"names": [f"svd{k}" for k in range(1, n + 1)], "units": ["%"] * n,
+            "description": [f"Normalized SVD value {k} (%)" for k in range(1, n + 1)]}
     return vec, info

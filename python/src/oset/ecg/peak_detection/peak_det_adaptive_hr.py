@@ -25,11 +25,11 @@ from oset.generic.filters.baseline_sliding_window import baseline_sliding_window
 
 
 def _extrema(x, rngs, flag):
-    """Mark the samples that are the extremum of a window centred on them.
+    """Mark the samples that are the extremum of a window centered on them.
 
     Sample ``j`` is marked when it equals the maximum (``flag`` true) or the
     minimum of ``x`` over ``j-r : j+r``, with a per-sample half width
-    ``r = rngs[j]``. Near the edges, where the centred window does not fit, the
+    ``r = rngs[j]``. Near the edges, where the centered window does not fit, the
     first ``2*r`` or the last ``2*r + 1`` samples are searched instead (the
     MATLAB window logic, clipped to the record). Returns a 0/1 float array.
     """
@@ -54,7 +54,7 @@ def peak_det_adaptive_hr(x, ff, fs, flag=None, thresholds=None, rejection_thresh
     """R-peak detection by a sliding-window extremum search with a heart-rate adaptive width.
 
     Detects R-peaks as the samples that are the largest (or smallest) value
-    within a window centred on them, in two rounds:
+    within a window centered on them, in two rounds:
 
     1. A fixed half window of ``th`` beat periods, ``rng = floor(th*fs/ff)``
        samples, computed from the approximate beat rate ``ff``. Every sample
@@ -68,7 +68,7 @@ def peak_det_adaptive_hr(x, ff, fs, flag=None, thresholds=None, rejection_thresh
 
     Finally, peaks whose absolute amplitude is below ``rejection_threshold``
     times the absolute median peak amplitude are rejected as T-waves or noise
-    spikes. Near the record edges, where a centred window does not fit, the
+    spikes. Near the record edges, where a centered window does not fit, the
     extremum is searched over the first ``2*rng`` or the last ``2*rng + 1``
     samples (clipped to the record). With the defaults (th = 0.5, th2 = 0.8)
     two detected peaks are at least about 0.8 RR intervals apart.

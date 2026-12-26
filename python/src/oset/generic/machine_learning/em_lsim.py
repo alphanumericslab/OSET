@@ -3,15 +3,22 @@ em_lsim - Expectation-maximization training of a latent structure influence mode
 Gaussian mixture emissions.
 
 Source:
-    From the chmm-lsim-karimi-toolbox of Sajjad Karimi (a MATLAB toolbox for HMMs, CHMMs and
+    From the chmm-lsim-matlab-toolbox of Sajjad Karimi (a MATLAB toolbox for HMMs, CHMMs and
     LSIMs in multichannel data processing, modeling and classification;
-    https://github.com/sajjadkarimi91/chmm-lsim-karimi-toolbox), file lsim hmm/em_lsim.m;
+    https://github.com/sajjadkarimi91/chmm-lsim-matlab-toolbox), file lsim hmm/em_lsim.m;
     included in OSET with the author's permission (confirmed 2026-12-22), with an OSET help
     header and a Python port. The rest of the toolbox is kept in
     third_party/chmm-lsim-matlab-toolbox/. Details under Revision History.
 
 Revision History:
     2026: Python port (with init_model; the fitgmdist initialization of MATLAB is not ported)
+    2026 (v5.1.0): Help only (code unchanged): TODO notes on the parameter count of AIC and BIC
+        and on the sign of the missing-sample bias
+    2026 (v5.1.0): Help only (code unchanged): the source toolbox is cited under its present name
+        and address, chmm-lsim-matlab-toolbox (the repository was renamed; the former address is
+        dead)
+    2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
+        removed; the text states each change.
 
 Authors:
     Sajjad Karimi
@@ -247,18 +254,25 @@ def em_lsim(channels_observations, channel_num_states, num_gmm_component, max_it
     ----
     - Full covariances (sigma_diag = 0): the covariance is repaired only when two or more
       eigenvalues are non-positive (MATLAB sum(eig(sig_temp)<=0)>1; probably > 0), so a matrix
-      with one is kept (matlab_issues item 107). Kept.
+      with one is kept. Kept.
     - The model stored as the best is the one after the M-step of the iteration whose
       log-likelihood was computed before it: the returned model is one M-step ahead of the
-      iteration with the largest log-likelihood (matlab_issues item 107). Kept.
+      iteration with the largest log-likelihood. Kept.
     - extra["plot"] and extra["check_convergence"] are required (MATLAB reads them without
       isfield; KeyError here); MATLAB's warning('off') ... warning('on') around fitgmdist (not
-      ported) and a dead debug line (yu = 0). Candidate: defaults (matlab_issues item 107). Kept.
+      ported) and a dead debug line (yu = 0). Candidate: defaults. Kept.
+    - AIC and BIC: the number of parameters counts D^2 entries for a full covariance (D(D+1)/2 are
+      free) and does not count the estimated initial state probabilities (M_c - 1 per channel).
+      Candidate: the independent covariance entries, the initial probabilities and the sum-to-one
+      constraints; it changes the AIC and BIC values, so it is left for a major release (v5.1.0
+      audit, item X-08). Kept.
+    - Missing values with one-dimensional channels: see the TODO of gmm_pdf_fast (the log-likelihood
+      is lowered by 0.919 per missing sample, AIC and BIC are raised by 1.838). Kept.
     """
     if init_model is None:
         raise NotImplementedError("em_lsim needs init_model in Python (MATLAB initializes the "
                                   "emissions with fitgmdist)")
-    # TODO (matlab_issues item 107): see the docstring (plot, check_convergence required)
+    # TODO: see the docstring (plot, check_convergence required)
     _ = extra["plot"]  # required as in MATLAB (the plots are not ported)
     check_convergence = extra["check_convergence"]
     # Observations as a C x R nested list of 2-D arrays (a flat list is one trial).
@@ -388,7 +402,7 @@ def em_lsim(channels_observations, channel_num_states, num_gmm_component, max_it
                         st = np.diag(0.001 * var_all[z]) + ((w * rc) @ rc.T) / np.sum(w[0])
                         st = (st + st.T) / 2  # enforce symmetry
                         ev = np.linalg.eigvalsh(st)
-                        # TODO (matlab_issues item 107): see the docstring (> 1 non-positive eigenvalues)
+                        # TODO: see the docstring (> 1 non-positive eigenvalues)
                         if np.sum(ev <= 0) > 1:
                             st = st + np.diag(-ev.min() + 0.001 * var_all[z])
                         sigma_new[dz, :D[z], i, k] = st
@@ -412,7 +426,7 @@ def em_lsim(channels_observations, channel_num_states, num_gmm_component, max_it
                 np.sum(np.diff(loglik[itr - 6:itr]) < 0.001) >= 2:
             break
         # Keep the best model (largest log-likelihood), from the third iteration on.
-        # TODO (matlab_issues item 107): see the docstring (best model one M-step ahead)
+        # TODO: see the docstring (best model one M-step ahead)
         if itr <= 2 or max_AIC < loglik[-1]:
             max_AIC = loglik[-1]
             best = (P_all, mu_all, sigma_all, A, coupling, pi_0, pi_steady)

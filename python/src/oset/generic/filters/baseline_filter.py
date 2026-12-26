@@ -5,6 +5,8 @@ Revision History:
     2021: First release
     2023: Renamed from deprecated version BaselineEstimator()
     2026: Python implementation
+    2026 (v5.1.0): A column vector (N, 1) is one channel with every method and the outputs
+        are columns (the sliding-window methods returned it unchanged and 'LP' raised an error).
 
 Authors:
     Reza Sameni, 2020-2026
@@ -42,13 +44,14 @@ def baseline_filter(x_raw, baseline_removal_method, params=None):
     - 'TIKHONOV': smoothness-prior (Tikhonov-regularized) least-squares smoother of difference
       order DiffOrder and weight lambda (``smoothness_prior_filter_tikhonov``).
 
-    The sliding windows are centred and truncated at the borders (see
+    The sliding windows are centered and truncated at the borders (see
     ``baseline_sliding_window``); their lengths are in samples.
 
     Parameters
     ----------
     x_raw : array_like
-        Raw input signal (channels x samples; any amplitude unit).
+        Raw input signal (channels x samples; any amplitude unit). A vector in any orientation
+        (1-D, 1 x N or N x 1) is one channel, and the outputs have the shape of the input.
     baseline_removal_method : str
         'BYPASS', 'LP', 'MNMN', 'MDMN', 'MDMDMDMN', 'MD->MD->MD->MN' or 'TIKHONOV'; any other
         name raises ValueError.

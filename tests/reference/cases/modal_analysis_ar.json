@@ -1,0 +1,102 @@
+{
+  "function": "modal_analysis_ar",
+  "domain": "generic",
+  "cases": [
+    {
+      "name": "burg_surrogates",
+      "args": [
+        {
+          "input": "ar2_signal"
+        },
+        4,
+        4,
+        200,
+        50,
+        "burg",
+        3,
+        95
+      ],
+      "outputs": [
+        {
+          "name": "modes",
+          "compare": "close",
+          "fields": {
+            "last": "index",
+            "*": "close"
+          },
+          "rtol": 1e-06
+        }
+      ],
+      "random": 2
+    },
+    {
+      "name": "ls_ecg",
+      "args": [
+        {
+          "input": "edr_ecg_250",
+          "slice": [
+            1,
+            3000
+          ]
+        },
+        250,
+        6,
+        400,
+        200,
+        "ls"
+      ],
+      "outputs": [
+        {
+          "name": "modes",
+          "compare": "close",
+          "fields": {
+            "last": "index",
+            "*": "close"
+          },
+          "rtol": 1e-06
+        }
+      ]
+    },
+    {
+      "name": "defaults",
+      "args": [
+        {
+          "input": "ar2_noisy"
+        },
+        1
+      ],
+      "outputs": [
+        {
+          "name": "modes",
+          "compare": "close",
+          "fields": {
+            "last": "index",
+            "*": "close"
+          },
+          "rtol": 1e-06
+        }
+      ]
+    },
+    {
+      "name": "bad_method",
+      "args": [
+        {
+          "input": "ar2_signal"
+        },
+        4,
+        4,
+        200,
+        50,
+        "yule"
+      ],
+      "outputs": [
+        {
+          "name": "modes",
+          "compare": "exact"
+        }
+      ],
+      "expect_error": true,
+      "error_match": "method must be 'burg' or 'ls'"
+    }
+  ]
+}

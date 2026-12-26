@@ -77,8 +77,32 @@ def num(x):
     return v
 
 
+def share_pct(count, total):
+    """100 * count / total (%), from the stored counts; NaN when total is 0 or not finite. A page prints a share
+    from its counts, never from a stored ratio that was rounded when it was written (double rounding)."""
+    count, total = num(count), num(total)
+    return 100.0 * count / total if finite(total) and total > 0 and finite(count) else math.nan
+
+
 def finite(*v):
     return all(isinstance(x, float) and math.isfinite(x) for x in v)
+
+
+def paired_side(r, stem):
+    """Where the 95 % interval of the paired difference `stem` of a scores row lies (its columns <stem>_low and
+    <stem>_high, method − reference row): -1 wholly below 0, +1 wholly above 0, 0 when it includes 0, None when the
+    row holds no interval (the reference row, or a method that was not compared). The one test behind every bold
+    mark, faded marker and count of the pages; the intervals are not adjusted for the number of comparisons."""
+    lo, hi = num((r or {}).get(f"{stem}_low")), num((r or {}).get(f"{stem}_high"))
+    if not finite(lo, hi):
+        return None
+    return -1 if hi < 0 else 1 if lo > 0 else 0
+
+
+def marked(r, stem, higher=False):
+    """The bold rule of the pages (benchmarks.common.stats.highlight on a scores row): True when the paired 95 %
+    interval of `stem` excludes 0 on the side of a lower error (above 0 when `higher`: Se, PPV)."""
+    return paired_side(r, stem) == (1 if higher else -1)
 
 
 @functools.cache
@@ -114,7 +138,7 @@ def _additions_of(app, bench):
     return out
 
 
-_PAIRED = re.compile(r"^(d_.*|p|p_holm|q_bh|common_pairs|reference_row)$")
+_PAIRED = re.compile(r"^(d_.*|p|common_pairs|reference_row)$")
 _ROW_KEY = ("part", "point", "stratum", "lead", "scenario_id", "record", "fiducial", "ref_beat", "group", "list", "snr")
 
 
@@ -143,8 +167,49 @@ def _merge_additions(rows, extra):
     return tuple(rows)
 
 
+#: the re-scored tables of the run (``rescored``): a benchmarks folder whose <app>/<bench>/results/LATEST/ hold the
+#: run scored again from its archive by the current protocol (run_all --from-archive), or None (the run's stored
+#: tables); "rows": per (app, bench) [rows read, True when they are the re-scored table]; "analyses": the folder of
+#: the run's post-hoc analyses computed again (archive_analyses --run RUN --out DIR), or None (the run's own)
+RESCORED = {"dir": None, "rows": {}, "analyses": None}
+
+
+def rescored(folder, analyses=None):
+    """Read the scores of the run from the re-scored reports under `folder` (a benchmarks folder; None: the run's
+    stored tables). For a run archived under an earlier protocol version: ``run_all --from-archive`` scores the
+    same archive again by the current protocol (no method is run), and the pages then read those tables
+    **entirely**: every estimate, interval, paired difference, reference row and stratum of a page is the one its
+    report prints, so a page and its report cannot disagree. (Until OSET 5.1.0 the pages took only the intervals
+    of the order statistics from the re-scored tables and kept the run's stored comparisons, which on the PTB-XL
+    validation list were against another reference row than the reports'.) A benchmark of the run without a
+    re-scored table is read from the run, and counted (RESCORED["rows"]). `analyses`: the folder of the run's
+    post-hoc analyses computed again by the current protocol (None: the run's analyses/ folder)."""
+    RESCORED["dir"] = Path(folder).expanduser().resolve() if folder else None
+    RESCORED["analyses"] = Path(analyses).expanduser().resolve() if analyses else None
+    RESCORED["rows"] = {}
+    _read_result.cache_clear()
+    analyses_table.cache_clear()
+
+
+def rescored_path(app, bench, name):
+    """The file `name` of the re-scored results of <app>/<bench> (``rescored``), or None when there is none."""
+    if RESCORED["dir"] is None:
+        return None
+    p = RESCORED["dir"] / app / bench / "results" / "LATEST" / name
+    return p if p.is_file() else None
+
+
 @functools.cache
 def _read_result(app, bench, name):
+    new = rescored_path(app, bench, name) if name == "scores.csv" else None
+    if new is not None:
+        # the re-scored table holds every method of the run, those of its additions included (the replay reads
+        # their taped outputs), so nothing is merged
+        result_path(app, bench, name)               # NotAvailable when the run itself does not hold the benchmark
+        with open(new, newline="", encoding="utf-8") as fh:
+            rows = tuple(csv.DictReader(line for line in fh if not line.startswith("#")))
+        RESCORED["rows"][(app, bench)] = [len(rows), True]
+        return rows
     with open(result_path(app, bench, name), newline="", encoding="utf-8") as fh:
         rows = tuple(csv.DictReader(fh))
     if not name.endswith(".csv"):
@@ -156,7 +221,10 @@ def _read_result(app, bench, name):
                 extra.append(tuple(csv.DictReader(fh)))
         except NotAvailable:
             pass
-    return _merge_additions(rows, extra)
+    rows = _merge_additions(rows, extra)
+    if RESCORED["dir"] is not None and name == "scores.csv":
+        RESCORED["rows"][(app, bench)] = [len(rows), False]
+    return rows
 
 
 def read(app, bench, name="scores.csv"):
@@ -165,7 +233,11 @@ def read(app, bench, name="scores.csv"):
 
 
 def metadata(app, bench):
-    return json.loads(result_path(app, bench, "metadata.json").read_text())
+    """The metadata.json of <app>/<bench>: that of its re-scored report (``rescored``) when there is one, else the
+    run's."""
+    result_path(app, bench, "metadata.json")        # NotAvailable when the run does not hold the benchmark
+    new = rescored_path(app, bench, "metadata.json")
+    return json.loads((new or result_path(app, bench, "metadata.json")).read_text())
 
 
 def json_file(rel):
@@ -435,7 +507,10 @@ def scored_list_of(db):
 
 def record_values(db, method, point, lead="global"):
     """(reference, method) per record (arrays, ms) of `point` on the scored list of `db`: the record's median
-    reference and method values (an interval: the record's interval), from the per-record table."""
+    reference and method values (an interval: the record's interval), from the per-record table. Only the scored
+    records enter: a record with no pair inside the matching tolerance (n_matched = 0: a miss for every score) is
+    left out, so the bias and the limits of agreement of these values are those of the records the scores use (on
+    PTB-XL, one value per record, they equal err_mean and err_sd of scores.csv)."""
     spec = FP_DB[db]
     sid, keep = scenario_id(db), _scored_records(db)
     ref, val = [], []
@@ -444,7 +519,8 @@ def record_values(db, method, point, lead="global"):
                 or (keep is not None and r["record"] not in keep)):
             continue
         a, b = num(r["ref_median_ms"]), num(r["method_median_ms"])
-        if finite(a, b):
+        nm = num(r.get("n_matched", 1))
+        if finite(a, b) and (not finite(nm) or nm > 0):
             ref.append(a)
             val.append(b)
     if not ref:
@@ -495,9 +571,18 @@ ANALYSES = "analyses"
 PATIENT_TABLE = "patient_bootstrap.csv"   # the patient-clustered bootstrap of archive_analyses
 
 
+def analyses_dir():
+    """The folder of the run's post-hoc analyses: the one computed again by the current protocol (``rescored``,
+    `analyses`) when given, else the run's own analyses/ folder."""
+    return RESCORED["analyses"] or run_dir() / ANALYSES
+
+
 def ensure_analyses():
     """The run's analyses/ folder, written from the archive alone (archive_analyses) when the run lacks it; None
-    when they cannot be written (e.g. a run without their scenarios)."""
+    when they cannot be written (e.g. a run without their scenarios). With the analyses computed again
+    (``rescored``, `analyses`) that folder is used as it is."""
+    if RESCORED["analyses"] is not None:
+        return RESCORED["analyses"] if (RESCORED["analyses"] / "report.md").is_file() else None
     out = run_dir() / ANALYSES
     # (an analyses folder written before the patient-clustered bootstrap existed is written again)
     stale = not (out / "report.md").is_file() or not (out / PATIENT_TABLE).is_file()
@@ -516,9 +601,9 @@ def ensure_analyses():
 def analyses_table(name):
     """[row] of an analyses table (calibrated, fusion_vs_methods, spread, best_vs_second; patient_bootstrap, a plain
     CSV), scenario ids under their current names; empty when absent."""
-    p = run_dir() / ANALYSES / f"{name}{archive.TABLE_EXT}"
+    p = analyses_dir() / f"{name}{archive.TABLE_EXT}"
     if not p.is_file():
-        p = run_dir() / ANALYSES / f"{name}.csv"
+        p = analyses_dir() / f"{name}.csv"
         if not p.is_file():
             return ()
         with open(p, newline="", encoding="utf-8") as fh:

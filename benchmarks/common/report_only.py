@@ -6,25 +6,29 @@ applied to each <application>/<benchmark>/results/LATEST/ (report.md, scores.csv
 
 Every number of a report comes from the run: the tables of report.md are kept cell by cell (labels renamed), and the
 Methods section is rebuilt from config/methods.json with the run's method set and calibration hash (metadata.json).
-The bold marks: a run of protocol_version 2 or later keeps its own (set by the bold rule when it ran); in an older
-run every bold mark is removed, since it marked the best printed value, which the bold rule of protocol_version 2
-does not (benchmarks/PROTOCOL.md). Its leaderboard lines are kept, relabelled and without bold, and the leaderboard
-withholds them until the run is repeated. The run's metadata (commit, date) is kept; the report says when its text
+The bold marks: a run of the current protocol_version keeps its own (set by the bold rule when it ran); in an older
+run every bold mark is removed, since it was set by an earlier rule (the best printed value in version 1, an
+adjusted test in version 2; benchmarks/PROTOCOL.md). Its leaderboard lines are kept, relabeled and without bold,
+and the leaderboard withholds them until the run is repeated or replayed from its archive
+(``run_all --from-archive``). The run's metadata (commit, date) is kept; the report says when its text
 was regenerated. The figures are those of the run (they cannot be redrawn without the delineations) and keep the
-labels of the run. ``verify`` checks that no number moved; a rebuild that fails it is not written.
+labels of the run. ``verify`` checks that no number moved; a rebuild that fails it is not written. A benchmark whose
+report is generated from a run archive and holds no stored text to relabel (``NOT_REBUILT``) is skipped and listed
+with the reason.
 
 The Open-Source Electrophysiological Toolbox (OSET)
 https://github.com/alphanumericslab/OSET
 """
 
 import csv
+import difflib
 import importlib
 import json
 import re
 from collections import Counter
 from pathlib import Path
 
-from benchmarks.common import config, metadata, report
+from benchmarks.common import config, metadata, report, stats
 
 #: the labels of the runs before 2026-12-22 (method key -> label), renamed to those of config/methods.json; the labels
 #: of 2026-12-22 to 2026-12-23 are in PREVIOUS_LABELS
@@ -129,7 +133,7 @@ def new_labels():
     return {g: {m["key"]: m["label"] for m in mj[g]} for g in OLD_LABELS}
 
 
-#: the applications whose labels were never renamed (their runs postdate every rename): no relabelling; their
+#: the applications whose labels were never renamed (their runs postdate every rename): no relabeling; their
 #: benchmarks are keyed "<application>/<benchmark>" here (a benchmark name, e.g. ptbxl_12sl, can recur across
 #: applications)
 OWN_LABEL_APPS = ("ecg-st-level", "ecg-12lead-measurements")
@@ -177,7 +181,7 @@ def _sections(lines):
 
 def transform(md, head, methods_lines, regen, bench=None, strip_bold=False):
     """The report text of `md` with the current labels, Methods section (`methods_lines`, from '## Methods'), summary
-    lines (`head`) and the regeneration line `regen` after the provenance line; `strip_bold`: every bold mark removed
+    lines (`head`) and the regeneration line `regen` after the run-record line; `strip_bold`: every bold mark removed
     (a run older than protocol_version 2)."""
     pairs = label_map(bench)
     prose_pairs = [p for p in pairs if p[0] not in TABLE_ONLY]
@@ -194,7 +198,7 @@ def transform(md, head, methods_lines, regen, bench=None, strip_bold=False):
         if h == "## Summary":
             body = _summary(body, head)
         out += _body(body, pairs, prose_pairs, strip_bold)
-    # The regeneration line after the provenance paragraph (the first paragraph after the title); the line of an
+    # The regeneration line after the run-record paragraph (the first paragraph after the title); the line of an
     # earlier rebuild is replaced, so a rebuild of a rebuilt report changes nothing.
     j = next((j for j, ln in enumerate(out) if ln.startswith("Report text regenerated on")), None)
     if j is not None:
@@ -308,8 +312,27 @@ def _methods_keys(md, group):
     return out
 
 
+#: {application: why its reports are not rebuilt here}
+NOT_REBUILT = {
+    "ecg-wavedet-variants": ("its report is written from a run archive by "
+                             "benchmarks.ecg_wavedet_variants.implementations (run_all --from-archive RUN_DIR "
+                             "regenerates it); it has no Methods section or labels of the method registry to rebuild"),
+}
+
+
+class Skipped(Exception):
+    """A stored report that --report-only does not rebuild, by design (the message is the reason)."""
+
+
+def lines_changed(old_md, new_md):
+    """The number of lines a rebuild changed: inserted, deleted or replaced lines of the aligned texts (difflib), so
+    one inserted line counts once and does not shift every line after it."""
+    sm = difflib.SequenceMatcher(None, old_md.split("\n"), new_md.split("\n"), autojunk=False)
+    return sum(max(i2 - i1, j2 - j1) for tag, i1, i2, j1, j2 in sm.get_opcodes() if tag != "equal")
+
+
 def build(app, bench, meta, md, folder):
-    """(leaderboard lines, Methods section lines) of a stored run: the run's own leaderboard lines (relabelled and
+    """(leaderboard lines, Methods section lines) of a stored run: the run's own leaderboard lines (relabeled and
     without bold for a run older than protocol_version 2), and the Methods section of the current generators."""
     from benchmarks.ecg_fiducial_points import framework
     from benchmarks.ecg_fiducial_points import methods as M
@@ -390,10 +413,13 @@ def _relabel_meta(meta, head, today):
 
 
 def rebuild(folder, today=None, write=True):
-    """Rebuild one LATEST folder; returns (benchmark, number of lines changed)."""
+    """Rebuild one LATEST folder; returns (benchmark, number of lines changed). Raises Skipped for an application
+    of NOT_REBUILT."""
     folder = Path(folder)
     # <application>/<benchmark>/results/LATEST
     app, bench = folder.parents[2].name, folder.parents[1].name
+    if app in NOT_REBUILT:
+        raise Skipped(NOT_REBUILT[app])
     meta = json.loads((folder / "metadata.json").read_text())
     old_md = (folder / "report.md").read_text()
     old_head = list(meta.get("headline", []))
@@ -402,35 +428,38 @@ def rebuild(folder, today=None, write=True):
     old_run = meta.get("protocol_version", 1) < report.PROTOCOL_VERSION
     regen = (f"Report text regenerated on {today} (labels and wording only; numbers from the run of {meta['date']})"
              + ("; the figures are those of the run and keep its method labels" if "figures/" in old_md else "")
-             + (f". This run predates protocol_version {report.PROTOCOL_VERSION}: its bold marks (the best printed "
-                "value) are removed, and its leaderboard entry is withheld until it is rerun."
+             + (f". This run predates protocol_version {report.PROTOCOL_VERSION}: its bold marks (set by an earlier "
+                "rule) are removed, and its leaderboard entry is withheld until it is rerun or replayed."
                 if old_run else "."))
     key = f"{app}/{bench}" if app in OWN_LABEL_APPS else bench
     new_md = transform(old_md, head, methods_lines, regen, key, old_run)
     verify(old_md, new_md, old_head, head, key)
     if write:
         _rename_columns(folder / "scores.csv")
-        (folder / "report.md").write_text(new_md)
+        (folder / "report.md").write_text(report.define_unig(stats.unsigned_zero(new_md)))
         metadata.write(folder / "metadata.json", _relabel_meta(meta, head, today))
-    changed = sum(1 for a, b in zip(old_md.split("\n"), new_md.split("\n")) if a != b)
-    return bench, changed
+    return bench, lines_changed(old_md, new_md)
 
 
 def main(only=(), root=None):
     """Rebuild every stored report (or the modules named in `only`, e.g. 'ecg_fiducial_points.qtdb'), then the
     leaderboards; a report whose numbers would move is left as it is and listed."""
     root = Path(root or report.RESULTS)
-    done, failed = [], []
+    done, failed, skipped = [], [], []
     for app, b, f in report.latest_runs(root):
         if only and report.module(app, b).split(".", 1)[1] not in only:
             continue
         try:
             done.append(rebuild(f))
+        except Skipped as e:
+            skipped.append((f"{app}.{b}", str(e)))
         except Exception as e:      # noqa: BLE001 - a report that cannot be rebuilt is left and listed
             failed.append((f"{app}.{b}", repr(e)))
     report.write_leaderboards(root)
     for b, n in done:
         print(f"report-only: {b}: {n} lines changed")
+    for b, e in skipped:
+        print(f"report-only: {b}: skipped ({e})")
     for b, e in failed:
         print(f"report-only: {b}: NOT rebuilt ({e})")
     return done, failed

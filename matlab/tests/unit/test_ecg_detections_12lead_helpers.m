@@ -134,8 +134,10 @@ tc.verifyEqual(detections_12lead_per_lead({}, m), cell(1, 0));
 end
 
 function varargout = nan_beat(x, varargin)
-% A morphology-like function: the <function>:nan error on a NaN sample, another error on an empty beat
+% A morphology-like function: the <function>:nan error on a NaN sample, the <function>:window error on an empty
+% beat, another error on a beat of one sample
 if isempty(x), error('nan_beat:window', 'empty beat'); end
+if isscalar(x), error('nan_beat:input', 'one sample'); end
 if any(isnan(x)), error('nan_beat:nan', 'beat contains NaN'); end
 varargout = {sum(x), numel(varargin)};
 end
@@ -146,7 +148,10 @@ tc.verifyEqual({a, b}, {6, 1});
 [a, b] = detections_12lead_morph(@nan_beat, [1 NaN 3]);
 tc.verifyEmpty(a); tc.verifyEmpty(b);
 tc.verifyEmpty(detections_12lead_morph(@qrs_wave_segments, [1 NaN 3 4 5 6 7 8], 500, 2, 7));
-tc.verifyError(@() detections_12lead_morph(@nan_beat, []), 'nan_beat:window');
+% v5.1.0 (audit 06-01): a missing or too short wave window is "lead not measured", as in Python (WaveWindowError)
+[a, b] = detections_12lead_morph(@nan_beat, []);
+tc.verifyEmpty(a); tc.verifyEmpty(b);
+tc.verifyError(@() detections_12lead_morph(@nan_beat, 5), 'nan_beat:input');   % any other error is raised
 end
 
 function x = artifact_x(fs)

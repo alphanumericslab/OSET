@@ -54,7 +54,7 @@ whether they are raw or processed are unknown.
 Every record is in the standard OSET record format described in
 [sample-data/README.md](../sample-data/README.md#format): a MATLAB v4 MAT-file with `data`
 (channels x samples), `fs` (sampling frequency in Hz) and `description` (source, raw or processed,
-channels, duration, sampling rate, ADC settings, gestational and maternal ages, licence and the
+channels, duration, sampling rate, ADC settings, gestational and maternal ages, license and the
 legacy file name). The samples are bit-identical to the donated files: float64 for the raw
 records, float32 for the processed records (SciPy returns float32; MATLAB `load` returns double
 for MATLAB v4 files, with the same values). The amplitude unit is not documented by the donor.

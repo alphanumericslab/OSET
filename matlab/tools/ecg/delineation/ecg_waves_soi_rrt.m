@@ -8,7 +8,7 @@ function [P, Q, R, S, T] = ecg_waves_soi_rrt(ecg, rpeaks, fs, r_referenced)
 %   the one after it for the S and T waves; the median RR interval at the
 %   record ends). The peak is the segment extremum (P: largest absolute
 %   value; Q, S: minimum; T: maximum). The segments are coarse windows that
-%   initialise and bound the Gaussian fits of the waves (e.g.
+%   initialize and bound the Gaussian fits of the waves (e.g.
 %   qt_params_gaus_fit_cl), not a delineation.
 %       P: [R - 0.4 RR, R - 0.1 RR]       Q: [R - 80 ms, R - 20 ms]
 %       S: [R + 0.04 RR, R + 0.15 RR]     T: [R + 100 ms, R + 0.6 RR]

@@ -1,6 +1,6 @@
 function tests = test_ecg_delineate_wavedet
 % ecg_delineate_wavedet and the wavedet port of ecg-kit that it calls (package oset_wavedet,
-% third_party/wavedet/) with its private helpers, on synthetic records (behavioural tests; the
+% third_party/wavedet/) with its private helpers, on synthetic records (behavioral tests; the
 % Python parity check is not part of the unit tests), and the review fixes of items 25 (nsamp), 26 (one T
 % extremum) and 28 (filter_bank names and rates). Skipped when oset_wavedet is not on the path (the
 % error raised then is tested in test_optional_deps.m).

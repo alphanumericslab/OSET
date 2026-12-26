@@ -2,15 +2,14 @@ function tests = test_fusion_blue
 % test_fusion_blue - Unit tests of fusion_blue, fusion_blue_fit and
 %   fusion_blue_load: the BLUE weights against the closed form, the
 %   non-negativity constraint, the tie order, the degenerate fallback, unusable
-%   variances, the outlier gate, the vectorised form, and the fit with its schema
+%   variances, the outlier gate, the vectorized form, and the fit with its schema
 %   and strict loader (mirrors python/tests/unit/test_fusion_blue.py).
 %
 % Revision History:
 %   2026: First version (MATLAB port of the Python tests, migration step 4a)
 %   2026: The relative tie rule: units invariance and the near tie at any scale
 %       (OSET review item 150; migration step 4b)
-%   2026-12-24: Singular positive semidefinite covariances (pre-release review,
-%       item 04): perfect +/- correlation, unequal scales, near-singular
+%   2026-12-24: Singular positive semidefinite covariances: perfect +/- correlation, unequal scales, near-singular
 %       perturbation, permutation, missing methods, unit rescaling
 %
 % Authors:
@@ -200,7 +199,7 @@ end
 
 function test_singular_permutation_missing_methods_and_units(tc)
 % A third, independent method (the Python test draws its noise with numpy; here a fixed MATLAB draw, the same
-% claims): permuting the methods permutes the weights; a missing value leaves the cancelling pair; the same data
+% claims): permuting the methods permutes the weights; a missing value leaves the canceling pair; the same data
 % in other units (x 1000) give the same weights and the scaled estimate and variance.
 tol = 1e-12;                     % unitless
 e = repmat([-1 1], 1, 100).';    % units: 200 records, enough for the covariance mode

@@ -92,6 +92,9 @@ function qt_rr_prior = compute_qt_rr_prior(data_bias, ecg_rpeaks_index, ...
 %   2024: First release
 %   2026: Help corrected (syntax; the output is a struct array in ms) and
 %         method documented
+%   2026 (v5.1.0): an empty num_cls returns an empty (1 x 0) structure array
+%         (the output was undefined); records of fewer than three beats and
+%         clusters without beats return the empty defaults
 %
 % Authors:
 %   Sajjad Karimi, 2024
@@ -139,6 +142,7 @@ ecg_Twave = ecg_Twave - median(new_baseline, 'omitnan');
 
 % Pre-allocate so every cluster index is always valid downstream,
 % even when a cluster has too few beats to estimate QT/RR.
+qt_rr_prior = repmat(empty_cluster_struct(NaN), 1, 0); % no cluster: 1 x 0
 for c = length(num_cls):-1:1
     qt_rr_prior(c) = empty_cluster_struct(num_cls(c));
 end

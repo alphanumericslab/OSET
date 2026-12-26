@@ -12,8 +12,8 @@ Where (never in a checkout, never in git):
 A run folder holds (benchmarks/PROTOCOL.md, "Stored results"; the columns of every table, their dtypes and units are
 ``SCHEMAS`` and are copied into manifest.json):
 
-    manifest.json          provenance (commit, dirty flag, sha256 of the configuration, software, machine, seeds,
-                           times, command lines), the method-id table, the scenario table, the bootstrap provenance,
+    manifest.json          run record (commit, dirty flag, sha256 of the configuration, software, machine, seeds,
+                           times, command lines), the method-id table, the scenario table, the bootstrap record,
                            the column table and the file inventory (sha256, rows); one section per benchmark
     records.csv            one row per (database, record): lists, fs, leads, duration, reference beats, strata
     scenarios.csv          one row per scenario (benchmark, database, condition, its parameters as JSON)
@@ -22,7 +22,7 @@ A run folder holds (benchmarks/PROTOCOL.md, "Stored results"; the columns of eve
                            and CPU time, worker, failure): what ``--from-archive`` replays
     tape/<function>/<key>.json.gz
                            the result of every data read the scoring and the reports make (annotations, headers,
-                           record lists, PTB-XL+ tables restricted to the records read, provenance): ``taped``
+                           record lists, PTB-XL+ tables restricted to the records read, run record): ``taped``
     annotations/<db>/<scenario>/<record>.oset
                            one WFDB annotation file per record and scenario holding every method (``write_wfdb``)
     per_beat/, per_record/, method_points/, ref_beats/, fusion/, detections/, values/  (<benchmark>.csv.gz)
@@ -54,6 +54,7 @@ The Open-Source Electrophysiological Toolbox (OSET)
 https://github.com/alphanumericslab/OSET
 """
 
+import contextlib
 import csv
 import datetime
 import functools
@@ -327,7 +328,7 @@ def taped(name, per_benchmark=False):
     """Decorator: in a recording run, the result of every call is stored as tape/<name>/<key>.json.gz (key: the
     hash of the arguments, paths stored relative to the data root); in a replay the result comes from the tape
     only (ArchiveMissing when absent). Apply it to the pure data reads of the scoring and the reports.
-    `per_benchmark`: one tape per benchmark of the run (the provenance: commit, diff, date, environment, which may
+    `per_benchmark`: one tape per benchmark of the run (the run record: commit, diff, date, environment, which may
     change between the benchmarks of one run, e.g. a resumed run)."""
     def deco(fn):
         @functools.wraps(fn)
@@ -835,6 +836,23 @@ def enter_replay(rd):
     return rd
 
 
+@contextlib.contextmanager
+def outside_replay():
+    """Within the block the archive is neither replayed nor written (mode "off"); the mode is restored after it.
+    For the benchmarks that are computed from the tables of a run folder (report.FROM_RUN) at the end of a replay:
+    they are run now, by this checkout, so their run record (commit, date, environment) is this checkout's and
+    has no tape in the run."""
+    old = os.environ.get(MODE_ENV)
+    os.environ[MODE_ENV] = OFF
+    try:
+        yield
+    finally:
+        if old is None:
+            os.environ.pop(MODE_ENV, None)
+        else:
+            os.environ[MODE_ENV] = old
+
+
 def replay_differences(rd):
     """[message] of what differs between the archived run `rd` and this checkout: the commit and the config files
     (protocol, methods, splits). A replay recomputes the scores with this checkout's scoring code on the archived
@@ -916,7 +934,7 @@ def record_info(db, rec, **fields):
 
 
 def note_bootstrap(n_units):
-    """Record a resampling (n_units resampled records) of the current benchmark (bootstrap provenance)."""
+    """Record a resampling (n_units resampled records) of the current benchmark (bootstrap record)."""
     _STATE["boot_units"].add(int(n_units))
 
 
@@ -952,9 +970,9 @@ def base_manifest():
         "test_set": p["test_set"], "ptbxl_split": p["ptbxl_split"],
         "seeds": {"bootstrap": p["bootstrap"]["seed"], "crossfit": p.get("crossfit", {}).get("seed"),
                   "lsim": 0},
-        "bootstrap": bootstrap_provenance(),
+        "bootstrap": bootstrap_record(),
         "data_root": "$OSET_DATA_ROOT" if "OSET_DATA_ROOT" in os.environ else "datasets/test-data",
-        "databases": database_provenance(),
+        "databases": database_record(),
         "methods": method_table(), "columns": {k: [dict(zip(("column", "dtype", "unit", "description"), c))
                                                    for c in v] for k, v in SCHEMAS.items()},
         "wfdb": {"annotator": WFDB_EXT, "afreq_Hz": WFDB_AFREQ_HZ, "subtyp": "method id (manifest methods)",
@@ -964,7 +982,7 @@ def base_manifest():
         "benchmarks": {}, "scenarios": {}, "inventory": {}}
 
 
-def database_provenance():
+def database_record():
     """Which copy of each database the run read: its folder under the data root and the sha256 of the database's own
     checksum list (SHA256SUMS.txt, as PhysioNet distributes it) when the folder has one, so a later analysis can tell
     whether it reads the same release. Folders that are absent are listed with None."""
@@ -978,7 +996,7 @@ def database_provenance():
     return out
 
 
-def bootstrap_provenance():
+def bootstrap_record():
     from benchmarks.common import config
     b = config.protocol()["bootstrap"]
     return {"seed": b["seed"], "resamples": b["resamples"], "bit_generator": "PCG64 (numpy.random.default_rng)",
@@ -1006,8 +1024,16 @@ def software():
         out["ecg_kit"] = getattr(ecgkit, "LABEL", None)
     except Exception:           # noqa: BLE001 - the external module is optional
         out["ecg_kit"] = None
-    out["neurokit2_env"] = "OSET_NEUROKIT_PYTHON" if "OSET_NEUROKIT_PYTHON" in os.environ else None
-    out["matlab"] = os.environ.get("OSET_MATLAB") and "set ($OSET_MATLAB)"
+    # MATLAB runs the ecg-kit rows only: the executable the ecg-kit wrapper launches ($MATLAB, else the one on the
+    # path), by name, and ecg-kit's version when its tree is found
+    try:
+        from benchmarks.common.external import ecgkit
+        exe = os.environ.get(ecgkit.MATLAB_ENV, "").strip() or shutil.which("matlab")
+        out["matlab"] = (f"{Path(exe).name} (${ecgkit.MATLAB_ENV})" if os.environ.get(ecgkit.MATLAB_ENV, "").strip()
+                         else f"{Path(exe).name} (on the path)") if exe else None
+        out["ecg_kit_version"] = getattr(ecgkit, "VERSION", None)
+    except Exception:           # noqa: BLE001 - the external module is optional
+        out["matlab"] = None
     return out
 
 
@@ -1089,7 +1115,9 @@ def method_ids():
 
 
 def method_id(m):
-    """The id of method key `m` (registered at run time, e.g. a crossfit or refit row: a stable id from 100 up)."""
+    """The id of method key `m` in the manifest's method table; a key registered at run time with a suffix (e.g. a
+    crossfit or refit row, "<key>_<calibration sha>") takes the id of its longest known prefix. KeyError for a key
+    without an id (register it in config/methods.json, or through ``method_ids``, before it is written)."""
     ids = method_ids()
     if m in ids:
         return ids[m]

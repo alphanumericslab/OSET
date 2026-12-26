@@ -2,17 +2,17 @@
 jade_r - Blind separation of real signals with JADE (joint approximate diagonalization of
 eigenmatrices).
 
-Licence:
+License:
     Third-party algorithm. Author and copyright: Jean-Francois Cardoso (jadeR.m, version 1.8,
-    May 2005; released in the public domain since version 1.3, and BSD-like licence of the
+    May 2005; released in the public domain since version 1.3, and BSD-like license of the
     JADE package, see LICENSE in this folder and third_party/jade/jade.m). Ported to Python in OSET
-    with attribution; kept under that licence in oset/_third_party/jade/ and called by
+    with attribution; kept under that license in oset/_third_party/jade/ and called by
     oset.bss.ica.jade_r.
 
 Revision History:
     1997-2005: jadeR (MATLAB), versions 1.0 to 1.8 (J.-F. Cardoso).
     2026: Python port.
-    2026: moved from oset/bss/ica/ to oset/_third_party/jade/ (kept under its own licence); the code
+    2026: moved from oset/bss/ica/ to oset/_third_party/jade/ (kept under its own license); the code
           is unchanged.
 
 Authors:

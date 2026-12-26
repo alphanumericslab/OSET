@@ -17,6 +17,7 @@ function tests = test_ecg_delineate_12lead
 %       the path
 %   2026: The fusion without wavedet: the default raises OSET:missingDependency; wavedet='exclude' warns,
 %       matches the Python points and gives the same result with and without the package
+%   2026 (v5.1.0): an invalid bayes_gate_ms is ecg_delineate_12lead:param (it was fusion_blue:gate)
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -59,7 +60,7 @@ tc.assumeTrue(wavedet_available(), 'wavedet (third_party/wavedet, the default fu
 d = tc.TestData;
 o = ecg_delineate_12lead(d.x, d.fs, d.leads);
 tc.verifyEqual(fieldnames(o)', {'leads', 'r_peaks', 'beat_labels', 'dominant', 'beat_lags', 'cluster_corr', ...
-    'template_corr', 'avg_beat', 'avg_center', 'avg_beats_used', 'global_points', 'own_points', ...
+    'incomplete_beats', 'template_corr', 'avg_beat', 'avg_center', 'avg_beats_used', 'global_points', 'own_points', ...
     'global_points_multilead', 'global_points_extremes', 'lead_points', 'beat_points', 'named_points', ...
     'ecg_filtered', 'info'});
 tc.verifyEqual(o.leads, d.leads);
@@ -116,7 +117,8 @@ dl = ecg_delineate_per_beat_median(o.avg_beat, d.fs, o.avg_center, o.ecg_filtere
     rr_ms=o.info.rr_ms, sv_leads=sv, next_ms=o.info.rr_next_ms);
 tc.verifyEqual(dl.global_points, o.named_points.global_points);
 tc.verifyEqual(dl.n_beats, numel(o.avg_beats_used));    % the beats whose window lies in the record
-tc.verifyEqual(fieldnames(dl)', {'global_points', 'global_extremes', 'leads', 'curves', 'n_beats'});
+tc.verifyEqual(fieldnames(dl)', {'global_points', 'global_extremes', 'leads', 'curves', 'n_beats', ...
+    'per_beat_points'});
 % Column positions and a given delineation give the same result.
 avg = ecg_delineate_avg_beat(o.avg_beat, d.fs, o.avg_center, [], rr_ms=o.info.rr_ms, sv_leads=sv, ...
     next_ms=o.info.rr_next_ms);
@@ -155,7 +157,7 @@ function test_input_layouts_and_lead_names(tc)
 d = tc.TestData;
 x = d.x(:, 1 : 2500);
 a = ecg_delineate_12lead(x, d.fs, d.leads, fiducial_source='average');
-% samples x leads is transposed; lead names are normalised
+% samples x leads is transposed; lead names are normalized
 names = {'i', 'II', 'lead3', 'AVR', 'avl', 'AVF', 'v1', 'V2', 'V3', 'V4', 'V5', 'V6'};
 b = ecg_delineate_12lead(x.', d.fs, string(names), fiducial_source='average');
 tc.verifyEqual(b.leads, d.leads);
@@ -291,7 +293,7 @@ end
 function test_fast_rhythm_window_ends_before_the_next_qrs(tc)
 % ecg-diagnosis RQ-949 U107: at 130 bpm the window after the R peak of the default (700 ms) reaches past the next
 % QRS onset; capped by the RR (avg_post_rr_margin_ms, default 60 ms) it ends before it, at RR - 60 ms.
-QRS_BEFORE_R_S = 0.04;       % s: the Q wave's centre (20 ms) plus two of its widths: the QRS onset before the R peak
+QRS_BEFORE_R_S = 0.04;       % s: the Q wave's center (20 ms) plus two of its widths: the QRS onset before the R peak
 R_UV = 1200;                 % uV: the R wave of the synthetic beat (lead I)
 d = tc.TestData;
 fs = 500.0;                  % Hz
@@ -489,9 +491,9 @@ cal = struct('schema_version', 1, 'fs_hz', 500, 'references', struct('mine', str
 tc.verifyError(@() ecg_delineate_fusion_bayes(struct(), reference='mine', calibration=cal), ...
     'fusion_blue:calibration');
 d = tc.TestData;
-if wavedet_available()        % the gate is checked by the fusion, after its methods (wavedet among them) run
-    tc.verifyError(@() ecg_delineate_12lead(d.x, d.fs, d.leads, bayes_gate_ms=-1), 'fusion_blue:gate');
-end
+% the gate is checked by ecg_delineate_12lead under its own name, before any method runs (v5.1.0; it was
+% fusion_blue:gate, after the methods ran)
+tc.verifyError(@() ecg_delineate_12lead(d.x, d.fs, d.leads, bayes_gate_ms=-1), 'ecg_delineate_12lead:param');
 end
 
 function test_fit_weights_have_every_method(tc)

@@ -5,13 +5,14 @@ The **ERP_Connectivity_EMG_Analysis** toolbox by Esmaeil Seraj and Karthiga Maha
 three aspects of the study of the human motor cortex: (1) ERP estimation and quantification,
 (2) cortical functional connectivity (phase locking value, coherence) and (3) EMG
 quantification. In OSET its functions are in the folders of their topic (the same in MATLAB,
-`matlab/<domain>/<subpackage>/`, and Python, `oset.<domain>.<subpackage>`):
+`matlab/tools/<domain>/<subpackage>/`, and Python, `oset.<domain>.<subpackage>`):
 
 | Topic | Functions | Location |
 |---|---|---|
 | EMG | `emg_onset`, `emg_quantification`, `emg_trials_from_bdf` | `emg` |
 | ERP | `trigger_synch`, `trigger_avg_erp`, `trigger_avg_tf_erp`, `erp_quantification` | `eeg/erp` |
-| Connectivity | `phase_est`, `plv_phase_seq`, `pw_coherence`, `pw_plv`, `tc_plv` | `eeg/connectivity` |
+| Phase | `phase_est` | `eeg/phase` |
+| Connectivity | `plv_phase_seq`, `pw_coherence`, `pw_plv`, `tc_plv` | `eeg/connectivity` |
 | Drift and trend | `baseline_sliding_window_twice` (`drift_reject` is deprecated: `x - baseline_sliding_window_twice(x, L1, L2, approach)`), `sig_trend` | `generic/filters` |
 | Files | `eeg_read_bdf` (BioSemi BDF), `task_separator` | `io` |
 

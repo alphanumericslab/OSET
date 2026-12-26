@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAKE = re.compile(r"^[a-z][a-z0-9_]*$")
-PY_DOMAINS = ("acoustic", "bss", "ecg", "eeg", "emg", "generic", "io", "plot", "ppg", "sqi")
+PY_DOMAINS = ("acoustic", "bp", "bss", "ecg", "eda", "eeg", "emg", "generic", "io", "plot", "ppg", "resp", "sqi")
 
 
 def subpackages() -> list[tuple[str, str]]:
@@ -229,6 +229,24 @@ def _matlab_names(p: Path) -> set[str]:
     return set(re.findall(r"(?<![.\w])([A-Za-z]\w*)\b", code)) - local
 
 
+def _string_names(text: str) -> set[str]:
+    """The string literals of a source ('...' or "...") that are exactly an identifier: the names by which a test
+    calls a function indirectly (fn("name") of the stored-reference cases, feval('name'), str2func('name'))."""
+    return {m[1] for m in re.findall(r"""(?<![\w'"])(['"])([A-Za-z]\w*)\1(?![\w'"])""", text)}
+
+
+def _stored_reference_names(p: Path) -> set[str]:
+    """The functions that a MATLAB test replays from the stored references (tests/reference/python_data*/<function>/):
+    a test that names one of these folders in its code runs every function that has a folder there."""
+    code = "\n".join(ln.split("%")[0] for ln in read(p).splitlines())
+    out = set()
+    for folder in ("python_data_measure", "python_data"):
+        if re.search(rf"'{folder}'", code):
+            base = ROOT / "tests" / "reference" / folder
+            out |= {d.name for d in base.iterdir() if d.is_dir()} if base.is_dir() else set()
+    return out
+
+
 def _notebook_code(p: Path) -> str:
     import json
     nb = json.loads(p.read_text())
@@ -255,12 +273,32 @@ def use_sources() -> dict[str, list[tuple[Path, set[str]]]]:
         out["example_notebooks"].append((p, _python_names(read(src) if src.exists() else _notebook_code(p))))
     for p in m_files("matlab/examples"):
         out["matlab_examples"].append((p, _matlab_names(p)))
+    # tests: a function also counts when the test names it in a string (it is then called by name: the
+    # stored-reference cases of python/tests/ecg_reference_cases.py call fn("<name>"), MATLAB tests use feval and
+    # str2func) or replays its stored references (MATLAB, tests/reference/python_data*/<function>/)
     for p in m_files("matlab/tests"):
-        out["matlab_tests"].append((p, _matlab_names(p)))
+        code = "\n".join(ln for ln in read(p).splitlines() if not ln.lstrip().startswith("%"))
+        out["matlab_tests"].append((p, _matlab_names(p) | _string_names(code) | _stored_reference_names(p)))
     for p in sorted((ROOT / "python" / "tests").rglob("*.py")):
         if "__pycache__" not in p.parts:
-            out["python_tests"].append((p, _python_names(read(p))))
+            out["python_tests"].append((p, _python_names(read(p)) | _string_names(_python_strings(read(p)))))
     return out
+
+
+def _python_strings(src: str) -> str:
+    """The string literals of a Python source, one per line and quoted, without the docstrings and comments (a
+    name in a comment or in a docstring is not a use)."""
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return ""
+    doc = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.body \
+                and isinstance(node.body[0], ast.Expr) and isinstance(getattr(node.body[0], "value", None), ast.Constant):
+            doc.add(id(node.body[0].value))
+    return "\n".join(repr(n.value) for n in ast.walk(tree)
+                     if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in doc)
 
 
 def _rank(name: str, p: Path) -> tuple:
@@ -276,7 +314,9 @@ def function_uses() -> dict[str, dict[str, list[Path]]]:
     """Function name -> kind (USE_KINDS) -> files where it is used (most specific first), for every shipped
     MATLAB function and every public Python function. A MATLAB function counts in the MATLAB files and a Python
     function in the Python files (notebooks, Python examples and tests); the names are matched as whole words
-    (identifiers), so a name that is the prefix of another one does not match it."""
+    (identifiers), so a name that is the prefix of another one does not match it. In the tests a function also
+    counts when the test names it in a string literal that is exactly its name, or (MATLAB) replays its stored
+    references; a name in a comment or a docstring never counts."""
     ml, py = set(shipped_functions()), set(py_public())
     lang = {"topic_notebooks": py, "example_notebooks": py, "python_tests": py,
             "matlab_examples": ml, "matlab_tests": ml}

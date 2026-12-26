@@ -26,7 +26,7 @@ def tanh_function(length, center, alpha):
     It is -1 before the sample index center and +1 after it, with slope alpha per sample;
     with center = inf (T_offset = inf) it is -1 everywhere.
     """
-    t = np.arange(1, length + 1)  # 1-based sample numbers, as the MATLAB centres
+    t = np.arange(1, length + 1)  # 1-based sample numbers, as the MATLAB centers
     with np.errstate(invalid="ignore"):
         return np.tanh(alpha * (t - center))
 

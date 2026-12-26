@@ -8,7 +8,10 @@ Revision History:
     2026: Python port (Reza Sameni; 0-based channel numbers)
     2026: Every channel is standardized (zero mean, unit variance) before the index, by default,
           so that the index and the ranking do not depend on the amplitude unit or the scale of x
-          (they did); optional standardize, False for the former behaviour (x used as given)
+          (they did); optional standardize, False for the former behavior (x used as given)
+    2026 (v5.1.0): A constant channel (e.g. all zeros) or a channel with a NaN sample gets the
+          index NaN and is ranked last (a constant channel had the index 0 with standardize, and
+          an all-zero channel a large index without it; MATLAB ranked a NaN index first)
 
 Authors:
     Fahimeh Jamshidian Tehrani, 2020
@@ -33,7 +36,9 @@ def sqi_rank_non_gaussianity(x, standardize=True):
     decreasing index (best first). The approximation assumes zero-mean, unit-variance channels, so
     by default every channel is standardized first (its mean removed and divided by its standard
     deviation): the index and the ranking then do not depend on the amplitude unit, the scale or
-    the offset of each channel.
+    the offset of each channel. A channel whose index is undefined (a constant channel with
+    standardize, an all-zero channel without it, or a channel containing a NaN sample) gets NaN
+    and is ranked last.
 
     Parameters
     ----------
@@ -43,14 +48,14 @@ def sqi_rank_non_gaussianity(x, standardize=True):
     standardize : bool, optional
         True (default) standardizes every channel to zero mean and unit variance (std with the
         N - 1 normalization) before the index; a constant channel (zero standard deviation) gets
-        the index 0. False uses x as given (the behaviour before 2026, for zero-mean,
+        the index NaN. False uses x as given (the behavior before 2026, for zero-mean,
         unit-variance channels such as the normalized components of an ICA; otherwise the index
         changes with the scale of x).
 
     Returns
     -------
     values : ndarray
-        Index values (dimensionless) of the channels, sorted (best first).
+        Index values (dimensionless) of the channels, sorted (best first; NaN last).
     ranking : ndarray of int
         0-based channel numbers in the same order.
 
@@ -62,11 +67,12 @@ def sqi_rank_non_gaussianity(x, standardize=True):
     if isinstance(standardize, str) or np.ndim(standardize) != 0 or standardize not in (True, False):
         raise ValueError("standardize must be True or False")
     x = np.atleast_2d(np.asarray(x, dtype=float))
-    flat = np.zeros(x.shape[0], dtype=bool)
+    # A channel without energy (all zeros) carries no information: its index is undefined
+    flat = ~(np.sum(x ** 2, axis=1) > 0)
     if standardize:
         # Zero mean and unit variance per channel: the approximation assumes them
         sd = np.std(x, axis=1, ddof=1, keepdims=True)
-        flat = sd[:, 0] == 0
+        flat |= sd[:, 0] == 0
         sd[sd == 0] = 1.0
         x = (x - np.mean(x, axis=1, keepdims=True)) / sd
     k1 = 36 / (8 * np.sqrt(3) - 9)
@@ -74,7 +80,7 @@ def sqi_rank_non_gaussianity(x, standardize=True):
     # Negentropy approximation of each channel (both terms are nonnegative)
     g = np.exp(-x ** 2 / 2)
     ind = np.abs(k1 * np.mean(x * g, axis=1) ** 2 + k2 * (np.mean(g, axis=1) - np.sqrt(2) / 2) ** 2)
-    ind[flat] = 0.0  # a constant channel carries no information
-    # Decreasing index; ties keep the channel order, as MATLAB sort
+    ind[flat] = np.nan  # a constant channel carries no information
+    # Decreasing index; ties keep the channel order, as MATLAB sort; NaN last
     ranking = np.argsort(-ind, kind="stable")
     return ind[ranking], ranking

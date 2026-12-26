@@ -16,7 +16,7 @@ $C(\delta)$ is kept here next to the AMDF, which uses the single lag $\delta$.
 
 **The test.** A maternal-fetal abdominal mixture holds two periods: the maternal beat interval
 (about 0.74 s here) and the fetal one (about 0.45 s). The maternal ECG is much larger, so it
-dominates the lag curves; once it is cancelled, the fetal period should appear. The example
+dominates the lag curves; once it is canceled, the fetal period should appear. The example
 computes the maternal and fetal R-peaks with OSET's detectors and draws their median RR intervals
 (and multiples) on the curves of three signals: (a) a thoracic channel (maternal only), (b) the
 abdominal mixture, and (c) the abdominal channel after maternal ECG cancellation.
@@ -50,7 +50,7 @@ from oset.generic.filters import lp_filter_zero_phase
 #   QRS-band wavelet details, the detector's filter for raw ECG) and `PEAK_SIGN` 'AUTO' (the R-peak
 #   polarity is taken from the data).
 # - Maternal ECG cancellation: the robust average maternal beat of abdominal channel 3 (a window of
-#   0.6 s centred on the R-peaks, shorter than the maternal RR intervals) is subtracted at every
+#   0.6 s centered on the R-peaks, shorter than the maternal RR intervals) is subtracted at every
 #   maternal R-peak (`event_stacker`, `robust_weighted_average`, `event_canceller`).
 # - Fetal R-peaks: `peak_det_likelihood` on the fetal independent component of the recording (JADE
 #   component 8, as in example_fecg_additional_phase_channel), where the fetal beats are clear;
@@ -81,7 +81,7 @@ print(f"Maternal: {len(mpeaks)} R-peaks, median RR {1000 * rr_m:.0f} ms; "
 # deflections between the large maternal ones; after cancellation the fetal beats dominate.
 # %%
 signals = {"(a) thoracic channel 8": thor, "(b) abdominal channel 3": data,
-           "(c) channel 3, maternal ECG cancelled": residual}
+           "(c) channel 3, maternal ECG canceled": residual}
 z = t <= 4
 m, f = mpeaks[t[mpeaks] <= 4], fpeaks[t[fpeaks] <= 4]
 fig, axs = plt.subplots(3, 1, figsize=(14, 8), sharex=True)
@@ -164,7 +164,7 @@ plt.show()
 # is measured in two lag bands: 0.3 to 0.6 s (fetal heart rates of 100 to 200 beats per minute) and
 # 0.6 to 1.0 s (maternal heart rates of 60 to 100 beats per minute).
 #
-# **Figure: the AMDF of the thoracic channel, the abdominal mixture and the cancelled residual.**
+# **Figure: the AMDF of the thoracic channel, the abdominal mixture and the canceled residual.**
 # The maternal dip dominates (a) and (b), where the fetal RR leaves no mark; in (c) the maternal dip
 # almost vanishes and dips appear at the fetal RR and its multiples: the fetal period is in the
 # mixture, hidden under the maternal ECG.

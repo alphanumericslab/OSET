@@ -4,7 +4,7 @@ function tests = test_review_fixes_ecg_a
 % single-lead orientation in ecg_polarity, unknown dist in findknots,
 % 3 x K parameter matrices in gaus_fit and gaus_grad, column kernel parameters in the stochastic ECG/VCG
 % generators, missing points in the morphology level_at, a flat extent in pace_spike_remove and short records in
-% find_in_phase_samples and synchronous_phase_samples. The MATLAB semantics test documents the behaviour that
+% find_in_phase_samples and synchronous_phase_samples. The MATLAB semantics test documents the behavior that
 % the Python LSIM helpers reproduce. The export_name fix of ecg_beat_fitter_gmm_gui needs the interactive Export
 % button and is not tested here. Mirrors python/tests/unit/test_review_fixes_ecg_a.py.
 tests = functiontests(localfunctions);

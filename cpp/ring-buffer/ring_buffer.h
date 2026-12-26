@@ -7,6 +7,8 @@
 %       outBlockSize + outputOverlap samples and advances by outBlockSize * inRate / outRate
 %       samples (exact rational hop; outBlockSize at equal rates, so the overlap is kept);
 %       arguments validated; no console output; available() and readPosition() added.
+%   2026 (v5.1.0): Capacity rule added to the constructor (a capacity that holds one block and
+%       one frame could still stall for ever: neither a write nor a read possible).
 %
 % Reza Sameni, 2023-2026 The Open-Source Electrophysiological Toolbox
 % https://github.com/alphanumericslab/OSET
@@ -40,8 +42,16 @@
 class RingBuffer {
 public:
     // Throws std::invalid_argument unless capacity, rates and block sizes are positive,
-    // inBlockSize <= capacity, outBlockSize + outputOverlap <= capacity and the largest hop
-    // ceil(outBlockSize * inRate / outRate) <= capacity.
+    // inBlockSize <= capacity, outBlockSize + outputOverlap <= capacity, the largest hop
+    // H = ceil(outBlockSize * inRate / outRate) <= capacity, and the capacity is large enough
+    // for writes and reads to alternate without a permanent stall:
+    //     g * (floor((capacity - inBlockSize) / g) + 1) >= max(outBlockSize + outputOverlap, H),
+    // with g = gcd(inBlockSize, hop) when the hop outBlockSize * inRate / outRate is an integer
+    // and g = 1 otherwise. For g = 1 this is
+    //     capacity >= inBlockSize - 1 + max(outBlockSize + outputOverlap, H).
+    // (The stored count is always a multiple of g; the rule guarantees that whenever a write
+    // is refused, a read is possible. It is sufficient: a few fractional-hop configurations
+    // that never stall are rejected too.)
     RingBuffer(size_t capacity, size_t inRate, size_t outRate, size_t inBlockSize,
                size_t outBlockSize, size_t outputOverlap);
     bool write(const std::vector<float>& data);

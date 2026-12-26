@@ -8,6 +8,7 @@ Revision History:
     2026: Python port; errors for 'wmedian' without weights and for alpha >= wlen/2.
     2026-12-24: 'trmean' and 'wmedian' reject an alpha that is not a non-negative integer (a
         negative alpha rescaled the output silently; a fractional one was truncated).
+    2026 (v5.1.0): NaN handling documented (NaN sorts last; the C++ filter now does the same).
 
 Authors:
     Reza Sameni, 2008-2026
@@ -78,6 +79,11 @@ def trimmed_filter(x, mode, wlen, alpha=0, weights=None):
     at sample n + h: the window is centered for odd wlen (one sample earlier for even wlen) and
     padded with the first/last samples. Sums are accumulated sequentially in sorted order, as in
     the C++ code. The C++ 'max_index' and 'min_index' modes are not provided.
+
+    NaN samples sort last (after every number, the order of numpy.sort): for a window that holds a
+    NaN, 'max' is NaN, 'min' is the smallest number, 'median' is taken on the sorted window with
+    the NaN at its upper end, 'trmean' and 'wmedian' are NaN unless alpha trims the NaN away, and
+    'mean' is NaN. The MATLAB and C++ versions give the same values.
 
     References
     ----------

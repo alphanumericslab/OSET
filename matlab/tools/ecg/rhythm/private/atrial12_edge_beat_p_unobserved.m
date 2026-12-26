@@ -22,7 +22,8 @@ function tf = atrial12_edge_beat_p_unobserved(v, min_events)
 % Revision History:
 %   2026: MATLAB port of the Python version (ecg-diagnosis project)
 %   2026: The fewest beats is the caller's min_events (min_atrial_events; was the module constant MIN_EVENTS)
-%         (ecg-diagnosis RQ-949)
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2026

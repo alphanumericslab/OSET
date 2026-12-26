@@ -106,8 +106,8 @@ def test_matched_filters(ecg):
 
 
 def test_matched_filter_robust_odd_template_alignment():
-    # matlab_issues item 169: symmetric Gaussian beats centred at samples 109, 409, 709 (0-based);
-    # with an odd template (L = 21, centre index 10) the robust detector finds the true centres
+    # symmetric Gaussian beats centered at samples 109, 409, 709 (0-based);
+    # with an odd template (L = 21, center index 10) the robust detector finds the true centers
     # (they were one sample late, floor(L/2)), as peak_det_matched_filter; for even L both
     # detectors agree as before
     fs, sd = 250.0, 3.0
@@ -125,13 +125,13 @@ def test_matched_filter_robust_odd_template_alignment():
 
 
 def _mf_beat():
-    # synthetic beat of odd length 41 (centred on sample 20, where the matched filter peaks)
+    # synthetic beat of odd length 41 (centered on sample 20, where the matched filter peaks)
     t = np.arange(41) - 20.0
     return np.exp(-t**2 / (2 * 3.0**2)) - 0.3 * np.exp(-(t - 6) ** 2 / (2 * 4.0**2))
 
 
 def test_matched_filter_mn_weights_favour_low_noise_beats():
-    # item 62: 12 beats alternating (amplitude 1, noise 0.02) and (amplitude 0.8, noise 0.3); mn
+    # 12 beats alternating (amplitude 1, noise 0.02) and (amplitude 0.8, noise 0.3); mn
     # averages the detected beats with inverse residual variances, so it follows the clean beats.
     # Old code (zero rows of the non-peak samples, weights about 1/(beat power)): error 0.14.
     b = _mf_beat()
@@ -225,7 +225,7 @@ def _gmm_ecg(fs):
 
 
 def test_matched_filter_segment_lag_compensated():
-    # item 63: the causal envelope smoothing is lag-compensated as in
+    # the causal envelope smoothing is lag-compensated as in
     # peak_det_matched_filter_pwr_env: on a Gaussian-mixture ECG with known R-peak times
     # (non-integer and integer fs, odd and even windows) the peaks are within a few samples of the
     # R peaks (they were about wlen/2 late)
@@ -239,7 +239,7 @@ def test_matched_filter_segment_lag_compensated():
 
 
 def test_adaptive_hr_shapes_short_record_and_rate():
-    # item 138: (N,) or (N, 1) input gives the same peaks; fewer than two first-pass peaks use the
+    # (N,) or (N, 1) input gives the same peaks; fewer than two first-pass peaks use the
     # given rate (was an index error in MATLAB); same peaks as MATLAB (sample 53, 0-based 52)
     from oset.ecg.peak_detection import peak_det_adaptive_hr
     s = np.sin(2 * np.pi * 1.2 * np.arange(1000) / 250) ** 15

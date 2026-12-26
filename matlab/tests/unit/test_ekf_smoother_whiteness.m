@@ -61,7 +61,7 @@ end
 end
 
 function test_ekf_smoother_kernel_across_the_phase_wrap(tc)
-% A kernel centred at pi - 0.05 rad (width 0.3 rad) straddles the beat
+% A kernel centered at pi - 0.05 rad (width 0.3 rad) straddles the beat
 % boundary. With the ECG observation ignored (huge R) and a perfectly
 % observed phase, the filtered amplitude integrates the model: it must be
 % the Gaussian kernel of the wrapped phase distance, beat after beat. The
@@ -209,7 +209,7 @@ xout(1,1) = x(1) + w*dt;
 if(xout(1,1)>pi)
     xout(1,1) = xout(1,1) - 2*pi;
 end
-dtetai = mod(xout(1,1) - tetai + pi, 2*pi) - pi;
+dtetai = mod(x(1) - tetai + pi, 2*pi) - pi; % at theta(k), as the current model (v5.1.0)
 xout(2,1) = x(2) - dt*sum(w*alphai./(bi.^2).*dtetai.*exp(-dtetai.^2./(2*bi.^2)));
 end
 

@@ -18,15 +18,17 @@ while config/splits/ptbxl_patient_v2.json still has test_locked true.
 
 Statistics, per database, point and ecg-kit variant, on the keys both implementations score (benchmarks.common.stats,
 ``paired``): Δ = OSET − ecg-kit of the RMS, the SD, the |robust bias| and the robust SD, with the 95 % percentile
-intervals of the bootstrap (records resampled; PTB-XL: patients, records.csv patient_id), Holm over the points of a
-(database, variant) table; the wording "lower by X ms [a, b]" or "no difference detected" (stats.verdict). The
+intervals of the bootstrap (records resampled; PTB-XL: patients, records.csv patient_id), not adjusted for the
+number of comparisons; the wording "lower by X ms (95 % CI a to b ms)" or "no difference detected" (stats.verdict). The
 agreement of the two implementations, on the same keys: the difference of their marks (OSET − ecg-kit, ms, the
 difference of the errors), its median absolute value and the shares within half a sample (the same sample) and
 within 10 ms; and the keys only one of them scores (a mark the other misses or puts beyond the pairing tolerance).
 
 Pre-registered for the PTB-XL test list (benchmarks/PROTOCOL.md, "ecg-wavedet-variants"): Δ RMS of OSET's wavedet −
 ecg-kit wavedet as recorded, for the PR, P, QRS and QT intervals against 12SL and against Uni-G, patient-clustered
-intervals, Holm over the 8; the baseline-removed variant beside it where the run holds it.
+intervals; the baseline-removed variant beside it where the run holds it. (The pre-registration named a step-down
+adjustment within each reference, over its 4 measures; since protocol_version 3 the suite reports unadjusted 95 %
+intervals, here too: benchmarks/PROTOCOL.md, "The locked test".)
 
 The Open-Source Electrophysiological Toolbox (OSET)
 https://github.com/alphanumericslab/OSET
@@ -118,7 +120,7 @@ def fs_of(rd, db):
 
 def score(rd, part, nb, seed, scenarios=SCENARIOS, points=POINTS):
     """The rows of scores.csv of the run `rd` (`part`: 'validation' or 'test'), one per scenario, point and
-    ecg-kit variant, Holm within each (scenario, variant)."""
+    ecg-kit variant (unadjusted 95 % intervals)."""
     rows = []
     for bench, cond, db, lst, title in scenarios:
         errs, clusters = load(rd, bench, cond, db, lst)
@@ -128,19 +130,16 @@ def score(rd, part, nb, seed, scenarios=SCENARIOS, points=POINTS):
         for v in ECGKIT:
             if v not in errs:
                 continue
-            fam = []
             for p in points:
                 a, b = errs[v].get(p, {}), errs[OSET].get(p, {})
                 if not (a and b):
                     continue
                 q = stats.paired(a, b, nb, seed, clusters=clusters)
-                fam.append(q)
                 row = {"part": part, "scenario": bench, "condition": cond, "database": db, "title": title,
                        "list": f"{lst[0]}/{lst[1]}" if lst else ("ptbxl_patient_v2/" + part),
                        "unit": "patient" if clusters else "record", "point": p, "oset": OSET, "ecgkit": v,
                        "rms_oset": q["rms_b"], "rms_ecgkit": q["rms_a"], "_q": q, **agreement(a, b, fs)}
                 rows.append(row)
-            stats.holm_family(fam)
     for r in rows:
         q = r.pop("_q")
         r.update(AA.paired_row(q))
@@ -186,7 +185,7 @@ def changes():
             key = t.split('"')[1]
             text = " ".join(note)
             orig, _, fix = text.partition("; fixed: ") if "; fixed: " in text else (text, "", "")
-            if not fix and "; " in text:            # the additions (no ecg-kit behaviour is replaced)
+            if not fix and "; " in text:            # the additions (no ecg-kit behavior is replaced)
                 orig, _, fix = text.partition("; ")
             out.append((key, orig.strip(), fix.strip()))
             note = []
@@ -239,7 +238,7 @@ def changes_md(start):
             "its reference implementation in ecg-kit 1.0 (Demski and Llamedo Soria, J. Open Res. Softw. 2016, "
             f"[doi:10.5334/jors.86](https://doi.org/10.5334/jors.86); [{ECGKIT_URL}]({ECGKIT_URL})). Each change "
             "of OSET's reimplementation (`third_party/wavedet/`) is a parameter, on by default; "
-            "`params.faithful = true` turns every one of them off and restores ecg-kit's behaviour. The list below "
+            "`params.faithful = true` turns every one of them off and restores ecg-kit's behavior. The list below "
             "is read from the reimplementation's source, where each one is documented next to its parameter, with "
             "the ecg-kit file and line it concerns; the tables after it show what they change on QTDB.")]
     if ch:
@@ -287,7 +286,7 @@ def changes_md(start):
 
 
 def verdict(r, d="d_rms"):
-    return stats.verdict(r[d], (r[f"{d}_low"], r[f"{d}_high"]), r.get(f"{d}_p_holm"))
+    return stats.verdict(r[d], (r[f"{d}_low"], r[f"{d}_high"]))
 
 
 def tables(rows):
@@ -301,7 +300,7 @@ def tables(rows):
             word = "Unseen test set" if part == "test" else "Validation"
             out += [f"### {word}: OSET wavedet − {LABEL[v]}", "",
                     report.table(["Database", "Measure", "Pairs", "RMS OSET / ecg-kit (ms)", "Δ RMS (ms) [95 % CI]",
-                                  "Verdict (Holm)", "Δ SD (ms) [95 % CI]", "Same sample", "Within 10 ms",
+                                  "Δ RMS in words", "Δ SD (ms) [95 % CI]", "Same sample", "Within 10 ms",
                                   "Only ecg-kit / only OSET"],
                                  [[r["title"], POINT_NAME[r["point"]], r["common_pairs"],
                                    f"{r['rms_oset']:.1f} / {r['rms_ecgkit']:.1f}",
@@ -327,7 +326,7 @@ def claim(rows):
     for part, word in (("validation", "validation"), ("test", "the unseen test set")):
         lo, hi, tie = counts(rows, part)
         if lo + hi + tie:
-            out.append(f"on {word}, OSET's RMS is lower on {lo}, higher on {hi} and tied on {tie} of {lo + hi + tie} "
+            out.append(f"on {word}, OSET's RMS is lower on {lo}, higher on {hi} and unresolved (interval includes 0) on {tie} of {lo + hi + tie} "
                        "measures")
     return ("Against the original ecg-kit wavedet (as recorded), " + "; ".join(out) + ".") if out else ""
 
@@ -347,7 +346,7 @@ HEAD_IN = 0.95                  # in: the room of the titles, the axis label and
 
 def _panel(ax, rs, pts, xlim, show_labels, title, letter):
     """One forest panel: per measure, Δ RMS with its 95 % interval for each ecg-kit variant (the variant's own
-    colour and hollow marker of the pages; faded when the interval includes 0 after Holm)."""
+    color and hollow marker of the pages; faded when the 95 % interval includes 0)."""
     from benchmarks.common import pagestyle as S
     n = len(pts)
     S.ref_line(ax, x=0)
@@ -426,7 +425,7 @@ def figure(rows, folder, name, dbs):
     for ax in axs[-1]:
         ax.set_xlabel("Δ RMS of the error, OSET wavedet − ecg-kit wavedet (ms)")
     handles = [S.handle(S.DELIN[v], label=LABEL[v]) for v in ECGKIT if any(r["ecgkit"] == v for r in rows)]
-    handles.append(S.handle(S.DELIN[ECGKIT[0]], label="faded: no difference detected (95 % interval includes 0, Holm)", faded=True))
+    handles.append(S.handle(S.DELIN[ECGKIT[0]], label="faded: no difference detected (95 % interval includes 0)", faded=True))
     S.bottom_legend(fig, handles, ncol=3)
     path = Path(folder) / "figures" / f"{name}.png"
     S.save(fig, path, title=None, pdf=True)
@@ -464,8 +463,8 @@ def figure_md(rows, folder):
     common = ("Δ RMS = RMS of the error of OSET wavedet − RMS of the error of ecg-kit wavedet (ms), on the beats "
               "both score (error: method − reference), with its 95 % bootstrap interval; per measure, the two "
               "ecg-kit variants (as recorded; median baseline removed, 200 then 600 ms) one above the other. "
-              "Hollow markers: ecg-kit is the external method; faded: the interval includes 0 after Holm's "
-              "correction over the measures of a panel. Dashed line: no difference.")
+              "Hollow markers: ecg-kit is the external method; faded: the 95 % interval includes 0 (the intervals "
+              "are not adjusted for the number of comparisons). Dashed line: no difference.")
     out = [("**How to read Figures 1 and 2.** Each row is one measure (a boundary, or an interval made of two "
            "boundaries). The marker is the difference of the RMS errors of the two implementations on the same beats, "
            "OSET's minus ecg-kit's, against the same reference; the line through it is its 95 % interval. If the two "
@@ -569,8 +568,8 @@ def main(argv=None):
            "(https://github.com/marianux/ecg-kit)."), "", "## Data", "", splits.markdown(["ludb", "qtdb", "ptbxl"]),
           "", "## Result", "", claim(rows), "", *figure_md(rows, "figures"), *tables(rows),
           *[ln.replace("](../ecg-fiducial-points/", "](../../../../ecg-fiducial-points/") for ln in changes_md(MART["v"])],
-          "## Protocol", "", __doc__.split("Statistics,", 1)[1].split("The Open-Source", 1)[0].strip().join(
-              ["Statistics,", ""]), "",
+          "## Protocol", "", "Statistics, " + __doc__.split("Statistics,", 1)[1].split("The Open-Source", 1)[0].strip(),
+          "",
           "## How to reproduce", "", f"`python -m {MODULE} --run RUN_DIR" + (" --test-run SEALED_RUN_DIR" if test_rd
                                                                             else "") + "`", ""]
     meta = metadata.build(APP, BENCH, ["ludb", "qtdb", "ptbxl"], {"oset": OSET, "ecgkit": list(ECGKIT)},
@@ -579,7 +578,7 @@ def main(argv=None):
                                              "figures": figs}},
                           argv=portable_argv(argv if argv is not None else sys.argv[1:]))
     folder = Path(folder)
-    (folder / "report.md").write_text("\n".join(md).rstrip() + "\n")
+    (folder / "report.md").write_text(report.define_unig(stats.unsigned_zero("\n".join(md).rstrip() + "\n")))
     report.write_scores(folder / "scores.csv", rows)
     meta = dict(meta, title=TITLE, headline=[claim(rows)],
                 data_use=("validation (LUDB and QTDB seen during development; PTB-XL fold 9 not seen)"

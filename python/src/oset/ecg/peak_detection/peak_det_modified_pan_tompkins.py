@@ -47,7 +47,7 @@ def peak_det_modified_pan_tompkins(data, fs, wlen=None, fp1=None, fp2=None, th=N
        samples (the QRS width scale) give an energy envelope, shifted by
        ``round(L3/2) - 1`` samples to compensate the group delay.
     5. The envelope is tanh-saturated at ``ksigma`` standard deviations
-       (``saturation_tanh``), so that a few artefacts do not dominate its
+       (``saturation_tanh``), so that a few artifacts do not dominate its
        maximum, and thresholded at ``th`` times its maximum. Each run of
        samples above the threshold (an envelope bump) is one candidate beat;
        its R-peak is the maximum (or minimum) of the input data within the
@@ -90,7 +90,7 @@ def peak_det_modified_pan_tompkins(data, fs, wlen=None, fp1=None, fp2=None, th=N
         Beat-to-beat rules of the original Pan-Tompkins detector, on by
         default (None or True: the published values (0.200, 0.360)); a pair
         (lockout_s, t_window_s) sets them (s); False turns them off (every
-        envelope bump above the threshold is a beat, the behaviour before
+        envelope bump above the threshold is a beat, the behavior before
         2026). With the rules on, large T-waves (e.g. 200-400 ms after the
         R-peak) are not detected as beats.
 

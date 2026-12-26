@@ -10,7 +10,7 @@ function y = np_convolve(a, v, mode)
 %   'valid' result is empty when a is the shorter one).
 %
 %   The full convolution is computed once with conv; 'same' and 'valid'
-%   are then centred slices of it, so all three modes share the same
+%   are then centered slices of it, so all three modes share the same
 %   arithmetic.
 %
 %   MATLAB only: it exists so that MATLAB ports of Python code match their
@@ -71,7 +71,7 @@ switch lower(char(mode))
     case 'full'
         y = full;
     case 'same'
-        % Centred on the full result, numpy's offset (m - 1) // 2.
+        % Centered on the full result, numpy's offset (m - 1) // 2.
         s = floor((m - 1) / 2);
         y = full(s + 1 : s + L);
     case 'valid'

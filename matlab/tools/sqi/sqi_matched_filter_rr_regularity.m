@@ -45,7 +45,7 @@ function [ind, peaks, ch] = sqi_matched_filter_rr_regularity(x, f, fs, varargin)
 %       the first and last two scores NaN (with exactly one, the STD was 0,
 %       the best possible score).
 %   2026: The matched-filter outputs are shifted back by the full filter
-%       delay, so the peaks fall on the QRS centres (they were one sample
+%       delay, so the peaks fall on the QRS centers (they were one sample
 %       late).
 %
 % Authors:
@@ -76,8 +76,8 @@ ppeaks = zeros(6, L, N);
 for i = 1 : L
     xx = x(i, :);
     % Matched filtering: the time-reversed template normalized to unit energy, the output shifted back
-    % by half the template length (the filter delay of a template of 2w+1 samples centred on its middle
-    % sample), so that a peak falls on the QRS centre; rows 2m-1 and 2m hold a template and its negative
+    % by half the template length (the filter delay of a template of 2w+1 samples centered on its middle
+    % sample), so that a peak falls on the QRS center; rows 2m-1 and 2m hold a template and its negative
     r = zeros(6, N);
     for m = 1 : 3
         h = templates{m}(end : -1 : 1);

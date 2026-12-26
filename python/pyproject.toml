@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "oset"
-version = "5.0.0"
+version = "5.1.0"
 description = "The Open-Source Electrophysiological Toolbox (OSET): biosignal generation, modeling, processing and filtering"
 readme = "README.md"  # python/README.md
 license = "AGPL-3.0-or-later"
@@ -39,8 +39,9 @@ wavedet = ["oset-wavedet>=1.0.0.dev0"]
 # emg.emg_trials_from_bdf (pip install ./third_party/eeg-read-bdf/python)
 bdf = ["oset-eeg-read-bdf>=1.0.0.dev0"]
 # development: the tests, the notebooks and the linter, with every optional dependency (full test run; install
-# the third_party packages above first)
-dev = ["oset[wfdb-x,wavedet,bdf]", "pytest>=7", "nbmake>=1.4", "ruff>=0.4"]
+# the third_party packages above first). The notebook tests (tests/test_notebooks.py) and the notebook tools of
+# devtools/ read the notebooks with nbformat and run them with nbclient in a python3 kernel (ipykernel)
+dev = ["oset[wfdb-x,wavedet,bdf]", "pytest>=7", "nbformat>=5", "nbclient>=0.7", "ipykernel>=6", "ruff>=0.4"]
 
 [project.urls]
 Homepage = "https://github.com/alphanumericslab/OSET"

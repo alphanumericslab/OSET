@@ -24,13 +24,15 @@ function y = bp_filter_complex_ma_alt(x,fc,bw,order)
 %   y = bp_filter_complex_ma_alt(x,fc,bw,order)
 %
 % Inputs:
-%   x: vector or matrix of input data (channels x samples) Any amplitude unit.
+%   x: Input data, vector or matrix (channels x samples). A vector in any
+%       orientation is one channel, and the output has the orientation of
+%       the input. Any amplitude unit.
 %   fc: normalized center frequency (center frequency in Hz / fs)
 %   bw: normalized bandwidth (bandwidth in Hz / fs)
 %   order: MA filter order (number of cascaded MA stages, >= 1)
 %
 % Outputs:
-%   y: vector or matrix of filtered data (channels x samples) Units of x.
+%   y: Filtered data, same size as x. Units of x.
 %
 % Notes:
 %   - fc and bw are the center frequency and bandwidth of the bandpass filter
@@ -44,12 +46,20 @@ function y = bp_filter_complex_ma_alt(x,fc,bw,order)
 % Revision History:
 %   2010: First release
 %   2023: Speedup and renamed from deprecated version BPFilter4()
+%   2026 (v5.1.0): A column vector is one channel, processed along its
+%       length and returned as a column (it was read as one-sample channels and
+%       gave wrong values).
 %
 % Authors:
 %   Reza Sameni, 2010-2023
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
+
+% A vector in any orientation is one channel: a column is processed along its length and returned
+% as a column
+col_in = iscolumn(x) && ~isscalar(x);
+if col_in, x = x.'; end
 
 % General parameters
 M = size(x,1); % Number of channels
@@ -80,3 +90,4 @@ z2 = y2 .* w(ones(M,1),:);
 
 % The two branches are complex conjugates for real x; their sum is real (real() drops rounding)
 y = real(z1 + z2);
+if col_in, y = y.'; end

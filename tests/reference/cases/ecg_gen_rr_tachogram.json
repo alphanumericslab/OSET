@@ -117,7 +117,8 @@
           "compare": "skip"
         }
       ],
-      "expect_error": true
+      "expect_error": true,
+      "error_match": "f_lf and f_hf must be in"
     }
   ]
 }

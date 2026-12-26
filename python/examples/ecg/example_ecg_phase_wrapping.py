@@ -133,7 +133,7 @@ fig.suptitle("The lag at which beats line up follows the RR interval", fontsize=
 #
 # ### A zoom on four beats
 # The map between 2 and 5.5 s and for lags of 0.6 to 1.8 s, with the same circles, and with the
-# lines of constant $n + \ell = t_k$ (dashed grey, slope -1) through the later R-peaks $t_k$: along
+# lines of constant $n + \ell = t_k$ (dashed gray, slope -1) through the later R-peaks $t_k$: along
 # such a line the delayed sample $x(n + \ell)$ stays on the QRS peak of beat $k$, and the products
 # form the diagonal streaks of the map; the faint vertical lines at the R-peak times are the products
 # with the QRS peak at $n$ itself.
@@ -188,8 +188,8 @@ print("R-peaks of the 5 s (s):", np.round(r_peaks2 / fs, 3), f"; QRS peak of the
 
 # %% [markdown]
 # (a) The 5 s of ECG with its R-peaks and the segment $y$ shaded. (b) The outer product, with the
-# time of $x$ (s) horizontally and the time within the segment (s) vertically, in a diverging colour
-# scale centred on zero (red positive, blue negative, in a.u.$^2$), clipped at a quarter of the
+# time of $x$ (s) horizontally and the time within the segment (s) vertically, in a diverging color
+# scale centered on zero (red positive, blue negative, in a.u.$^2$), clipped at a quarter of the
 # largest value so that the weaker products (the P and T waves, the QRS of the segment against the
 # whole of $x$) are visible; the QRS-QRS products saturate. The dotted line is the row of the
 # segment's QRS peak. (c) A zoom on one beat of $x$ (0.9 to 1.25 s) and the QRS of the segment.
@@ -213,7 +213,7 @@ ax[0].set_title("(a) 5 s of ecg_0002, its R-peaks and the segment y")
 ax[0].legend(loc="lower left", bbox_to_anchor=(0.0, 1.08), ncol=3, frameon=False)
 ax[0].margins(y=0.15)
 ax[0].grid(True)
-lim = 0.25 * np.abs(r2).max()  # colour scale clipped at a quarter of the largest product
+lim = 0.25 * np.abs(r2).max()  # color scale clipped at a quarter of the largest product
 for a in ax[1:]:
     im = a.imshow(r2.T, aspect="auto", origin="upper", cmap="RdBu_r", vmin=-lim, vmax=lim,
                   extent=[t2[0], t2[-1], tk[-1], tk[0]])

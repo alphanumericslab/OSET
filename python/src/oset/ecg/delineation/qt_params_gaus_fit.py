@@ -7,7 +7,9 @@ Revision History:
     2026: Renamed to qt_params_gaus_fit; Python implementation (scipy.optimize.least_squares replaces lsqnonlin;
         the lsqnonlin options input of the MATLAB version is not available)
     2026: Help: the unbounded automatic Gaussian fits are documented (negative widths swap the
-        wave boundaries; the QTs are not range-checked); matlab_issues item 52, kept unbounded
+        wave boundaries; the QTs are not range-checked); kept unbounded
+    2026 (v5.1.0): Help: a single value of rpeaks is always the heart rate (a single R-peak is given as a binary
+        vector); the pointers to a file outside the toolbox are removed
 
 Authors:
     Davood Fattahi, 2021

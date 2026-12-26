@@ -15,6 +15,8 @@ Revision History:
     2026: Renamed from PLV_RawSig; Python implementation
     2026: MATLAB fixed to reject a single-channel sig1 with the optional inputs too, as here;
         results unchanged here
+    2026 (v5.1.0): A vector sig1 of any orientation is one channel (a column was taken as
+        one-sample channels and rejected with sig2)
 
 Authors:
     Esmaeil Seraj, Reza Sameni, 2012-2017
@@ -64,7 +66,8 @@ def plv_raw_sig(meth, sig1, fs, f0, WS=None, ndft=None, pertnum=None, sig2=None)
         Phase estimation method: phase_est_trad or phase_est_zppp.
     sig1 : array_like
         Multichannel signal, channels x samples (at least two channels); or a single channel
-        when sig2 is given. Any amplitude unit (only the phase is used).
+        when sig2 is given. A vector (any orientation) is one channel. Any amplitude unit (only
+        the phase is used).
     fs : float
         Sampling frequency (Hz).
     f0 : int
@@ -113,6 +116,8 @@ def plv_raw_sig(meth, sig1, fs, f0, WS=None, ndft=None, pertnum=None, sig2=None)
     """
     # two single-channel signals are stacked as two channels
     sig = np.atleast_2d(np.asarray(sig1, dtype=float))
+    if 1 in sig.shape:
+        sig = sig.reshape(1, -1)  # a vector of any orientation is one channel
     if sig2 is not None:
         s2 = np.atleast_2d(np.asarray(sig2, dtype=float).ravel())
         if sig.shape[0] != 1:

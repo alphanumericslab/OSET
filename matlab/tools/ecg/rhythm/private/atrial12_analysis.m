@@ -9,7 +9,7 @@ function a = atrial12_analysis(v, p)
 %     2. QRS-T cancellation (qrst_cancel_template): the median beat of each
 %        beat's shape cluster is subtracted from it, each beat's window cut
 %        short at the next beat's P onset so that the following P wave is
-%        not cancelled with it; the QRS intervals, where the residual is not
+%        not canceled with it; the QRS intervals, where the residual is not
 %        reliable, are returned as a mask.
 %     3. Reference P waves: the P onsets and peaks of the dominant (normal)
 %        beats. Other clusters are left out because the P wave of an
@@ -21,8 +21,8 @@ function a = atrial12_analysis(v, p)
 %        referred to the amplitude of the reference P waves and the
 %        candidates correlated with the P template.
 %     6. Spectrum of the residual per lead (atrial_activity_spectrum): the
-%        dominant frequency, organisation index (OI) and relative power;
-%        the record's values are those of the most organised lead (largest
+%        dominant frequency, organization index (OI) and relative power;
+%        the record's values are those of the most organized lead (largest
 %        OI, the first on a tie). They are NaN (and the lead []) when no
 %        lead has a finite OI.
 %
@@ -123,7 +123,7 @@ end
 [peaks, info] = atrial_peak_detect(res, fs, 'mask', mask, 'ref_peaks', core_p(:, 3).', 'p_template', tpl, ...
     'template_points', tp, 'band_hz', p.band_hz, 'rel_th', p.rel_th, 'noise_k', p.noise_k, 'abs_th', p.abs_th_uv, ...
     'refractory_ms', p.refractory_ms);
-% Spectrum of the residual per lead; the record's is the most organised lead's (largest OI).
+% Spectrum of the residual per lead; the record's is the most organized lead's (largest OI).
 [df, oi, rel] = atrial_activity_spectrum(res, fs, 'mask', mask, 'original', x);
 ok = isfinite(oi);
 spec = struct('df_hz', NaN, 'oi', NaN, 'rel_power', NaN, 'lead', [], 'per_lead', struct());

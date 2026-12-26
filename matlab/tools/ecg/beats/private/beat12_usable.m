@@ -31,9 +31,11 @@ function out = beat12_usable(v, pacing, quality, p)
 % Revision History:
 %   2026: First release (Python, ecg-diagnosis project); MATLAB port
 %   2026: A quality with no lead present makes every beat unusable (all
-%       leads were counted as present; RQ-953); with leads present but no
+%       leads were counted as present); with leads present but no
 %       independent one, the artifact share is over the present leads,
-%       derived ones included (RQ-955)
+%       derived ones included
+%   2026 (v5.1.0): Help and comments only (code unchanged): references to
+%       internal review records removed; the text states each change.
 %
 % Authors:
 %   Reza Sameni, 2026

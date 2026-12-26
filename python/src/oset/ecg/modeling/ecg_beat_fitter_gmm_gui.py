@@ -92,13 +92,13 @@ def ecg_beat_fitter_gmm_gui(ecg_mean, ecg_sd, phase, export_name=None, title=Non
     -------
     params : ndarray or None
         Parameters [alpha_1..L, b_1..L, theta_1..L]: kernel amplitudes (units of ecg_mean), widths
-        (rad) and centers (rad); None if cancelled.
+        (rad) and centers (rad); None if canceled.
     model : ndarray or None
         Model of the beat, ecg_gen_from_phase(params, phase), in the sample order and units of
-        ecg_mean (1-D); None if cancelled.
+        ecg_mean (1-D); None if canceled.
     error_pct : float or None
         Model error percentage (%), 100*mean((ecg_mean - model)**2)/mean(ecg_mean**2); None if
-        cancelled.
+        canceled.
 
     With ``options['return_gui']``, the EcgBeatFitterGui object is returned instead.
 

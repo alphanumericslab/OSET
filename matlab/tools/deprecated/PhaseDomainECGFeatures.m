@@ -6,7 +6,7 @@ function [ECG_mean, ECG_median, ECG_cov, ECG_mean_robust, ECG_median_robust, sta
 %
 % Revision History:
 %   2026: Squares beats_sqi, which ecg_features_phase_domain now returns as the
-%       absolute correlation coefficient (matlab_issues item 84).
+%       absolute correlation coefficient.
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET

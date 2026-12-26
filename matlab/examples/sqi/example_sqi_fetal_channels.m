@@ -4,7 +4,7 @@
 %   Fetal band energy, power deviation, heart rate deviation, matched-filter
 %   RR regularity, periodic noise detection and envelope periodicity of the
 %   eight channels of a maternal-fetal recording after the maternal ECG is
-%   cancelled, their consensus ranking, and their agreement with the fetal
+%   canceled, their consensus ranking, and their agreement with the fetal
 %   beat SNR of each channel.
 %
 % Revision History:
@@ -16,7 +16,7 @@
 
 %% Signal quality indexes of fetal ECG channels
 % In a recording of the abdomen of a pregnant woman, every channel mixes the strong maternal ECG, the small fetal
-% ECG and noise. After the maternal ECG is cancelled, the channels are rated by how much fetal ECG they carry.
+% ECG and noise. After the maternal ECG is canceled, the channels are rated by how much fetal ECG they carry.
 % These indexes rate each channel from a different angle:
 %
 % - sqi_fetal_band_energy: the percentage of the channel energy in the fetal ECG band (about 9 to 61 Hz);
@@ -45,7 +45,7 @@
 clear
 close all
 clc
-% Colours (RGB), the same in the Python twin
+% Colors (RGB), the same in the Python twin
 c_maternal = [1.000 0.498 0.055]; % maternal R-peaks
 c_fetal = [0.173 0.627 0.173];    % fetal R-peaks
 c_abd = [0.122 0.467 0.706];      % abdominal channels
@@ -55,7 +55,7 @@ c_thor = [0.498 0.498 0.498];     % thoracic channels
 % The baseline wander (zero-phase lowpass, 1 Hz cut-off, below the heart rates) is removed; the amplitude units
 % of the record are not documented, the indexes do not depend on them. The maternal R-peaks are detected by
 % peak_det_likelihood on the thoracic channel T3, where the maternal ECG is clean. The maternal ECG is then
-% cancelled in all channels by periodic component analysis (pica, at the maternal R-peaks): its three most
+% canceled in all channels by periodic component analysis (pica, at the maternal R-peaks): its three most
 % maternal components are removed. The fetal R-peaks are detected on the residual of A1 by
 % peak_det_local_search at the rough fetal heart rate of 2.2 Hz (132 bpm).
 rec = load('fetal_ecg_0001.mat');
@@ -196,7 +196,7 @@ row_labels = arrayfun(@(k) sprintf('%s (vote %.2f)', names{consensus(k)}, vote(k
     'UniformOutput', false);
 set(gca, 'XTick', 1 : 7, 'XTickLabel', col_labels, 'XTickLabelRotation', 15, 'FontSize', 9, ...
     'YTick', 1 : n_ch, 'YTickLabel', row_labels, 'TickLabelInterpreter', 'none');
-title('Six indexes per channel, channels in consensus order (best on top); colour: 1 = most fetal-like', ...
+title('Six indexes per channel, channels in consensus order (best on top); color: 1 = most fetal-like', ...
     'FontWeight', 'normal');
 % Figure: the indexes per channel, each column scaled to 0-1 (darker = more fetal-like), the raw values
 % written in the cells; the vote is the mean position of the channel over the six rankings (1 = best). What
@@ -276,7 +276,7 @@ for k = 1 : 6
     title(sprintf('%s: rho = %+.2f', labels{k}, rho(k)), 'FontSize', 10, 'FontWeight', 'normal');
     if k > 3, xlabel('fetal beat SNR (dB)'); end
 end
-title(tl, sprintf('Each index against the reference (blue: abdominal, grey: thoracic); consensus rho = %+.2f', ...
+title(tl, sprintf('Each index against the reference (blue: abdominal, gray: thoracic); consensus rho = %+.2f', ...
     rho_vote));
 % Figure: one dot per channel, the index against the fetal beat SNR; rho is the rank correlation of the
 % index's goodness with the SNR. What to look for: the indexes that separate the thoracic channels (left) from

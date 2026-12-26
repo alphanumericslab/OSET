@@ -8,7 +8,7 @@ function [y, W, A, B, C] = NSCA(x, I, J)
 %
 % Revision History:
 %   2026: Calls nsca with legacy = true; warning identifier
-%       OSET:NSCA:deprecated (matlab_issues item 132).
+%       OSET:NSCA:deprecated.
 %
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET

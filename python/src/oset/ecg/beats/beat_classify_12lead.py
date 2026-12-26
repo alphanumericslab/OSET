@@ -6,12 +6,20 @@ Revision History:
     2026: First release (ecg-diagnosis project, R90, R93: ecg_diagnosis/delineate/detections/beats.py)
     2026: Moved to OSET from ecg-diagnosis (step 3b of the migration)
     2026: With a quality map in which no lead is present, no beat is usable (every lead was counted as
-        present; RQ-953); with leads present but no independent one, the artifact share is taken over
-        the present leads, derived ones included (the correlation alone decided before; RQ-955)
+        present); with leads present but no independent one, the artifact share is taken over
+        the present leads, derived ones included (the correlation alone decided before)
     2026: p_corr_lag_ms exposed as a parameter (was a module constant), default unchanged; the premature
-        RR ratio 0.9 is empirical, its vendor citation removed (ecg-diagnosis RQ-949, R74)
+        RR ratio 0.9 is empirical, its vendor citation removed
     2026: p_premature_ratio, the PP-ratio limit of a premature P wave (was premature_ratio, the RR-ratio limit of
         premature QRS complexes); default premature_ratio, results unchanged
+    2026 (v5.1.0): An incomplete beat of the delineation (beat_labels -1: a beat the record does not wholly
+        contain) is "unclassified" and not usable; compensatory_pause_tol (default 1.2) passed to
+        beat_class_rhythm: the beat after a premature beat is exempt from the escape test only when its pause is
+        compensatory or shorter (5.0.0: numpy.inf for the dominant shape, 0 for a narrow other shape)
+    2026 (v5.1.0): ecg may be samples x leads, as ecg_delineate_12lead and the MATLAB version accept it (it raised
+        ValueError).
+    2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
+        removed; the text states each change.
 
 Authors:
     Reza Sameni, 2026
@@ -41,7 +49,7 @@ def _beat_inputs(v, a, p):
     Returns, per beat, the QRS onset and end (samples), the QRS duration (ms), the PR interval (ms), the P wave's
     template correlation and whether it is a distinct premature P wave. A beat without a delineated QRS onset gets
     its cluster's median onset-to-R distance (the distance belongs to the QRS shape, which the beats of a cluster
-    share). The P wave of a beat is the latest atrial event of atrial_activity_12lead between the previous QRS onset
+    share); an incomplete beat (label -1, no cluster) gets the dominant cluster's, kept inside the record. The P wave of a beat is the latest atrial event of atrial_activity_12lead between the previous QRS onset
     and the beat's QRS onset (the one that may conduct it). It is distinct (``p_clear``) when it lies after the
     previous beat's T end, not hidden in it, and comes early on the atrial cycle: its PP interval below
     ``p_premature_ratio`` times the sinus PP (the median PP between consecutive dominant beats, else of all the
@@ -62,6 +70,12 @@ def _beat_inputs(v, a, p):
         if np.any(np.isfinite(d)):
             fill = np.nanmedian(d)
             on[m & ~np.isfinite(on)] = r[m & ~np.isfinite(on)] + fill
+    # An incomplete beat (label -1: no cluster, no points) gets the dominant cluster's median distance, kept inside
+    # the record: the beat is still a QRS complex of the record for the RR and PR relations of its neighbors
+    d0 = on[labels == 0] - r[labels == 0]
+    inc = (labels < 0) & ~np.isfinite(on)
+    if inc.any() and np.any(np.isfinite(d0)):
+        on[inc] = np.clip(r[inc] + np.nanmedian(d0), 0, v.signals.shape[1] - 1)
     qrs = (off - on) * MS_PER_S / v.fs
     merged = a.get("merged")
     pr = np.full(nb, np.nan)
@@ -177,7 +191,7 @@ def beat_classify_12lead(ecg, fs, delineation, lead_names=None, *, atrial=None, 
                          fusion_pr_ms=40.0, pac_marked_ratio=None, pac_pr_delta_ms=60.0, premature_p_search=True,
                          premature_p_guard_ms=40.0, usable_min_corr=0.5, usable_artifact_share=0.5, stroke_uv=100.0,
                          strokes_per_s=16, stroke_counts_as="cycle", mains_hz=(50.0, 60.0), mains_q=30.0,
-                         p_corr_lag_ms=20.0):
+                         p_corr_lag_ms=20.0, compensatory_pause_tol=1.2):
     """Class of every beat of a delineated 12-lead ECG and whether it is usable for measurement.
 
     Each beat is classed as dominant, premature atrial / junctional / ventricular, ventricular interpolated, fusion,
@@ -215,7 +229,9 @@ def beat_classify_12lead(ecg, fs, delineation, lead_names=None, *, atrial=None, 
     Parameters
     ----------
     ecg : array_like
-        The recorded ECG given to ecg_delineate_12lead (leads x samples, uV), for the artifact test.
+        The recorded ECG given to ecg_delineate_12lead (leads x samples, uV; samples x leads is accepted when its
+        column count, and not its row count, is the number of lead names, or of delineated leads without
+        ``lead_names``), for the artifact test.
     fs : float
         Sampling frequency (Hz).
     delineation : dict
@@ -271,6 +287,10 @@ def beat_classify_12lead(ecg, fs, delineation, lead_names=None, *, atrial=None, 
     p_corr_lag_ms : float, default 20.0
         Best-lag range of the correlation of a premature beat's P wave (the second look) with the P template (ms), as
         ``p_corr_lag_ms`` of atrial_activity_12lead.
+    compensatory_pause_tol : float, default 1.2
+        Tolerance (unitless) of the compensatory pause that exempts the beat after a premature beat from the
+        escape test: exempt when RR(i-1) + RR(i) <= 2 x reference RR x this (``compensatory_pause_tol`` of
+        beat_class_rhythm, where the default is justified; numpy.inf: exempt whatever the pause; 0: never).
 
     Returns
     -------
@@ -280,8 +300,12 @@ def beat_classify_12lead(ecg, fs, delineation, lead_names=None, *, atrial=None, 
         ``beat_class`` : list of str
             "dominant", "atrial_premature", "junctional_premature", "ventricular_premature",
             "ventricular_interpolated", "fusion", "aberrant", "junctional_escape", "ventricular_escape",
-            "atrial_paced", "ventricular_paced", "av_paced", "biventricular_paced" or "unclassified".
+            "atrial_paced", "ventricular_paced", "av_paced", "biventricular_paced" or "unclassified". An incomplete
+            beat of the delineation (``beat_labels`` -1, listed in its ``incomplete_beats``: a beat the record does
+            not wholly contain) is "unclassified": its shape was not judged. It still counts as a beat in the RR
+            intervals of its neighbors.
         ``usable`` : list of bool
+            An incomplete beat is not usable.
         ``qrs_onset``, ``qrs_offset`` : 1-D float array
             The QRS points used (0-based samples, record axis; a missing onset filled from the cluster; NaN missing).
         ``qrs_ms``, ``pr_ms`` : 1-D float array
@@ -353,16 +377,27 @@ def beat_classify_12lead(ecg, fs, delineation, lead_names=None, *, atrial=None, 
     kw = {"premature_ratio": premature_ratio, "escape_ratio": escape_ratio, "pr_range_ms": pr_range_ms,
           "p_corr_min": p_corr_min, "wide_qrs_ms": wide_qrs_ms, "wide_delta_ms": wide_delta_ms, "pr_tol_ms": pr_tol_ms,
           "interp_sum_ratio": interp_sum_ratio, "fusion_pr_ms": fusion_pr_ms, "pac_marked_ratio": pac_marked_ratio,
-          "pac_pr_delta_ms": pac_pr_delta_ms}
-    cls, info = beat_class_rhythm(bi["r"], v.fs, dominant, bi["qrs_ms"], bi["pr_ms"], bi["p_corr"], paced, activity,
-                                  p_clear=bi["p_clear"], **kw)
+          "pac_pr_delta_ms": pac_pr_delta_ms, "compensatory_pause_tol": compensatory_pause_tol}
+    # An incomplete beat (no shape cluster: the record does not wholly contain it) is unclassified
+    incomplete = np.flatnonzero(v.labels < 0) if v.labels.size == nb else np.zeros(0, dtype=int)
+
+    def classify():
+        c, inf = beat_class_rhythm(bi["r"], v.fs, dominant, bi["qrs_ms"], bi["pr_ms"], bi["p_corr"], paced, activity,
+                                   p_clear=bi["p_clear"], **kw)
+        for i in incomplete:
+            c[i] = "unclassified"
+        return c, inf
+
+    cls, info = classify()
     # Second look for the P waves of premature beats classed junctional; classify again when one is found
     found = _premature_p(v, a, bi, cls, p)
     if found:
-        cls, info = beat_class_rhythm(bi["r"], v.fs, dominant, bi["qrs_ms"], bi["pr_ms"], bi["p_corr"], paced,
-                                      activity, p_clear=bi["p_clear"], **kw)
+        cls, info = classify()
     # Usable flag: cluster correlation and artifact in the 1-s window of each beat
-    return {"beat_class": list(cls), "usable": _usable(v, pacing, quality, p), "qrs_onset": bi["qrs_onset"],
+    usable = _usable(v, pacing, quality, p)
+    for i in incomplete:
+        usable[i] = False
+    return {"beat_class": list(cls), "usable": usable, "qrs_onset": bi["qrs_onset"],
             "qrs_offset": bi["qrs_offset"], "qrs_ms": bi["qrs_ms"], "pr_ms": bi["pr_ms"], "p_corr": bi["p_corr"],
             "p_clear": np.asarray(bi["p_clear"], dtype=bool), "premature_p_found": [int(i) for i in found],
             "info": info}

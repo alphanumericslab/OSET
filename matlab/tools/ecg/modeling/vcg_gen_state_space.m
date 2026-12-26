@@ -1,7 +1,7 @@
 function [vcg, phi] = vcg_gen_state_space(N, fs, f, alpha, b, theta, theta0)
 % vcg_gen_state_space - Synthetic cardiac dipole/VCG from the state-space form of the sum of Gaussian model.
 %
-%   The cardiac dipole (the vectorcardiogram, VCG) is modelled as in
+%   The cardiac dipole (the vectorcardiogram, VCG) is modeled as in
 %   Sameni et al. (2007), the three-dimensional extension of the dynamical
 %   ECG model of McSharry et al. (2003): each coordinate c = x, y, z is a
 %   sum of Gaussian kernels in the cardiac phase,
@@ -30,7 +30,7 @@ function [vcg, phi] = vcg_gen_state_space(N, fs, f, alpha, b, theta, theta0)
 %       kernels of each dipole/VCG coordinate (vectors, signal units).
 %   b: Structure with fields x, y and z: widths of the kernels (vectors of
 %       the same lengths as alpha, STD in radians).
-%   theta: Structure with fields x, y and z: centres of the kernels
+%   theta: Structure with fields x, y and z: centers of the kernels
 %       (vectors of the same lengths as alpha, radians).
 %   theta0: Initial phase in radians.
 %
@@ -41,8 +41,9 @@ function [vcg, phi] = vcg_gen_state_space(N, fs, f, alpha, b, theta, theta0)
 %       sample (1 x N row vector).
 %
 % Notes:
-%   - alpha.c, b.c and theta.c of one coordinate must have the same
-%     orientation (they are combined element-wise).
+%   - The kernel vectors alpha.c, b.c and theta.c are accepted as rows or
+%     columns (also mixed).
+%   - The first sample is the Gaussian sum at theta0 (also for N = 1).
 %   - The integration has no baseline restoring term, so the Euler error is
 %     not pulled back and can accumulate slowly over beats.
 %
@@ -59,6 +60,11 @@ function [vcg, phi] = vcg_gen_state_space(N, fs, f, alpha, b, theta, theta0)
 % Revision History:
 %   2006: First release.
 %   2023: Renamed from the deprecated version DipoleGenerator.
+%   2026 (v5.1.0): The first sample is the Gaussian sum at the initial phase
+%       also for N = 1 (it was assigned inside the integration loop, which
+%       does not run for N = 1, and was returned as 0). The kernel vectors
+%       are accepted as rows or columns, also mixed (mixed orientations
+%       gave a size error).
 %
 % Authors:
 %   Reza Sameni, 2006-2023
@@ -76,22 +82,27 @@ Z = zeros(1, N);
 
 phi(1) = theta0;
 
+% Kernel parameters as row vectors (any input orientation)
+for c = 'xyz'
+    alpha.(c) = alpha.(c)(:)';
+    b.(c) = b.(c)(:)';
+    theta.(c) = theta.(c)(:)';
+end
+
+% Initial values: the Gaussian sums at the initial phase
+X(1) = sum(alpha.x .* exp(-(mod(theta0 - theta.x + pi, 2 * pi) - pi) .^2 ./ (2 * b.x .^ 2)));
+Y(1) = sum(alpha.y .* exp(-(mod(theta0 - theta.y + pi, 2 * pi) - pi) .^2 ./ (2 * b.y .^ 2)));
+Z(1) = sum(alpha.z .* exp(-(mod(theta0 - theta.z + pi, 2 * pi) - pi) .^2 ./ (2 * b.z .^ 2)));
+
 % Forward-Euler integration of the phase and of the derivatives of the Gaussian sums
 for i = 1 : N-1
     % Constant-rate phase, wrapped to [-pi, pi)
     phi(i+1) = mod(phi(i) + w * dt + pi, 2 * pi) - pi;
 
-    % Wrapped phase distances to the kernel centres of each coordinate
+    % Wrapped phase distances to the kernel centers of each coordinate
     dtetaix = mod(phi(i) - theta.x + pi, 2 * pi) - pi;
     dtetaiy = mod(phi(i) - theta.y + pi, 2 * pi) - pi;
     dtetaiz = mod(phi(i) - theta.z + pi, 2 * pi) - pi;
-
-    if i == 1
-        % Initial values: the Gaussian sums at the initial phase
-        X(i) = sum(alpha.x .* exp(-dtetaix .^2 ./ (2 * b.x .^ 2)));
-        Y(i) = sum(alpha.y .* exp(-dtetaiy .^2 ./ (2 * b.y .^ 2)));
-        Z(i) = sum(alpha.z .* exp(-dtetaiz .^2 ./ (2 * b.z .^ 2)));
-    end
 
     % dc/dt = -sum_k w * alpha_k / b_k^2 * d_k * exp(-d_k^2 / (2 b_k^2))
     X(i+1) = X(i) - dt * sum(w * alpha.x ./ (b.x .^ 2) .* dtetaix .* exp(-dtetaix .^2 ./ (2 * b.x .^ 2)));

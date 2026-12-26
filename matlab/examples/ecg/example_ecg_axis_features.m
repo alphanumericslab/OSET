@@ -52,7 +52,7 @@ tab_blue = [0.122 0.467 0.706]; tab_orange = [1.000 0.498 0.055]; tab_red = [0.8
 % so this angle is not the frontal axis; it shows how the direction of the heart vector projected on two
 % leads moves from beat to beat.
 %
-% What to look for in the figure: (left) the vector at every R peak, coloured by time: all point up and to
+% What to look for in the figure: (left) the vector at every R peak, colored by time: all point up and to
 % the left (lead 1 positive, lead 2 negative); (right) the angle of every beat against time: it is not
 % constant but swings between two groups, near 130 degrees (beats 5 to 10, 17 and 30) and near
 % 150-158 degrees (the others), a slow change of the QRS direction (as with breathing) rather than noise.
@@ -112,7 +112,7 @@ fprintf('The angle spans %.0f deg over the 30 beats: the direction is not fixed.
 % equal gain; Form 2, atan2(2 aVF, sqrt(3) I), corrects the smaller gain of the augmented lead aVF (sqrt(3)/2
 % of a limb lead in the Einthoven model; Novosel et al. 1999); Form 3, atan2(2 II - I, sqrt(3) I), gives the
 % same angle from the limb leads I and II only. Forms 2 and 3 agree when the Einthoven model holds; Form 1
-% is pulled towards lead I. The amplitudes are those of the wave peaks (the R peak for the QRS axis), so
+% is pulled toward lead I. The amplitudes are those of the wave peaks (the R peak for the QRS axis), so
 % the QRS axis here can differ by tens of degrees from the axis of the net QRS area (as in
 % example_ecg_wave_measurements).
 %

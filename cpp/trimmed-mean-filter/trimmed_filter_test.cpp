@@ -7,6 +7,8 @@
 %       oset.generic.filters.trimmed_filter.trimmed_filter (python/src/oset/generic/filters/
 %       trimmed_filter.py, the version that rejects negative, fractional and NaN alpha) on the
 %       input x below, printed with repr (17 significant digits) and pasted here.
+%   2026 (v5.1.0): Cases with a NaN sample (NaN sorts last, as in MATLAB and Python; expected
+%       values from the same Python function on the input xn below), and the unknown-mode message.
 %
 % Reza Sameni, 2026 The Open-Source Electrophysiological Toolbox
 % https://github.com/alphanumericslab/OSET
@@ -86,6 +88,50 @@ int main()
         for (size_t i = 0; i < y.size(); i++)
             check(std::fabs(y[i] - c.expected[i]) <= 1e-12,
                   name + ": sample " + std::to_string(i) + " differs from the Python value");
+    }
+
+    // A NaN sample sorts last (the MATLAB/NumPy order): the same values, and NaN at the same
+    // samples, as the Python trimmed_filter(xn, mode, wlen, alpha, weights)
+    const std::vector<double> xn = {-2.4, 1.3, 5.8, -6.1, 2.9, NAN, 4.5, -0.4, -6.5, 6, -3.5, 2.4};
+    const std::vector<Case> nan_cases = {
+        {"median", 7, 0, {},
+         {-2.4, -2.4, 1.3, 2.9, 2.9, 2.9, 2.9, 2.9, 2.4, 2.4, 2.4, 2.4}},
+        {"median", 4, 0, {},
+         {-2.4, -0.5499999999999999, -0.5499999999999999, 2.1, 4.35, 3.7, 3.7, 2.05, 2.05, -1.95, -0.55, 2.4}},
+        {"trmean", 7, 1, {},
+         {-1.6599999999999997, -0.5999999999999999, 1.0399999999999998, 2.42, 2.8200000000000003,
+          1.3399999999999999, 1.3800000000000001, 1.9, 1.8, 1.08, 0.6599999999999999, 1.22}},
+        {"max", 7, 0, {},
+         {5.8, 5.8, NAN, NAN, NAN, NAN, NAN, NAN, NAN, 6.0, 6.0, 6.0}},
+        {"max", 3, 0, {},
+         {1.3, 5.8, 5.8, 5.8, NAN, NAN, NAN, 4.5, 6.0, 6.0, 6.0, 2.4}},
+        {"min", 7, 0, {},
+         {-6.1, -6.1, -6.1, -6.1, -6.1, -6.5, -6.5, -6.5, -6.5, -6.5, -6.5, -6.5}},
+        {"wmedian", 5, 1, {1, 2, 3, 4, 5},
+         {-6.8, -6.8, 10.7, 34.5, 42.5, 25.9, 25.9, 36.7, 9.8, 1.4000000000000004, 9.799999999999999, 21.6}},
+    };
+    for (const Case& c : nan_cases)
+    {
+        const std::string name = std::string("NaN input, ") + c.mode + ", wlen " + std::to_string(c.wlen) +
+                                 ", alpha " + std::to_string(c.alpha);
+        std::vector<double> y(xn.size(), -99);
+        int status = trimmed_filter(xn.data(), y.data(), static_cast<int>(xn.size()), c.mode, c.wlen, c.alpha,
+                                    c.weights.empty() ? nullptr : c.weights.data(),
+                                    static_cast<int>(c.weights.size()));
+        check(status == TRIMMED_FILTER_OK, name + ": status");
+        for (size_t i = 0; i < y.size(); i++)
+        {
+            const bool same = std::isnan(c.expected[i]) ? std::isnan(y[i])
+                                                        : std::fabs(y[i] - c.expected[i]) <= 1e-12;
+            check(same, name + ": sample " + std::to_string(i) + " differs from the Python value");
+        }
+    }
+    {
+        // The unknown-mode message says which function has which modes
+        const std::string msg = trimmed_filter_error_message(TRIMMED_FILTER_UNKNOWN_MODE);
+        check(msg.find("'min' (trimmed_filter)") != std::string::npos &&
+                  msg.find("trimmed_filter_max_min_indexes") != std::string::npos,
+              "unknown-mode message separates the value modes from the index modes");
     }
 
     // Invalid arguments: the status, and the output left untouched

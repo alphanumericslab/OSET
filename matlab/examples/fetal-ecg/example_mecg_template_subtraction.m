@@ -85,7 +85,7 @@ legend('abdominal channel 2', 'maternal R-peaks (thoracic channel 8)', 'Location
 % QRS complex and its surroundings; the legacy window) is cut out of every channel, and the three
 % templates are built from these windows.
 %
-% **Figure: the aligned maternal beats of channel 2 and the templates.** The beats (grey) follow
+% **Figure: the aligned maternal beats of channel 2 and the templates.** The beats (gray) follow
 % the average template (black) closely around the R-peak; their spread is the beat-to-beat
 % variability that a fixed template cannot follow. The single-beat template (red, dashed) carries
 % the noise of that one beat.
@@ -180,7 +180,7 @@ grid on; box on;
 
 %% A fetal beat under a maternal QRS complex
 % **Figure: the maternal beat closest to a fetal R-peak, 150 ms on each side.** In the channel
-% (grey) the fetal beat is hidden by the maternal QRS complex; after the subtraction it appears at
+% (gray) the fetal beat is hidden by the maternal QRS complex; after the subtraction it appears at
 % the fetal R-peak (dashed line). The single-beat template leaves the largest maternal residual
 % around it; the steps at about 124 ms are the ends of the template window.
 dist = zeros(1, length(I));

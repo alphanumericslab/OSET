@@ -182,7 +182,7 @@ def test_qs_wt_cached_bank_delay():
     at = 1000                       # sample, the unit impulse
     fs_mat = 128                    # Hz, the rate of the cached bank
     scale = 3                       # column of the scale checked (scale 4)
-    search = (980, 1020)            # samples, where the centre is looked for
+    search = (980, 1020)            # samples, where the center is looked for
     tail = 60                       # samples, the symmetry window
     # the cached ecg-kit banks (qs_wt.m) come out one sample early; fix_qs_wt_delay re-centres them
     x = np.zeros(n)

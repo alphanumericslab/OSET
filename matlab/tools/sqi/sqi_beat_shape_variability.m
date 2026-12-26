@@ -8,7 +8,7 @@ function [index, rank] = sqi_beat_shape_variability(x, ff, fs, varargin)
 %   wrong peak detections make the beats differ. Higher values indicate better
 %   channels, so the default ranking is 'descend' (best channel first). The
 %   method selects the measure:
-%     - 'STACKED_BEAT_EIG' (default): the beats (beat_width samples centred on
+%     - 'STACKED_BEAT_EIG' (default): the beats (beat_width samples centered on
 %       each R peak, event_stacker) are the rows of a matrix B; the index is
 %       the share of the leading eigenvalue of B*B' in the sum of its
 %       eigenvalues, i.e. the fraction of the stacked-beat energy captured by
@@ -26,7 +26,7 @@ function [index, rank] = sqi_beat_shape_variability(x, ff, fs, varargin)
 %   beat_width is the full beat width in every method: the
 %   avg_beat_calculator methods use the half-window (beat_width - 1)/2 on
 %   each side of the R peak, so that with the default (the mean RR interval)
-%   every method averages windows of one RR interval centred on the R peak.
+%   every method averages windows of one RR interval centered on the R peak.
 %
 % Syntax:
 %   [index, rank] = sqi_beat_shape_variability(x, ff, fs)
@@ -52,7 +52,11 @@ function [index, rank] = sqi_beat_shape_variability(x, ff, fs, varargin)
 %
 % Outputs:
 %   index: Signal quality index of each channel (channels x 1, unitless).
-%   rank: Channel numbers sorted by index in ranking_mode (channels x 1).
+%       NaN for a channel on which the index is undefined: a flat channel
+%       (zero energy after mean removal, e.g. all zeros), a channel with a
+%       NaN sample, or one on which fewer than two R peaks are found.
+%   rank: Channel numbers sorted by index in ranking_mode (channels x 1);
+%       the channels with a NaN index are last in either order.
 %
 % Revision History:
 %   2009: First release
@@ -64,6 +68,11 @@ function [index, rank] = sqi_beat_shape_variability(x, ff, fs, varargin)
 %   2026: AVG_BEAT_* methods: beat_width is the full beat width, as in
 %       STACKED_BEAT_EIG (half-window (beat_width - 1)/2; it was passed as the
 %       half-window, so each averaged beat spanned two RR intervals)
+%   2026 (v5.1.0): A flat channel (e.g. all zeros), a channel with a NaN
+%       sample or with fewer than two detected R peaks gets a NaN index and
+%       is ranked last in either ranking mode (the call errored)
+%   2026 (v5.1.0): The errors for an undefined method have an identifier
+%       (sqi_beat_shape_variability:method).
 %
 % Authors:
 %   Reza Sameni, 2009-2026
@@ -110,6 +119,10 @@ else
     plot_results = 0;
 end
 
+if ~any(strcmp(method, {'STACKED_BEAT_EIG', 'AVG_BEAT_MAX', 'AVG_BEAT_MAX_PEAK_ALIGNED', 'AVG_BEAT_VAR', 'AVG_BEAT_VAR_PEAK_ALIGNED'}))
+    error('sqi_beat_shape_variability:method', 'Undefined method');
+end
+
 L1 = size(x,1);
 L2 = size(x,2);
 
@@ -119,8 +132,18 @@ mn = mean(x,2)*ones(1,L2);
 x = x - mn;
 
 for i = 1 : L1
+    % A flat channel (no energy about its mean) or a NaN sample: no beat shape to measure
+    if ~(sum(x(i,:).^2) > 0)
+        index(i) = NaN;
+        continue
+    end
     % R peaks of this channel; the beat width follows its own mean RR interval unless given
     [peaks, peak_indexes] = peak_det_local_search(x(i,:), ff/fs, [], num_peak_det_itr);
+    % Fewer than two R peaks: no RR interval and no beat-to-beat variability
+    if numel(peak_indexes) < 2
+        index(i) = NaN;
+        continue
+    end
     if beat_width_auto
         beat_width = round(mean(diff(peak_indexes)));
         if mod(beat_width, 2) == 0 % beat_width must be odd
@@ -155,7 +178,7 @@ for i = 1 : L1
             [beat_avg, beat_std] = avg_beat_calculator(x_normalized, peaks, (beat_width - 1)/2, 'peak');
             index(i) = std(beat_avg) / mean(beat_std);
         otherwise
-            error('Undefined method');
+            error('sqi_beat_shape_variability:method', 'Undefined method');
     end
 
     if plot_results
@@ -171,5 +194,5 @@ for i = 1 : L1
     end
 end
 
-% Rank the channels by their index
-[~, rank] = sort(index, ranking_mode);
+% Rank the channels by their index (an undefined, NaN, index is ranked last in either order)
+[~, rank] = sort(index, ranking_mode, 'MissingPlacement', 'last');

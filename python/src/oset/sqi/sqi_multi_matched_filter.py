@@ -10,10 +10,10 @@ complex: a Gaussian, its first derivative and a Gaussian with two negative side 
 (type 2). Their combined envelope r = sqrt(r1^2 + r2^2 + r3^2) responds to QRS complexes of
 any polarity and of mono- or biphasic shape. Each output is aligned as in
 peak_det_matched_filter: with w = round(L/2) for a template of L samples, r[n] is the
-correlation with template sample L - w + 1 (1-based) placed at sample n, i.e. the centre sample
-w of an odd template (r peaks at the centre of a QRS that matches it) and sample w + 1 = L/2 + 1,
+correlation with template sample L - w + 1 (1-based) placed at sample n, i.e. the center sample
+w of an odd template (r peaks at the center of a QRS that matches it) and sample w + 1 = L/2 + 1,
 the later of the two middle samples, of an even template (the first-difference template of
-types 0 and 1, whose centre lies half a sample earlier). The local peaks of r are detected at
+types 0 and 1, whose center lies half a sample earlier). The local peaks of r are detected at
 the expected heart rate f (peak_det_local_search), and two scores rate each channel:
 
 - score1: median of r in the pulses of LL samples around the detected peaks over the median
@@ -24,7 +24,8 @@ the expected heart rate f (peak_det_local_search), and two scores rate each chan
   the envelope repeats from beat to beat.
 
 Channels are ranked by decreasing score, and the R-peak trains of the best channel by each
-score are returned. The method was developed for channel selection in noninvasive fetal ECG
+score are returned. A channel without energy (all zeros) or containing a NaN sample has no
+defined score: it gets NaN for both scores, no peaks, and is ranked last. The method was developed for channel selection in noninvasive fetal ECG
 recordings (Biglari and Sameni 2016).
 
 Revision History:
@@ -38,6 +39,9 @@ Revision History:
     2026: Matched-filter alignment w = round(L/2), as in peak_det_matched_filter (it was
         floor(L/2)): for odd templates the outputs, the envelope and the R-peaks were one sample
         late; even templates are unchanged (aligned on sample L/2 + 1).
+    2026 (v5.1.0): A channel of zero energy or with a NaN sample gets NaN scores and is ranked
+        last, as every channel with a NaN score (a dead channel was ranked best and its peaks
+        returned; MATLAB raised an error); peaks1/peaks2 are empty when no channel has a score.
 
 Authors:
     Reza Sameni, 2008-2026
@@ -54,9 +58,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.signal import lfilter
 
-from oset._compat import colon, conv_same, mround, sort_rank, std
+from oset._compat import colon, conv_same, mround, std
 from oset.ecg.peak_detection.peak_det_local_search import peak_det_local_search
-from oset.sqi._common import as_matrix
+from oset.sqi._common import as_matrix, rank_nan_last
 
 
 def _templates(fs, template_type, beat_onset, beat_offset, beat_std):
@@ -93,7 +97,7 @@ def _matched(xx, template):
     Correlation with the template (filter by the time-reversed template), normalized by
     sqrt(template energy x channel energy), then advanced by w - 1 samples, w = round(L/2), and
     cropped to the record length, so that r[n] is aligned on template sample L - w + 1 (1-based;
-    the centre of an odd template; as peak_det_matched_filter).
+    the center of an odd template; as peak_det_matched_filter).
     """
     N = len(xx)
     h = template[::-1]
@@ -140,11 +144,13 @@ def sqi_multi_matched_filter(x, f, fs, num_peak_det_itr=None, template_type=None
         Quality scores of each channel (dimensionless: the matched filter outputs are normalized by
         the template and signal energies): the spike-to-background ratio, and the inverse
         beat-to-beat variability of the envelope (NaN when no beat block is left, inf with one
-        block).
+        block). Both are NaN for a channel of zero energy (e.g. all zeros) or with a NaN sample.
     peaks1, peaks2 : ndarray
-        R-peak impulse trains of the best channel by score1 and by score2.
+        R-peak impulse trains (samples,) of the best channel by score1 and by score2; empty when
+        every channel has a NaN score.
     rank1, rank2 : ndarray of int
-        0-based channel rankings by score1 and score2 (descending).
+        0-based channel rankings by score1 and score2 (descending; channels with a NaN score
+        last).
     """
     num_peak_det_itr = 1 if num_peak_det_itr is None else num_peak_det_itr
     template_type = 0 if template_type is None else template_type
@@ -170,6 +176,10 @@ def sqi_multi_matched_filter(x, f, fs, num_peak_det_itr=None, template_type=None
     LL = max(len(t) for t in templates)
     for i in range(L):
         xx = x[i]
+        # A dead channel (zero energy) or a NaN sample: the normalization is 0/0, no score
+        if not np.sum(xx ** 2) > 0:
+            score1[i] = score2[i] = np.nan
+            continue
         # Envelope of the three outputs: responds to QRS complexes of either polarity and of mono-
         # or biphasic shape
         r = np.sqrt(sum(_matched(xx, t) ** 2 for t in templates))
@@ -187,6 +197,9 @@ def sqi_multi_matched_filter(x, f, fs, num_peak_det_itr=None, template_type=None
             blocks[k] = r[p - LL:p + LL] / std(r)
         score2[i] = 1 / np.mean(std(blocks, axis=0))
     # Rank the channels by decreasing score and return the R-peaks of the best channel by each
-    rank1 = sort_rank(score1, "descend")
-    rank2 = sort_rank(score2, "descend")
-    return score1, score2, ppeaks[rank1[0]], ppeaks[rank2[0]], rank1, rank2
+    # (channels with a NaN score last; no peaks when no channel has a score)
+    rank1 = rank_nan_last(score1, "descend")
+    rank2 = rank_nan_last(score2, "descend")
+    peaks1 = ppeaks[rank1[0]] if not np.isnan(score1[rank1[0]]) else np.zeros(0)
+    peaks2 = ppeaks[rank2[0]] if not np.isnan(score2[rank2[0]]) else np.zeros(0)
+    return score1, score2, peaks1, peaks2, rank1, rank2

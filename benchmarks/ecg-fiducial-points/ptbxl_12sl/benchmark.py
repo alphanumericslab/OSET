@@ -6,13 +6,14 @@ PTB-XL list.
 
 Protocol:
 - Records: the ptbxl_split switch of config/protocol.json picks the split: ``by_patient_v2`` (the default and the
-  only option; config/splits/ptbxl_patient_v2.json): strat_fold 10 the test pool (locked), 9 the validation pool,
-  1-8 the training pool, every patient of a previously used list left out, its lists frozen by their sha256. The
-  options ``legacy_lists`` and ``by_patient`` are withdrawn (the legacy test list is spent). The test_set switch
-  then picks the validation or the locked list; the training pool is never delineated here.
+  only option; config/splits/ptbxl_patient_v2.json): strat_fold 10 the test pool (scored once on 2026-12-25;
+  spent), 9 the validation pool, 1-8 the training pool, every patient of a previously used list left out, its
+  lists frozen by their sha256. The options ``legacy_lists`` and ``by_patient`` are withdrawn (the legacy test list
+  is spent). The test_set switch then picks the validation or the test list; the training pool is never
+  delineated here.
 - Reference: GE 12SL's global intervals (second in the reference order: concordance with a program, not truth).
 - Matching: one value per record (beat id 0). A record whose delineation fails or an interval the method does not
-  give counts as a miss (Se), never as an exclusion (review item 70); a 12SL value of 0 is "not measured" (no
+  give counts as a miss (Se), never as an exclusion; a 12SL value of 0 is "not measured" (no
   reference point).
 - Statistics: those of the framework; the record is the unit of the bootstrap (one value per record here).
 - The rows of a trained method on its own training records are in sample: they are counted and reported apart

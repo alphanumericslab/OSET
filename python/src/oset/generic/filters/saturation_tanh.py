@@ -14,6 +14,9 @@ Revision History:
     2026-12-24: The Python alias tanh_saturation and the module path oset.generic.tanh_saturation
         removed (OSET v5 is the first Python release); tanh_saturation remains a deprecated MATLAB
         wrapper
+    2026 (v5.1.0): A column vector (N, 1) is one channel, processed along its length and
+        returned as a column (it was read as N one-sample channels, which gave zeros in 'ksigma'
+        mode).
 
 Authors:
     Reza Sameni, 2020-2026
@@ -32,7 +35,7 @@ def saturation_tanh(x, param, mode=None):
 
     Each channel is mapped through y = alpha*tanh(x/alpha), with a saturation level alpha per
     channel. Samples small compared to alpha pass almost unchanged (slope 1 at zero, about 1%
-    reduction at |x| = alpha/6), while large samples are compressed smoothly towards +-alpha,
+    reduction at |x| = alpha/6), while large samples are compressed smoothly toward +-alpha,
     which they never exceed. Unlike hard clipping, the mapping is smooth and monotonic, so it
     limits spikes, motion artifacts or large R-peaks before filtering or adaptive processing
     without creating discontinuities. In 'ksigma' mode alpha is k times the standard deviation
@@ -41,8 +44,9 @@ def saturation_tanh(x, param, mode=None):
     Parameters
     ----------
     x : array_like
-        Input data (any amplitude unit), a vector (one channel) or a matrix (channels x samples; an N x 1 array
-        is N channels of one sample each).
+        Input data (any amplitude unit), a vector or a matrix (channels x samples). A vector in
+        any orientation (1-D, 1 x N or N x 1) is one channel, and the output has the shape of the
+        input.
     param : float or array_like
         Saturation level parameter. With ``mode='ksigma'`` (default) the factor k (dimensionless,
         a number of standard deviations): alpha is k times the standard deviation of each channel.
@@ -68,7 +72,8 @@ def saturation_tanh(x, param, mode=None):
     if mode is None or (isinstance(mode, str) and mode == ""):
         mode = "ksigma"
     x = np.asarray(x, dtype=float)
-    xm = np.atleast_2d(x)  # channels x samples (a 1-D input is one channel)
+    # A vector in any orientation is one channel: an (N, 1) column is processed along its length
+    xm = x.T if x.ndim == 2 and x.shape[1] == 1 else np.atleast_2d(x)
     num_channels = xm.shape[0]
 
     if mode == "ksigma":

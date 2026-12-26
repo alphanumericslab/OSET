@@ -8,6 +8,12 @@
 %       default to 0; the weights kept alive during filtering (formerly a dangling pointer)
 %       and their number passed; the status of trimmed_filter reported (invalid arguments
 %       exit with status 1 and no output file).
+%   2026 (v5.1.0): The output is written with the shortest decimal form that reads back as the
+%       same double (15 to 17 significant digits; formerly 6 digits, which rounded every sample).
+%       The input and weights files may hold one value per line or values separated by spaces,
+%       tabs, commas or semicolons; a token that is not a number (a header, stray text) is an
+%       error naming the file, line and token, with exit status 1 and no output file (formerly
+%       reading stopped silently at that token and the truncated signal was filtered).
 %
 % Reza Sameni, 2008-2026 The Open-Source Electrophysiological Toolbox
 % https://github.com/alphanumericslab/OSET
@@ -23,6 +29,7 @@
 #include <cstring>
 #include <cerrno>
 #include <climits>
+#include <cstdio>
 
 #include "list.h"
 #include "trimmed_filter.h"
@@ -45,6 +52,56 @@ static bool parseInt(const char* text, int& value) {
         return false;
     }
     value = static_cast<int>(v);
+    return true;
+}
+
+// Formats a double with the fewest significant digits (15 to 17) that read back as the same
+// double, so that the output file loses nothing ("5.7" stays "5.7", 12345.678 is not rounded)
+static std::string formatDouble(double v) {
+    char text[64];
+    for (int digits = 15; digits <= 17; ++digits) {
+        std::snprintf(text, sizeof(text), "%.*g", digits, v);
+        if (std::strtod(text, nullptr) == v) {
+            break;
+        }
+    }
+    return text;  // NaN ("nan") never compares equal: it leaves the loop with its 17-digit form
+}
+
+// Reads a text file of numbers: one value per line, or values separated by spaces, tabs, commas
+// or semicolons (several per line allowed; empty lines skipped). Returns false, with a message,
+// when the file cannot be opened or holds a token that is not a number.
+static bool readValues(const std::string& fileName, const char* what, std::vector<double>& values,
+                       std::string& message) {
+    std::ifstream file(fileName);
+    if (!file) {
+        message = std::string("Failed to open ") + what + " file: " + fileName;
+        return false;
+    }
+    std::string line;
+    long lineNumber = 0;
+    while (std::getline(file, line)) {
+        ++lineNumber;
+        for (char& c : line) {
+            if (c == ',' || c == ';' || c == '\r' || c == '\t') {
+                c = ' ';
+            }
+        }
+        std::istringstream tokens(line);
+        std::string token;
+        while (tokens >> token) {
+            char* end = nullptr;
+            double v = std::strtod(token.c_str(), &end);
+            if (end == token.c_str() || *end != '\0') {
+                message = fileName + ": line " + std::to_string(lineNumber) + ": '" + token +
+                          "' is not a number (after " + std::to_string(values.size()) +
+                          " values read). The file must hold numbers only, one per line or "
+                          "separated by spaces, commas or semicolons.";
+                return false;
+            }
+            values.push_back(v);
+        }
+    }
     return true;
 }
 
@@ -115,8 +172,14 @@ int main(int argc, char* argv[]) {
         std::cout << "  -wlen <w>      Window length (samples, an integer, 1 <= w <= input length)" << std::endl;
         std::cout << "  -alpha <alpha> Number of sorted samples excluded at each end ('trmean' and 'wmedian'; integer, 0 <= 2*alpha < w)" << std::endl;
         std::cout << "  -weights <weights_file> Weights of the sorted window samples ('wmedian', required; w values)" << std::endl;
-        std::cout << "  -i <input_file>         Input CSV file containing the time-series to be filtered" << std::endl;
-        std::cout << "  -o <output_file>        Output CSV file containing the filtered time-series" << std::endl;
+        std::cout << "  -i <input_file>         Input text/CSV file with the time-series to be filtered (required)" << std::endl;
+        std::cout << "  -o <output_file>        Output file with the filtered time-series, one value per line (required)" << std::endl;
+        std::cout << std::endl;
+        std::cout << "Input and weights files: numbers only (no header), one value per line or values" << std::endl;
+        std::cout << "separated by spaces, tabs, commas or semicolons. Any other text is an error." << std::endl;
+        std::cout << "The output holds one value per line, written with the digits needed to read back" << std::endl;
+        std::cout << "the same double. The index modes max_index and min_index are available from the" << std::endl;
+        std::cout << "C++ API (trimmed_filter_max_min_indexes) and the MEX gateway, not from this tool." << std::endl;
         std::cout << std::endl;
         std::cout << "Full Syntax:" << std::endl;
         std::cout << "  " << argv[0] << " -mode <mode> -wlen <w> [-alpha <alpha>] [-weights <weights_file>] -i <input_file> -o <output_file>" << std::endl;
@@ -144,7 +207,7 @@ int main(int argc, char* argv[]) {
         // Print the filtered output
         std::cout << "Input:  Output:" << std::endl;
         for (int i = 0; i < n; ++i) {
-            std::cout << x[i] << "\t" << y[i] << std::endl;
+            std::cout << formatDouble(x[i]) << "\t" << formatDouble(y[i]) << std::endl;
         }
 
         return 0;
@@ -162,34 +225,27 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // Open the input CSV file and read the data
-    std::ifstream infile(args.inputFile);
-    if (!infile) {
-        std::cerr << "Error: Failed to open input file: " << args.inputFile << std::endl;
+    // Read the input signal
+    std::vector<double> x;
+    std::string message;
+    if (!readValues(args.inputFile, "input", x, message)) {
+        std::cerr << "Error: " << message << std::endl;
         return 1;
     }
 
-    // Read the input data from the CSV file into a vector
-    std::vector<double> x;
-    double value;
-    while (infile >> value) {
-        x.push_back(value);
-    }
-    infile.close();
-
     // Calculate the number of elements in the input vector
+    if (x.size() > static_cast<size_t>(INT_MAX)) {
+        std::cerr << "Error: " << args.inputFile << ": more than " << INT_MAX << " samples." << std::endl;
+        return 1;
+    }
     int n = static_cast<int>(x.size());
 
     // The weights of 'wmedian' (the weighted sum of order statistics)
     std::vector<double> h_values;
     if (!args.weightsFile.empty()) {
-        std::ifstream hfile(args.weightsFile);
-        if (!hfile) {
-            std::cerr << "Error: Failed to open weights file: " << args.weightsFile << std::endl;
+        if (!readValues(args.weightsFile, "weights", h_values, message)) {
+            std::cerr << "Error: " << message << std::endl;
             return 1;
-        }
-        while (hfile >> value) {
-            h_values.push_back(value);
         }
     }
 
@@ -213,9 +269,13 @@ int main(int argc, char* argv[]) {
 
     // Write the filtered data to the output CSV file
     for (int i = 0; i < n; ++i) {
-        outfile << y[i] << std::endl;
+        outfile << formatDouble(y[i]) << '\n';
     }
     outfile.close();
+    if (!outfile) {
+        std::cerr << "Error: Failed to write output file: " << args.outputFile << std::endl;
+        return 1;
+    }
 
     std::cout << "Filtering complete. Filtered data stored in " << args.outputFile << std::endl;
 

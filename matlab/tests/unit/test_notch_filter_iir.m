@@ -1,7 +1,7 @@
 function tests = test_notch_filter_iir
 % Unit tests of notch_filter_iir (mirroring python/tests/unit/test_notch_filter_iir.py): identical to the direct
 % compat calls (scipy_iirnotch, scipy_filtfilt with scipy's default odd padding of 9 samples, at most N - 1), the
-% other padtypes, the forward-backward magnitude response |H|^2, zero phase (a symmetric pulse stays centred),
+% other padtypes, the forward-backward magnitude response |H|^2, zero phase (a symmetric pulse stays centered),
 % vectors of either orientation, short and empty records, parameter validation, and the removal of the 60 Hz line
 % of the synthetic notch-filter test records noise_0004 and noise_0005.
 tests = functiontests(localfunctions);
@@ -58,7 +58,7 @@ tc.verifyLessThan(abs(h(3)), 1e-12);                       % the line itself is 
 end
 
 function test_zero_phase_symmetric_pulse_stays_centred(tc)
-fs = tc.TestData.fs; n = 0 : 4000; c = 2000;            % pulse centre (0-based sample)
+fs = tc.TestData.fs; n = 0 : 4000; c = 2000;            % pulse center (0-based sample)
 x = exp(-0.5 * ((n - c) / 10) .^ 2);
 y = notch_filter_iir(x, fs, 50);
 [~, k] = max(y);

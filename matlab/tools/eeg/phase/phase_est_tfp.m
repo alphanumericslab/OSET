@@ -15,7 +15,7 @@ function [phase_avg, freq_avg, amp_avg] = phase_est_tfp(x1, fs, varargin)
 %   and amplitude (modulus) of the analytic signals (Hilbert transform) are
 %   averaged over the perturbations. The spread over the perturbations
 %   reflects how much the phase depends on the filter; averaging removes
-%   phase jumps that are artefacts of a single filter. phase_est is the same
+%   phase jumps that are artifacts of a single filter. phase_est is the same
 %   method with the perturbation ranges and dither level fixed.
 %
 % Syntax:

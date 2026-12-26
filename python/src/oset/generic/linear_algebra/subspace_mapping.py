@@ -4,6 +4,8 @@ subspace_mapping - Diagonal scaling and orthogonal rotation that map one matrix 
 Revision History:
     2025: First release.
     2026: Python port.
+    2026 (v5.1.0): A 1-D array is one column vector (one basis vector of dimension m); it was
+        read as a 1 x m matrix (m one-dimensional vectors).
 
 Authors:
     Reza Sameni, 2025-2026
@@ -40,7 +42,8 @@ def subspace_mapping(A, B, ITR=None, mode=None):
     Parameters
     ----------
     A, B : array_like
-        Matrices of equal size (m x n), e.g. n basis vectors of dimension m.
+        Matrices of equal size (m x n), e.g. n basis vectors of dimension m; a 1-D array is
+        one column vector (m x 1).
     ITR : int, optional
         Number of alternating (rotation, scaling) iterations. Default (None): 1.
     mode : {'any', 'rotate', 'reflect'}, optional
@@ -80,8 +83,11 @@ def subspace_mapping(A, B, ITR=None, mode=None):
     MD: Johns Hopkins University Press, 1996, Section 12.4.1 (rotation of
     subspaces).
     """
-    A = np.atleast_2d(np.asarray(A, dtype=float))
-    B = np.atleast_2d(np.asarray(B, dtype=float))
+    # A 1-D array is one column (one basis vector), not a one-row matrix
+    A = np.asarray(A, dtype=float)
+    A = A[:, None] if A.ndim == 1 else np.atleast_2d(A)
+    B = np.asarray(B, dtype=float)
+    B = B[:, None] if B.ndim == 1 else np.atleast_2d(B)
     if A.shape != B.shape:
         raise ValueError("A and B must have the same size")
     ITR = 1 if ITR is None else ITR

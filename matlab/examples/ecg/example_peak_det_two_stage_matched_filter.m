@@ -251,10 +251,10 @@ rr_step1 = diff(multi_matched_peaks_indexes);
 n_replaced = sum(PeakToPeak_corrected(:)' ~= rr_step1);
 fprintf('step 2: %d of %d RR intervals replaced by their running median\n', n_replaced, numel(rr_step1));
 
-% **Figure 5. The RR smoothing repairs the RR series.** The RR intervals of the step-1 peaks (grey),
+% **Figure 5. The RR smoothing repairs the RR series.** The RR intervals of the step-1 peaks (gray),
 % after the smoothing (red) and of the reference (green). Top: the whole record; bottom: 205 to
-% 225 s. What to look for: each wrong peak makes one RR interval too short and its neighbour too long
-% (the grey spikes); the smoothing replaces them by the local median, close to the reference RR
+% 225 s. What to look for: each wrong peak makes one RR interval too short and its neighbor too long
+% (the gray spikes); the smoothing replaces them by the local median, close to the reference RR
 % intervals, except in the run of irregular detections around 213 s.
 figure('Position', [50 50 1400 700]);
 tiledlayout(2, 1, 'TileSpacing', 'compact');
@@ -279,7 +279,7 @@ end
 %% Step 3: the rule-based correction
 % The rules look at the second difference of the peak times (the change of RR from one beat to the
 % next), with T the mean RR interval: a peak displaced between two correct ones gives an
-% alternating pattern and is moved to the midpoint of its neighbours; a peak with an incoming RR
+% alternating pattern and is moved to the midpoint of its neighbors; a peak with an incoming RR
 % shorter than the previous one by more than T/5 and an outgoing RR below 0.8 T is deleted; a peak
 % with an incoming RR longer than the previous one by more than T/2.5 and an outgoing RR above 1.2 T
 % is replaced by two peaks at one and two thirds of the span. The corrected peaks are
@@ -292,7 +292,7 @@ fprintf('step 3: %d peaks before the rules, %d after: %d removed, %d placed (mov
 % **Figure 6. What the rules repair, and what they do not.** Three windows of channel 2 with the
 % reference fetal R peaks (green bars), the step-1 peaks (red circles) and the peaks after the rules
 % (blue crosses). Left: a peak on a noise spike at 17.39 s is moved to the midpoint of its
-% neighbours, onto the fetal beat at 17.55 s. Middle: an extra peak at 89.24 s is deleted. Right:
+% neighbors, onto the fetal beat at 17.55 s. Middle: an extra peak at 89.24 s is deleted. Right:
 % around 213 s the fetal beats fade in channel 2 and several are missed in a row; the rules assume a
 % regular rhythm and insert peaks at even spacing between the detections, which do not land on the
 % beats.
