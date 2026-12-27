@@ -83,6 +83,37 @@ Xhat = state_space_filter_ekf(y2, 1, [1; 1], [], [], 0, 1, 0.01, 1, [], [], 0.9,
 tc.verifyLessThan(sqrt(mean((Xhat(101 : end) - truth(101 : end)).^2)), 0.25);
 end
 
+function test_r_adaptation_with_a_changing_noise_gain(tc)
+% the state is not observed by the first two samples; the same noise (1, 1) with the first gain 1 or 10
+for gain = [1 10]
+    Xhat = state_space_filter_ekf([gain 1 1], 1, @(X, u, k) (k == 3) * X, [], ...
+        @(X, u, k) deal(double(k == 3), 1 + (gain - 1) * (k == 1)), 0, 0.5, 0.25, 1, [], [], 0.5, 2);
+    % third sample: prior variance 1 and adapted R = 1
+    tc.verifyEqual(Xhat(3), 0.5, 'AbsTol', 1e-12);
+end
+% two sensors of changing gains, with an incomplete sample: the filter of the observations divided by the gains
+rs = RandStream('mt19937ar', 'Seed', 8);
+n = 200;
+gains = [1 + 0.9 * sin((0 : n - 1) / 9); exp(cos((0 : n - 1) / 17))];
+z = cumsum(0.1 * randn(rs, 1, n)) ./ gains + [0.3; 0.6] .* randn(rs, 2, n);
+z(2, 51) = NaN;
+a = cell(1, 5); b = cell(1, 5);
+[a{:}] = state_space_filter_ekf(gains .* z, 1, @(X, u, k) [1; 1] * X, [], ...
+    @(X, u, k) deal([1; 1], diag(gains(:, k))), 0, 1, 0.01, eye(2), [], [], 0.9, 20);
+[b{:}] = state_space_filter_ekf(z, 1, @(X, u, k) X ./ gains(:, k), [], ...
+    @(X, u, k) deal(1 ./ gains(:, k), eye(2)), 0, 1, 0.01, eye(2), [], [], 0.9, 20);
+for i = 1 : 4
+    tc.verifyEqual(a{i}, b{i}, 'AbsTol', 1e-10);
+end
+tc.verifyEqual(a{5}, gains .* b{5}, 'AbsTol', 1e-10);
+end
+
+function test_zero_q_corrects_the_initial_uncertainty(tc)
+% prior 0 of variance 1, measurement 2 of variance 1: the estimate is their mean
+[Xhat, ~, Phat] = tc.verifyWarning(@() state_space_filter_ekf([2 NaN], 1, 1, [], [], 0, 1, 0, 1), 'state_space_filter_ekf:zeroQ');
+tc.verifyEqual(Xhat, [1 1], 'AbsTol', 1e-12); tc.verifyEqual(Phat(1), 0.5, 'AbsTol', 1e-12);
+end
+
 function test_missing_channel_is_left_out(tc)
 rs = RandStream('mt19937ar', 'Seed', 1);
 truth = cumsum(0.1 * randn(rs, 1, 300));
@@ -146,7 +177,7 @@ end
 function test_zero_r_warns_and_default_is_silent(tc)
 y = 0 : 4;
 Xhat = tc.verifyWarning(@() state_space_filter_ekf(y, 1, 1, [], [], 0, 1, 1, 0), 'state_space_filter_ekf:zeroR');
-tc.verifyEqual(Xhat, y, 'AbsTol', 1e-12); % the measurements are trusted completely
+tc.verifyEqual(Xhat, y, 'AbsTol', 1e-12); % the measurements are taken as exact
 tc.verifyWarningFree(@() state_space_filter_ekf(y, 1, 1, [], [], 0, 1, 1, 1));
 end
 

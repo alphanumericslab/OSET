@@ -4,6 +4,9 @@ their stacked events.
 
 Revision History:
     2026 (v5.1.0): First version.
+    2026 (v5.1.1): A zero median distance gives 1 for the pairs at zero distance and 0 for the
+        others (all were 1); identical events are an error. Help: the covariance describes the
+        deviations from the average event.
 
 Authors:
     Reza Sameni, 2023-2026
@@ -26,9 +29,10 @@ def similarity_sync_avg_cov(x1, x2, fs, event_width, peak_indexes1=None, peak_in
 
     The events (e.g. the heart beats) of each channel are stacked in windows of event_width
     samples, and the covariance matrix of the window samples over the events is estimated: it
-    describes the shape of the events and their beat-to-beat variations, whatever the sign of
-    the channel. Two channels, with covariances C_i and C_j, are compared by the squared
-    affine-invariant (Riemannian) distance of the covariances, per window sample,
+    describes the deviations of the events from their average (the beat-to-beat variations and
+    the noise), whatever the sign of the channel. The average event itself is subtracted: its
+    shape is not compared. Two channels, with covariances C_i and C_j, are compared by the
+    squared affine-invariant (Riemannian) distance of the covariances, per window sample,
 
         delta(i, j) = mean(log(lambda_k)^2),
 
@@ -68,23 +72,28 @@ def similarity_sync_avg_cov(x1, x2, fs, event_width, peak_indexes1=None, peak_in
     Returns
     -------
     similarity : ndarray
-        Similarities (N1 x N2; unitless, in (0, 1]); 1 for equal covariances.
+        Similarities (N1 x N2; unitless, in [0, 1]); 1 for equal covariances.
 
     Raises
     ------
     ValueError
         If f0 is missing while an event list is not given, a channel is constant, a channel
-        has fewer than two events, or kappa or reg is not positive.
+        has fewer than two events, the events of a channel are identical (their covariance is
+        zero, up to the rounding of the samples, and has no distance to another one), or kappa
+        or reg is not positive.
 
     Notes
     -----
     The similarity is relative to the median distance of the compared set, so that its values
     are not comparable between two calls with different channels; a single pair of different
-    channels always gives exp(-1 / kappa). When the median distance is zero up to round-off
-    (below the machine epsilon: identical channels), all the similarities are 1.
+    channels always gives exp(-1 / kappa). When the median distance is zero up to round-off (at
+    least half of the pairs have equal covariances), the similarities are the limit of the map
+    for a scale of zero: 1 for the pairs at zero distance and 0 for the others.
 
-    The covariance of the stacked events describes a repeating waveform: channels without one
-    (noise-like components), or with only a few events, are matched less reliably than by
+    Two components are matched by the way their events vary from beat to beat (for example the
+    amplitude of a waveform that changes with the respiration), and two different waveforms with
+    similar deviations are not told apart. Channels without repeating events (noise-like
+    components), or with only a few events, are matched less reliably than by
     similarity_autocorr_spectral.
 
     The MATLAB similarity_sync_avg_cov gives the same results (with 1-based event indexes).
@@ -117,10 +126,11 @@ def similarity_sync_avg_cov(x1, x2, fs, event_width, peak_indexes1=None, peak_in
         if np.any(sd == 0):
             raise ValueError("A channel is constant: it has no events to compare.")
 
-        # Source components have an arbitrary scale: compare the shapes only
+        # Source components have an arbitrary scale: unit variance. rounding is that of the samples, in this scale
+        rounding = np.finfo(float).eps * np.max(np.abs(x), axis=1) / sd
         x = (x - x.mean(axis=1, keepdims=True)) / sd[:, None]
         out = []
-        for ch in x:
+        for ch, eps_ch in zip(x, rounding):
             if peaks is None:
                 indexes = np.asarray(peak_det_local_search(ch, f0 / fs, None, num_rounds)[1], dtype=int).ravel()
             else:
@@ -131,9 +141,13 @@ def similarity_sync_avg_cov(x1, x2, fs, event_width, peak_indexes1=None, peak_in
             # Covariance between the samples of the event window, over the events
             events = event_stacker(ch, indexes, event_width)[0]
             c = np.cov(events, rowvar=False)
+            power = np.trace(c) / event_width  # mean variance over the events
+            if power <= (indexes.size * eps_ch) ** 2:  # rounding of a sum over the events
+                raise ValueError("The events of a channel are identical: their covariance is zero and cannot be "
+                                 "compared.")
 
             # Diagonal loading, for the generalized eigenvalues to exist
-            out.append(c + reg * np.trace(c) / event_width * np.eye(event_width))
+            out.append(c + reg * power * np.eye(event_width))
         return out
 
     c1 = covariances(x1, peak_indexes1)
@@ -146,8 +160,11 @@ def similarity_sync_avg_cov(x1, x2, fs, event_width, peak_indexes1=None, peak_in
             lam = eigh(a, b, eigvals_only=True)
             delta[i, j] = np.mean(np.log(lam) ** 2)
 
-    # The median distance is the scale of the exponential map, so that the map adapts to the data
-    eps = kappa * np.median(delta)
-    if eps <= np.finfo(float).eps:
-        return np.ones_like(delta)  # the median pair is identical, up to round-off: no scale
-    return np.exp(-delta / eps)
+    # The median distance is the scale of the exponential map, so that the map adapts to the data. The rounding of
+    # delta is the square of that of the eigenvalues: eps times the size and the condition number of the loaded
+    # covariances (at most event_width / reg + 1)
+    scale = np.median(delta)
+    zero = (event_width * np.finfo(float).eps * (event_width / reg + 1)) ** 2
+    if scale <= zero:
+        return (delta <= zero).astype(float)  # limit of the map for a scale of zero
+    return np.exp(-delta / (kappa * scale))

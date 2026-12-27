@@ -18,7 +18,8 @@ function features = resp_features(rsp, fs, spike_threshold, f_resp, f_trend, f_s
 %
 % Inputs:
 %   rsp: Respiration signal, a row or column vector (any unit), increasing
-%       with inspiration, without NaN.
+%       with inspiration, without NaN (the all-NaN output of resp_est_ecg
+%       for an ECG without modulation is an error).
 %   fs: Sampling frequency in Hz (any positive real value).
 %   spike_threshold: Deviation from the local median above which a sample
 %       is replaced, in the unit of rsp.
@@ -27,7 +28,8 @@ function features = resp_features(rsp, fs, spike_threshold, f_resp, f_trend, f_s
 %   f_trend (optional): Cut-off frequency of the trend in Hz, below f_resp.
 %       Default 0.05.
 %   f_smooth (optional): Cut-off frequency of the smoothing in Hz, above
-%       f_resp and below fs/2. Default 5.
+%       f_resp and below fs/2. Default: the smaller of 5 and 0.4 fs (5 from
+%       fs = 12.5 Hz on; 4 at the 10 Hz of resp_est_ecg).
 %   spike_wlen_s (optional): Window of the median filter in s, about twice
 %       the width of the spikes. Default 0.016; the window has an odd
 %       number of samples, at least 3.
@@ -75,6 +77,8 @@ function features = resp_features(rsp, fs, spike_threshold, f_resp, f_trend, f_s
 %       saturation level and the number of detection rounds are inputs;
 %       only the maxima above a minimum height (default: the mean) are
 %       breaths; one period per breath is returned.
+%   2026 (v5.1.1): The default f_smooth follows the sampling frequency (it
+%       was 5 Hz, an error at the 10 Hz of resp_est_ecg).
 %
 % Authors:
 %   Reza Sameni, 2024-2026
@@ -84,7 +88,7 @@ function features = resp_features(rsp, fs, spike_threshold, f_resp, f_trend, f_s
 
 if nargin < 4 || isempty(f_resp), f_resp = 0.25; end
 if nargin < 5 || isempty(f_trend), f_trend = 0.05; end
-if nargin < 6 || isempty(f_smooth), f_smooth = 5.0; end
+if nargin < 6, f_smooth = []; end  % default below, from fs
 if nargin < 7 || isempty(spike_wlen_s), spike_wlen_s = 0.016; end
 if nargin < 8 || isempty(k_sigma), k_sigma = 6.0; end
 if nargin < 9 || isempty(num_rounds), num_rounds = 2; end
@@ -98,6 +102,9 @@ if ~all(isfinite(rsp))
 end
 if ~(isscalar(fs) && isfinite(fs) && fs > 0)
     error('resp_features:fs', 'fs must be a positive finite sampling frequency (Hz)');
+end
+if isempty(f_smooth)
+    f_smooth = min(5.0, 0.4*fs);  % below the Nyquist frequency at any sampling rate
 end
 if ~(0 < f_trend && f_trend < f_resp && f_resp < f_smooth && f_smooth < fs/2)
     error('resp_features:frequencies', '0 < f_trend < f_resp < f_smooth < fs/2 is required (Hz)');

@@ -4,6 +4,8 @@ resp_fusion_pca - Fusion of the respiration estimates of several channels by the
 Revision History:
     2026 (v5.1.0): First version in OSET, in MATLAB and Python: the channel with the largest
         loading sets the sign when no reference channel is given or the reference is rejected.
+    2026 (v5.1.1): The common samples are those of the channels used only; the gaps of a
+        rejected channel no longer give NaN.
 
 Authors:
     Masoud Nateghi, 2026
@@ -36,7 +38,7 @@ def resp_fusion_pca(resp, reference=None, min_valid=0.8):
         when this channel is rejected: the channel with the largest absolute loading.
     min_valid : float, optional
         Minimum fraction of valid (not NaN) samples for a channel to be used, 0 to 1. Default
-        0.8.
+        0.8. A channel without any valid sample is never used.
 
     Returns
     -------
@@ -47,7 +49,8 @@ def resp_fusion_pca(resp, reference=None, min_valid=0.8):
         Fraction of the variance of the standardized channels explained by the component (0 to
         1): near 1/channels when the channels have nothing in common.
     channels : ndarray of int
-        Channels used (0-based): those with enough valid samples and a nonzero variance.
+        Channels used (0-based): those with enough valid samples and a nonzero variance, also
+        over the samples at which all the channels used are valid.
 
     Raises
     ------
@@ -78,16 +81,19 @@ def resp_fusion_pca(resp, reference=None, min_valid=0.8):
 
     # Reject the channels that are mostly missing or constant
     channels = np.array([c for c in range(resp.shape[0])
-                         if ok[c].mean() >= min_valid and np.ptp(resp[c, ok[c]]) > 0], dtype=int)
+                         if ok[c].any() and ok[c].mean() >= min_valid and np.ptp(resp[c, ok[c]]) > 0], dtype=int)
     if channels.size < 2:
         raise ValueError("at least two valid channels are required")
 
-    # PCA needs complete samples: keep the times at which all these channels are valid
-    cols = ok[channels].all(axis=0)
-    x = resp[np.ix_(channels, cols)]
-    keep = np.ptp(x, axis=1) > 0 if x.shape[1] else np.zeros(channels.size, dtype=bool)
-    channels = channels[keep]
-    x = x[keep]
+    # PCA needs complete samples: keep the times at which all these channels are valid. A channel
+    # that is constant over them is rejected, and its gaps no longer count for the others
+    while True:
+        cols = ok[channels].all(axis=0)
+        x = resp[np.ix_(channels, cols)]
+        keep = np.ptp(x, axis=1) > 0 if x.shape[1] else np.zeros(channels.size, dtype=bool)
+        if keep.all():
+            break
+        channels = channels[keep]
     if channels.size < 2 or x.shape[1] < 3:
         raise ValueError("not enough jointly valid samples or channels")
 

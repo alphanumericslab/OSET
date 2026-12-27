@@ -7,6 +7,9 @@ The Open-Source Electrophysiological Toolbox (OSET)
 https://github.com/alphanumericslab/OSET
 """
 
+import doctest
+import sys
+
 import numpy as np
 import pytest
 
@@ -61,6 +64,32 @@ def test_robust_to_outliers():
     assert abs(signal_offset_image_xcorr(ref, x, amp_range=(-0.5, 2.0))[1] - 0.3) < 0.01
 
 
+def test_amp_range_applies_to_the_three_outputs():
+    # a sample outside the range does not enter the mean difference either
+    assert signal_offset_image_xcorr([0.0, 1, 2], [0.0, 1, 1000], 3, 0, (0, 2)) == (0, 0.0, 0.0)
+    assert signal_offset_image_xcorr([0.0, 1, 1000], [0.0, 1, 2], 3, 0, (0, 2)) == (0, 0.0, 0.0)
+    ref = _reference()
+    x = _shifted(ref, 25, 0.3)
+    x[::20] += 5.0
+    assert abs(signal_offset_image_xcorr(ref, x, amp_range=(-0.5, 2.0))[2] - 0.3) < 0.002
+    # a range that holds all the samples of both signals changes nothing in the mean difference
+    x = _shifted(ref, 25, 0.3)
+    assert signal_offset_image_xcorr(ref, x, 512, 0.5, (-1.0, 3.0))[2] == signal_offset_image_xcorr(ref, x)[2]
+    # no sample of one signal inside the range
+    for args in (([0.0, 1, 2], [10.0, 11, 12]), ([10.0, 11, 12], [0.0, 1, 2])):
+        with pytest.raises(ValueError, match="inside amp_range"):
+            signal_offset_image_xcorr(*args, 3, 0, (0, 2))
+
+
+def test_help_example():
+    results = doctest.testmod(sys.modules[signal_offset_image_xcorr.__module__])
+    assert results.attempted > 0 and results.failed == 0
+    # the opposite direction
+    x_ref = np.sin(2 * np.pi * np.arange(200) ** 2 / 8000)
+    time_offset, amp_offset, amp_offset_mean = signal_offset_image_xcorr(x_ref[30:] + 0.5, x_ref)
+    assert time_offset == 30 and abs(amp_offset + 0.5) < 2.5 / 511 and amp_offset_mean == pytest.approx(-0.5)
+
+
 def test_options():
     ref = _reference()
     x = _shifted(ref, 40, -0.25)
@@ -101,3 +130,12 @@ def test_bad_inputs():
         signal_offset_image_xcorr(ref, ref, 64, 0.5, (1.0, 1.0))
     with pytest.raises(ValueError, match="amp_range must be"):
         signal_offset_image_xcorr(ref, ref, 64, 0.5, (1.0, 2.0, 3.0))
+
+
+def test_infinite_samples_are_ignored_by_the_default_range():
+    x_ref = np.sin(2 * np.pi * np.arange(200) ** 2 / 8000)
+    x = x_ref[30:] + 0.5
+    x[[20, 90]] = np.inf, -np.inf
+    time_offset, amp_offset, amp_offset_mean = signal_offset_image_xcorr(x_ref, x)
+    assert time_offset == -30
+    assert abs(amp_offset - 0.5) < 0.01 and abs(amp_offset_mean - 0.5) < 1e-12

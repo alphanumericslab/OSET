@@ -7,6 +7,8 @@ The Open-Source Electrophysiological Toolbox (OSET)
 https://github.com/alphanumericslab/OSET
 """
 
+import warnings
+
 import numpy as np
 import pytest
 
@@ -74,6 +76,56 @@ def test_single_channel_and_orientation():
         # from H0 = 1 toward the true gain 2 (H and R trade off slowly in one channel)
         assert 1.5 < Hh[0, 0] < 2.3 and 0.1 < R[0, 0] < 1.0 and np.all(np.diff(ll) > 0)
         assert np.array_equal(Hh, out[0][0])
+
+
+def test_results_do_not_depend_on_the_units():
+    # observations and noise variances in other units: same iterations, no variance floor
+    x = np.random.default_rng(41).standard_normal(100)
+    x -= x.mean()
+    ref = None
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # every update is accepted
+        for u in (1.0, 1e-10, 1e10):
+            Hh, Q, R, s, ll = state_space_identify_em(u * x, 0.8, 1.0, u ** 2, u ** 2, 4, True, P0=u ** 2)
+            assert ll.size == 5 and np.all(np.diff(ll) > 0)
+            out = (Hh, Q / u ** 2, R / u ** 2, s / u, np.diff(ll))
+            ref = out if ref is None else ref
+            for a, b in zip(out, ref):
+                assert np.allclose(a, b, rtol=1e-8, atol=1e-10)
+    assert ref[1][0, 0] == pytest.approx(0.5812, abs=1e-4)
+
+
+def test_small_process_noise_variance():
+    # a slow state: Q is 1e-16 of the state power, below the resolution of the second moments of the state
+    g = np.random.default_rng(3)
+    s = 0.9999 ** np.arange(500) + 1e-8 * g.standard_normal(500)
+    _, Q, _, _, ll = state_space_identify_em(np.vstack([s, 0.5 * s]) + g.standard_normal((2, 500)), 0.9999,
+                                             [1.0, 0.5], 1e-15, 3 * np.eye(2), 30, True, 0.0, None, 1.0)
+    assert 0 < Q[0, 0] < 2e-15 and np.all(np.diff(ll) > 0)
+
+
+def test_dependent_channels_keep_the_last_accepted_parameters():
+    # two copies of a channel: the likelihood has no maximum, and the updated covariance is singular
+    x = _simulate(300, 0.7, 5)[1][:1]
+    with pytest.warns(UserWarning, match="log-likelihood decreased"):
+        Hh, Q, R, sh, ll = state_space_identify_em(np.vstack([x, x]), 0.9, [1.0, 1.0], 1.0, np.eye(2), 50)
+    assert np.all(np.isfinite(ll)) and np.all(np.diff(ll) >= 0)
+    # the states are those of the returned parameters
+    smooth = state_space_filter_ekf(np.vstack([x, x]), 0.9, Hh, None, None, 0.0, 1e4, Q, R)[1]
+    assert np.allclose(sh, smooth, atol=1e-8)
+
+
+def test_zero_q0_needs_p0():
+    x = _simulate(50, 0.7, 7)[1][:1]
+    with pytest.raises(ValueError, match="P0 is required when Q0 is zero"):
+        state_space_identify_em(x, 0.9, 1.0, 0.0, 1.0)
+    with pytest.warns(UserWarning, match="Q0 .process noise. is zero"):
+        _, Q, _, sh, ll = state_space_identify_em(x, 0.9, 1.0, 0.0, 1.0, 5, P0=1.0)
+    assert Q[0, 0] == 0 and np.all(np.diff(ll) >= 0)
+    assert np.allclose(sh[0, 1:], 0.9 * sh[0, :-1])  # deterministic states
+    # exact measurements of more channels than states
+    with pytest.warns(UserWarning, match="R0 .observation noise. is zero"), pytest.raises(ValueError, match="singular"):
+        state_space_identify_em(np.vstack([x, 2 * x]), 0.9, [1.0, 2.0], 1.0, np.zeros((2, 2)))
 
 
 def test_warnings_and_bad_input():

@@ -4,6 +4,8 @@ state_space_filter_ekf - Extended Kalman filter and fixed-interval smoother of a
 
 Revision History:
     2026 (v5.1.0): First version.
+    2026 (v5.1.1): Adaptation of R: each innovation is referred to the observation noise with
+        the D of its own sample. Help and warning text of a zero Q or R corrected.
 
 Authors:
     Reza Sameni, 2020-2026
@@ -88,8 +90,9 @@ def state_space_filter_ekf(y, f, h, jac_f, jac_h, X0, P0, Q, R, u=None, alpha=1.
     gamma : float, optional
         Adaptation rate of the observation noise covariance, 0 < gamma <= 1. Below 1, after
         each fully observed sample R <- gamma R + (1 - gamma) S, with S the mean outer product
-        of the last r_adapt_wlen fully observed innovations (D must then be square and
-        invertible; S is referred to v through D). Default 1 (fixed R).
+        z z' of the last r_adapt_wlen fully observed innovations e, each referred to the noise v
+        with the D of its own sample, z = D^-1 e (D must then be square and invertible, and may
+        change along the record). Default 1 (fixed R).
     r_adapt_wlen : int, optional
         Number of innovations averaged for the adaptation of R (samples); required when
         gamma < 1, unused otherwise. Default None.
@@ -122,12 +125,14 @@ def state_space_filter_ekf(y, f, h, jac_f, jac_h, X0, P0, Q, R, u=None, alpha=1.
 
     Notes
     -----
-    A Q or R of zero (all entries) gives a UserWarning (not an error): Q = 0 trusts the model
-    completely (the measurements are ignored in the long run) and R = 0 trusts the measurements
-    completely.
+    A Q or R of zero (all entries) gives a UserWarning (not an error): with Q = 0 the states
+    evolve deterministically (apart from the known inputs) and the measurements only correct the
+    initial uncertainty P0 (the gain tends to zero, unless the model is unstable); with R = 0 the
+    measurements are taken as exact.
 
-    The adapted R is the average of the innovation outer products, whose expected value is
-    C P C' + D R D' (the prediction error included), so it is biased upward by C P C'.
+    The adapted R is the average of the outer products of the innovations referred to v, whose
+    expected value is R + D^-1 C P C' D^-T (the prediction error included), so it is biased
+    upward by the second term.
 
     The EKF is a first-order approximation: the covariances are those of the linearized model,
     and the filter can diverge when the initial state is far from the truth or the functions are
@@ -271,16 +276,16 @@ def state_space_filter_ekf(y, f, h, jac_f, jac_h, X0, P0, Q, R, u=None, alpha=1.
             P = IKC @ P @ IKC.T / alpha + K @ Rk @ K.T
             P = (P + P.T) / 2  # symmetric against rounding
 
-            # R follows the power of the recent innovations of the fully observed samples
+            # R follows the power of the recent innovations of the fully observed samples, each referred
+            # to the noise v with the D of its own sample
             if gamma < 1 and obs.all():
                 if D.shape[0] != D.shape[1]:
                     raise ValueError("The adaptation of R (gamma < 1) needs a square noise Jacobian of h.")
-                recent.append(e)
-                S = np.mean([np.outer(v, v) for v in recent], axis=0)
-                Di = np.linalg.inv(D)
+                recent.append(np.linalg.solve(D, e))
+                S = np.mean([np.outer(z, z) for z in recent], axis=0)
                 if R.shape[0] == 1 and N > 1:
                     R = R[0, 0] * np.eye(N)  # the scalar becomes a matrix once adapted
-                R = gamma * R + (1 - gamma) * (Di @ S @ Di.T)
+                R = gamma * R + (1 - gamma) * S
         Xhat[:, k] = X
         Phat[:, :, k] = P
 

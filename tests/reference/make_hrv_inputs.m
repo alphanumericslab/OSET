@@ -9,7 +9,10 @@ function make_hrv_inputs(out)
 %   and PVC flags (0/1) of these beats;
 %   inputs/hrv_synthetic_long_times.mat: beat times (s) of 1500 NN intervals
 %   without any premature beat (an uninterrupted series, long enough for the
-%   FFT-based computation of the Lomb periodogram).
+%   FFT-based computation of the Lomb periodogram);
+%   inputs/hrv_synthetic_narrow_peak_times.mat: beat times (s, not on the
+%   grid) of 500 NN intervals with one oscillation per 5 beats (0.25 Hz) and
+%   1 ms of irregularity: a very narrow peak of the autoregressive spectrum.
 %
 %   Called by make_inputs; out is the inputs folder.
 %
@@ -22,6 +25,10 @@ if nargin < 1
 end
 
 save_input(out, 'hrv_synthetic_long_times', 2 + [0, cumsum(nn_samples(1500))] * 0.004);
+
+k = 0 : 499;
+save_input(out, 'hrv_synthetic_narrow_peak_times', [0, cumsum(0.8 + 0.04 * sin(2 * pi * 0.2 * k) ...
+    + 0.001 * (mod(37 * k .^ 2, 11) - 5) / 5)]);
 
 nn = nn_samples(900);
 n_beats = numel(nn) + 1;

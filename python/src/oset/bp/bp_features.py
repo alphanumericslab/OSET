@@ -7,6 +7,8 @@ Revision History:
         envelopes are held at the first and last beats (the spline diverged outside them); an
         extremum at the first or last sample of the record, which is not a beat extremum, is
         not used; the beat values are returned; the inputs are checked.
+    2026 (v5.1.1): The samples outside valid_range are excluded from the filters, the beats and
+        the envelopes (they were only masked in the output).
 
 Authors:
     Reza Sameni, 2024-2026
@@ -51,8 +53,9 @@ def bp_features(bp, fs, f_pulse, f_trend=0.05, valid_range=None):
         ``f_pulse``. Default 0.05 (variations slower than 20 s), below the respiratory
         modulation of the pressure.
     valid_range : (float, float), optional
-        Acceptable range of the waveform [min, max], in the unit of ``bp``; the time series are
-        NaN where ``bp`` is outside (line flushes, disconnections). Default (None): no range.
+        Acceptable range of the waveform [min, max], in the unit of ``bp``. The samples outside
+        it (line flushes, disconnections) are not used in the estimation, and the time series
+        are NaN there (see Notes). Default (None): no range.
 
     Returns
     -------
@@ -66,13 +69,23 @@ def bp_features(bp, fs, f_pulse, f_trend=0.05, valid_range=None):
     ------
     ValueError
         For an input that is not a vector, has NaN, or a frequency out of range, and when fewer
-        than two systolic peaks or diastolic troughs are found.
+        than two systolic peaks or diastolic troughs are found (within ``valid_range``).
 
     Notes
     -----
     The envelopes follow the changes slower than ``f_trend``; the beat-to-beat values are in
     'sbp_beats' and 'dbp_beats'. The first and last 1/``f_trend`` seconds are affected by the
     edges of the lowpass filter.
+
+    With ``valid_range``, the samples outside the range are replaced, before any filter, by a
+    straight line between their valid neighbors (held at the ends of the record). An extremum on
+    a replaced sample or next to one, where the waveform is cut, is not a beat: it is neither
+    in the beat lists nor in the envelopes, which are straight lines between the pressures of
+    the last beat before and the first beat after the gap. The lowpass trend follows the line
+    through the gap, so 'avg' is less accurate within about 1/``f_trend`` seconds of a long gap
+    (by a fraction of the pulse pressure). Only the range is checked: an artifact with values
+    inside the range (a damped waveform, a motion artifact, the ramp of a flush) is not detected
+    and affects the results around it.
 
     Examples
     --------
@@ -98,23 +111,43 @@ def bp_features(bp, fs, f_pulse, f_trend=0.05, valid_range=None):
     if valid_range is not None and (np.size(valid_range) != 2 or not valid_range[0] < valid_range[1]):
         raise ValueError("valid_range must be [min, max] with min < max")
 
-    # Slow pressure trend, removed so that the beat extrema are searched on a flat baseline
-    avg = np.ravel(lp_filter_zero_phase(bp, f_trend / fs))
-    detrended = bp - avg
+    # Artifacts such as line flushes and transducer disconnections: bridged before the filters and
+    # the extremum search, which would spread them over the valid samples
     n = np.arange(bp.size)
+    wave = bp
+    bad = np.zeros(bp.size, dtype=bool)
+    if valid_range is not None:
+        bad = (bp < valid_range[0]) | (bp > valid_range[1])
+        if np.sum(~bad) < 2:
+            raise ValueError("fewer than two pressure pulses were found; check f_pulse")
+        wave = np.interp(n, n[~bad], bp[~bad])
+
+    # The waveform is cut at the ends of the record and of a gap: an extremum there is not of a beat
+    cut = bad.copy()
+    cut[1:] |= bad[:-1]
+    cut[:-1] |= bad[1:]
+    cut[[0, -1]] = True
+    n_bad = np.cumsum(bad)
+
+    # Slow pressure trend, removed so that the beat extrema are searched on a flat baseline
+    avg = np.ravel(lp_filter_zero_phase(wave, f_trend / fs))
+    detrended = wave - avg
 
     def envelope(flag):
         # One extremum per beat: of two equal samples of a flat top, the later is kept
         idx = np.asarray(peak_det_simple(detrended, f_pulse / fs, flag, True)[1], dtype=int).ravel()
-
-        # The first and last samples are extrema of their windows without being beat extrema
-        idx = idx[(idx > 0) & (idx < bp.size - 1)]
+        idx = idx[~cut[idx]]
         if idx.size < 2:
             raise ValueError("fewer than two pressure pulses were found; check f_pulse")
 
         # Hold the first and last beats: a spline diverges outside its knots
-        env = CubicSpline(idx, detrended[idx])(np.clip(n, idx[0], idx[-1]))
-        return np.ravel(lp_filter_zero_phase(env + avg, f_trend / fs)), idx
+        env = CubicSpline(idx, detrended[idx])(np.clip(n, idx[0], idx[-1])) + avg
+
+        # Between two beats separated by a gap, a straight line: a spline overshoots in a long gap
+        for k in np.flatnonzero(np.diff(n_bad[idx]) > 0):
+            span = np.arange(idx[k], idx[k + 1] + 1)
+            env[span] = np.interp(span, idx[k:k + 2], bp[idx[k:k + 2]])
+        return np.ravel(lp_filter_zero_phase(env, f_trend / fs)), idx
 
     # Systolic (maxima) and diastolic (minima) envelopes, with the trend restored
     sbp, sbp_indexes = envelope(1)
@@ -123,11 +156,9 @@ def bp_features(bp, fs, f_pulse, f_trend=0.05, valid_range=None):
     # MAP weights the diastole twice, as it lasts about two thirds of the beat at rest
     out = {"sbp": sbp, "dbp": dbp, "map": sbp / 3 + 2 * dbp / 3, "pp": sbp - dbp, "avg": avg.copy()}
 
-    # Mask artifacts such as line flushes and transducer disconnections
-    if valid_range is not None:
-        bad = (bp < valid_range[0]) | (bp > valid_range[1])
-        for v in out.values():
-            v[bad] = np.nan
+    # No measurement at the samples outside the valid range
+    for v in out.values():
+        v[bad] = np.nan
     out["sbp_indexes"] = sbp_indexes
     out["dbp_indexes"] = dbp_indexes
     out["sbp_beats"] = bp[sbp_indexes]

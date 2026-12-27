@@ -93,11 +93,12 @@ function [y1, y2, Pbar, Phat, PSmoothed, Kgain, alpha, y3, PPhat, KKgain, margin
 %       filter; a larger value gives a more conservative (worst-case)
 %       filter with a larger gain. With 0 <= theta_rel < 1 the filter
 %       always exists; see Notes for theta_rel >= 1.
-%   A given Q or R of zero gives a warning (not an error): Q = 0 trusts
-%   the model completely (the measurements are ignored) and R = 0 trusts
-%   the measurements completely (the model is ignored). The adapted Q and
-%   R may become zero internally without a warning. Q is not adapted for
-%   an all-zero record (its global power is zero): Q stays at the given
+%   A given Q or R of zero gives a warning (not an error): with Q = 0 the
+%   states evolve deterministically and the measurements only correct the
+%   initial uncertainty P0 (the gain tends to zero, unless the model is
+%   unstable); with R = 0 the measurements are taken as exact. The adapted
+%   Q and R may become zero internally without a warning. Q is not adapted
+%   for an all-zero record (its global power is zero): Q stays at the given
 %   value and the outputs are zeros.
 %
 % Outputs:
@@ -220,6 +221,8 @@ function [y1, y2, Pbar, Phat, PSmoothed, Kgain, alpha, y3, PPhat, KKgain, margin
 %       existence condition (Kalman update and one warning where it
 %       fails); defaults = 'legacy' keeps theta = 1. Q is not adapted for
 %       an all-zero record (the outputs were NaN).
+%   2026 (v5.1.1): Help and warning text of a zero Q or R corrected: with Q
+%       = 0 the measurements still correct the initial uncertainty P0.
 %
 % Authors:
 %   Reza Sameni, 2015-2026
@@ -232,10 +235,10 @@ if nargin < 7 || isempty(q_adapt_wlen)
 end
 wlen = q_adapt_wlen;
 if ~isempty(Q) && all(Q(:) == 0)
-    warning('smoothness_prior_filter_kalman:zeroQ', 'smoothness_prior_filter_kalman: Q (process noise) is zero, so the filter trusts the model completely and ignores the measurements; give Q > 0');
+    warning('smoothness_prior_filter_kalman:zeroQ', 'smoothness_prior_filter_kalman: Q (process noise) is zero, so the states evolve deterministically and the measurements only correct the initial uncertainty P0 (the gain tends to zero, unless the model is unstable); give Q > 0');
 end
 if ~isempty(R) && all(R(:) == 0)
-    warning('smoothness_prior_filter_kalman:zeroR', 'smoothness_prior_filter_kalman: R (observation noise) is zero, so the filter trusts the measurements completely and ignores the model; give R > 0');
+    warning('smoothness_prior_filter_kalman:zeroR', 'smoothness_prior_filter_kalman: R (observation noise) is zero, so the measurements are taken as exact; give R > 0');
 end
 if isempty(order), order = 2; end
 if nargin < 11 || isempty(defaults), defaults = 'scale-invariant'; end

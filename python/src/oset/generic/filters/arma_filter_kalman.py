@@ -24,6 +24,8 @@ Revision History:
         so every output was NaN).
     2026: An innov_wlen longer than y is capped at the length of y (MATLAB stopped with an index
         error).
+    2026 (v5.1.1): Help and warning text of a zero q or r corrected: with q = 0 the measurements
+        still correct the initial uncertainty P0.
 
 Authors:
     Reza Sameni, 2008-2026
@@ -167,9 +169,10 @@ def arma_filter_kalman(y, b, a, q, r, gamma, innov_wlen, mode=None, predict_forw
     compatibility; 'controller' with b = 1 realizes the same AR process 1/A(z) with the correct
     observation y(n) = s(n) + v(n).
 
-    A given q or r of zero (all entries) gives a UserWarning (not an error): q = 0 trusts the
-    model completely (the measurements are ignored) and r = 0 trusts the measurements completely
-    (the model is ignored).
+    A given q or r of zero (all entries) gives a UserWarning (not an error): with q = 0 the states
+    evolve deterministically and the measurements only correct the initial uncertainty P0 (the
+    gain tends to zero, unless the model is unstable); with r = 0 the measurements are taken as
+    exact.
 
     References
     ----------

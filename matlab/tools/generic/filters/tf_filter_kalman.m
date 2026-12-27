@@ -55,8 +55,9 @@ function [y1, y2, Pbar, Phat, PSmoothed, Kgain, innovations, alpha] = tf_filter_
 %       with Q = 0 the filter still adapts and the smoother is not
 %       singular; eps keeps it positive for an all-zero x.
 %   A given Q or R of zero (all entries) gives a warning (not an error):
-%   Q = 0 trusts the model completely (the measurements are ignored) and
-%   R = 0 trusts the measurements completely (the model is ignored).
+%   with Q = 0 the states evolve deterministically and the measurements
+%   only correct the initial uncertainty P0 (the gain tends to zero, unless
+%   the model is unstable); with R = 0 the measurements are taken as exact.
 %
 % Outputs:
 %   y1: Kalman filter output: the estimate of the modeled signal s(n) (the
@@ -115,6 +116,8 @@ function [y1, y2, Pbar, Phat, PSmoothed, Kgain, innovations, alpha] = tf_filter_
 %       2*Q*diag([1, 0.01, ...]), zero with Q = 0); default X0 =
 %       pinv(H)*x(1), whose output is x(1) in the controller form too (was
 %       [x(1); 0; ...]).
+%   2026 (v5.1.1): Help and warning text of a zero Q or R corrected: with Q
+%       = 0 the measurements still correct the initial uncertainty P0.
 %
 % Authors:
 %   Reza Sameni, 2008-2026
@@ -128,10 +131,10 @@ if nargin < 7 || isempty(innov_wlen)
 end
 VarWinlen = innov_wlen;
 if ~isempty(Q) && all(Q(:) == 0)
-    warning('tf_filter_kalman:zeroQ', 'tf_filter_kalman: Q (process noise) is zero, so the filter trusts the model completely and ignores the measurements; give Q > 0');
+    warning('tf_filter_kalman:zeroQ', 'tf_filter_kalman: Q (process noise) is zero, so the states evolve deterministically and the measurements only correct the initial uncertainty P0 (the gain tends to zero, unless the model is unstable); give Q > 0');
 end
 if ~isempty(R) && all(R(:) == 0)
-    warning('tf_filter_kalman:zeroR', 'tf_filter_kalman: R (observation noise) is zero, so the filter trusts the measurements completely and ignores the model; give R > 0');
+    warning('tf_filter_kalman:zeroR', 'tf_filter_kalman: R (observation noise) is zero, so the measurements are taken as exact; give R > 0');
 end
 if isempty(Q)
     Q = var(x);

@@ -71,9 +71,11 @@ function [y1, y2, Pbar, Phat, PSmoothed, Kgain] = notch_filter_kalman_adaptive(x
 %       'legacy': R = 1, Qbar = 1e-4*max(abs(x))^2, the former defaults
 %           (they depend on the units of x).
 %       A given Qbar or R is used as given with either value.
-%   A given Qbar of zero gives a warning (not an error): Q = 0 trusts the
-%   model completely (the measurements are ignored); a given R of zero
-%   gives a warning (the filter trusts the measurements completely).
+%   A given Qbar of zero gives a warning (not an error): with Q = 0 the
+%   states evolve deterministically and the measurements only correct the
+%   initial uncertainty P0 (the gain tends to zero, unless the model is
+%   unstable); a given R of zero gives a warning (the measurements are then
+%   taken as exact).
 %
 % Outputs:
 %   y1: Signal after the Kalman filter notch (1 x N).
@@ -131,6 +133,8 @@ function [y1, y2, Pbar, Phat, PSmoothed, Kgain] = notch_filter_kalman_adaptive(x
 %       R = 1 and Qbar = 1e-4*max(abs(x))^2, which depend on the units of
 %       x); optional defaults (9th input), 'legacy' for the former
 %       defaults. KFNotch2 passes 'legacy'.
+%   2026 (v5.1.1): Help and warning text of a zero Qbar or R corrected: with
+%       Qbar = 0 the measurements still correct the initial uncertainty P0.
 %
 % Authors:
 %   Reza Sameni, 2008-2026
@@ -157,7 +161,7 @@ VAR_X = max(var(x), eps);
 if nargin > 4 && ~isempty(varargin{1})
     Qbar = varargin{1};
     if all(Qbar(:) == 0)
-        warning('notch_filter_kalman_adaptive:zeroQ', 'notch_filter_kalman_adaptive: Qbar (process noise) is zero, so the filter trusts the model completely and ignores the measurements; give Qbar > 0');
+        warning('notch_filter_kalman_adaptive:zeroQ', 'notch_filter_kalman_adaptive: Qbar (process noise) is zero, so the states evolve deterministically and the measurements only correct the initial uncertainty P0 (the gain tends to zero, unless the model is unstable); give Qbar > 0');
     end
 elseif legacy
     % Legacy default Qbar, a variance (units of x^2): Q_FACTOR times the squared peak of x.
@@ -204,7 +208,7 @@ end
 if nargin > 7 && ~isempty(varargin{4})
     R = varargin{4};
     if all(R(:) == 0)
-        warning('notch_filter_kalman_adaptive:zeroR', 'notch_filter_kalman_adaptive: R (observation noise) is zero, so the filter trusts the measurements completely and ignores the model; give R > 0');
+        warning('notch_filter_kalman_adaptive:zeroR', 'notch_filter_kalman_adaptive: R (observation noise) is zero, so the measurements are taken as exact; give R > 0');
     end
 elseif legacy
     R = 1;

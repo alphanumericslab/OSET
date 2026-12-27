@@ -26,6 +26,8 @@ Revision History:
     2026: A one-element array Q or P0 is a scalar, as in MATLAB (it was rejected as not L x L)
     2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
         removed; the text states each change.
+    2026 (v5.1.1): Help and warning text of a zero Q or R corrected: with Q = 0 the measurements
+        still correct the initial uncertainty P0.
 
 Authors:
     Reza Sameni, 2020-2026
@@ -94,12 +96,13 @@ def tvar_identify_kalman_adaptive(y, L, Q, R, gamma, innov_wlen, mode=None, pred
         times the largest coefficient of any stable model: uninformative, and independent of Q
         and of the signal's scale.
 
-    A given Q (all entries) or R of zero gives a UserWarning (not an error): Q = 0 trusts the
-    model completely (the measurements are ignored) and R = 0 trusts the measurements completely
-    (the model is ignored). The adapted R may become zero internally without a warning. Q = 0
-    given on purpose is the supported recursive-least-squares mode (a constant AR model, see Q):
-    there the zero-Q warning is expected, a reminder that the coefficients cannot track changes;
-    silence it with ``warnings.filterwarnings("ignore", "tvar_identify_kalman_adaptive: Q")``.
+    A given Q (all entries) or R of zero gives a UserWarning (not an error): with Q = 0 the states
+    evolve deterministically and the measurements only correct the initial uncertainty P0 (the
+    gain tends to zero, unless the model is unstable); with R = 0 the measurements are taken as
+    exact. The adapted R may become zero internally without a warning. Q = 0 given on purpose is
+    the supported recursive-least-squares mode (a constant AR model, see Q): there the zero-Q
+    warning is expected, a reminder that the coefficients cannot track changes; silence it with
+    ``warnings.filterwarnings("ignore", "tvar_identify_kalman_adaptive: Q")``.
 
     Returns
     -------

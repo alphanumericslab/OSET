@@ -49,6 +49,29 @@ def test_known_distance_and_kappa():
         assert np.allclose(sim.ravel(), np.exp(-delta / (kappa * np.median(delta))), rtol=1e-8)
 
 
+def test_duplicated_candidates():
+    # two copies of a channel among the candidates: the median distance is zero, the other channel is not a match
+    a, _b, peaks = components()
+    sim = similarity_sync_avg_cov(a[:1], a[[0, 0, 1]], FS, 71, peaks, peaks)
+    assert sim.tolist() == [[1.0, 1.0, 0.0]]
+    # copies of another scale, sign and offset are equal up to round-off
+    scaled = np.vstack([-3 * a[0] + 100, 0.1 * a[0], a[1]])
+    assert similarity_sync_avg_cov(a[:1], scaled, FS, 71, peaks, peaks).tolist() == [[1.0, 1.0, 0.0]]
+
+
+def test_identical_events_have_no_covariance():
+    a, _b, peaks = components()
+    x = np.zeros(a.shape[1])
+    for p in peaks:
+        x[p - 20:p + 21] = np.hanning(41)
+    for y in (x, 0.1 * x + 0.3, x + 1e6):
+        with pytest.raises(ValueError, match="identical"):
+            similarity_sync_avg_cov(y, a, FS, 41, peaks, peaks)
+    # any variation of the events above the rounding of the samples is compared
+    y = x + 1e-6 * np.random.default_rng(0).standard_normal(x.size)
+    assert similarity_sync_avg_cov(y, a[0], FS, 41, peaks, peaks)[0, 0] == pytest.approx(np.exp(-1))
+
+
 def test_bad_input():
     a, b, peaks = components()
     with pytest.raises(ValueError, match="f0 is required"):

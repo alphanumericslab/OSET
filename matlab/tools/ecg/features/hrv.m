@@ -28,7 +28,7 @@ function [metrics, info] = hrv(beat_times, is_sinus, nn_min, nn_max, time_step, 
 %       of the ECG they come from (fs in Hz, not necessarily an integer).
 %       When given, the times are rounded to the nearest multiple of
 %       time_step before they are differenced. Default: none, the times are
-%       used as given.
+%       used as given. Give it for times with a large origin (see Notes).
 %   is_pvc (optional): true (or 1) for a ventricular premature beat, one
 %       value per beat, used by the heart rate turbulence (a PVC cannot be a
 %       sinus beat). Default: no PVC (the turbulence is then NaN).
@@ -80,9 +80,10 @@ function [metrics, info] = hrv(beat_times, is_sinus, nn_min, nn_max, time_step, 
 %           is 0 Hz, always uses its upper edge.
 %       lomb_oversampling (4): the frequency step of 'lomb' is
 %           1 / (lomb_oversampling x duration of the record) (Hz).
-%       fft_padding (4): zero-padding factor of 'fft', 'welch' and 'burg';
-%           a larger one is needed by 'burg' for a nearly periodic series,
-%           whose spectral peaks are very narrow.
+%       fft_padding (4): zero-padding factor of 'fft', 'welch' and 'burg',
+%           which sets the frequency step of info.psd. The powers of 'burg'
+%           do not depend on it; its density needs a larger one to show the
+%           very narrow peaks of a nearly periodic series.
 %       welch_seconds (300), welch_overlap (0.5): longest block (s) of
 %           'welch' and overlap of the blocks (fraction of a block, 0 to
 %           below 1). The default block is the 5 min segment of the Task
@@ -172,7 +173,9 @@ function [metrics, info] = hrv(beat_times, is_sinus, nn_min, nn_max, time_step, 
 %       segment_means, segment_sd: mean and standard deviation (ms) of the
 %       accepted segments;
 %       frequency_hz, psd: frequencies (Hz) and one-sided power spectral
-%       density (ms^2/Hz); band_resolved: true for the bands (ULF, VLF, LF,
+%       density (ms^2/Hz); with 'burg', samples of the density of the model,
+%       which can miss the top of a narrow peak: use the powers of metrics,
+%       not a sum over these samples; band_resolved: true for the bands (ULF, VLF, LF,
 %       HF) that are reported;
 %       n_ac, n_dc: numbers of anchors;
 %       scales, tolerance_ms: scales and tolerance (ms) of the entropies;
@@ -214,8 +217,10 @@ function [metrics, info] = hrv(beat_times, is_sinus, nn_min, nn_max, time_step, 
 %      attenuates the high frequencies (by about 23 % of the power at 0.25 Hz
 %      for a heart rate of 75 bpm); they are not computed (NaN) when a
 %      rejected interval interrupts the series.
-%      The powers are the integrals of the density between the band edges. A
-%      band is reported when two conditions hold. First, the record lasts at
+%      The powers are the integrals of the density between the band edges: of
+%      the sampled density (trapezoidal rule) for 'lomb', 'fft' and 'welch',
+%      and of the autoregressive model itself for 'burg', whose peaks can be
+%      much narrower than the frequency step of info.psd. A band is reported when two conditions hold. First, the record lasts at
 %      least min_band_cycles periods of the lower edge of the band (10 by
 %      default; Task Force, 1996: "The recording should last for at least 10
 %      times the wavelength of the lower frequency bound of the investigated
@@ -266,6 +271,15 @@ function [metrics, info] = hrv(beat_times, is_sinus, nn_min, nn_max, time_step, 
 %      of the hrt_post intervals after the pause.
 %
 % Notes:
+%   Times in seconds lose resolution as their origin grows: a
+%   double-precision time near 86400 s (one day) is a multiple of 1.5e-11 s,
+%   and one near 1.7e9 s (a Unix time) of 2.4e-7 s. The RR intervals then
+%   carry this rounding error, and a constant RR series is no longer exactly
+%   constant. The measures that depend on the sign of a change or on the
+%   ratio to the variability (ac, dc, the entropies, alpha1 and alpha2) turn
+%   it into ordinary-looking values. Give time_step, or sample indexes with
+%   params.time_unit = 'samples' and params.fs, or times computed from sample
+%   indexes that start near zero.
 %   A missed beat gives an RR interval of about twice the usual one, which
 %   may still be below nn_max; give is_sinus or interval_mask to exclude it.
 %   rmssd, pnnx, sd1, hf and alpha1 are the most sensitive to such errors.
@@ -358,6 +372,9 @@ function [metrics, info] = hrv(beat_times, is_sinus, nn_min, nn_max, time_step, 
 %
 % Revision History:
 %   2026 (v5.1.0): First version.
+%   2026 (v5.1.1): The band powers of 'burg' are integrals of the
+%       autoregressive model itself; those of a peak narrower than the
+%       frequency step were wrong. Help: times with a large origin.
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -748,6 +765,56 @@ else
 end
 end
 
+function power = ar_band_power(a,variance,fs,edges)
+% Power of an autoregressive model between consecutive frequencies edges (Hz,
+% from 0 to below fs/2), for a series of the given variance sampled at fs (Hz).
+% 16 Gauss-Legendre nodes per panel: each panel is a factor 4 or more inside
+% the region where the density is analytic, so the relative error is about
+% 4^(-2*16), below eps. Nodes and weights from the Jacobi matrix.
+nodes = 16;
+j = 1:nodes-1;
+beta = j./sqrt(4*j.^2-1);
+[V,D] = eig(diag(beta,1)+diag(beta,-1));
+x = diag(D).';
+w = 2*V(1,:).'.^2;
+poles = roots(a);
+poles = poles(poles ~= 0);
+center = angle(poles)*fs/(2*pi);
+% Distance of a pole to the unit circle; its resolution is eps
+gap = max(abs(1-abs(poles)),eps);
+% The density varies around the frequency of a pole on the scale of the distance
+% of the pole to the unit circle, in Hz. The panels start with that width at the
+% pole and double away from it. center + fs: the periodic images of the poles of
+% negative frequency.
+ends = [edges fs/2];
+parts = cell(1,numel(poles));
+for i = 1:numel(poles)
+    width = gap(i)*fs/(2*pi);
+    steps = width*2.^(0:max(0,ceil(log2(fs/width))));
+    around = [-steps 0 steps];
+    parts{i} = [center(i)+around, center(i)+fs+around];
+end
+grid = [parts{:}];
+grid = unique([ends grid(grid > 0 & grid < fs/2)]);
+half = diff(grid).'/2;
+f = grid(1:end-1).'+half+half*x;
+% |A(f)|^2 as the product of the squared distances to the poles, free of
+% cancellation
+den = ones(size(f));
+for i = 1:numel(poles)
+    den = den.*(gap(i)^2+4*(1-gap(i))*sin(pi*(f-center(i))/fs).^2);
+end
+area = half.*((1./den)*w);
+% The power of a Burg model over 0 to fs/2 is the variance of the series: the
+% share of each band gives its power, without the prediction error variance (at
+% round-off level for a periodic series).
+power = zeros(1,numel(edges)-1);
+for i = 1:numel(power)
+    power(i) = sum(area(grid(1:end-1) >= edges(i) & grid(1:end-1) < edges(i+1)));
+end
+power = variance*power/sum(area);
+end
+
 function [m,d] = spectrum(m,d,mid,x,g,o)
 units = constants();
 names = units.bands;
@@ -766,6 +833,7 @@ fs = o.resample;
 % intervals.
 duration = t(end)+(y(1)+y(end))/(2*units.ms_per_s);
 span = duration;
+power = [];
 if strcmp(o.method,'lomb')
     df = 1/(o.lomb_oversampling*span);
     k = ceil(edges(end)/df);
@@ -807,9 +875,9 @@ else
         fw = v(2:end);
         bw = v(1:end-1);
         for j = 1:o.order
-            power = sum(fw.^2+bw.^2);
-            if power == 0, break; end
-            r = -2*sum(fw.*bw)/power;
+            energy = sum(fw.^2+bw.^2);
+            if energy == 0, break; end
+            r = -2*sum(fw.*bw)/energy;
             if abs(r) >= 1, return; end
             a = [a 0]+r*[0 fliplr(a)];
             e = e*(1-r^2);
@@ -820,6 +888,8 @@ else
         end
         z = fft(a,nfft);
         ps = (2*e/fs)./abs(z(2:k+1)).^2;
+        power = ar_band_power(a,mean(v.^2),fs,edges);
+        total = sum(power);
     else
         win = ones(1,len);
         if strcmp(o.method,'welch'), win = 0.5-0.5*cos(2*pi*(0:len-1)/(len-1)); end
@@ -838,7 +908,14 @@ end
 % Insert the band edges before integration so each trapezoid belongs to one band.
 grid = unique([edges f(f < edges(end))]);
 p = interp1([0 f],[0 max(ps,0)],grid,'linear','extrap');
-area = diff(grid).*(p(1:end-1)+p(2:end))/2;
+if isempty(power)
+    area = diff(grid).*(p(1:end-1)+p(2:end))/2;
+    total = sum(area);
+    power = zeros(1,numel(names));
+    for j = 1:numel(names)
+        power(j) = sum(area(grid(1:end-1) >= edges(j) & grid(1:end-1) < edges(j+1)));
+    end
+end
 % Require min_band_cycles periods of the lower band edge within the analysis
 % block (Task Force, 1996), or of the upper edge when that is selected or the
 % lower edge is 0 Hz. Limit the upper edge to half the mean NN sampling rate.
@@ -853,10 +930,9 @@ d.frequency_hz = grid;
 d.psd = p;
 d.band_resolved = ok;
 for j = 1:numel(names)
-    mask = grid(1:end-1) >= edges(j) & grid(1:end-1) < edges(j+1);
-    if ok(j), m.(names{j}) = sum(area(mask)); end
+    if ok(j), m.(names{j}) = power(j); end
 end
-if ok(end), m.total_power = sum(area); end
+if ok(end), m.total_power = total; end
 m.lf_hf = ratio(m.lf,m.hf);
 m.lf_nu = ratio(100*m.lf,m.lf+m.hf);
 m.hf_nu = ratio(100*m.hf,m.lf+m.hf);

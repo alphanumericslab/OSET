@@ -97,6 +97,39 @@ def test_r_adaptation():
     assert np.sqrt(np.mean((Xhat[0, 100:] - truth[100:]) ** 2)) < 0.25
 
 
+def test_r_adaptation_with_a_changing_noise_gain():
+    # the state is not observed by the first two samples; the same noise (1, 1) with the first gain 1 or 10
+    for gain in (1.0, 10.0):
+        Xhat = state_space_filter_ekf([gain, 1.0, 1.0], 1.0, lambda X, u, k: (k == 2) * X, None,
+                                      lambda X, u, k: ((k == 2) * 1.0, gain if k == 0 else 1.0),
+                                      0.0, 0.5, 0.25, 1.0, gamma=0.5, r_adapt_wlen=2)[0]
+        # third sample: prior variance 1 and adapted R = 1
+        assert Xhat[0, 2] == pytest.approx(0.5, abs=1e-12)
+    # two sensors of changing gains, with an incomplete sample: the filter of the observations divided by the gains
+    g = np.random.default_rng(8)
+    n = 200
+    gains = np.vstack([1 + 0.9 * np.sin(np.arange(n) / 9), np.exp(np.cos(np.arange(n) / 17))])
+    z = np.cumsum(0.1 * g.standard_normal(n)) / gains + np.array([[0.3], [0.6]]) * g.standard_normal((2, n))
+    z[1, 50] = np.nan
+    args = (None, 0.0, 1.0, 0.01, np.eye(2))
+    a = state_space_filter_ekf(gains * z, 1.0, lambda X, u, k: np.ones(2) * X, args[0],
+                               lambda X, u, k: (np.ones((2, 1)), np.diag(gains[:, k])), *args[1:],
+                               gamma=0.9, r_adapt_wlen=20)
+    b = state_space_filter_ekf(z, 1.0, lambda X, u, k: X / gains[:, k], args[0],
+                               lambda X, u, k: (1 / gains[:, k:k + 1], np.eye(2)), *args[1:],
+                               gamma=0.9, r_adapt_wlen=20)
+    for va, vb in zip(a[:4], b[:4]):
+        assert np.allclose(va, vb, rtol=0, atol=1e-10)
+    assert np.allclose(a[4], gains * b[4], rtol=0, atol=1e-10, equal_nan=True)
+
+
+def test_zero_q_corrects_the_initial_uncertainty():
+    # prior 0 of variance 1, measurement 2 of variance 1: the estimate is their mean
+    with pytest.warns(UserWarning, match="only correct the initial uncertainty P0"):
+        Xhat, _, Phat, _, _ = state_space_filter_ekf([2.0, np.nan], 1.0, 1.0, None, None, 0.0, 1.0, 0.0, 1.0)
+    assert np.allclose(Xhat, 1.0) and Phat[0, 0, 0] == pytest.approx(0.5)
+
+
 def test_missing_channel_is_left_out():
     g = np.random.default_rng(1)
     truth = np.cumsum(0.1 * g.standard_normal(300))
@@ -164,7 +197,7 @@ def test_zero_r_warns_and_default_is_silent():
     y = np.arange(5.0)
     with pytest.warns(UserWarning, match="R .observation noise. is zero"):
         Xhat = state_space_filter_ekf(y, 1.0, 1.0, None, None, 0.0, 1.0, 1.0, 0.0)[0]
-    assert np.allclose(Xhat[0], y)  # the measurements are trusted completely
+    assert np.allclose(Xhat[0], y)  # the measurements are taken as exact
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         state_space_filter_ekf(y, 1.0, 1.0, None, None, 0.0, 1.0, 1.0, 1.0)

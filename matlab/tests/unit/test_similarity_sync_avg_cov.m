@@ -52,6 +52,30 @@ c = cov(event_stacker(ch, peaks, 31));
 c = c + 1e-2 * trace(c) / 31 * eye(31);
 end
 
+function test_duplicated_candidates(tc)
+% two copies of a channel among the candidates: the median distance is zero, the other channel is not a match
+[a, ~, peaks] = similarity_test_components();
+tc.verifyEqual(similarity_sync_avg_cov(a(1, :), a([1 1 2], :), 250, 71, peaks, peaks), [1 1 0]);
+% copies of another scale, sign and offset are equal up to round-off
+scaled = [-3 * a(1, :) + 100; 0.1 * a(1, :); a(2, :)];
+tc.verifyEqual(similarity_sync_avg_cov(a(1, :), scaled, 250, 71, peaks, peaks), [1 1 0]);
+end
+
+function test_identical_events_have_no_covariance(tc)
+[a, ~, peaks] = similarity_test_components();
+x = zeros(1, size(a, 2));
+for p = peaks
+    x(p - 20 : p + 20) = 0.5 - 0.5 * cos(2 * pi * (0 : 40) / 40);
+end
+for y = {x, 0.1 * x + 0.3, x + 1e6}
+    tc.verifyError(@() similarity_sync_avg_cov(y{1}, a, 250, 41, peaks, peaks), 'similarity_sync_avg_cov:identical');
+end
+% any variation of the events above the rounding of the samples is compared
+rs = RandStream('mt19937ar', 'Seed', 0);
+y = x + 1e-6 * randn(rs, size(x));
+tc.verifyEqual(similarity_sync_avg_cov(y, a(1, :), 250, 41, peaks, peaks), exp(-1), 'AbsTol', 1e-12);
+end
+
 function test_bad_input(tc)
 [a, b, peaks] = similarity_test_components();
 tc.verifyError(@() similarity_sync_avg_cov(a, b, 250, 71, peaks), 'similarity_sync_avg_cov:f0');

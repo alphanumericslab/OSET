@@ -21,7 +21,8 @@ function [pc1, explained, channels] = resp_fusion_pca(resp, reference, min_valid
 %       the output correlates positively with it. Default [], or when this
 %       channel is rejected: the channel with the largest absolute loading.
 %   min_valid (optional): Minimum fraction of valid (not NaN) samples for a
-%       channel to be used, 0 to 1. Default 0.8. [] takes the default.
+%       channel to be used, 0 to 1. Default 0.8. A channel without any valid
+%       sample is never used. [] takes the default.
 %
 % Outputs:
 %   pc1: Fused respiration, a 1 x samples row vector (no unit; unit
@@ -31,7 +32,8 @@ function [pc1, explained, channels] = resp_fusion_pca(resp, reference, min_valid
 %       explained by the component (0 to 1): near 1/channels when the
 %       channels have nothing in common.
 %   channels: Channels used (1-based, row vector): those with enough valid
-%       samples and a nonzero variance.
+%       samples and a nonzero variance, also over the samples at which all
+%       the channels used are valid.
 %
 % Notes:
 %   - Errors (identifier resp_fusion_pca:<tag>): resp is not a matrix
@@ -53,6 +55,8 @@ function [pc1, explained, channels] = resp_fusion_pca(resp, reference, min_valid
 %   2026 (v5.1.0): First version in OSET, in MATLAB and Python: the channel
 %       with the largest loading sets the sign when no reference channel is
 %       given or the reference is rejected.
+%   2026 (v5.1.1): The common samples are those of the channels used only;
+%       the gaps of a rejected channel no longer give NaN.
 %
 % Authors:
 %   Masoud Nateghi, 2026
@@ -88,16 +92,21 @@ if numel(channels) < 2
     error('resp_fusion_pca:channels', 'at least two valid channels are required');
 end
 
-% PCA needs complete samples: keep the times at which all these channels are valid
-cols = all(ok(channels, :), 1);
-x = resp(channels, cols);
-if isempty(x)
-    keep = false(1, numel(channels));
-else
-    keep = (max(x, [], 2) > min(x, [], 2))';
+% PCA needs complete samples: keep the times at which all these channels are valid. A channel
+% that is constant over them is rejected, and its gaps no longer count for the others
+while true
+    cols = all(ok(channels, :), 1);
+    x = resp(channels, cols);
+    if isempty(x)
+        keep = false(1, numel(channels));
+    else
+        keep = (max(x, [], 2) > min(x, [], 2))';
+    end
+    if all(keep)
+        break
+    end
+    channels = channels(keep);
 end
-channels = channels(keep);
-x = x(keep, :);
 if numel(channels) < 2 || size(x, 2) < 3
     error('resp_fusion_pca:samples', 'not enough jointly valid samples or channels');
 end

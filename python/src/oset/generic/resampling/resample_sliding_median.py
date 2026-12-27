@@ -6,6 +6,9 @@ Revision History:
     2025: First release.
     2026 (v5.1.0): First version in OSET: unsorted and repeated sample times accepted; the
         number of samples of each window is an output.
+    2026 (v5.1.1): Window edges compared as elapsed times, with the rounding error of the time
+        stamps as tolerance: the samples of a window no longer depend on the origin of the
+        times.
 
 Authors:
     Reza Sameni, 2025-2026
@@ -57,8 +60,11 @@ def resample_sliding_median(x, tx, dt, wlen):
 
     Notes
     -----
-    The window is closed: samples at exactly wlen / 2 from the output time are included. With an
-    even number of samples in the window the median is the mean of the two middle ones.
+    The window is closed: samples at exactly wlen / 2 from the output time are included. The times
+    are compared as times elapsed since min(tx), with a tolerance equal to the rounding error of
+    double-precision time stamps (4 eps times the largest time or the span, 9e-14 at 100 s), so that
+    the windows do not depend on the origin of the times. With an even number of samples in the
+    window the median is the mean of the two middle ones.
 
     The MATLAB resample_sliding_median gives the same results (as row vectors).
 
@@ -77,29 +83,34 @@ def resample_sliding_median(x, tx, dt, wlen):
     if not dt > 0 or not wlen > 0:
         raise ValueError("dt and wlen should be positive.")
 
-    # Uniform output grid over the span of the sample times; the tolerance keeps the last grid
-    # point when the span is a multiple of dt up to rounding
-    t_first, t_last = tx.min(), tx.max()
-    ty = t_first + dt * np.arange(int(np.floor((t_last - t_first) / dt * (1 + 4 * np.finfo(float).eps))) + 1)
+    # Elapsed times from the first sample. Rounding error of the comparisons below: eps / 2 of the
+    # largest time for each of the two stamps of a difference, and at most 2.5 eps of the span for
+    # the subtractions, dt, wlen and the grid; 4 eps of the larger one bounds the sum
+    t_first = tx.min()
+    span = tx.max() - t_first
+    tol = 4 * np.finfo(float).eps * max(np.max(np.abs(tx)), span)
+
+    # Uniform output grid over the span of the sample times
+    elapsed = dt * np.arange(int(np.floor((span + tol) / dt)) + 1)
+    ty = t_first + elapsed
 
     # Valid samples in the order of their times
     keep = ~np.isnan(x)
     order = np.argsort(tx[keep], kind="stable")
     x = x[keep][order]
-    tx = tx[keep][order]
+    tx = tx[keep][order] - t_first
 
     # Samples in the window of each output time: both ends of the window move forward only
     y = np.full(ty.size, np.nan)
     count = np.zeros(ty.size, dtype=int)
     first = 0
     stop = 0
+    reach = wlen / 2 + tol
     for i in range(ty.size):
-        lo = ty[i] - wlen / 2
-        hi = ty[i] + wlen / 2
-        while first < tx.size and tx[first] < lo:
+        while first < tx.size and tx[first] - elapsed[i] < -reach:
             first += 1
         stop = max(stop, first)
-        while stop < tx.size and tx[stop] <= hi:
+        while stop < tx.size and tx[stop] - elapsed[i] <= reach:
             stop += 1
         count[i] = stop - first
         if count[i]:

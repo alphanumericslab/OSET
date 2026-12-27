@@ -3,6 +3,9 @@ hrv - Heart rate and heart rate variability (HRV) of a beat series.
 
 Revision History:
     2026 (v5.1.0): First version.
+    2026 (v5.1.1): The band powers of 'burg' are integrals of the autoregressive model itself;
+        those of a peak narrower than the frequency step were wrong. Help: times with a large
+        origin.
 
 Authors:
     Reza Sameni, 2026
@@ -234,7 +237,9 @@ def hrv(beat_times, is_sinus=None, nn_min=None, nn_max=None, time_step=None,
        series linearly at ``params['resample']``, which attenuates the high frequencies (by about
        23 % of the power at 0.25 Hz for a heart rate of 75 bpm); they are not computed (NaN) when a
        rejected interval interrupts the series. The powers are the integrals of the density between
-       the band edges. A band is reported when two conditions hold. First, the record lasts at
+       the band edges: of the sampled density (trapezoidal rule) for 'lomb', 'fft' and 'welch', and
+       of the autoregressive model itself for 'burg', whose peaks can be much narrower than the
+       frequency step of ``info['psd']``. A band is reported when two conditions hold. First, the record lasts at
        least min_band_cycles periods of the lower edge of the band (10 by default; Task Force,
        1996: "The recording should last for at least 10 times the wavelength of the lower frequency
        bound of the investigated component"): 67 s for HF (0.15 Hz), 250 s for LF (0.04 Hz) and
@@ -289,7 +294,8 @@ def hrv(beat_times, is_sinus=None, nn_min=None, nn_max=None, time_step=None,
     time_step : float, optional
         Time resolution of the beat times (s), e.g. 1 / fs of the ECG they come from (fs in Hz, not
         necessarily an integer). When given, the times are rounded to the nearest multiple of
-        time_step before they are differenced. Default: none, the times are used as given.
+        time_step before they are differenced. Default: none, the times are used as given. Give it
+        for times with a large origin (see Notes).
     is_pvc : array_like of bool, optional
         True (or 1) for a ventricular premature beat, one value per beat, used by the heart rate
         turbulence (a PVC cannot be a sinus beat). Default: no PVC (the turbulence is then NaN).
@@ -345,8 +351,9 @@ def hrv(beat_times, is_sinus=None, nn_min=None, nn_max=None, time_step=None,
           its upper edge.
         - ``lomb_oversampling`` (4): the frequency step of 'lomb' is 1 / (lomb_oversampling x
           duration of the record) (Hz).
-        - ``fft_padding`` (4): zero-padding factor of 'fft', 'welch' and 'burg'; a larger one is
-          needed by 'burg' for a nearly periodic series, whose spectral peaks are very narrow.
+        - ``fft_padding`` (4): zero-padding factor of 'fft', 'welch' and 'burg', which sets the
+          frequency step of ``info['psd']``. The powers of 'burg' do not depend on it; its density
+          needs a larger one to show the very narrow peaks of a nearly periodic series.
         - ``welch_seconds`` (300), ``welch_overlap`` (0.5): longest block (s) of 'welch' and overlap
           of the blocks (fraction of a block, 0 to below 1). The default block is the 5 min segment
           of the Task Force (1996, doi:10.1161/01.CIR.93.5.1043): "In order to standardize
@@ -450,7 +457,8 @@ def hrv(beat_times, is_sinus=None, nn_min=None, nn_max=None, time_step=None,
         - ``segment_means``, ``segment_sd``: mean and standard deviation (ms) of the accepted
           segments;
         - ``frequency_hz``, ``psd``: frequencies (Hz) and one-sided power spectral density
-          (ms^2/Hz);
+          (ms^2/Hz); with 'burg', samples of the density of the model, which can miss the top of a
+          narrow peak: use the powers of metrics, not a sum over these samples;
         - ``band_resolved``: True for the bands (ULF, VLF, LF, HF) that are reported;
         - ``n_ac``, ``n_dc``: numbers of anchors;
         - ``scales``, ``tolerance_ms``: scales and tolerance (ms) of the entropies;
@@ -465,6 +473,14 @@ def hrv(beat_times, is_sinus=None, nn_min=None, nn_max=None, time_step=None,
 
     Notes
     -----
+    Times in seconds lose resolution as their origin grows: a double-precision time near 86400 s
+    (one day) is a multiple of 1.5e-11 s, and one near 1.7e9 s (a Unix time) of 2.4e-7 s. The RR
+    intervals then carry this rounding error, and a constant RR series is no longer exactly
+    constant. The measures that depend on the sign of a change or on the ratio to the variability
+    (ac, dc, the entropies, alpha1 and alpha2) turn it into ordinary-looking values. Give time_step,
+    or sample indexes with ``params['time_unit'] = 'samples'`` and ``params['fs']``, or times
+    computed from sample indexes that start near zero.
+
     A missed beat gives an RR interval of about twice the usual one, which may still be below
     nn_max; give is_sinus or interval_mask to exclude it. rmssd, pnnx, sd1, hf and alpha1 are the
     most sensitive to such errors. sdnn, the powers and the entropies depend on the duration of the
@@ -737,6 +753,43 @@ def _fourier(t, y, k):
     return out
 
 
+def _ar_band_power(a, variance, fs, edges):
+    """Power of an autoregressive model between consecutive frequencies `edges` (Hz, from 0 to below
+    fs / 2), for a series of the given variance sampled at fs (Hz)."""
+    nodes = 16  # Gauss-Legendre nodes per panel: each panel is a factor 4 or more inside the region
+    #             where the density is analytic, so the relative error is about 4^(-2 x 16), below eps
+    poles = np.roots(a)
+    poles = poles[poles != 0]
+    center = np.angle(poles)*fs/(2*np.pi)
+    # Distance of a pole to the unit circle; its resolution is eps
+    gap = np.maximum(abs(1-abs(poles)), np.finfo(float).eps)
+    # The density varies around the frequency of a pole on the scale of the distance of the pole to
+    # the unit circle, in Hz. The panels start with that width at the pole and double away from it.
+    # center + fs: the periodic images of the poles of negative frequency.
+    ends = np.r_[edges, fs/2]
+    grid = [ends]
+    for f0, width in zip(center, gap*fs/(2*np.pi)):
+        steps = width*2.0**np.arange(max(0, int(np.ceil(np.log2(fs/width))))+1)
+        for c in (f0, f0+fs):
+            grid.append(np.r_[c-steps, c, c+steps])
+    grid = np.concatenate(grid)
+    grid = np.unique(np.r_[ends, grid[(grid > 0) & (grid < fs/2)]])
+    x, w = np.polynomial.legendre.leggauss(nodes)
+    half = np.diff(grid)/2
+    f = (grid[:-1]+half)[:, None]+half[:, None]*x
+    # |A(f)|^2 as the product of the squared distances to the poles, free of cancellation
+    den = np.ones_like(f)
+    for f0, u in zip(center, gap):
+        den *= u*u+4*(1-u)*np.sin(np.pi*(f-f0)/fs)**2
+    area = half*((1/den) @ w)
+    # The power of a Burg model over 0 to fs / 2 is the variance of the series: the share of each
+    # band gives its power, without the prediction error variance (at round-off level for a
+    # periodic series).
+    share = np.array([area[(grid[:-1] >= lo) & (grid[:-1] < hi)].sum()
+                      for lo, hi in zip(edges, edges[1:])])
+    return variance*share/area.sum()
+
+
 def _spectrum(m, d, mid, x, g, o):
     names = _BANDS
     m.update(dict.fromkeys((*names, "total_power", "lf_hf", "lf_nu", "hf_nu"), _NAN))
@@ -749,6 +802,7 @@ def _spectrum(m, d, mid, x, g, o):
     # Recover the observation span from the midpoint times and the two outer half intervals.
     duration = t[-1]+(y[0]+y[-1])/(2*_MS_PER_S)
     span = duration
+    power = None
     if method == "lomb":
         df = 1/(o["lomb_oversampling"]*span)
         k = int(np.ceil(edges[-1]/df))
@@ -789,16 +843,17 @@ def _spectrum(m, d, mid, x, g, o):
             a, e = np.ones(1), np.mean(v*v)
             fw, bw = v[1:], v[:-1]
             for _ in range(o["order"]):
-                power = np.sum(fw**2+bw**2)
-                if power == 0:
+                energy = np.sum(fw**2+bw**2)
+                if energy == 0:
                     break
-                r = -2*np.sum(fw*bw)/power
+                r = -2*np.sum(fw*bw)/energy
                 if abs(r) >= 1:
                     return
                 a = np.r_[a, 0] + r*np.r_[0, a[::-1]]
                 e *= 1-r*r
                 fw, bw = (fw+r*bw)[1:], (bw+r*fw)[:-1]
             ps = (2*e/fs)/abs(np.fft.rfft(a, nfft)[1:k+1])**2
+            power = _ar_band_power(a, np.mean(v*v), fs, edges)
         else:
             win = np.hanning(size) if method == "welch" else np.ones(size)
             ps = np.zeros(k)
@@ -813,9 +868,10 @@ def _spectrum(m, d, mid, x, g, o):
     fp, pp = np.r_[0, f], np.r_[0, np.maximum(ps, 0)]
     grid = np.unique(np.r_[edges, f[f < edges[-1]]])
     p = np.interp(grid, fp, pp)
-    area = np.diff(grid)*(p[:-1]+p[1:])/2
-    power = np.array([area[(grid[:-1] >= lo) & (grid[:-1] < hi)].sum()
-                      for lo, hi in zip(edges, edges[1:])])
+    if power is None:
+        area = np.diff(grid)*(p[:-1]+p[1:])/2
+        power = np.array([area[(grid[:-1] >= lo) & (grid[:-1] < hi)].sum()
+                          for lo, hi in zip(edges, edges[1:])])
     # Require min_band_cycles periods of the lower band edge within the analysis block (Task
     # Force, 1996), or of the upper edge when that is selected or the lower edge is 0 Hz. Limit
     # the upper edge to half the mean NN sampling rate.

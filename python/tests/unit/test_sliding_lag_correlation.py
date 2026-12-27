@@ -61,6 +61,42 @@ def test_even_window_orientation_and_zero_lag():
     assert c[10] == pytest.approx(np.corrcoef(x[:61], y[:61])[0, 1], abs=1e-9)  # truncated window
 
 
+def _two_pass(x, y, wlen, max_lag):
+    """Correlation of largest magnitude over the lags, with the mean of each segment removed explicitly."""
+    n, half = x.size, wlen // 2
+    corr = np.zeros(n)
+    for k in range(-max_lag, max_lag + 1):
+        shifted = np.zeros(n)
+        shifted[max(0, -k):n - max(0, k)] = y[max(0, k):n + min(0, k)]
+        for i in range(n):
+            a, b = (v[max(0, i - half):i + half + 1] for v in (x, shifted))
+            a, b = a - a[0], b - b[0]
+            a, b = a - a.mean(), b - b.mean()
+            r = a @ b / np.sqrt((a @ a) * (b @ b))
+            corr[i] = r if abs(r) > abs(corr[i]) else corr[i]
+    return corr
+
+
+def test_offsets_steps_and_drifts_keep_the_precision():
+    g = np.random.default_rng(4)
+    x = g.standard_normal(1000)
+    t = np.arange(x.size)
+    # a signal is fully correlated with itself at lag 0
+    for base in (0.0, 1e7, 1e8, 1e8 * (t > 420), 1e5 * t):
+        corr, _ = sliding_lag_correlation(x + base, x + base, 51, 0)
+        assert np.min(corr) > 1 - 1e-12
+    # below the resolution of the samples (2 at 1e16, for a standard deviation of 1e-3), nothing is left to correlate
+    assert not sliding_lag_correlation(1e-3 * x + 1e16, 1e-3 * x + 1e16, 51, 0)[0].any()
+    # against the explicit removal of the mean of each segment
+    x = x[:300]
+    t = t[:300]
+    y = np.roll(x, 3) + 0.3 * g.standard_normal(300)
+    for bx, by in ((0.0, 0.0), (1e8, -1e7), (1e8 * (t > 120), 1e7 * (t > 200)), (1e5 * t, -3e4 * t),
+                   (1e8 * (t == 150), 0.0)):
+        corr, _ = sliding_lag_correlation(x + bx, y + by, 41, 4)
+        assert np.allclose(corr, _two_pass(x + bx, y + by, 41, 4), rtol=0, atol=1e-10)
+
+
 def test_constant_segments_give_zero():
     x = _noise(2000)
     y = x.copy()

@@ -439,14 +439,17 @@ in Python) or, without them, around the peaks detected in each channel by
 used only for this detection). The similarity of two channels is $\exp(-\delta/\epsilon)$,
 with $\delta$ the squared affine-invariant distance between the covariance matrices of their
 stacks and $\epsilon$ equal to \code{kappa} times the median of $\delta$ over the channel
-pairs; it is in $(0, 1]$, and 1 for equal covariances. \code{reg} is the diagonal loading of
+pairs; it is in $[0, 1]$, and 1 for equal covariances. The covariance describes the deviations
+of the events from their average, not the shape of the average event. When the median of
+$\delta$ is zero, the similarity is 1 for the pairs at zero distance and 0 for the others.
+\code{reg} is the diagonal loading of
 the covariances, relative to their mean eigenvalue. The similarity suits components with a
 repeating event, such as heart beats; noise-like components, or components with few events,
 are matched less reliably than by \code{similarity\_autocorr\_spectral}, and the values of
 two calls with different channels are not comparable.
 \references{\cite{pennec2006riemannian}}
-\raises{If \code{f0} is missing while an event list is not given, a channel is constant or
-has fewer than two events, or \code{kappa} or \code{reg} is not positive.}
+\raises{If \code{f0} is missing while an event list is not given, a channel is constant, has
+fewer than two events or has identical events, or \code{kappa} or \code{reg} is not positive.}
 
 \apientry{similarity\_mutual\_importance}{Joint importance of channel pairs}
 \langlabel{MATLAB}

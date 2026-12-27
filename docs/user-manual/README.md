@@ -1,6 +1,6 @@
 # OSET user's manual
 
-The user's manual of OSET (the Open-Source Electrophysiological Toolbox), version 5.1.0, in
+The user's manual of OSET (the Open-Source Electrophysiological Toolbox), version 5.1.1, in
 LaTeX: the concepts shared by the MATLAB and Python implementations (installation, conventions,
 sample data, testing and parity), one chapter per toolbox (ECG, EEG, EMG/PPG/blood pressure/EDA/respiration/acoustic signals,
 blind source separation, signal quality indexes, generic signal processing, input/output,

@@ -3,6 +3,7 @@ independent computation from the published definitions, edge cases and input che
 
 import numpy as np
 import pytest
+from scipy.integrate import quad
 from scipy.signal import lombscargle
 
 from oset.ecg.features import heart_rate_variability, hrv
@@ -116,12 +117,11 @@ def _modulated(n, a_lf, a_hf):
 @pytest.mark.parametrize("method", ["lomb", "fft", "welch", "burg"])
 def test_spectral_powers_of_sinusoids(method):
     # A sinusoid of amplitude A has the power A^2 / 2 (ms^2). The linear interpolation between samples T
-    # apart, of 'fft', 'welch' and 'burg', multiplies the power at f by sinc(f T)^4. The very narrow peaks of
-    # 'burg' need a finer frequency grid here.
+    # apart, of 'fft', 'welch' and 'burg', multiplies the power at f by sinc(f T)^4.
     # The record of 10 minutes holds 10 periods of the lower edges of LF and HF (Task Force, 1996), and so do
     # the default Welch blocks of 300 s
     gain = (lambda f: 1.0) if method == "lomb" else (lambda f: np.sinc(0.8 * f) ** 4)
-    p = {"method": method, "fft_padding": 64 if method == "burg" else 4}
+    p = {"method": method}
     m, info = hrv(_modulated(750, 20, 10), p)
     assert m["lf"] == pytest.approx(200 * gain(0.1), rel=0.03)
     assert m["hf"] == pytest.approx(50 * gain(0.25), rel=0.03)
@@ -132,7 +132,8 @@ def test_spectral_powers_of_sinusoids(method):
     assert info["band_resolved"].tolist() == [False, False, True, True]
     assert np.isnan(m["ulf"]) and np.isnan(m["vlf"])
     f, psd = info["frequency_hz"], info["psd"]
-    assert m["total_power"] == pytest.approx(np.sum(np.diff(f) * (psd[:-1] + psd[1:]) / 2))
+    if method != "burg":  # the powers of 'burg' are integrals of the model, not of the sampled density
+        assert m["total_power"] == pytest.approx(np.sum(np.diff(f) * (psd[:-1] + psd[1:]) / 2))
     assert m["total_power"] >= m["lf"] + m["hf"]
     # One period of the upper edge (the weaker condition): every band of the record is reported and they add up
     # to the total power; the ULF band needs 303 s, more than a Welch block
@@ -151,6 +152,76 @@ def test_spectral_powers_of_sinusoids(method):
         assert w_info["band_resolved"].tolist() == [False, False, False, True]
         assert np.isnan(w["lf"]) and np.isnan(w["lf_hf"]) and np.isnan(w["lf_nu"]) and np.isnan(w["hf_nu"])
         assert np.isfinite(w["hf"]) and np.isfinite(w["total_power"])
+
+
+def test_time_origin_with_a_time_step():
+    # Times that start one day after zero: the time resolution, or sample indexes, keep a constant series constant
+    ref, _ = hrv(0.8 * np.arange(301), None, None, None, STEP)
+    for m, info in (hrv(86400 + 0.8 * np.arange(301), None, None, None, STEP),
+                    hrv(86400 * 250 + 200 * np.arange(301), {"time_unit": "samples", "fs": 250})):
+        _same(m, ref)
+        assert (info["n_ac"], info["n_dc"], m["sampen"]) == (0, 0, 0) and np.isnan(m["alpha1"])
+
+
+def _burg_model(rr, order=16, fs=4):
+    """AR polynomial and prediction error variance of the interpolated NN series (ms), by Burg's recursion."""
+    t = np.concatenate([[0.0], np.cumsum(rr)])
+    mid = (t[1:] + t[:-1]) / 2 - t[1] / 2
+    v = np.interp(np.arange(int(np.floor(mid[-1] * fs)) + 1) / fs, mid, 1000 * rr)
+    v = v - v.mean()
+    a, e, fw, bw = np.ones(1), np.mean(v**2), v[1:], v[:-1]
+    for _ in range(order):
+        k = -2 * np.dot(fw, bw) / (np.dot(fw, fw) + np.dot(bw, bw))
+        a = np.append(a, 0) + k * np.append(0, a[::-1])
+        e *= 1 - k**2
+        fw, bw = fw[1:] + k * bw[1:], bw[:-1] + k * fw[:-1]
+    return a, e
+
+
+def _model_power(a, e, lo, hi, fs=4):
+    """Adaptive quadrature of the one-sided density of the AR model from lo to hi (Hz), split around its narrowest peak."""
+    pole = max(np.roots(a), key=abs)
+    peak, width = abs(np.angle(pole)) * fs / (2 * np.pi), (1 - abs(pole)) * fs / (2 * np.pi)
+    cuts = np.concatenate([[lo, hi, peak], *(peak + s * width * 10.0 ** np.arange(6) for s in (-1, 1))])
+    cuts = np.unique(cuts[(cuts >= lo) & (cuts <= hi)])
+    return sum(quad(lambda f: 2 * e / fs / abs(np.polyval(a[::-1], np.exp(-2j * np.pi * f / fs)))**2, u, v,
+                    epsabs=0, epsrel=1e-8, limit=200)[0] for u, v in zip(cuts, cuts[1:]))
+
+
+# Peaks on a bin of the frequency grid (0.25 Hz), between bins, and on both sides of the edges of LF and HF
+@pytest.mark.parametrize("f0", [0.25, 0.2503, 0.1503, 0.1497, 0.0403])
+def test_burg_powers_are_the_integrals_of_the_model(f0):
+    rng = np.random.default_rng(0)
+    rr, t = np.empty(500), 0.0
+    for k in range(rr.size):
+        rr[k] = 0.8 + 0.04 * np.sin(2 * np.pi * f0 * (t + 0.4)) + 0.001 * rng.standard_normal()
+        t += rr[k]
+    a, e = _burg_model(rr)
+    p = {"method": "burg", "min_band_cycles": 1, "band_cycles_edge": "upper"}
+    m, info = hrv(np.concatenate([[0.0], np.cumsum(rr)]), p)
+    edges = info["params"]["bands"]
+    ref = [_model_power(a, e, lo, hi) for lo, hi in zip(edges, edges[1:])]
+    assert [m[k] for k in ("ulf", "vlf", "lf", "hf")] == pytest.approx(ref, rel=1e-5)
+    assert m["total_power"] == pytest.approx(sum(ref), rel=1e-5)
+    assert m["lf_hf"] == pytest.approx(ref[2] / ref[3], rel=1e-5)
+    # The frequency grid of info["psd"] does not enter the powers
+    q, _ = hrv(np.concatenate([[0.0], np.cumsum(rr)]), dict(p, fft_padding=1))
+    assert (q["hf"], q["total_power"]) == (m["hf"], m["total_power"])
+
+
+def test_burg_power_of_a_narrow_peak():
+    # One oscillation per 5 beats of 0.8 s (0.25 Hz), with 1 ms of jitter
+    rng = np.random.default_rng(0)
+    rr = 0.8 + 0.04 * np.sin(2 * np.pi * 0.2 * np.arange(500)) + rng.normal(0, 0.001, 500)
+    m, _ = hrv(np.concatenate([[0.0], np.cumsum(rr)]), {"method": "burg"})
+    assert m["hf"] == pytest.approx(611.387, rel=1e-5)  # ms^2: adaptive quadrature of the model
+    # Without jitter the peak is a line; the power below 0.4 Hz stays that of the interpolated series
+    m, _ = hrv(np.arange(501) * 0.8 + 0.01 * np.sin(2 * np.pi * 0.2 * np.arange(501)), {"method": "burg"})
+    amplitude = 20 * np.sin(np.pi * 0.2)  # ms, of the NN intervals
+    assert m["hf"] == pytest.approx(amplitude**2 / 2 * np.sinc(0.2)**4, rel=0.03)
+    # A constant series has no power
+    m, _ = hrv(np.arange(401) * 0.8, None, None, None, STEP, None, {"method": "burg"})
+    assert (m["lf"], m["hf"], m["total_power"]) == (0, 0, 0)
 
 
 @pytest.mark.parametrize("n", [400, 2400])  # direct sums, and FFT of the gridded series (long records)

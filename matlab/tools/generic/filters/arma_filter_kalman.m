@@ -88,8 +88,9 @@ function [y_kf_prior, y_kf_post, y_ks, P_kf_prior, P_kf_post, P_ks, kf_gain, eta
 %       within a factor gamma of the given value. Default false. No effect
 %       with gamma = 1.
 %   A given q or r of zero (all entries) gives a warning (not an error):
-%   q = 0 trusts the model completely (the measurements are ignored) and
-%   r = 0 trusts the measurements completely (the model is ignored).
+%   with q = 0 the states evolve deterministically and the measurements
+%   only correct the initial uncertainty P0 (the gain tends to zero, unless
+%   the model is unstable); with r = 0 the measurements are taken as exact.
 %
 % Outputs:
 %   y_kf_prior: One-step-ahead prediction of the Kalman filter, before the
@@ -177,6 +178,8 @@ function [y_kf_prior, y_kf_post, y_ks, P_kf_prior, P_kf_post, P_ks, kf_gain, eta
 %       y with missing samples, so every output was NaN).
 %   2026: An innov_wlen longer than y is capped at the length of y (MATLAB
 %       stopped with an index error).
+%   2026 (v5.1.1): Help and warning text of a zero q or r corrected: with q
+%       = 0 the measurements still correct the initial uncertainty P0.
 %
 % Authors:
 %   Reza Sameni, 2008-2026
@@ -194,10 +197,10 @@ end
 innov_monitor_win_len = innov_wlen;
 
 if ~isempty(q) && all(q(:) == 0)
-    warning('arma_filter_kalman:zeroQ', 'arma_filter_kalman: q (process noise) is zero, so the filter trusts the model completely and ignores the measurements; give q > 0');
+    warning('arma_filter_kalman:zeroQ', 'arma_filter_kalman: q (process noise) is zero, so the states evolve deterministically and the measurements only correct the initial uncertainty P0 (the gain tends to zero, unless the model is unstable); give q > 0');
 end
 if ~isempty(r) && all(r(:) == 0)
-    warning('arma_filter_kalman:zeroR', 'arma_filter_kalman: r (observation noise) is zero, so the filter trusts the measurements completely and ignores the model; give r > 0');
+    warning('arma_filter_kalman:zeroR', 'arma_filter_kalman: r (observation noise) is zero, so the measurements are taken as exact; give r > 0');
 end
 
 if isempty(q)

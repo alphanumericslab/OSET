@@ -1,7 +1,7 @@
 """Kalman filters: warnings for a user-given zero Q or R, and the initial values X0 and P0.
 
-Maintainer's decisions (2026-12-21): a zero Q trusts the model completely and a zero R the
-measurements completely, so a user-given all-zero Q or R warns (no error; a partly zero Q, the
+Maintainer's decisions (2026-12-21): with a zero Q the measurements only correct the initial
+uncertainty P0 and with a zero R they are taken as exact, so a user-given all-zero Q or R warns (no error; a partly zero Q, the
 defaults and the internal adaptation do not); X0 and P0 are inputs of every Kalman filter, a large
 P0 being only the default. Defaults of 2026-12-21 ("fix them all as suggested"): the default P0 of
 the notch, tf and ARMA filters is 1e4 times the signal power per state, independent of Q; the
@@ -86,7 +86,7 @@ def _zero_noise_warnings(call):
     with warnings.catch_warnings(record=True) as rec:
         warnings.simplefilter("always")
         call()
-    return [str(w.message) for w in rec if issubclass(w.category, UserWarning) and " is zero, so the filter " in
+    return [str(w.message) for w in rec if issubclass(w.category, UserWarning) and " noise) is zero, so the " in
             str(w.message)]
 
 
@@ -105,11 +105,11 @@ def _run_degenerate(call):
 def test_zero_noise_warning(fn):
     call, qname, rname, q_partly_zero = CASES[fn]
     q_zero = 0.0 if q_partly_zero is None else np.zeros_like(q_partly_zero)
-    with pytest.warns(UserWarning, match=f"^{fn}: {qname} \\(process noise\\) is zero"):
+    with pytest.warns(UserWarning, match=f"^{fn}: {qname} \\(process noise\\) is zero, so the states evolve"):
         _run_degenerate(lambda: call(q_zero, None))
     if rname is not None:
         r_zero = np.zeros((2, 2)) if fn == "ecg_den_ekf_smoother" else 0.0
-        with pytest.warns(UserWarning, match=f"^{fn}: {rname} \\(observation noise\\) is zero"):
+        with pytest.warns(UserWarning, match=f"^{fn}: {rname} \\(observation noise\\) is zero, so the measurements are "):
             _run_degenerate(lambda: call(None, r_zero))
     assert _zero_noise_warnings(lambda: call(None, None)) == []  # defaults: no warning
     if q_partly_zero is not None:  # a partly zero Q: no warning

@@ -641,9 +641,9 @@ Respiration: breath detection and breath-to-breath period, respiration estimated
 
 | Function | What it does | Python notebooks | MATLAB examples | Tests (MATLAB · Python) |
 |---|---|---|---|---|
-| `resp_est_ecg` | Respiration estimate from the R-peak amplitude modulation of the ECG | [example_ecg_derived_respiration](../python/notebooks/ecg/example_ecg_derived_respiration.ipynb) | [example_ecg_derived_respiration](../matlab/examples/ecg/example_ecg_derived_respiration.m) | [1](../matlab/tests/unit/test_resp_est_ecg.m) · [1](../python/tests/unit/test_resp_est_ecg.py) |
-| `resp_features` | Breath detection and breath-to-breath period of a respiration signal | [example_ecg_derived_respiration](../python/notebooks/ecg/example_ecg_derived_respiration.ipynb) | [example_ecg_derived_respiration](../matlab/examples/ecg/example_ecg_derived_respiration.m) | [1](../matlab/tests/unit/test_resp_features.m) · [1](../python/tests/unit/test_resp_features.py) |
-| `resp_fusion_pca` | Fusion of the respiration estimates of several channels by their first principal component | [example_ecg_derived_respiration](../python/notebooks/ecg/example_ecg_derived_respiration.ipynb) | [example_ecg_derived_respiration](../matlab/examples/ecg/example_ecg_derived_respiration.m) | [1](../matlab/tests/unit/test_resp_fusion_pca.m) · [1](../python/tests/unit/test_resp_fusion_pca.py) |
+| `resp_est_ecg` | Respiration estimate from the R-peak amplitude modulation of the ECG | [example_ecg_derived_respiration](../python/notebooks/ecg/example_ecg_derived_respiration.ipynb) | [example_ecg_derived_respiration](../matlab/examples/ecg/example_ecg_derived_respiration.m) | [2](../matlab/tests/unit/test_resp_est_ecg.m) · [2](../python/tests/unit/test_resp_est_ecg.py) |
+| `resp_features` | Breath detection and breath-to-breath period of a respiration signal | [example_ecg_derived_respiration](../python/notebooks/ecg/example_ecg_derived_respiration.ipynb) | [example_ecg_derived_respiration](../matlab/examples/ecg/example_ecg_derived_respiration.m) | [2](../matlab/tests/unit/test_resp_features.m) · [2](../python/tests/unit/test_resp_features.py) |
+| `resp_fusion_pca` | Fusion of the respiration estimates of several channels by their first principal component | [example_ecg_derived_respiration](../python/notebooks/ecg/example_ecg_derived_respiration.ipynb) | [example_ecg_derived_respiration](../matlab/examples/ecg/example_ecg_derived_respiration.m) | [2](../matlab/tests/unit/test_resp_fusion_pca.m) · [2](../python/tests/unit/test_resp_fusion_pca.py) |
 
 ## sqi
 

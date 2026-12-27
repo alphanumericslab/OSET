@@ -18,6 +18,8 @@ Revision History:
         Default P0 = 1e4*max(mean(x**2), eps)*eye(L)/(H H'), independent of Q (was
         2*Q*diag([1, 0.01, ...]), zero with Q = 0); default X0 = pinv(H) x[0], whose output is
         x[0] in the controller form too (was [x[0], 0, ...]).
+    2026 (v5.1.1): Help and warning text of a zero Q or R corrected: with Q = 0 the measurements
+        still correct the initial uncertainty P0.
 
 Authors:
     Reza Sameni, 2008-2026
@@ -116,10 +118,11 @@ def tf_filter_kalman(x, b, a, Q, R, gamma, innov_wlen, mode=None, X0=None, P0=No
 
     Notes
     -----
-    A given Q or R of zero (all entries) gives a UserWarning (not an error): Q = 0 trusts the
-    model completely (the measurements are ignored) and R = 0 trusts the measurements completely
-    (the model is ignored). NaN samples are not supported (they propagate to all outputs);
-    arma_filter_kalman treats them as missing.
+    A given Q or R of zero (all entries) gives a UserWarning (not an error): with Q = 0 the states
+    evolve deterministically and the measurements only correct the initial uncertainty P0 (the
+    gain tends to zero, unless the model is unstable); with R = 0 the measurements are taken as
+    exact. NaN samples are not supported (they propagate to all outputs); arma_filter_kalman
+    treats them as missing.
 
     References
     ----------

@@ -4,6 +4,8 @@ a sliding window.
 
 Revision History:
     2026 (v5.1.0): First version.
+    2026 (v5.1.1): The window sums are computed about a sample of each window: an offset, a step
+        or a drift no longer costs precision.
 
 Authors:
     Reza Sameni, 2024-2026
@@ -17,14 +19,42 @@ import numbers
 import numpy as np
 
 
-def _moving_average(v, half):
-    """Mean of v over the centered window [n - half, n + half], truncated at the ends of the record."""
-    n = v.size
-    # Cumulative sums: the cost does not depend on the window length
-    c = np.concatenate([[0.0], np.cumsum(v)])
-    hi = np.minimum(np.arange(n) + half + 1, n)
-    lo = np.maximum(np.arange(n) - half, 0)
-    return (c[hi] - c[lo]) / (hi - lo)
+class _CenteredWindows:
+    """Sums over the centered windows [i - half, i + half] of the n samples of a record, truncated at its ends,
+    without differences of long cumulative sums.
+
+    The record is cut in blocks of one window length. A window covers the end of one block and the start of the
+    next one, so its sum is a sum from the block limit backward plus one from the block limit forward, of samples
+    of this window only. The sample at the block limit (the last sample of the record when the limit is past it) is
+    in the window: it is the reference that is subtracted from the samples, so that an offset, a step or a drift
+    elsewhere in the record does not affect the precision.
+    """
+
+    def __init__(self, n, half):
+        self.n, self.half, self.wlen = n, half, 2 * half + 1
+        num = -(-(n + half) // self.wlen)  # number of block limits, at the samples 0, wlen, 2 wlen, ...
+        self.shape = (num + 1, self.wlen)  # one block of zeros before the record
+        self.limits = np.minimum(np.arange(num) * self.wlen, n - 1)
+        self.count = np.minimum(np.arange(n) + half + 1, n) - np.maximum(np.arange(n) - half, 0)
+
+    def split(self, v, remove_reference):
+        """Blocks before and after each block limit (zero outside the record), minus the reference sample when
+        remove_reference is true, and the reference of the window of each sample."""
+        ref = v[self.limits] if remove_reference else np.zeros(self.limits.size)
+        blocks = np.zeros(self.shape)
+        inside = slice(self.wlen, self.wlen + self.n)
+        blocks.ravel()[inside] = v
+        valid = np.zeros(self.shape)
+        valid.ravel()[inside] = 1.0
+        before = (blocks[:-1] - ref[:, None]) * valid[:-1]
+        after = (blocks[1:] - ref[:, None]) * valid[1:]
+        return before, after, np.repeat(ref, self.wlen)[self.half:self.half + self.n]
+
+    def sum(self, before, after):
+        """Sum over the window of each sample, from the blocks before and after the limits."""
+        total = np.cumsum(after, axis=1)
+        total[:, :-1] += np.cumsum(before[:, :0:-1], axis=1)[:, ::-1]
+        return total.ravel()[self.half:self.half + self.n]
 
 
 def sliding_lag_correlation(x, y, wlen, max_lag, remove_mean=True):
@@ -77,10 +107,11 @@ def sliding_lag_correlation(x, y, wlen, max_lag, remove_mean=True):
     Samples of y outside the record are taken as zero, so that the correlations at the first
     and last max_lag samples are computed from fewer nonzero products.
 
-    The moving averages are computed from cumulative sums: the cost is proportional to the
-    number of samples times the number of lags, whatever the window length. A segment whose
-    variance is below 1e-12 times the variance of the whole signal is taken as constant (the
-    round-off level of the cumulative sums).
+    The moments of each window are summed about a sample of the window itself, over the samples of
+    the window only, so that an offset, a step or a drift of x or y costs no precision; the cost is
+    proportional to the number of samples times the number of lags, whatever the window length.
+    With remove_mean, a segment whose standard deviation is not above the rounding error of its
+    values (the machine epsilon times their magnitude) is taken as constant.
 
     The MATLAB sliding_lag_correlation gives the same results.
 
@@ -112,14 +143,20 @@ def sliding_lag_correlation(x, y, wlen, max_lag, remove_mean=True):
     half = int(wlen) // 2  # the window is 2 half + 1 samples: an even wlen is increased by one
     max_lag = int(max_lag)
 
-    # Local mean and power of x, common to all the lags
-    mx = _moving_average(x, half) if remove_mean else np.zeros(n)
-    vx = _moving_average(x ** 2, half) - mx ** 2
+    # Deviations of x from the reference of each window, their sum and the energy of the segment (about its
+    # mean with remove_mean), common to all the lags
+    windows = _CenteredWindows(n, half)
+    eps = np.finfo(float).eps
 
-    # Segments below the round-off level of the cumulative sums are constant
-    scale_x = np.mean(x ** 2) - (np.mean(x) ** 2 if remove_mean else 0.0)
-    scale_y = np.mean(y ** 2) - (np.mean(y) ** 2 if remove_mean else 0.0)
-    tiny = 1e-12 * scale_x * scale_y
+    def segments(v):
+        before, after, ref = windows.split(v, remove_mean)
+        total = windows.sum(before, after) if remove_mean else np.zeros(n)
+        energy = windows.sum(before ** 2, after ** 2) - total ** 2 / windows.count
+        # Not constant: the variance is above that of the rounding of the values
+        varies = energy > windows.count * (eps * ref) ** 2
+        return before, after, total, energy, varies
+
+    x_before, x_after, x_sum, x_energy, x_varies = segments(x)
 
     corr = np.zeros(n)
     lag = np.zeros(n, dtype=int)
@@ -128,15 +165,15 @@ def sliding_lag_correlation(x, y, wlen, max_lag, remove_mean=True):
         shifted = np.zeros(n)
         shifted[max(0, -k):n - max(0, k)] = y[max(0, k):n + min(0, k)]
 
-        # Covariance and variances over the same window, so that abs(r) <= 1 (Cauchy-Schwarz)
-        ms = _moving_average(shifted, half) if remove_mean else np.zeros(n)
-        power = vx * (_moving_average(shifted ** 2, half) - ms ** 2)
-        with np.errstate(invalid="ignore", divide="ignore"):  # an all-constant signal has tiny = 0
-            r = (_moving_average(x * shifted, half) - mx * ms) / np.sqrt(np.maximum(power, tiny))
-        r[~(power > tiny)] = 0.0  # one of the segments is constant
+        # Covariance and energies over the same window, so that abs(r) <= 1 (Cauchy-Schwarz)
+        y_before, y_after, y_sum, y_energy, y_varies = segments(shifted)
+        cross = windows.sum(x_before * y_before, x_after * y_after) - x_sum * y_sum / windows.count
+        r = np.zeros(n)  # stays zero where one of the segments is constant
+        ok = x_varies & y_varies
+        r[ok] = cross[ok] / (np.sqrt(x_energy[ok]) * np.sqrt(y_energy[ok]))
 
         # Keep the lag of the largest absolute correlation at each sample (the first one in a tie)
         better = np.abs(r) > np.abs(corr)
         corr[better] = r[better]
         lag[better] = k
-    return np.clip(corr, -1.0, 1.0), lag
+    return np.clip(corr, -1.0, 1.0), lag  # rounding only: abs(r) <= 1

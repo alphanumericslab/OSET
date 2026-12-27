@@ -5,10 +5,10 @@ function [respiration, time] = resp_est_ecg(ecg, fs, peak_indexes, resp_band, fs
 %   thoracic impedance, which modulates the amplitude of the R wave
 %   (ECG-derived respiration). The ECG amplitudes at the R-peaks, one sample
 %   of the respiration per beat at irregular times, are interpolated on a
-%   uniform time grid of fs_out (monotone piecewise cubic, which does not
-%   overshoot between the beats; the first and last amplitudes are held
-%   outside the R-peaks), band-pass filtered in the respiratory band
-%   (zero-phase Butterworth) and normalized.
+%   uniform time grid of fs_out, after removal of their mean (monotone
+%   piecewise cubic, which does not overshoot between the beats; the first
+%   and last amplitudes are held outside the R-peaks), band-pass filtered in
+%   the respiratory band (zero-phase Butterworth) and normalized.
 %
 % Syntax:
 %   [respiration, time] = resp_est_ecg(ecg, fs, peak_indexes)
@@ -19,8 +19,8 @@ function [respiration, time] = resp_est_ecg(ecg, fs, peak_indexes, resp_band, fs
 %       its baseline wander removed: the amplitude of a beat is the sample
 %       at its R-peak.
 %   fs: Sampling frequency of the ECG in Hz (any positive real value).
-%   peak_indexes: R-peak sample indexes (1-based), at least two; repeated
-%       indexes count once.
+%   peak_indexes: R-peak sample indexes (1-based, whole numbers), at least
+%       two; repeated indexes count once.
 %   resp_band (optional): Respiratory band [low high] in Hz, with
 %       high < fs_out/2. Default [0.1 0.5]: 6 to 30 breaths/min.
 %   fs_out (optional): Sampling frequency of the output in Hz. Default 10.
@@ -31,7 +31,9 @@ function [respiration, time] = resp_est_ecg(ecg, fs, peak_indexes, resp_band, fs
 % Outputs:
 %   respiration: Respiration estimate, a 1 x M row vector, no unit: zero
 %       mean and unit variance over the interval between the first and
-%       last R-peaks. Its sign depends on the lead.
+%       last R-peaks. Its sign depends on the lead. All NaN, with a
+%       warning, when the R-peak amplitudes have no modulation in the band
+%       (see Notes).
 %   time: Time of the output samples in s (1 x M), from the first ECG
 %       sample: (0 : M - 1)/fs_out, up to the last ECG sample.
 %
@@ -40,9 +42,17 @@ function [respiration, time] = resp_est_ecg(ecg, fs, peak_indexes, resp_band, fs
 %     the heart rate is aliased and cannot be recovered. The modulation
 %     depth depends on the lead; combine the estimates of several leads
 %     with resp_fusion_pca, and detect the breaths with resp_features.
+%   - With equal R-peak amplitudes, or when the standard deviation of their
+%     band-pass filtered modulation is not above the floating-point
+%     resolution of the amplitudes (eps times the largest absolute
+%     amplitude), there is no respiration to normalize: the output is all
+%     NaN, with the warning resp_est_ecg:no_modulation. resp_fusion_pca
+%     rejects it as a missing channel and resp_features does not accept it
+%     (error resp_features:nan).
 %   - Errors (identifier resp_est_ecg:<tag>): ecg is not a vector (input),
-%     fs or fs_out (fs) or resp_band (resp_band) out of range, fewer than
-%     two R-peaks or R-peaks outside the ECG (peaks).
+%     fs or fs_out (fs) or resp_band (resp_band) out of range, R-peak
+%     indexes that are not whole numbers, fewer than two R-peaks or R-peaks
+%     outside the ECG (peaks).
 %
 % Example:
 %   % R-peaks from an ECG peak detector, then the respiration at 10 Hz
@@ -63,6 +73,10 @@ function [respiration, time] = resp_est_ecg(ecg, fs, peak_indexes, resp_band, fs
 %       amplitudes are held before the first and after the last R-peak;
 %       the filter order is an input; the output is normalized over the
 %       interval between the first and last R-peaks.
+%   2026 (v5.1.1): The mean R-peak amplitude is removed before the
+%       interpolation and the filter: R-peaks of equal amplitude give NaN
+%       with a warning (they gave an apparent respiration). Peak indexes
+%       that are not whole numbers are an error.
 %
 % Authors:
 %   Masoud Nateghi, 2026
@@ -84,7 +98,11 @@ end
 if numel(resp_band) ~= 2 || ~(0 < resp_band(1) && resp_band(1) < resp_band(2) && resp_band(2) < fs_out/2)
     error('resp_est_ecg:resp_band', 'resp_band must be [low, high] with 0 < low < high < fs_out/2 (Hz)');
 end
-peaks = unique(fix(double(peak_indexes(:)')));
+peaks = double(peak_indexes(:)');
+if ~all(isfinite(peaks) & peaks == floor(peaks))
+    error('resp_est_ecg:peaks', 'peak_indexes must be whole numbers, without NaN or infinite values');
+end
+peaks = unique(peaks);
 if numel(peaks) < 2 || peaks(1) < 1 || peaks(end) > numel(ecg)
     error('resp_est_ecg:peaks', 'at least two R-peaks within the ECG are required');
 end
@@ -93,8 +111,15 @@ end
 t_peaks = (peaks - 1)/fs;
 time = (0 : floor((numel(ecg) - 1)*fs_out/fs + 1e-9))/fs_out;
 
+% Only the modulation carries the respiration: remove the mean amplitude before the interpolation
+% and the filter, which would leave the round-off residue of a constant. The first amplitude is
+% subtracted first, so that equal amplitudes give exactly zero
+amp_peaks = ecg(peaks);
+modulation = amp_peaks - amp_peaks(1);
+modulation = modulation - mean(modulation);
+
 % Hold the first and last amplitudes outside the R-peaks
-amp = pchip(t_peaks, ecg(peaks), min(max(time, t_peaks(1)), t_peaks(end)));
+amp = pchip(t_peaks, modulation, min(max(time, t_peaks(1)), t_peaks(end)));
 
 % Keep the respiratory modulation, without the slow drift and the beat-to-beat noise;
 % the padding of one period of the lowest frequency limits the edge transients
@@ -103,5 +128,14 @@ resp = butterworth_filter_zero_phase(amp, fs_out, resp_band, 'btype', 'bandpass'
 
 % Normalize over the interval with R-peaks only, not over the held ends
 measured = resp(time >= t_peaks(1) & time <= t_peaks(end));
-respiration = (resp - mean(measured))/(std(measured, 1) + eps);
+sd = std(measured, 1);
+
+% A modulation below the resolution of the amplitudes (eps relative to them) is not a signal
+if sd <= eps*max(abs(amp_peaks))
+    warning('resp_est_ecg:no_modulation', ...
+        'the R-peak amplitudes have no modulation in the respiratory band: the respiration is NaN');
+    respiration = nan(size(time));
+    return
+end
+respiration = (resp - mean(measured))/sd;
 end

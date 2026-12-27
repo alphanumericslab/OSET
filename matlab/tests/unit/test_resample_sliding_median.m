@@ -29,6 +29,26 @@ tc.verifyEqual(numel(ty), 3);
 tc.verifyEqual([y ty count], [7 3 1]);
 end
 
+function test_closed_window_at_any_time_origin(tc)
+% Decimal steps: the samples at exactly wlen / 2 are included whatever the origin of the times
+x = 0 : 5;
+for origin = [0 1 100 -100 86400 1.7e9]
+    [y, ty, count] = resample_sliding_median(x, origin + 0.1 * x, 0.1, 0.2);
+    tc.verifyEqual(y, [0.5 1 2 3 4 4.5]); tc.verifyEqual(count, [2 3 3 3 3 2]);
+    tc.verifyEqual(numel(ty), 6); tc.verifyEqual(ty(1), origin);
+    % repeated observations at the edge of a window all count
+    [~, ~, count] = resample_sliding_median([x 9], origin + 0.1 * [x 3], 0.1, 0.2);
+    tc.verifyEqual(count, [2 3 4 4 4 2]);
+    % a sample outside the window by more than the resolution of the times is not included
+    outside = 0.1 + 20 * eps(max(abs(origin), 1));
+    [~, ~, count] = resample_sliding_median([1 2], [origin, origin + outside], 1, 0.2);
+    tc.verifyEqual(count, 1);
+    % nor is an output time beyond the last sample
+    [~, ty] = resample_sliding_median([1 2], [origin, origin + 0.2 - (outside - 0.1)], 0.1, 0.2);
+    tc.verifyEqual(numel(ty), 2);
+end
+end
+
 function test_outliers_and_gap(tc)
 rs = RandStream('mt19937ar', 'Seed', 9);
 tx = sort(100 * rand(rs, 1, 2000));

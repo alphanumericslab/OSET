@@ -37,9 +37,10 @@ function [ARCoefsKF , ARCoefsKS] = tvar_identify_kalman(data, order, x0, q, R, p
 %       coefficients) makes the prior uninformative.
 %   alpha: KF forgetting factor, 0 < alpha <= 1 (alpha = 1 for the standard
 %       KF; alpha < 1 discounts past samples by inflating the covariance)
-%   A q or R of zero gives a warning (not an error): q = 0 trusts the model
-%   completely (the measurements are ignored) and R = 0 trusts the
-%   measurements completely (the model is ignored).
+%   A q or R of zero gives a warning (not an error): with q = 0 the states
+%   evolve deterministically and the measurements only correct the initial
+%   uncertainty P0 (the gain tends to zero, unless the model is unstable);
+%   with R = 0 the measurements are taken as exact.
 %
 % Outputs:
 %   ARCoefsKF: AR coefficients estimated by the Kalman filter, order x N
@@ -80,6 +81,8 @@ function [ARCoefsKF , ARCoefsKS] = tvar_identify_kalman(data, order, x0, q, R, p
 %       matrix; a warning when q or R is zero
 %   2026 (v5.1.0): Help and comments only (code unchanged): references to
 %       internal review records removed; the text states each change.
+%   2026 (v5.1.1): Help and warning text of a zero q or R corrected: with q
+%       = 0 the measurements still correct the initial uncertainty P0.
 %
 % Authors:
 %   Reza Sameni, 2006-2023
@@ -89,10 +92,10 @@ function [ARCoefsKF , ARCoefsKS] = tvar_identify_kalman(data, order, x0, q, R, p
 
 % Input checks
 if all(q(:) == 0)
-    warning('tvar_identify_kalman:zeroQ', 'tvar_identify_kalman: q (process noise) is zero, so the filter trusts the model completely and ignores the measurements; give q > 0');
+    warning('tvar_identify_kalman:zeroQ', 'tvar_identify_kalman: q (process noise) is zero, so the states evolve deterministically and the measurements only correct the initial uncertainty P0 (the gain tends to zero, unless the model is unstable); give q > 0');
 end
 if all(R(:) == 0)
-    warning('tvar_identify_kalman:zeroR', 'tvar_identify_kalman: R (observation noise) is zero, so the filter trusts the measurements completely and ignores the model; give R > 0');
+    warning('tvar_identify_kalman:zeroR', 'tvar_identify_kalman: R (observation noise) is zero, so the measurements are taken as exact; give R > 0');
 end
 if numel(x0) ~= order
     error('tvar_identify_kalman:x0', 'x0 should be a vector of length order');

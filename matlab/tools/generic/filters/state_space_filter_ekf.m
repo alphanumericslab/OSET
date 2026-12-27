@@ -57,9 +57,11 @@ function [Xhat, Xsmooth, Phat, Psmooth, innovations] = state_space_filter_ekf(y,
 %       filter).
 %   gamma (optional): Adaptation rate of the observation noise covariance,
 %       0 < gamma <= 1. Below 1, after each fully observed sample
-%       R <- gamma R + (1 - gamma) S, with S the mean outer product of the
-%       last r_adapt_wlen fully observed innovations (D must then be square
-%       and invertible; S is referred to v through D). Default 1 (fixed R).
+%       R <- gamma R + (1 - gamma) S, with S the mean outer product z z' of
+%       the last r_adapt_wlen fully observed innovations e, each referred to
+%       the noise v with the D of its own sample, z = D^-1 e (D must then be
+%       square and invertible, and may change along the record). Default 1
+%       (fixed R).
 %   r_adapt_wlen (optional): Number of innovations averaged for the
 %       adaptation of R (samples); required when gamma < 1, unused
 %       otherwise. Default [].
@@ -79,12 +81,14 @@ function [Xhat, Xsmooth, Phat, Psmooth, innovations] = state_space_filter_ekf(y,
 %
 % Notes:
 %   - A Q or R of zero (all entries) gives a warning (not an error;
-%     'state_space_filter_ekf:zeroQ', 'state_space_filter_ekf:zeroR'): Q = 0
-%     trusts the model completely (the measurements are ignored in the long
-%     run) and R = 0 trusts the measurements completely.
-%   - The adapted R is the average of the innovation outer products, whose
-%     expected value is C P C' + D R D' (the prediction error included), so
-%     it is biased upward by C P C'.
+%     'state_space_filter_ekf:zeroQ', 'state_space_filter_ekf:zeroR'): with
+%     Q = 0 the states evolve deterministically (apart from the known
+%     inputs) and the measurements only correct the initial uncertainty P0
+%     (the gain tends to zero, unless the model is unstable); with R = 0 the
+%     measurements are taken as exact.
+%   - The adapted R is the average of the outer products of the innovations
+%     referred to v, whose expected value is R + D^-1 C P C' D^-T (the
+%     prediction error included), so it is biased upward by the second term.
 %   - The EKF is a first-order approximation: the covariances are those of
 %     the linearized model, and the filter can diverge when the initial
 %     state is far from the truth or the functions are strongly nonlinear
@@ -121,6 +125,9 @@ function [Xhat, Xsmooth, Phat, Psmooth, innovations] = state_space_filter_ekf(y,
 %
 % Revision History:
 %   2026 (v5.1.0): First version.
+%   2026 (v5.1.1): Adaptation of R: each innovation is referred to the
+%       observation noise with the D of its own sample. Help and warning
+%       text of a zero Q or R corrected.
 %
 % Authors:
 %   Reza Sameni, 2020-2026
@@ -161,13 +168,13 @@ if gamma < 1
     if isempty(r_adapt_wlen) || ~isscalar(r_adapt_wlen) || r_adapt_wlen ~= round(r_adapt_wlen) || r_adapt_wlen < 1
         error([fn ':r_adapt_wlen'], 'r_adapt_wlen (a positive integer number of samples) is required when gamma < 1.');
     end
-    recent = zeros(N, 0); % the last r_adapt_wlen fully observed innovations
+    recent = zeros(N, 0); % the last r_adapt_wlen fully observed innovations, referred to v
 end
 if ~isempty(Q) && all(Q(:) == 0)
-    warning([fn ':zeroQ'], [fn ': Q (process noise) is zero, so the filter trusts the model completely and ignores the measurements; give Q > 0']);
+    warning([fn ':zeroQ'], [fn ': Q (process noise) is zero, so the states evolve deterministically and the measurements only correct the initial uncertainty P0 (the gain tends to zero, unless the model is unstable); give Q > 0']);
 end
 if ~isempty(R) && all(R(:) == 0)
-    warning([fn ':zeroR'], [fn ': R (observation noise) is zero, so the filter trusts the measurements completely and ignores the model; give R > 0']);
+    warning([fn ':zeroR'], [fn ': R (observation noise) is zero, so the measurements are taken as exact; give R > 0']);
 end
 Q = double(Q);
 R = double(R);
@@ -254,18 +261,18 @@ for k = 1 : T
         P = IKC * P * IKC' / alpha + K * Rk * K';
         P = (P + P') / 2; % symmetric against rounding
 
-        % R follows the power of the recent innovations of the fully observed samples
+        % R follows the power of the recent innovations of the fully observed samples, each referred to the
+        % noise v with the D of its own sample
         if gamma < 1 && all(obs)
             if size(D, 1) ~= size(D, 2)
                 error([fn ':noise'], 'The adaptation of R (gamma < 1) needs a square noise Jacobian of h.');
             end
-            recent = [recent(:, max(1, size(recent, 2) - r_adapt_wlen + 2) : end), e];
+            recent = [recent(:, max(1, size(recent, 2) - r_adapt_wlen + 2) : end), D \ e];
             S = recent * recent' / size(recent, 2);
-            Di = inv(D);
             if isscalar(R) && N > 1
                 R = R * eye(N); % the scalar becomes a matrix once adapted
             end
-            R = gamma * R + (1 - gamma) * (Di * S * Di'); %#ok<MINV>
+            R = gamma * R + (1 - gamma) * S;
         end
     end
     Xhat(:, k) = X;

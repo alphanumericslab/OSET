@@ -11,16 +11,18 @@ function [H, Q, R, s, loglik] = state_space_identify_em(x, A, H0, Q0, R0, n_iter
 %   matrix H, the observation noise covariance R and, on request, the
 %   diagonal of Q are the maximum-likelihood estimates given the
 %   observations x. Each iteration runs a Kalman smoother with the current
-%   parameters (E-step: the states, their covariances and lag-one
-%   covariances given all the samples) and then maximizes the expected
-%   log-likelihood in closed form (M-step):
+%   parameters (E-step: the states and their covariances given all the
+%   samples) and then maximizes the expected log-likelihood in closed form
+%   (M-step):
 %
 %       H = (sum_k x(k) E{s(k)}') (sum_k E{s(k) s(k)'})^-1,
 %       R = (sum_k x(k) x(k)' - H sum_k E{s(k)} x(k)') / T,
 %       Q_ii = (sum_k E{(s(k+1) - A s(k)) (s(k+1) - A s(k))'})_ii / (T - 1).
 %
 %   The log-likelihood of the observations never decreases from one
-%   iteration to the next.
+%   iteration to the next. R and Q_ii are computed as sums of squares (the
+%   power of the residuals plus that of their uncertainty), so they keep
+%   their precision, and their sign, in any units of x and of the states.
 %
 % Syntax:
 %   [H, Q, R, s, loglik] = state_space_identify_em(x, A, H0, Q0, R0)
@@ -33,7 +35,8 @@ function [H, Q, R, s, loglik] = state_space_identify_em(x, A, H0, Q0, R0, n_iter
 %   A: State transition matrix (M x M).
 %   H0: Initial observation matrix (N x M; units of x per unit of state).
 %   Q0: Process noise covariance (M x M; squared units of the states): its
-%       value when estimate_q is false, its initial value otherwise.
+%       value when estimate_q is false, its initial value otherwise (a zero
+%       variance then stays zero).
 %   R0: Initial observation noise covariance (N x N, positive definite;
 %       squared units of x).
 %   n_iter (optional): Maximum number of EM iterations, >= 1. Default 100.
@@ -46,7 +49,7 @@ function [H, Q, R, s, loglik] = state_space_identify_em(x, A, H0, Q0, R0, n_iter
 %   P0 (optional): Covariance of the first state: a scalar (times the
 %       identity) or an M x M matrix. Default ([]): 1e4 * trace(Q0) / M
 %       times the identity, a prior that is broad relative to the process
-%       noise.
+%       noise. Required when Q0 is zero.
 %
 % Outputs:
 %   H: Estimated observation matrix (N x M).
@@ -56,7 +59,7 @@ function [H, Q, R, s, loglik] = state_space_identify_em(x, A, H0, Q0, R0, n_iter
 %   s: Smoothed states with the returned parameters (M x T).
 %   loglik: Log-likelihood of the observations with the parameters at the
 %       start of each iteration, followed by that of the returned
-%       parameters (row vector, number of iterations done + 1).
+%       parameters (row vector, number of accepted iterations + 1).
 %
 % Notes:
 %   - The states are identified up to what the known A leaves free: for a
@@ -67,12 +70,26 @@ function [H, Q, R, s, loglik] = state_space_identify_em(x, A, H0, Q0, R0, n_iter
 %   - EM converges linearly and can need hundreds of iterations at a low
 %     signal-to-noise ratio: check that loglik has settled, and start from a
 %     good H0 (for example the mixing matrix of a source separation).
+%   - An update that lowers the log-likelihood is a loss of numerical
+%     precision, not convergence: the iterations stop and the last accepted
+%     parameters are returned, with their states and likelihood, and with a
+%     warning ('state_space_identify_em:loglik') when the decrease is above
+%     both tol times the magnitude of the log-likelihood and its rounding
+%     error. This happens when the covariance of the observations becomes
+%     nearly singular: linearly dependent or almost noise-free channels, for
+%     which the likelihood has no maximum.
 %   - A zero Q0 or R0 gives a warning ('state_space_identify_em:zeroQ',
-%     'state_space_identify_em:zeroR'): with Q0 = 0 the states are
-%     deterministic, and with R0 = 0 the first E-step is singular.
+%     'state_space_identify_em:zeroR'). With Q0 = 0 the states evolve
+%     deterministically and the measurements only correct the uncertainty P0
+%     of the first state, which must be given. With R0 = 0 the measurements
+%     are taken as exact in the first E-step, which is singular when x has
+%     more channels than states.
 %   - Errors: 'state_space_identify_em:size' (sizes of A, H0, Q0, R0, X0 or
 %     P0), 'state_space_identify_em:x' (NaN or Inf, or fewer than two
-%     samples), 'state_space_identify_em:n_iter'.
+%     samples), 'state_space_identify_em:n_iter',
+%     'state_space_identify_em:P0' (Q0 is zero and P0 is not given),
+%     'state_space_identify_em:R0' (the covariance of the innovations is
+%     singular with the initial parameters).
 %   - The Python state_space_identify_em gives the same results.
 %
 % Example:
@@ -95,6 +112,10 @@ function [H, Q, R, s, loglik] = state_space_identify_em(x, A, H0, Q0, R0, n_iter
 %
 % Revision History:
 %   2026 (v5.1.0): First version.
+%   2026 (v5.1.1): R and Q are computed as sums of squares, without a floor
+%       in absolute units: the estimates scale with the units of x. An
+%       update that lowers the likelihood is not accepted. P0 is required
+%       when Q0 is zero.
 %
 % Authors:
 %   Reza Sameni, 2026
@@ -139,12 +160,6 @@ end
 if ~isscalar(n_iter) || n_iter ~= round(n_iter) || n_iter < 1
     error([fn ':n_iter'], 'n_iter should be a positive integer.');
 end
-if all(Q(:) == 0)
-    warning([fn ':zeroQ'], [fn ': Q0 (process noise) is zero, so the filter trusts the model completely and ignores the measurements; give Q0 > 0']);
-end
-if all(R(:) == 0)
-    warning([fn ':zeroR'], [fn ': R0 (observation noise) is zero, so the filter trusts the measurements completely and ignores the model; give R0 > 0']);
-end
 if isempty(X0)
     X0 = zeros(m, 1);
 end
@@ -153,6 +168,10 @@ if numel(X0) ~= m
     error([fn ':size'], 'X0 should be a vector of M values.');
 end
 if isempty(P0)
+    if all(Q(:) == 0)
+        error([fn ':P0'], ['P0 is required when Q0 is zero: the states are then deterministic and their only ' ...
+            'uncertainty is that of the first state.']);
+    end
     P0 = 1e4 * trace(Q) / m * eye(m); % broad prior relative to the process noise
 elseif isscalar(P0)
     P0 = double(P0) * eye(m);
@@ -160,47 +179,63 @@ elseif ~isequal(size(P0), [m, m])
     error([fn ':size'], 'P0 should be a scalar or an M x M matrix.');
 end
 
-Sxx = x * x';
-loglik = zeros(1, 0);
+if all(Q(:) == 0)
+    warning([fn ':zeroQ'], [fn ': Q0 (process noise) is zero, so the states evolve deterministically and the measurements only correct the initial uncertainty P0 (the gain tends to zero, unless the model is unstable); give Q0 > 0']);
+end
+if all(R(:) == 0)
+    warning([fn ':zeroR'], [fn ': R0 (observation noise) is zero, so the measurements are taken as exact; give R0 > 0']);
+end
+
+[s, Ps, Xbar, Phat, ll] = kalman_smoother(x, A, H, Q, R, X0, P0);
+if isnan(ll)
+    error([fn ':R0'], ['The covariance of the innovations is singular with the initial parameters: R0 should be ' ...
+        'positive definite.']);
+end
+loglik = ll;
 for it = 1 : n_iter
-    % E-step: moments of the states given all the samples and the current parameters
-    [s, Ps, P_lag, ll] = kalman_smoother(x, A, H, Q, R, X0, P0);
-    loglik(end + 1) = ll; %#ok<AGROW>
-    if it > 1 && loglik(end) - loglik(end - 1) < tol * abs(loglik(end))
-        return % settled: s and ll belong to the current parameters
-    end
-
-    % M-step: regression of the observations on the states, with the state uncertainty
-    Sss = s * s' + sum(Ps, 3);
-    Sxs = x * s';
-    H = (Sss.' \ Sxs.').';
-    R = (Sxx - H * Sxs') / t;
-    R = (R + R') / 2;
+    % M-step: regression of the observations on the states, with the state uncertainty; the noise covariance is the
+    % power of the residuals plus that of the uncertainty of H s
+    Pss = sum(Ps, 3);
+    H_new = ((s * s' + Pss) \ (s * x'))';
+    e = x - H_new * s;
+    R_new = (e * e' + H_new * Pss * H_new') / t;
+    R_new = (R_new + R_new') / 2;
+    Q_new = Q;
     if estimate_q
-        % Power of the innovations s(k+1) - A s(k), from the moments of successive states
-        S11 = s(:, 2 : end) * s(:, 2 : end)' + sum(Ps(:, :, 2 : end), 3);
-        S00 = s(:, 1 : end - 1) * s(:, 1 : end - 1)' + sum(Ps(:, :, 1 : end - 1), 3);
-        S10 = s(:, 2 : end) * s(:, 1 : end - 1)' + sum(P_lag(:, :, 1 : end - 1), 3);
-        q = diag(S11 - S10 * A' - A * S10' + A * S00 * A') / (t - 1);
-        Q = diag(max(q, eps)); % variances stay positive
+        Q_new = diag(process_noise_power(A, Q, s, Ps, Xbar, Phat) / (t - 1));
+    end
+
+    % E-step: moments of the states given all the samples and the new parameters
+    [s_new, Ps_new, Xbar_new, Phat_new, ll_new] = kalman_smoother(x, A, H_new, Q_new, R_new, X0, P0);
+    increase = ll_new - ll;
+    if ~(increase >= 0) % the update lowers the likelihood (or it is NaN): it is not accepted
+        rounding = numel(x) * eps * max(abs(ll), numel(x)); % of a sum of numel(x) terms
+        if ~(-increase <= max(tol * abs(ll), rounding))
+            warning([fn ':loglik'], [fn ': the log-likelihood decreased (loss of numerical precision, for example with ' ...
+                'linearly dependent or almost noise-free channels): the iterations stopped and the last accepted ' ...
+                'parameters are returned']);
+        end
+        return
+    end
+    H = H_new; Q = Q_new; R = R_new;
+    s = s_new; Ps = Ps_new; Xbar = Xbar_new; Phat = Phat_new; ll = ll_new;
+    loglik(end + 1) = ll; %#ok<AGROW>
+    if increase < tol * abs(ll)
+        return % settled
     end
 end
-
-% States and likelihood of the last estimates
-[s, ~, ~, ll] = kalman_smoother(x, A, H, Q, R, X0, P0);
-loglik(end + 1) = ll;
 end
 
-function [Xs, Ps, P_lag, ll] = kalman_smoother(x, A, H, Q, R, X0, P0)
-% Kalman smoother of the linear model: smoothed states, their covariances, the lag-one covariances
-% Cov(s(k+1), s(k) | all samples) and the log-likelihood of the observations
+function [Xs, Ps, Xbar, Phat, ll] = kalman_smoother(x, A, H, Q, R, X0, P0)
+% Kalman smoother of the linear model: smoothed states and their covariances, predicted states, covariances of the
+% filtered states, and the log-likelihood of the observations (NaN when the covariance of an innovation is not
+% positive definite)
 [n, t] = size(x);
 m = size(A, 1);
 Xbar = zeros(m, t);
 Xhat = zeros(m, t);
 Pbar = zeros(m, m, t);
 Phat = zeros(m, m, t);
-P_lag = zeros(m, m, t);
 X = X0;
 P = P0;
 ll = -0.5 * n * t * log(2 * pi);
@@ -212,12 +247,18 @@ for k = 1 : t
     S = H * P * H' + R;
     S = (S + S') / 2;
     e = x(:, k) - H * X;
-    ll = ll - 0.5 * (e' * (S \ e) + log_det(S));
+    [L, failed] = chol(S, 'lower');
+    if failed
+        Xs = []; Ps = []; ll = NaN; % not positive definite: no likelihood
+        return
+    end
+    v = L \ e; % normalized innovation
+    ll = ll - 0.5 * (v' * v) - sum(log(diag(L)));
 
-    % Measurement update
-    K = (S \ (H * P))';
-    X = X + K * e;
-    P = P - K * S * K';
+    % Measurement update, with the gain B' L^-1
+    B = L \ (H * P);
+    X = X + B' * v;
+    P = P - B' * B;
     P = (P + P') / 2; % symmetric against rounding
     Xhat(:, k) = X;
     Phat(:, :, k) = P;
@@ -236,15 +277,20 @@ for k = t - 1 : -1 : 1
     Pk = Phat(:, :, k) - G * (Pbar(:, :, k + 1) - Ps(:, :, k + 1)) * G';
     Ps(:, :, k) = (Pk + Pk') / 2;
 end
-
-% Lag-one covariances Ps(k+1) J(k)', with the smoother gain J(k) = Phat(k) A' Pbar(k+1)^-1
-for k = 1 : t - 1
-    P_lag(:, :, k) = Ps(:, :, k + 1) * (Pbar(:, :, k + 1) \ (A * Phat(:, :, k)));
-end
 end
 
-function v = log_det(S)
-% Logarithm of the magnitude of the determinant, from the LU factors (no overflow)
-[~, U] = lu(S);
-v = sum(log(abs(diag(U))));
+function power = process_noise_power(A, Q, s, Ps, Xbar, Phat)
+% Sum over k of the diagonal of E{w(k) w(k)'} given all the samples, w(k) = s(k+1) - A s(k). With F = A Phat(k) A'
+% and the predicted covariance F + Q, W = Q (F + Q)^-1 and G = F (F + Q)^-1 (their sum is the identity), w(k) has the
+% mean W (s(k+1) - Xbar(k+1)) and the covariance W (Ps(k+1) + F) W' + G Q G'. Every term is a square: a small
+% variance is not the rounded difference of the large second moments of s(k+1) and A s(k), and it cannot be negative.
+power = zeros(size(A, 1), 1);
+for k = 1 : size(s, 2) - 1
+    F = A * Phat(:, :, k) * A';
+    F = (F + F') / 2;
+    W = ((F + Q)' \ Q)';
+    G = ((F + Q)' \ F)';
+    w = W * (s(:, k + 1) - Xbar(:, k + 1));
+    power = power + w .^ 2 + diag(W * (Ps(:, :, k + 1) + F) * W' + G * Q * G');
+end
 end

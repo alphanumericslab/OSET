@@ -43,14 +43,50 @@ def test_follows_a_slow_trend_and_a_changing_pulse_pressure():
     assert np.max(np.abs(f["pp"][mid] - 2 * amp[mid])) < 1.0
 
 
-def test_valid_range_masks_the_series_only():
+def test_samples_outside_the_valid_range_are_not_used():
+    # a flush (300 mmHg) or a disconnection (0 mmHg), one sample to 20 s long, at several phases of the beat
+    for phase in (0.0, 0.8, 1.6, 4.5):
+        bp = 100 + 20 * np.sin(2 * np.pi * T + phase)
+        clean = bp_features(bp, FS, 1.0)
+        for n, value in ((1, 300.0), (500, 300.0), (2000, 0.0)):
+            x = bp.copy()
+            gap = slice(6000 - n // 2, 6000 - n // 2 + n)
+            x[gap] = value
+            f = bp_features(x, FS, 1.0, valid_range=(30, 200))
+            bad = np.zeros(T.size, dtype=bool)
+            bad[gap] = True
+            for k in ("sbp", "dbp", "map", "pp", "avg"):
+                assert np.array_equal(np.isnan(f[k]), bad)
+            assert np.max(np.abs(f["sbp"] - clean["sbp"])[~bad]) < 0.2
+            assert np.max(np.abs(f["dbp"] - clean["dbp"])[~bad]) < 0.2
+            # the beats are those of the clean waveform (the sampled extrema are nearly flat: within one
+            # sample), without those cut by the gap
+            for k in ("sbp", "dbp"):
+                distance = np.abs(f[k + "_indexes"][:, None] - clean[k + "_indexes"]).min(axis=1)
+                assert distance.max() <= 1  # sample
+                lost = clean[k + "_indexes"].size - f[k + "_indexes"].size
+                assert 0 <= lost <= n / FS + 1
+                assert np.array_equal(f[k + "_beats"], bp[f[k + "_indexes"]])
+
+
+def test_valid_range_at_the_ends_and_without_effect():
     bp = 100 + 20 * np.sin(2 * np.pi * 1.2 * T)
-    f = bp_features(bp, FS, 1.2)
-    g = bp_features(bp, FS, 1.2, valid_range=(0, 110))
-    bad = bp > 110
-    for k in ("sbp", "dbp", "map", "pp", "avg"):
-        assert np.array_equal(np.isnan(g[k]), bad) and np.array_equal(g[k][~bad], f[k][~bad])
-    assert np.array_equal(g["sbp_indexes"], f["sbp_indexes"]) and np.array_equal(g["sbp_beats"], f["sbp_beats"])
+    clean = bp_features(bp, FS, 1.2)
+    # a range that contains every sample changes nothing
+    f = bp_features(bp, FS, 1.2, valid_range=(0, 200))
+    assert all(np.array_equal(f[k], clean[k]) for k in clean)
+    # gaps at the two ends of the record
+    x = bp.copy()
+    x[:500] = 300
+    x[-300:] = 0
+    f = bp_features(x, FS, 1.2, valid_range=(30, 200))
+    assert f["sbp_indexes"].min() > 500 and f["sbp_indexes"].max() < T.size - 301
+    assert np.allclose(f["sbp_beats"], 120, atol=0.05) and np.allclose(f["dbp_beats"], 80, atol=0.05)
+    assert np.allclose(f["sbp"][2500:9500], 120, atol=0.2)
+    # no beat within the range: all the systolic peaks, or all the samples, are outside
+    for valid_range in ((0, 110), (200, 300)):
+        with pytest.raises(ValueError, match="fewer than two pressure pulses"):
+            bp_features(bp, FS, 1.2, valid_range=valid_range)
 
 
 def test_orientation_and_noninteger_fs():

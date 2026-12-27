@@ -3,7 +3,7 @@
 | Path | Content |
 |---|---|
 | [install.md](install.md) | Installing OSET (Python, MATLAB, the optional dependencies, the C/C++ sources): the Install page of the website, as the manual's chapter "Installation" |
-| [user-manual/](user-manual/README.md) | The user's manual of OSET 5.1.0 (the PDF `user-manual/oset-user-manual.pdf` and its LaTeX sources) and its check against the code |
+| [user-manual/](user-manual/README.md) | The user's manual of OSET 5.1.1 (the PDF `user-manual/oset-user-manual.pdf` and its LaTeX sources) and its check against the code |
 | `oset-logo-light.svg`, `oset-logo-light.png` | OSET logo for light backgrounds (vector, raster), shown at the top of the README and on the website |
 | `oset-logo-dark.svg`, `oset-logo-dark.png` | OSET logo for dark backgrounds (vector, raster), shown at the top of the README on GitHub in dark mode |
 | `misc/oset-logo-old.png` | Legacy OSET logo (raster), kept for reference |

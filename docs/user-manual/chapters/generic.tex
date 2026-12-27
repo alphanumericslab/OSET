@@ -286,8 +286,9 @@ proportional to the signal power (for the notch filters $10^4 \max(\overline{x^2
 depend on the process noise variance. A user-given process noise variance \code{Q} or
 observation noise variance \code{R} of zero is accepted with a warning, not an error
 (MATLAB identifiers \code{<function>:zeroQ} and \code{<function>:zeroR}; a Python
-\code{UserWarning} with the same text): $Q = 0$ trusts the model completely and $R = 0$ the
-measurements. The adaptation windows are inputs, with their units in the name (the
+\code{UserWarning} with the same text): with $Q = 0$ the states evolve deterministically and
+the measurements only correct the initial uncertainty \code{P0}; with $R = 0$ the measurements
+are taken as exact. The adaptation windows are inputs, with their units in the name (the
 \code{r\_adapt\_wlen\_s} of the notch filters is in seconds).
 
 \apientry{notch\_filter\_kalman}{Kalman notch filter and smoother}
@@ -427,7 +428,8 @@ left out of the correction of that sample, so gaps are bridged by the model.
 \item[alpha] Forgetting factor, $0 < \alpha \le 1$. Default 1 (the standard filter).
 \item[gamma] Adaptation rate of the observation noise covariance, $0 < \gamma \le 1$: below 1,
   $R$ is updated from the mean outer product of the last \code{r\_adapt\_wlen} fully observed
-  innovations ($D$ must then be square and invertible). Default 1 (fixed $R$).
+  innovations, each referred to the observation noise with the $D$ of its own sample ($D$ must
+  then be square and invertible). Default 1 (fixed $R$).
 \item[r\_adapt\_wlen] Number of innovations averaged for the adaptation of $R$ (samples);
   required when \code{gamma} is below 1.
 \item[state\_bounds] Lower and upper bounds of the states ($M \times 2$), to which the
@@ -1040,15 +1042,18 @@ zero-mean observations \code{x} (channels $\times$ samples, without NaN) and the
 parameters in closed form; the iterations stop after \code{n\_iter} iterations or when the
 log-likelihood increases by less than \code{tol} times its magnitude. \code{X0} and \code{P0}
 are the mean and covariance of the first state (defaults: zeros, and
-$10^4\,\mathrm{trace}(Q_0)/M$ times the identity, with $M$ the number of states). A zero
-\code{Q0} or \code{R0} gives a warning.
+$10^4\,\mathrm{trace}(Q_0)/M$ times the identity, with $M$ the number of states; \code{P0} is
+required when \code{Q0} is zero). A zero \code{Q0} or \code{R0} gives a warning.
 \returns{The estimated $H$, the process noise covariance $Q$ (\code{Q0}, or the estimated
 diagonal matrix), the estimated $R$, the smoothed states \code{s} with the returned
 parameters, and \code{loglik}, the log-likelihood at the start of each iteration followed by
-that of the returned parameters; it never decreases.}
+that of the returned parameters. It never decreases: an update that would lower it is not
+accepted, and the last accepted parameters are returned, with a warning when the decrease is
+above \code{tol} times its magnitude and the round-off.}
 \references{\cite{shumway1982approach,rauch1965maximum}}
-\raises{If a size does not fit, \code{x} has NaN or fewer than two samples, or \code{n\_iter}
-is not a positive integer.}
+\raises{If a size does not fit, \code{x} has NaN or fewer than two samples, \code{n\_iter} is
+not a positive integer, \code{Q0} is zero without \code{P0}, or the innovation covariance is
+singular with the initial parameters.}
 
 The order and signs of the states, and their scales when $Q$ is estimated, follow the initial
 values. The example \file{matlab/examples/generic/example\_state\_space\_identify\_em.m} (and
@@ -1332,10 +1337,11 @@ frequency and in the same unit; their lengths may differ. It is used to compare 
 or reconstructed signal with the original (\cref{sec:ecg-image}).
 \returns{The delay of \code{x} relative to \code{x\_ref} in samples, the amplitude of
 \code{x} minus that of \code{x\_ref} in the unit of the signals (a multiple of the level
-spacing), and the same offset as the mean difference of the overlapping samples after the
-time alignment (not quantized, but sensitive to outliers; NaN without overlap).}
-\raises{If an input is not a vector or has no valid sample, the amplitude range is empty, or
-an option is out of range.}
+spacing), and the same offset as the mean difference, after the time alignment, of the
+overlapping samples whose two values are inside \code{amp\_range} (not quantized, but sensitive
+to outliers inside the range; NaN without such a pair).}
+\raises{If an input is not a vector, or has no valid sample or no sample inside
+\code{amp\_range}, the amplitude range is empty, or an option is out of range.}
 
 \apientry{signal\_align\_xcorr}{Alignment of two recordings at their largest correlation}
 \langlabel{MATLAB}

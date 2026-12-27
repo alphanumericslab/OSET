@@ -202,7 +202,7 @@ for k = 1 : 750
 end
 fprintf('expected: LF %.0f, HF %.0f ms^2\n', a_lf^2 / 2, a_hf^2 / 2);
 for method = {'fft', 'welch', 'burg', 'lomb'}
-    % the peaks of an exact oscillation are very narrow for 'burg': a finer frequency grid
+    % the peaks of an exact oscillation are very narrow for 'burg': a finer frequency grid shows them
     [m_syn, i_syn] = hrv(beats, struct('method', method{1}, 'fft_padding', 64));
     fprintf('%-5s: LF %5.1f, HF %4.1f ms^2, LF/HF %.2f\n', method{1}, m_syn.lf, m_syn.hf, m_syn.lf_hf);
 end

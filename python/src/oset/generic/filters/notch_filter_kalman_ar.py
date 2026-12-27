@@ -17,6 +17,8 @@ Revision History:
         model has no DC mode); the remedy (Notes)
     2026 (v5.1.0): Help: the Q range is stated for a peak-normalized input; the Q, R and gamma
         ranges are starting values, with the check to tune them.
+    2026 (v5.1.1): Help and warning text of a zero Q or R corrected: with Q = 0 the measurements
+        still correct the initial uncertainty P0.
 
 Authors:
     Reza Sameni, 2008-2026
@@ -113,9 +115,9 @@ def notch_filter_kalman_ar(x, f0, fs, r_adapt_wlen_s, Q=None, R=None, gamma=None
 
     Notes
     -----
-    A given Q or R of zero gives a UserWarning (not an error): Q = 0 trusts the model completely
-    (the measurements are ignored) and R = 0 trusts the measurements completely (the model is
-    ignored).
+    A given Q or R of zero gives a UserWarning (not an error): with Q = 0 the states evolve
+    deterministically and the measurements only correct the initial uncertainty P0 (the gain tends
+    to zero, unless the model is unstable); with R = 0 the measurements are taken as exact.
 
     1. The following are starting values, not validated settings. Q: for a peak-normalized input
        (max(abs(x)) = 1), start between 1e-6 and 1e-3; for another amplitude scale, multiply these

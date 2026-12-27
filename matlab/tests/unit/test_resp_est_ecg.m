@@ -2,7 +2,7 @@ function tests = test_resp_est_ecg
 % Unit tests of resp_est_ecg (mirroring python/tests/unit/test_resp_est_ecg.py): the respiration of a synthetic ECG
 % whose R-wave amplitude is modulated at a known rate, the output time grid and normalization, irregular and
 % repeated R-peaks, a real multi-lead record (ecg_0009: the leads give the same respiratory rate), vectors of any
-% orientation, and input validation.
+% orientation, an ECG without modulation, and input validation.
 tests = functiontests(localfunctions);
 end
 
@@ -77,12 +77,43 @@ tc.verifyLessThan(max(peak_freq) - min(peak_freq), 0.02);
 tc.verifyTrue(peak_freq(1) > 0.2 && peak_freq(1) < 0.45);  % 0.33 Hz: 20 breaths/min
 end
 
+function test_no_modulation_is_nan(tc)
+% one impulse of the same amplitude per second: no respiration, whatever the unit of the ECG
+peaks = 51 : 100 : 12000;
+ecg = zeros(1, 12000);
+for amplitude = [1e-6 0.1 1 1000 1.1e7]
+    ecg(peaks) = amplitude;
+    [resp, time] = tc.verifyWarning(@() resp_est_ecg(ecg, 100, peaks), 'resp_est_ecg:no_modulation');
+    tc.verifySize(resp, [1 1200]);
+    tc.verifySize(time, [1 1200]);
+    tc.verifyTrue(all(isnan(resp)));
+end
+% amplitudes that differ by one rounding error only
+ecg(peaks) = 0.1;
+ecg(peaks(1 : 3 : end)) = 0.1 + eps(0.1);
+tc.verifyTrue(all(isnan(tc.verifyWarning(@() resp_est_ecg(ecg, 100, peaks), 'resp_est_ecg:no_modulation'))));
+% the breath detection does not accept it, and the fusion rejects the channel
+tc.verifyError(@() resp_features(resp, 10, 3), 'resp_features:nan');
+modulation = sin(2*pi*0.25*(peaks - 1)/100);
+ecg(peaks) = 1 + 0.2*modulation;
+good = resp_est_ecg(ecg, 100, peaks);
+[~, ~, channels] = resp_fusion_pca([good; resp; -good], 1);
+tc.verifyEqual(channels, [1 3]);
+% a small modulation is found, and the polarity of the lead only changes the sign
+ecg(peaks) = 1000 + 1e-6*modulation;
+tc.verifyEqual(resp_est_ecg(ecg, 100, peaks), good, 'AbsTol', 1e-5);
+tc.verifyEqual(resp_est_ecg(-ecg, 100, peaks), -good, 'AbsTol', 1e-5);
+end
+
 function test_bad_inputs(tc)
 fs = 250;
 [ecg, peaks] = synthetic_ecg(0.8*ones(1, 200), fs, 30);
 tc.verifyError(@() resp_est_ecg(ones(2, 100), fs, [10 50]), 'resp_est_ecg:input');
 tc.verifyError(@() resp_est_ecg(ecg, fs, peaks(1)), 'resp_est_ecg:peaks');
 tc.verifyError(@() resp_est_ecg(ecg, fs, [10, numel(ecg) + 1]), 'resp_est_ecg:peaks');
+for bad = {[10.5 200 300], [10 NaN 300], [10 Inf]}
+    tc.verifyError(@() resp_est_ecg(ecg, fs, bad{1}), 'resp_est_ecg:peaks');
+end
 tc.verifyError(@() resp_est_ecg(ecg, fs, peaks, [], 0), 'resp_est_ecg:fs');
 tc.verifyError(@() resp_est_ecg(ecg, fs, peaks, [0.1 6]), 'resp_est_ecg:resp_band');
 tc.verifyError(@() resp_est_ecg(ecg, fs, peaks, [0.5 0.1]), 'resp_est_ecg:resp_band');

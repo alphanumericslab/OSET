@@ -73,6 +73,54 @@ for v = {x, x'}
 end
 end
 
+function test_results_do_not_depend_on_the_units(tc)
+% observations and noise variances in other units: same iterations, no variance floor
+rs = RandStream('mt19937ar', 'Seed', 41);
+x = randn(rs, 1, 100); x = x - mean(x);
+ref = {};
+for u = [1 1e-10 1e10]
+    out = cell(1, 5);
+    [out{:}] = tc.verifyWarningFree(@() state_space_identify_em(u * x, 0.8, 1, u ^ 2, u ^ 2, 4, true, [], [], u ^ 2)); % every update is accepted
+    tc.verifyNumElements(out{5}, 5); tc.verifyTrue(all(diff(out{5}) > 0));
+    out = {out{1}, out{2} / u ^ 2, out{3} / u ^ 2, out{4} / u, diff(out{5})};
+    if isempty(ref), ref = out; end
+    for i = 1 : 5
+        tc.verifyEqual(out{i}, ref{i}, 'RelTol', 1e-8, 'AbsTol', 1e-10);
+    end
+end
+end
+
+function test_small_process_noise_variance(tc)
+% a slow state: Q is 1e-16 of the state power, below the resolution of the second moments of the state
+rs = RandStream('mt19937ar', 'Seed', 3);
+s = 0.9999 .^ (0 : 499) + 1e-8 * randn(rs, 1, 500);
+[~, Q, ~, ~, ll] = state_space_identify_em([s; 0.5 * s] + randn(rs, 2, 500), 0.9999, [1; 0.5], 1e-15, 3 * eye(2), 30, true, 0, [], 1);
+tc.verifyTrue(Q > 0 && Q < 2e-15 && all(diff(ll) > 0));
+end
+
+function test_dependent_channels_keep_the_last_accepted_parameters(tc)
+% two copies of a channel: the likelihood has no maximum, and the updated covariance is singular
+[~, x] = simulate(300, 0.7, 5);
+x = x([1 1], :);
+[Hh, Q, R, sh, ll] = tc.verifyWarning(@() state_space_identify_em(x, 0.9, [1; 1], 1, eye(2), 50), 'state_space_identify_em:loglik');
+tc.verifyTrue(all(isfinite(ll)) && all(diff(ll) >= 0));
+% the states are those of the returned parameters
+[~, smooth] = state_space_filter_ekf(x, 0.9, Hh, [], [], 0, 1e4, Q, R);
+tc.verifyEqual(sh, smooth, 'AbsTol', 1e-8);
+end
+
+function test_zero_q0_needs_p0(tc)
+[~, x] = simulate(50, 0.7, 7);
+x = x(1, :);
+tc.verifyError(@() state_space_identify_em(x, 0.9, 1, 0, 1), 'state_space_identify_em:P0');
+[~, Q, ~, sh, ll] = tc.verifyWarning(@() state_space_identify_em(x, 0.9, 1, 0, 1, 5, false, [], [], 1), 'state_space_identify_em:zeroQ');
+tc.verifyEqual(Q, 0); tc.verifyTrue(all(diff(ll) >= 0));
+tc.verifyEqual(sh(2 : end), 0.9 * sh(1 : end - 1), 'AbsTol', 1e-10); % deterministic states
+% exact measurements of more channels than states
+ws = warning('off', 'state_space_identify_em:zeroR'); restore = onCleanup(@() warning(ws));
+tc.verifyError(@() state_space_identify_em([x; 2 * x], 0.9, [1; 2], 1, zeros(2)), 'state_space_identify_em:R0');
+end
+
 function test_warnings_and_bad_input(tc)
 [~, x, H0, A] = simulate(50, 0.7, 7);
 fn = 'state_space_identify_em';

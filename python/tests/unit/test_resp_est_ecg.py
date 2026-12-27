@@ -1,7 +1,7 @@
 """Unit tests of resp_est_ecg: the respiration of a synthetic ECG whose R-wave amplitude is modulated at a known
 rate, the output time grid and normalization, irregular and repeated R-peaks, a real multi-lead record
-(ecg_0009: the leads give the same respiratory rate), vectors of any orientation, and input validation. Mirrored
-by matlab/tests/unit/test_resp_est_ecg.m.
+(ecg_0009: the leads give the same respiratory rate), vectors of any orientation, an ECG without modulation, and
+input validation. Mirrored by matlab/tests/unit/test_resp_est_ecg.m.
 
 The Open-Source Electrophysiological Toolbox (OSET)
 https://github.com/alphanumericslab/OSET
@@ -15,7 +15,7 @@ import scipy.io as sio
 
 from oset.ecg.peak_detection import peak_det_local_search
 from oset.generic.filters import lp_filter_zero_phase
-from oset.resp import resp_est_ecg
+from oset.resp import resp_est_ecg, resp_features, resp_fusion_pca
 
 pytestmark = pytest.mark.unit
 FS = 250.0  # Hz
@@ -81,6 +81,32 @@ def test_leads_of_a_real_record_agree():
     assert max(peak_freq) - min(peak_freq) < 0.02 and 0.2 < peak_freq[0] < 0.45  # 0.33 Hz: 20 breaths/min
 
 
+def test_no_modulation_is_nan():
+    # one impulse of the same amplitude per second: no respiration, whatever the unit of the ECG
+    peaks = np.arange(50, 12000, 100)
+    ecg = np.zeros(12000)
+    for amplitude in (1e-6, 0.1, 1.0, 1000.0, 1.1e7):
+        ecg[peaks] = amplitude
+        with pytest.warns(UserWarning, match="no modulation in the respiratory band"):
+            resp, time = resp_est_ecg(ecg, 100.0, peaks)
+        assert resp.shape == time.shape == (1200,) and np.isnan(resp).all()
+    # amplitudes that differ by one rounding error only
+    ecg[peaks] = 0.1
+    ecg[peaks[::3]] = np.nextafter(0.1, 1)
+    with pytest.warns(UserWarning, match="no modulation"):
+        assert np.isnan(resp_est_ecg(ecg, 100.0, peaks)[0]).all()
+    # the breath detection does not accept it, and the fusion rejects the channel
+    with pytest.raises(ValueError, match="NaN"):
+        resp_features(resp, 10.0, 3.0)
+    ecg[peaks] = 1 + 0.2 * np.sin(2 * np.pi * F_RESP * peaks / 100)
+    good, _ = resp_est_ecg(ecg, 100.0, peaks)
+    assert resp_fusion_pca(np.vstack([good, resp, -good]), 0)[2].tolist() == [0, 2]
+    # a small modulation is found, and the polarity of the lead only changes the sign
+    ecg[peaks] = 1000 + 1e-6 * np.sin(2 * np.pi * F_RESP * peaks / 100)
+    assert np.allclose(resp_est_ecg(ecg, 100.0, peaks)[0], good, atol=1e-5)
+    assert np.allclose(resp_est_ecg(-ecg, 100.0, peaks)[0], -good, atol=1e-5)
+
+
 def test_bad_inputs():
     ecg, peaks = _ecg(np.full(200, 0.8), dur_s=30.0)
     with pytest.raises(ValueError, match="ecg must be a vector"):
@@ -89,6 +115,9 @@ def test_bad_inputs():
         resp_est_ecg(ecg, FS, peaks[:1])
     with pytest.raises(ValueError, match="at least two R-peaks"):
         resp_est_ecg(ecg, FS, [10, ecg.size])
+    for bad in ([10.5, 200, 300], [10, np.nan, 300], [10, np.inf]):
+        with pytest.raises(ValueError, match="peak_indexes must be whole numbers"):
+            resp_est_ecg(ecg, FS, bad)
     with pytest.raises(ValueError, match="fs and fs_out must be"):
         resp_est_ecg(ecg, FS, peaks, fs_out=0)
     with pytest.raises(ValueError, match="resp_band must be"):

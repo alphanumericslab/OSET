@@ -78,6 +78,29 @@
       ],
       "expect_error": true,
       "error_match": "num_rounds must be 1, 2 or 3"
+    },
+    {
+      "name": "default_smoothing_low_fs",
+      "args": [
+        {
+          "input": "resp_belt_100"
+        },
+        10,
+        1,
+        0.03,
+        0.005
+      ],
+      "outputs": [
+        {
+          "name": "features",
+          "compare": "close",
+          "fields": {
+            "breath_indexes": "index",
+            "*": "close"
+          },
+          "rtol": 1e-09
+        }
+      ]
     }
   ]
 }

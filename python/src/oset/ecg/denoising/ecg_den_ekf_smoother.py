@@ -16,6 +16,8 @@ Revision History:
         ecg_gen_from_phase; the 2006 rem left it in (-2*pi, 2*pi), so a kernel near +-pi lost its
         part across the phase wrap in the state equation and its Jacobians.
     2026 (v5.1.0): Phase distance of the amplitude update taken at theta(k), matching the paper.
+    2026 (v5.1.1): Help and warning text of a zero Q or R corrected: with Q = 0 the measurements
+        still correct the initial uncertainty P0.
 
 Authors:
     Reza Sameni, 2006-2026
@@ -117,10 +119,11 @@ def ecg_den_ekf_smoother(Y, X0, P0, Q, R, Wmean, Vmean, Inits, innov_wlen_s, tau
 
     Notes
     -----
-    A Q or R of zero (all entries) gives a UserWarning (not an error): Q = 0 trusts the model
-    completely (the measurements are ignored) and R = 0 trusts the measurements completely (the
-    model is ignored). A partly zero Q (e.g. fixed kernel parameters) does not warn, and the
-    adapted R may become zero internally without a warning.
+    A Q or R of zero (all entries) gives a UserWarning (not an error): with Q = 0 the states
+    evolve deterministically and the measurements only correct the initial uncertainty P0 (the
+    gain tends to zero, unless the model is unstable); with R = 0 the measurements are taken as
+    exact. A partly zero Q (e.g. fixed kernel parameters) does not warn, and the adapted R may
+    become zero internally without a warning.
 
     When the predicted and observed phases differ by more than pi (a wrap at the beat boundary),
     the predicted phase is reset to the observed one.

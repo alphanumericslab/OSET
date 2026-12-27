@@ -7,6 +7,8 @@ Revision History:
         spike threshold, the filter frequencies, the saturation level and the number of
         detection rounds are inputs; only the maxima above a minimum height (default: the
         mean) are breaths; one period per breath is returned.
+    2026 (v5.1.1): The default f_smooth follows the sampling frequency (it was 5 Hz, an error at
+        the 10 Hz of resp_est_ecg).
 
 Authors:
     Reza Sameni, 2024-2026
@@ -23,7 +25,7 @@ from oset.generic.filters.outlier_filter_median import outlier_filter_median
 from oset.generic.filters.saturation_tanh import saturation_tanh
 
 
-def resp_features(rsp, fs, spike_threshold, f_resp=0.25, f_trend=0.05, f_smooth=5.0,
+def resp_features(rsp, fs, spike_threshold, f_resp=0.25, f_trend=0.05, f_smooth=None,
                   spike_wlen_s=0.016, k_sigma=6.0, num_rounds=2, min_height=0.0):
     """Breath detection and breath-to-breath period of a respiration signal.
 
@@ -41,7 +43,8 @@ def resp_features(rsp, fs, spike_threshold, f_resp=0.25, f_trend=0.05, f_smooth=
     ----------
     rsp : array_like
         Respiration signal, a vector in any orientation (any unit), increasing with
-        inspiration, without NaN.
+        inspiration, without NaN (the all-NaN output of ``resp_est_ecg`` for an ECG without
+        modulation is an error).
     fs : float
         Sampling frequency in Hz (any positive real value).
     spike_threshold : float
@@ -52,7 +55,9 @@ def resp_features(rsp, fs, spike_threshold, f_resp=0.25, f_trend=0.05, f_smooth=
     f_trend : float, optional
         Cut-off frequency of the trend in Hz, below ``f_resp``. Default 0.05.
     f_smooth : float, optional
-        Cut-off frequency of the smoothing in Hz, above ``f_resp`` and below fs/2. Default 5.
+        Cut-off frequency of the smoothing in Hz, above ``f_resp`` and below fs/2. Default
+        (None): the smaller of 5 and 0.4 ``fs`` (5 from fs = 12.5 Hz on; 4 at the 10 Hz of
+        ``resp_est_ecg``).
     spike_wlen_s : float, optional
         Window of the median filter in s, about twice the width of the spikes. Default 0.016;
         the window has an odd number of samples, at least 3.
@@ -98,6 +103,8 @@ def resp_features(rsp, fs, spike_threshold, f_resp=0.25, f_trend=0.05, f_smooth=
         raise ValueError("rsp must not contain NaN or infinite samples")
     if not (np.isfinite(fs) and fs > 0):
         raise ValueError("fs must be a positive finite sampling frequency (Hz)")
+    if f_smooth is None:
+        f_smooth = min(5.0, 0.4 * fs)  # below the Nyquist frequency at any sampling rate
     if not 0 < f_trend < f_resp < f_smooth < fs / 2:
         raise ValueError("0 < f_trend < f_resp < f_smooth < fs/2 is required (Hz)")
     if num_rounds not in (1, 2, 3):

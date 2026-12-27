@@ -32,6 +32,8 @@ Revision History:
         not adapted for an all-zero record (the outputs were NaN). The positional order follows
         MATLAB: X0, P0, y3_mode, defaults and theta_rel are the 8th to 12th arguments and hinf is
         keyword-only (hinf was the 8th positional argument, where MATLAB has X0).
+    2026 (v5.1.1): Help and warning text of a zero Q or R corrected: with Q = 0 the measurements
+        still correct the initial uncertainty P0.
 
 Authors:
     Reza Sameni, 2015-2026
@@ -156,11 +158,11 @@ def smoothness_prior_filter_kalman(x, R, order, Q, gamma, Qadapt, q_adapt_wlen, 
 
     The first twelve arguments are in the MATLAB order and may be given by position or by name.
 
-    A given Q or R of zero gives a UserWarning (not an error): Q = 0 trusts the model completely
-    (the measurements are ignored) and R = 0 trusts the measurements completely (the model is
-    ignored). The adapted Q and R may become zero internally without a warning. Q is not adapted
-    for an all-zero record (its global power is zero): Q stays at the given value and the outputs
-    are zeros.
+    A given Q or R of zero gives a UserWarning (not an error): with Q = 0 the states evolve
+    deterministically and the measurements only correct the initial uncertainty P0 (the gain tends
+    to zero, unless the model is unstable); with R = 0 the measurements are taken as exact. The
+    adapted Q and R may become zero internally without a warning. Q is not adapted for an all-zero
+    record (its global power is zero): Q stays at the given value and the outputs are zeros.
 
     Returns
     -------

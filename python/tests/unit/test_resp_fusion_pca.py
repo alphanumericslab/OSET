@@ -59,6 +59,18 @@ def test_missing_samples_and_rejected_channels():
     assert channels.tolist() == [0, 2] and np.isfinite(pc2).all()
 
 
+def test_gaps_of_rejected_channels_do_not_count():
+    # the last two channels are constant where all are valid: rejected, their gaps are not in the output
+    y = np.array([[1, 2, 4, 3, 5], [2, 1, 3, 5, 4], [1, 1, 1, 2, np.nan], [1, 1, 1, np.nan, 2]], dtype=float)
+    expected = resp_fusion_pca(y[:2])
+    out = resp_fusion_pca(y)
+    assert out[2].tolist() == [0, 1] and np.isfinite(out[0]).all()
+    assert np.array_equal(out[0], expected[0]) and out[1] == expected[1]
+    # a channel without any sample is rejected for every min_valid
+    out = resp_fusion_pca(np.vstack([y[:2], np.full(5, np.nan)]), None, 0)
+    assert out[2].tolist() == [0, 1] and np.array_equal(out[0], expected[0])
+
+
 def test_bad_inputs():
     with pytest.raises(ValueError, match="resp must be a matrix"):
         resp_fusion_pca(R)

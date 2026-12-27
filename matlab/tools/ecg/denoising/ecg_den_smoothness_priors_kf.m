@@ -51,10 +51,12 @@ function [y1, y2, Pbar, Phat, PSmoothed, Kgain, alpha] = ecg_den_smoothness_prio
 %       (1 x N; dimensionless); values near 1 indicate a consistent filter.
 %
 % Notes:
-%   - A given Q or R of zero gives a warning (not an error): Q = 0 trusts
-%     the model completely (the measurements are ignored) and R = 0 trusts
-%     the measurements completely (the model is ignored). The same warnings
-%     of smoothness_prior_filter_kalman are suppressed during the call.
+%   - A given Q or R of zero gives a warning (not an error): with Q = 0 the
+%     states evolve deterministically and the measurements only correct the
+%     initial uncertainty P0 (the gain tends to zero, unless the model is
+%     unstable); with R = 0 the measurements are taken as exact. The same
+%     warnings of smoothness_prior_filter_kalman are suppressed during the
+%     call.
 %
 % Example:
 %   % Second-order prior, 0.5 s adaptation window at the sampling frequency fs:
@@ -83,6 +85,8 @@ function [y1, y2, Pbar, Phat, PSmoothed, Kgain, alpha] = ecg_den_smoothness_prio
 %       when the given Q or R is zero.
 %   2026: Help: an empty Q takes the default of
 %       smoothness_prior_filter_kalman, now 1e-4*R (was 1e-6).
+%   2026 (v5.1.1): Help and warning text of a zero Q or R corrected: with Q
+%       = 0 the measurements still correct the initial uncertainty P0.
 %
 % Authors:
 %   Reza Sameni, 2015-2026
@@ -96,10 +100,10 @@ end
 if nargin < 8, X0 = []; end
 if nargin < 9, P0 = []; end
 if ~isempty(Q) && all(Q(:) == 0)
-    warning('ecg_den_smoothness_priors_kf:zeroQ', 'ecg_den_smoothness_priors_kf: Q (process noise) is zero, so the filter trusts the model completely and ignores the measurements; give Q > 0');
+    warning('ecg_den_smoothness_priors_kf:zeroQ', 'ecg_den_smoothness_priors_kf: Q (process noise) is zero, so the states evolve deterministically and the measurements only correct the initial uncertainty P0 (the gain tends to zero, unless the model is unstable); give Q > 0');
 end
 if ~isempty(R) && all(R(:) == 0)
-    warning('ecg_den_smoothness_priors_kf:zeroR', 'ecg_den_smoothness_priors_kf: R (observation noise) is zero, so the filter trusts the measurements completely and ignores the model; give R > 0');
+    warning('ecg_den_smoothness_priors_kf:zeroR', 'ecg_den_smoothness_priors_kf: R (observation noise) is zero, so the measurements are taken as exact; give R > 0');
 end
 % The warnings above replace those of smoothness_prior_filter_kalman (same
 % inputs), so each zero input warns once, under this function's name

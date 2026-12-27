@@ -1,8 +1,49 @@
 # Changelog
 
+## 5.1.1 (December 2026)
+
+Version 5.1.1 is a bug-fix release of functions that 5.1.0 introduced, with corrections of the documentation. The
+methods and scores of the benchmarks are unchanged. The fixes are the same in MATLAB and Python.
+
+### Fixed
+
+- `hrv`: the band powers of the Burg estimator are integrals of the autoregressive model itself. A spectral peak
+  narrower than the frequency step gave a wrong power.
+- `resp_est_ecg`: the mean R-peak amplitude is removed before the interpolation and the filter. R-peaks of equal
+  amplitude give NaN with a warning; they gave an apparent respiration. Peak indexes that are not whole numbers are
+  an error.
+- `resp_features`: the default `f_smooth` follows the sampling frequency, so the function runs with its defaults on
+  the 10 Hz output of `resp_est_ecg`.
+- `resp_fusion_pca`: the common samples are those of the channels that are used; the gaps of a rejected channel no
+  longer give NaN.
+- `bp_features`: samples outside `valid_range` are excluded from the filters, the beats and the envelopes; they were
+  only masked in the output.
+- `resample_sliding_median`: the samples of a window no longer depend on the origin of the times (window edges are
+  compared as elapsed times, within the rounding error of the time stamps).
+- `signal_offset_image_xcorr`: `amp_range` also applies to the mean offset, a signal without a sample inside it is an
+  error, and the default range is that of the finite samples.
+- `state_space_identify_em`: the noise covariances are computed as sums of squares, without a floor in absolute
+  units, so the estimates scale with the units of the data. An update that lowers the likelihood is not accepted.
+  `P0` is required when `Q0` is zero.
+- `state_space_filter_ekf`: in the adaptation of R, each innovation is referred to the observation noise with the D of
+  its own sample.
+- `sliding_lag_correlation`: an offset, a step or a drift elsewhere in the record no longer costs precision.
+- `similarity_sync_avg_cov`: when the median distance is zero, only the pairs at zero distance have a similarity of 1
+  (all pairs had). Identical events are an error.
+
+### Documentation and tools
+
+- Kalman filters: the warning and the documentation of a zero process or observation noise state what it means: with
+  Q = 0 the measurements still correct the initial uncertainty P0, and with R = 0 they are taken as exact (results
+  unchanged).
+- With `OSET_REQUIRE_NOTEBOOKS=1`, a notebook whose optional package is missing fails instead of being skipped.
+- The documentation of `similarity_sync_avg_cov` states that it compares the deviations of the events from their
+  average, not the shape of the average event.
+- The notes of 5.1.0 below on the bootstrap intervals are corrected: an interval need not contain its estimate.
+
 ## 5.1.0 (December 2026)
 
-Version 5.1.0 addresses the issues identified in an independent function-by-function review of
+Version 5.1.0 addresses issues identified in an independent function-by-function review of
 5.0.0, adds heart rate variability analysis and functions for further signals and tasks (blood
 pressure, electrodermal activity, respiration, ECG images, Doppler ultrasound, component matching,
 SOBI, state-space filtering and identification), and changes six groups of defaults. The table under
@@ -194,8 +235,8 @@ the two languages, in: `peak_det_likelihood`, `peak_det_likelihood_long_recs`,
 - The adjustment of the p values for multiple comparisons is removed. A difference is marked when
   its 95 % paired bootstrap interval excludes zero; tables print the paired difference with its
   interval and no p value.
-- One rule for order statistics and their bootstrap resamples, so the interval of a median, a
-  percentile or a robust SD always contains its estimate.
+- One rule for order statistics and their bootstrap resamples: a resample that contains each record
+  once gives the point estimate.
 - Agreement figures and tables use the same scored records; external-method caches carry the tool
   version.
 - LUDB diagnosis strata are matched as whole words: "incomplete" bundle branch blocks were counted

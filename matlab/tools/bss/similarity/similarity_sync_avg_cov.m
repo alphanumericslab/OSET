@@ -3,11 +3,12 @@ function similarity = similarity_sync_avg_cov(x1, x2, fs, event_width, peak_inde
 %
 %   The events (e.g. the heart beats) of each channel are stacked in windows
 %   of event_width samples, and the covariance matrix of the window samples
-%   over the events is estimated: it describes the shape of the events and
-%   their beat-to-beat variations, whatever the sign of the channel. Two
-%   channels, with covariances C_i and C_j, are compared by the squared
-%   affine-invariant (Riemannian) distance of the covariances, per window
-%   sample,
+%   over the events is estimated: it describes the deviations of the events
+%   from their average (the beat-to-beat variations and the noise), whatever
+%   the sign of the channel. The average event itself is subtracted: its
+%   shape is not compared. Two channels, with covariances C_i and C_j, are
+%   compared by the squared affine-invariant (Riemannian) distance of the
+%   covariances, per window sample,
 %
 %       delta(i, j) = mean(log(lambda_k)^2),
 %
@@ -47,24 +48,30 @@ function similarity = similarity_sync_avg_cov(x1, x2, fs, event_width, peak_inde
 %       eigenvalues do not exist without it. Default 1e-3.
 %
 % Outputs:
-%   similarity: Similarities (N1 x N2; unitless, in (0, 1]); 1 for equal
+%   similarity: Similarities (N1 x N2; unitless, in [0, 1]); 1 for equal
 %       covariances.
 %
 % Notes:
 %   - The similarity is relative to the median distance of the compared
 %     set, so that its values are not comparable between two calls with
 %     different channels; a single pair of different channels always gives
-%     exp(-1 / kappa). When the median distance is zero up to round-off
-%     (below the machine epsilon: identical channels), all the similarities
-%     are 1.
-%   - The covariance of the stacked events describes a repeating waveform:
-%     channels without one (noise-like components), or with only a few
-%     events, are matched less reliably than by similarity_autocorr_spectral.
+%     exp(-1 / kappa). When the median distance is zero up to round-off (at
+%     least half of the pairs have equal covariances), the similarities are
+%     the limit of the map for a scale of zero: 1 for the pairs at zero
+%     distance and 0 for the others.
+%   - Two components are matched by the way their events vary from beat to
+%     beat (for example the amplitude of a waveform that changes with the
+%     respiration), and two different waveforms with similar deviations are
+%     not told apart. Channels without repeating events (noise-like
+%     components), or with only a few events, are matched less reliably than
+%     by similarity_autocorr_spectral.
 %   - Errors: 'similarity_sync_avg_cov:f0' (f0 missing while an event list
 %     is not given), 'similarity_sync_avg_cov:constant' (a constant
 %     channel), 'similarity_sync_avg_cov:events' (a channel with fewer than
-%     two events), 'similarity_sync_avg_cov:scale' (kappa or reg not
-%     positive).
+%     two events), 'similarity_sync_avg_cov:identical' (the events of a
+%     channel are identical: their covariance is zero, up to the rounding of
+%     the samples, and has no distance to another one),
+%     'similarity_sync_avg_cov:scale' (kappa or reg not positive).
 %   - The Python similarity_sync_avg_cov gives the same results (with
 %     0-based event indexes).
 %
@@ -79,6 +86,10 @@ function similarity = similarity_sync_avg_cov(x1, x2, fs, event_width, peak_inde
 %
 % Revision History:
 %   2026 (v5.1.0): First version.
+%   2026 (v5.1.1): A zero median distance gives 1 for the pairs at zero
+%       distance and 0 for the others (all were 1); identical events are an
+%       error. Help: the covariance describes the deviations from the
+%       average event.
 %
 % Authors:
 %   Reza Sameni, 2023-2026
@@ -112,12 +123,15 @@ for i = 1 : numel(c1)
     end
 end
 
-% The median distance is the scale of the exponential map, so that the map adapts to the data
-scale = kappa * median(delta(:));
-if scale <= eps
-    similarity = ones(size(delta)); % the median pair is identical, up to round-off: no scale
+% The median distance is the scale of the exponential map, so that the map adapts to the data. The rounding of delta
+% is the square of that of the eigenvalues: eps times the size and the condition number of the loaded covariances (at
+% most event_width / reg + 1)
+scale = median(delta(:));
+zero = (event_width * eps * (event_width / reg + 1)) ^ 2;
+if scale <= zero
+    similarity = double(delta <= zero); % limit of the map for a scale of zero
 else
-    similarity = exp(-delta / scale);
+    similarity = exp(-delta / (kappa * scale));
 end
 end
 
@@ -131,7 +145,8 @@ if any(sd == 0)
     error('similarity_sync_avg_cov:constant', 'A channel is constant: it has no events to compare.');
 end
 
-% Source components have an arbitrary scale: compare the shapes only
+% Source components have an arbitrary scale: unit variance. rounding is that of the samples, in this scale
+rounding = eps * max(abs(x), [], 2) ./ sd;
 x = (x - mean(x, 2)) ./ sd;
 out = cell(1, size(x, 1));
 for ch = 1 : size(x, 1)
@@ -148,9 +163,14 @@ for ch = 1 : size(x, 1)
     % Covariance between the samples of the event window, over the events
     events = event_stacker(x(ch, :), indexes, event_width);
     c = cov(events);
+    power = trace(c) / event_width; % mean variance over the events
+    if power <= (numel(indexes) * rounding(ch)) ^ 2 % rounding of a sum over the events
+        error('similarity_sync_avg_cov:identical', ...
+            'The events of a channel are identical: their covariance is zero and cannot be compared.');
+    end
 
     % Diagonal loading, for the generalized eigenvalues to exist
-    c = c + reg * trace(c) / event_width * eye(event_width);
+    c = c + reg * power * eye(event_width);
     out{ch} = (c + c') / 2;
 end
 end

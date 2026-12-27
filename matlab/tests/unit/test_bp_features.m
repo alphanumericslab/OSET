@@ -47,19 +47,52 @@ tc.verifyLessThan(max(abs(f.dbp(mid) - m(mid) + amp(mid))), 1.0);
 tc.verifyLessThan(max(abs(f.pp(mid) - 2*amp(mid))), 1.0);
 end
 
-function test_valid_range_masks_the_series_only(tc)
+function test_samples_outside_the_valid_range_are_not_used(tc)
+% a flush (300 mmHg) or a disconnection (0 mmHg), one sample to 20 s long, at several phases of the beat
+[t, fs] = time_base();
+names = {'sbp', 'dbp', 'map', 'pp', 'avg'};
+for phase = [0 0.8 1.6 4.5]
+    bp = 100 + 20*sin(2*pi*t + phase);
+    clean = bp_features(bp, fs, 1);
+    for artifact = [1 500 2000; 300 300 0]  % samples; mmHg
+        n = artifact(1);
+        bad = false(size(t));
+        bad(6001 - floor(n/2) + (0 : n - 1)) = true;
+        x = bp; x(bad) = artifact(2);
+        f = bp_features(x, fs, 1, [], [30 200]);
+        for k = 1 : numel(names)
+            tc.verifyEqual(isnan(f.(names{k})), bad);
+        end
+        tc.verifyLessThan(max(abs(f.sbp(~bad) - clean.sbp(~bad))), 0.2);
+        tc.verifyLessThan(max(abs(f.dbp(~bad) - clean.dbp(~bad))), 0.2);
+        % the beats are those of the clean waveform (the sampled extrema are nearly flat: within one sample),
+        % without those cut by the gap
+        for name = {'sbp', 'dbp'}
+            idx = f.([name{1} '_indexes']);
+            idx0 = clean.([name{1} '_indexes']);
+            tc.verifyLessThanOrEqual(max(min(abs(idx' - idx0), [], 2)), 1);  % sample
+            tc.verifyLessThanOrEqual(numel(idx0) - numel(idx), n/fs + 1);
+            tc.verifyEqual(f.([name{1} '_beats']), bp(idx));
+        end
+    end
+end
+end
+
+function test_valid_range_at_the_ends_and_without_effect(tc)
 [t, fs] = time_base();
 bp = 100 + 20*sin(2*pi*1.2*t);
-f = bp_features(bp, fs, 1.2);
-g = bp_features(bp, fs, 1.2, [], [0 110]);
-bad = bp > 110;
-names = {'sbp', 'dbp', 'map', 'pp', 'avg'};
-for k = 1 : numel(names)
-    tc.verifyEqual(isnan(g.(names{k})), bad);
-    tc.verifyEqual(g.(names{k})(~bad), f.(names{k})(~bad));
-end
-tc.verifyEqual(g.sbp_indexes, f.sbp_indexes);
-tc.verifyEqual(g.sbp_beats, f.sbp_beats);
+% a range that contains every sample changes nothing
+tc.verifyEqual(bp_features(bp, fs, 1.2, [], [0 200]), bp_features(bp, fs, 1.2));
+% gaps at the two ends of the record
+x = bp; x(1 : 500) = 300; x(end - 299 : end) = 0;
+f = bp_features(x, fs, 1.2, [], [30 200]);
+tc.verifyTrue(min(f.sbp_indexes) > 501 && max(f.sbp_indexes) < numel(t) - 300);
+tc.verifyLessThan(max(abs(f.sbp_beats - 120)), 0.05);
+tc.verifyLessThan(max(abs(f.dbp_beats - 80)), 0.05);
+tc.verifyEqual(f.sbp(2501 : 9500), 120*ones(1, 7000), 'AbsTol', 0.2);
+% no beat within the range: all the systolic peaks, or all the samples, are outside
+tc.verifyError(@() bp_features(bp, fs, 1.2, [], [0 110]), 'bp_features:pulses');
+tc.verifyError(@() bp_features(bp, fs, 1.2, [], [200 300]), 'bp_features:pulses');
 end
 
 function test_orientation_and_noninteger_fs(tc)

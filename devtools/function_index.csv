@@ -855,7 +855,7 @@ gevd_spd,tool,,new in v5,,matlab/tools/generic/linear_algebra/gevd_spd.m,,Reza S
 half_gaussian_bounds,tool,,new in v5,,matlab/tools/ecg/delineation/half_gaussian_bounds.m,python/src/oset/ecg/delineation/half_gaussian_bounds.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
 heart_rate_variability,tool,,new in v5,,matlab/tools/ecg/features/heart_rate_variability.m,python/src/oset/ecg/features/heart_rate_variability.py,Reza Sameni,2026,,numerical (<= 1e-12)
 hrf,tool,,new in v5,,matlab/tools/ecg/features/hrf.m,python/src/oset/ecg/features/hrf.py,Reza Sameni,2026,,exact
-hrv,tool,,new in v5,,matlab/tools/ecg/features/hrv.m,python/src/oset/ecg/features/hrv.py,Reza Sameni,2026,,numerical (<= 1e-12)
+hrv,tool,,new in v5,,matlab/tools/ecg/features/hrv.m,python/src/oset/ecg/features/hrv.py,Reza Sameni,2026,,numerical (<= 1e-8)
 linear_dynamics_identify_ls,tool,,new in v5,,matlab/tools/generic/modeling/linear_dynamics_identify_ls.m,python/src/oset/generic/modeling/linear_dynamics_identify_ls.py,Reza Sameni,2022-2026,,numerical (<= 1e-12)
 masked_lag_correlation,tool,,new in v5,,matlab/tools/generic/statistics/masked_lag_correlation.m,python/src/oset/generic/statistics/masked_lag_correlation.py,Reza Sameni,2026,,"numerical (<= 1e-9, Python references)"
 modal_analysis_ar,tool,,new in v5,,matlab/tools/generic/modeling/modal_analysis_ar.m,python/src/oset/generic/modeling/modal_analysis_ar.py,Reza Sameni,2026,,numerical (<= 1e-8)

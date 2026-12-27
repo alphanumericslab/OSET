@@ -21,6 +21,8 @@ Revision History:
     2026: Scale-invariant defaults R = var(x) and Qbar = 1e-6*var(x) (were R = 1 and
         Qbar = 1e-4*max(abs(x))**2, which depend on the units of x); optional defaults (9th
         input), 'legacy' for the former defaults. The MATLAB KFNotch2 passes 'legacy'.
+    2026 (v5.1.1): Help and warning text of a zero Qbar or R corrected: with Qbar = 0 the
+        measurements still correct the initial uncertainty P0.
 
 Authors:
     Reza Sameni, 2008-2026
@@ -124,9 +126,10 @@ def notch_filter_kalman_adaptive(x, f0, fs, q_adapt_wlen_s, Qbar=None, X0=None, 
 
     Notes
     -----
-    - A given Qbar of zero gives a UserWarning (not an error): Q = 0 trusts the model completely
-      (the measurements are ignored); a given R of zero gives a UserWarning (the filter trusts
-      the measurements completely).
+    - A given Qbar of zero gives a UserWarning (not an error): with Q = 0 the states evolve
+      deterministically and the measurements only correct the initial uncertainty P0 (the gain
+      tends to zero, unless the model is unstable); a given R of zero gives a UserWarning (the
+      measurements are then taken as exact).
     - Default pair: on a PTB sample ECG (leads I-III, 25 s, 1 kHz, mV, a 0.05 mV 50 Hz line
       added, 0.1 s window) the error of the output against the clean lead was 0.11, 0.24, 0.37 %
       with the defaults, 0.09, 1.8, 0.95 % with the legacy defaults, and 100 % with the legacy

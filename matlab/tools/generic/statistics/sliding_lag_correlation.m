@@ -43,11 +43,13 @@ function [corr, lag] = sliding_lag_correlation(x, y, wlen, max_lag, remove_mean)
 %   - Samples of y outside the record are taken as zero, so that the
 %     correlations at the first and last max_lag samples are computed from
 %     fewer nonzero products.
-%   - The moving averages are computed from cumulative sums: the cost is
-%     proportional to the number of samples times the number of lags,
-%     whatever the window length. A segment whose variance is below 1e-12
-%     times the variance of the whole signal is taken as constant (the
-%     round-off level of the cumulative sums).
+%   - The moments of each window are summed about a sample of the window
+%     itself, over the samples of the window only, so that an offset, a step
+%     or a drift of x or y costs no precision; the cost is proportional to
+%     the number of samples times the number of lags, whatever the window
+%     length. With remove_mean, a segment whose standard deviation is not
+%     above the rounding error of its values (the machine epsilon times
+%     their magnitude) is taken as constant.
 %   - Errors: 'sliding_lag_correlation:length' (x and y differ in length),
 %     'sliding_lag_correlation:wlen', 'sliding_lag_correlation:max_lag'
 %     (not an integer in its range).
@@ -62,6 +64,8 @@ function [corr, lag] = sliding_lag_correlation(x, y, wlen, max_lag, remove_mean)
 %
 % Revision History:
 %   2026 (v5.1.0): First version.
+%   2026 (v5.1.1): The window sums are computed about a sample of each
+%       window: an offset, a step or a drift no longer costs precision.
 %
 % Authors:
 %   Reza Sameni, 2024-2026
@@ -89,28 +93,10 @@ end
 half = floor(double(wlen) / 2); % the window is 2 half + 1 samples: an even wlen is increased by one
 max_lag = double(max_lag);
 
-% Limits of the centered window, truncated at the ends of the record
-hi = min((1 : n) + half, n);
-lo = max((1 : n) - half, 1);
-count = hi - lo + 1;
-
-% Local mean and power of x, common to all the lags
-if remove_mean
-    mx = moving_average(x, lo, hi, count);
-else
-    mx = zeros(1, n);
-end
-vx = moving_average(x .^ 2, lo, hi, count) - mx .^ 2;
-
-% Segments below the round-off level of the cumulative sums are constant
-if remove_mean
-    scale_x = mean(x .^ 2) - mean(x) ^ 2;
-    scale_y = mean(y .^ 2) - mean(y) ^ 2;
-else
-    scale_x = mean(x .^ 2);
-    scale_y = mean(y .^ 2);
-end
-tiny = 1e-12 * scale_x * scale_y;
+% Deviations of x from the reference of each window, their sum and the energy of the segment (about its mean with
+% remove_mean), common to all the lags
+w = centered_windows(n, half);
+[x_before, x_after, x_sum, x_energy, x_varies] = segments(x, w, remove_mean);
 
 corr = zeros(1, n);
 lag = zeros(1, n);
@@ -119,26 +105,65 @@ for k = -max_lag : max_lag
     shifted = zeros(1, n);
     shifted(1 + max(0, -k) : n - max(0, k)) = y(1 + max(0, k) : n + min(0, k));
 
-    % Covariance and variances over the same window, so that abs(r) <= 1 (Cauchy-Schwarz)
-    if remove_mean
-        ms = moving_average(shifted, lo, hi, count);
-    else
-        ms = zeros(1, n);
-    end
-    power = vx .* (moving_average(shifted .^ 2, lo, hi, count) - ms .^ 2);
-    r = (moving_average(x .* shifted, lo, hi, count) - mx .* ms) ./ sqrt(max(power, tiny));
-    r(~(power > tiny)) = 0; % one of the segments is constant
+    % Covariance and energies over the same window, so that abs(r) <= 1 (Cauchy-Schwarz)
+    [y_before, y_after, y_sum, y_energy, y_varies] = segments(shifted, w, remove_mean);
+    cross = window_sum(x_before .* y_before, x_after .* y_after, w) - x_sum .* y_sum ./ w.count;
+    r = zeros(1, n); % stays zero where one of the segments is constant
+    ok = x_varies & y_varies;
+    r(ok) = cross(ok) ./ (sqrt(x_energy(ok)) .* sqrt(y_energy(ok)));
 
     % Keep the lag of the largest absolute correlation at each sample (the first one in a tie)
     better = abs(r) > abs(corr);
     corr(better) = r(better);
     lag(better) = k;
 end
-corr = min(max(corr, -1), 1);
+corr = min(max(corr, -1), 1); % rounding only: abs(r) <= 1
 end
 
-function m = moving_average(v, lo, hi, count)
-% Mean of v over the window lo..hi of each sample. Cumulative sums: the cost does not depend on the window length
-c = [0, cumsum(v)];
-m = (c(hi + 1) - c(lo)) ./ count;
+function w = centered_windows(n, half)
+% Layout for the sums over the centered windows i - half : i + half of the n samples of a record, truncated at its
+% ends, without differences of long cumulative sums. The record is cut in blocks of one window length. A window
+% covers the end of one block and the start of the next one, so its sum is a sum from the block limit backward plus
+% one from the block limit forward, of samples of this window only. The sample at the block limit (the last sample
+% of the record when the limit is past it) is in the window: it is the reference that is subtracted from the
+% samples, so that an offset, a step or a drift elsewhere in the record does not affect the precision.
+w.n = n;
+w.half = half;
+w.wlen = 2 * half + 1;
+num = ceil((n + half) / w.wlen); % number of block limits, at the samples 1, 1 + wlen, 1 + 2 wlen, ...
+w.size = [w.wlen, num + 1]; % one block of zeros before the record
+w.limits = min((0 : num - 1) * w.wlen + 1, n);
+w.count = min((1 : n) + half, n) - max((1 : n) - half, 1) + 1;
+end
+
+function [before, after, total, energy, varies] = segments(v, w, remove_mean)
+% Blocks before and after each block limit (zero outside the record), minus the reference sample with remove_mean;
+% sum of these deviations over the window of each sample, energy of the segment, and whether it varies
+ref = zeros(1, numel(w.limits));
+if remove_mean
+    ref = v(w.limits);
+end
+inside = w.wlen + (1 : w.n);
+blocks = zeros(w.size);
+blocks(inside) = v;
+valid = zeros(w.size);
+valid(inside) = 1;
+before = (blocks(:, 1 : end - 1) - ref) .* valid(:, 1 : end - 1);
+after = (blocks(:, 2 : end) - ref) .* valid(:, 2 : end);
+total = zeros(1, w.n);
+if remove_mean
+    total = window_sum(before, after, w);
+end
+energy = window_sum(before .^ 2, after .^ 2, w) - total .^ 2 ./ w.count;
+
+% Not constant: the variance is above that of the rounding of the values
+ref = repelem(ref, w.wlen);
+varies = energy > w.count .* (eps * ref(w.half + (1 : w.n))) .^ 2;
+end
+
+function total = window_sum(before, after, w)
+% Sum over the window of each sample, from the blocks before and after the limits
+total = cumsum(after, 1);
+total(1 : end - 1, :) = total(1 : end - 1, :) + cumsum(before(2 : end, :), 1, 'reverse');
+total = total(w.half + (1 : w.n));
 end

@@ -9,7 +9,7 @@ import importlib
 from . import bss, ecg, generic, io
 
 # the release of this source tree (the same as python/pyproject.toml and CITATION.cff; checked by the unit tests)
-__version__ = "5.1.0"
+__version__ = "5.1.1"
 
 # the other domains are imported at their first use (oset.eeg, oset.sqi, ...), so that `import oset` does not
 # load every domain and its dependencies

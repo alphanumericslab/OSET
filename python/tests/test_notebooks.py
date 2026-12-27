@@ -3,8 +3,8 @@
 The notebooks are read with nbformat and run with nbclient in a python3 kernel (ipykernel), which the `dev` extra
 installs (pip install -e "./python[dev]"). In a base installation, without them, the notebook tests are skipped
 with that reason; in a run that must execute the notebooks (a release run, the development environment) set
-OSET_REQUIRE_NOTEBOOKS=1: the missing packages, a missing datasets/ folder or an empty list of notebooks are
-then failures, so that a green run never means "no notebook was executed".
+OSET_REQUIRE_NOTEBOOKS=1: the missing packages (the optional ones that a notebook uses included: WFDB-x and the
+tools of third_party/), a missing datasets/ folder or an empty list of notebooks are then failures, so that a green run means that every notebook was executed.
 """
 
 import os
@@ -55,12 +55,14 @@ def test_notebooks_are_executed_when_required():
 @pytest.mark.parametrize("path", NOTEBOOKS, ids=[p.relative_to(NB_DIR).with_suffix("").as_posix() for p in NOTEBOOKS])
 def test_notebook_runs(path):
     nb = nbformat.read(path, as_version=4)
-    skip_without_optional("\n".join(c.source for c in nb.cells if c.cell_type == "code"))  # WFDB-x is optional
+    if not REQUIRED:  # a missing optional package (WFDB-x, third_party/) skips only a run that may skip notebooks
+        skip_without_optional("\n".join(c.source for c in nb.cells if c.cell_type == "code"))
     client = nbclient.NotebookClient(nb, timeout=600, kernel_name="python3",
                                      resources={"metadata": {"path": str(path.parent)}})
     try:
         client.execute()  # raises CellExecutionError on failure
     except nbclient.exceptions.CellExecutionError as err:
         # a notebook that reaches an optional third-party tool (third_party/, an extra) that is not installed
-        skip_if_missing_tool(err)
+        if not REQUIRED:
+            skip_if_missing_tool(err)
         raise

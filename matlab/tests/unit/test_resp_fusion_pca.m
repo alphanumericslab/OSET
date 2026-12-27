@@ -60,6 +60,21 @@ tc.verifyEqual(channels, [1 3]);
 tc.verifyTrue(all(isfinite(pc2)));
 end
 
+function test_gaps_of_rejected_channels_do_not_count(tc)
+% the last two channels are constant where all are valid: rejected, their gaps are not in the output
+y = [1 2 4 3 5; 2 1 3 5 4; 1 1 1 2 NaN; 1 1 1 NaN 2];
+[expected, explained0] = resp_fusion_pca(y(1 : 2, :));
+[pc1, explained, channels] = resp_fusion_pca(y);
+tc.verifyEqual(channels, [1 2]);
+tc.verifyTrue(all(isfinite(pc1)));
+tc.verifyEqual(pc1, expected);
+tc.verifyEqual(explained, explained0);
+% a channel without any sample is rejected for every min_valid
+[pc1, ~, channels] = resp_fusion_pca([y(1 : 2, :); nan(1, 5)], [], 0);
+tc.verifyEqual(channels, [1 2]);
+tc.verifyEqual(pc1, expected);
+end
+
 function test_bad_inputs(tc)
 r = respiration();
 tc.verifyError(@() resp_fusion_pca(ones(2, 3, 2)), 'resp_fusion_pca:input');

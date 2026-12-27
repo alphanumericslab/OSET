@@ -41,12 +41,13 @@ function [a_kf_prior, a_kf_post, a_ks, P_kf_prior, P_kf_post, P_ks, kf_gain, eta
 %       stable AR(L) polynomial satisfy |a_k| <= nchoosek(L, k), so the default prior standard
 %       deviation is 100 times the largest coefficient of any stable model: uninformative, and
 %       independent of Q and of the signal's scale.
-%   A given Q (all entries) or R of zero gives a warning (not an error): Q = 0 trusts the
-%   model completely (the measurements are ignored) and R = 0 trusts the measurements
-%   completely (the model is ignored). The adapted R may become zero internally without a
-%   warning. Q = 0 given on purpose is the supported recursive-least-squares mode (a constant
-%   AR model, see Q): there the zero-Q warning is expected, a reminder that the coefficients
-%   cannot track changes; silence it with warning('off', 'tvar_identify_kalman_adaptive:zeroQ').
+%   A given Q (all entries) or R of zero gives a warning (not an error): with Q = 0 the states
+%   evolve deterministically and the measurements only correct the initial uncertainty P0 (the
+%   gain tends to zero, unless the model is unstable); with R = 0 the measurements are taken as
+%   exact. The adapted R may become zero internally without a warning. Q = 0 given on purpose is
+%   the supported recursive-least-squares mode (a constant AR model, see Q): there the zero-Q
+%   warning is expected, a reminder that the coefficients cannot track changes; silence it with
+%   warning('off', 'tvar_identify_kalman_adaptive:zeroQ').
 %
 % Outputs:
 %   a_kf_prior: A priori (one-step-ahead predicted) coefficients, L x T.
@@ -105,6 +106,8 @@ function [a_kf_prior, a_kf_post, a_ks, P_kf_prior, P_kf_post, P_ks, kf_gain, eta
 %       here; results unchanged here.
 %   2026 (v5.1.0): Help and comments only (code unchanged): references to
 %       internal review records removed; the text states each change.
+%   2026 (v5.1.1): Help and warning text of a zero Q or R corrected: with Q
+%       = 0 the measurements still correct the initial uncertainty P0.
 %
 % Authors:
 %   Reza Sameni, 2020-2023
@@ -127,10 +130,10 @@ if isempty(Q)
 end
 
 if all(Q(:) == 0)
-    warning('tvar_identify_kalman_adaptive:zeroQ', 'tvar_identify_kalman_adaptive: Q (process noise) is zero, so the filter trusts the model completely and ignores the measurements; give Q > 0');
+    warning('tvar_identify_kalman_adaptive:zeroQ', 'tvar_identify_kalman_adaptive: Q (process noise) is zero, so the states evolve deterministically and the measurements only correct the initial uncertainty P0 (the gain tends to zero, unless the model is unstable); give Q > 0');
 end
 if ~isempty(R) && all(R(:) == 0)
-    warning('tvar_identify_kalman_adaptive:zeroR', 'tvar_identify_kalman_adaptive: R (observation noise) is zero, so the filter trusts the measurements completely and ignores the model; give R > 0');
+    warning('tvar_identify_kalman_adaptive:zeroR', 'tvar_identify_kalman_adaptive: R (observation noise) is zero, so the measurements are taken as exact; give R > 0');
 end
 
 if isempty(R)

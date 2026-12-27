@@ -365,6 +365,8 @@ save_input(out, 'edr_peaks_250', local_peaks(x, 1.2/250));
 rng(64); t = (0 : 599)/10;
 x = [1; 2; -1; 1]*sin(2*pi*0.25*t) + 2*(rand(4, 600) - 0.5); x(4, :) = NaN; x(2, 101 : 130) = NaN;
 save_input(out, 'edr_channels_4x600', x);
+% resp_fusion_pca: two complete channels, two that are constant where all the channels are valid, one missing
+save_input(out, 'edr_channels_rejected_5x6', [1 2 4 3 5 2; 2 1 3 5 4 2; 1 1 1 2 NaN 1; 1 1 1 NaN 2 1; nan(1, 6)]);
 
 % ECG image functions: a 240 x 320 page (gray levels 0 to 255) with a fine grid of 8 x 11 pixels, a
 % coarse grid of 40 x 55 pixels, a trace two pixels thick, a shadow and noise

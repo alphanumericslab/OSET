@@ -351,7 +351,9 @@ accepted intervals at their original midpoint times and needs no resampling
 require an uninterrupted series (they return NaN when a rejected interval interrupts it) and
 interpolate it linearly to obtain uniformly spaced samples (\code{resample}, 4\,Hz). The
 interpolation attenuates the high frequencies (by about 23\,\% of the power at 0.25\,Hz for
-75\,bpm), so use the same estimator when comparing recordings.
+75\,bpm), so use the same estimator when comparing recordings. The powers of \code{'burg'} are
+integrals of the autoregressive model itself, not of the sampled density in \code{info}, whose
+frequency step can exceed the width of a spectral peak.
 
 The power of a band is reported only when the record is long enough for it. The rule is that of the
 Task Force \cite{taskforce1996heart}: ``the recording should last for at least 10 times the
@@ -390,7 +392,9 @@ shorter than the one before by at most \code{prsa\_max\_change}: 0.05 (5\,\%), t
 \item[nn\_min, nn\_max] NN intervals (s) outside the open interval $(\code{nn\_min},
   \code{nn\_max})$ are excluded. Defaults: 0.3\,s and 1.8\,s, as in \code{hrf}.
 \item[time\_step] Time resolution of the beat times (s), e.g.\ $1/f_s$ of the ECG they come from,
-  to which the times are rounded. Default: none (the times are used as given).
+  to which the times are rounded. Default: none (the times are used as given). Give it for times
+  with a large origin (for example a time of day), whose rounding error otherwise appears as
+  variability.
 \item[is\_pvc] True (1) for a ventricular premature beat, one value per beat, used by the heart
   rate turbulence. Default: no PVC (the turbulence is then NaN).
 \item[params] The settings that differ from the defaults (MATLAB struct, Python dict); it can also

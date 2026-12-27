@@ -113,8 +113,7 @@ end
 
 function test_spectral_powers_of_sinusoids(tc)
 % A sinusoid of amplitude A has the power A^2 / 2 (ms^2). The linear interpolation between samples T apart,
-% of 'fft', 'welch' and 'burg', multiplies the power at f by sinc(f T)^4. The very narrow peaks of 'burg' need
-% a finer frequency grid here.
+% of 'fft', 'welch' and 'burg', multiplies the power at f by sinc(f T)^4.
 t = modulated(750, 20, 10);
 sinc4 = @(f) (sin(pi * 0.8 * f) / (pi * 0.8 * f))^4;
 for method = {'lomb', 'fft', 'welch', 'burg'}
@@ -123,7 +122,6 @@ for method = {'lomb', 'fft', 'welch', 'burg'}
     p = struct('method', method{1});
     gain = [sinc4(0.1), sinc4(0.25)];
     if strcmp(method{1}, 'lomb'), gain = [1 1]; end
-    if strcmp(method{1}, 'burg'), p.fft_padding = 64; end
     [m, info] = hrv(t, p);
     tc.verifyEqual([m.lf, m.hf], [200 50] .* gain, 'RelTol', 0.03);
     tc.verifyEqual(m.lf_hf, m.lf / m.hf, 'RelTol', 1e-12);
@@ -133,7 +131,9 @@ for method = {'lomb', 'fft', 'welch', 'burg'}
     tc.verifyEqual(info.band_resolved, [false false true true]);
     tc.verifyTrue(isnan(m.ulf) && isnan(m.vlf));
     f = info.frequency_hz; psd = info.psd;
-    tc.verifyEqual(m.total_power, sum(diff(f) .* (psd(1 : end - 1) + psd(2 : end)) / 2), 'RelTol', 1e-9);
+    if ~strcmp(method{1}, 'burg') % the powers of 'burg' are integrals of the model, not of the sampled density
+        tc.verifyEqual(m.total_power, sum(diff(f) .* (psd(1 : end - 1) + psd(2 : end)) / 2), 'RelTol', 1e-9);
+    end
     tc.verifyGreaterThanOrEqual(m.total_power, m.lf + m.hf);
     % One period of the upper edge (the weaker condition): every band of the record is reported and they add up
     % to the total power; the ULF band needs 303 s, more than a Welch block
@@ -156,6 +156,84 @@ same(tc, m, hrv(t, struct('method', 'welch', 'welch_seconds', 300)));
 tc.verifyEqual(w_info.band_resolved, [false false false true]);
 tc.verifyTrue(all(isnan([w.lf, w.lf_hf, w.lf_nu, w.hf_nu])));
 tc.verifyTrue(all(isfinite([w.hf, w.total_power])));
+end
+
+function test_time_origin_with_a_time_step(tc)
+% Times that start one day after zero: the time resolution, or sample indexes, keep a constant series constant
+k = 0 : 300;
+ref = hrv(0.8 * k, [], [], [], 0.001);
+[m, info] = hrv(86400 + 0.8 * k, [], [], [], 0.001);
+same(tc, m, ref);
+tc.verifyEqual([info.n_ac, info.n_dc, m.sampen], [0 0 0]); tc.verifyTrue(isnan(m.alpha1));
+same(tc, hrv(86400 * 250 + 200 * k, struct('time_unit', 'samples', 'fs', 250)), ref);
+end
+
+function [a, e] = burg_model(rr, order, fs)
+% AR polynomial and prediction error variance of the interpolated NN series (ms), by Burg's recursion
+t = [0, cumsum(rr)];
+mid = (t(2 : end) + t(1 : end - 1)) / 2 - t(2) / 2;
+v = interp1(mid, 1000 * rr, (0 : floor(mid(end) * fs)) / fs);
+v = v - mean(v);
+a = 1; e = mean(v.^2); fw = v(2 : end); bw = v(1 : end - 1);
+for j = 1 : order
+    k = -2 * (fw * bw') / (fw * fw' + bw * bw');
+    a = [a, 0] + k * [0, fliplr(a)]; %#ok<AGROW>
+    e = e * (1 - k^2);
+    next = fw(2 : end) + k * bw(2 : end);
+    bw = bw(1 : end - 1) + k * fw(1 : end - 1);
+    fw = next;
+end
+end
+
+function s = model_power(a, e, lo, hi, fs)
+% Adaptive quadrature of the one-sided density of the AR model from lo to hi (Hz), split around its narrowest peak
+poles = roots(a);
+[radius, i] = max(abs(poles));
+peak = abs(angle(poles(i))) * fs / (2 * pi); width = (1 - radius) * fs / (2 * pi);
+cuts = [lo, hi, peak, peak - width * 10.^(0 : 5), peak + width * 10.^(0 : 5)];
+cuts = unique(cuts(cuts >= lo & cuts <= hi));
+density = @(f) 2 * e / fs ./ abs(polyval(fliplr(a), exp(-2i * pi * f / fs))).^2;
+s = 0;
+for k = 1 : numel(cuts) - 1
+    s = s + integral(density, cuts(k), cuts(k + 1), 'AbsTol', 0, 'RelTol', 1e-8);
+end
+end
+
+function test_burg_powers_are_the_integrals_of_the_model(tc)
+% Peaks on a bin of the frequency grid (0.25 Hz), between bins, and on both sides of the edges of LF and HF
+rs = RandStream('mt19937ar', 'Seed', 0);
+for f0 = [0.25 0.2503 0.1503 0.1497 0.0403]
+    rr = zeros(1, 500); t = 0;
+    for k = 1 : numel(rr)
+        rr(k) = 0.8 + 0.04 * sin(2 * pi * f0 * (t + 0.4)) + 0.001 * randn(rs);
+        t = t + rr(k);
+    end
+    [a, e] = burg_model(rr, 16, 4);
+    p = struct('method', 'burg', 'min_band_cycles', 1, 'band_cycles_edge', 'upper');
+    [m, info] = hrv([0, cumsum(rr)], p);
+    edges = info.params.bands;
+    ref = zeros(1, 4);
+    for k = 1 : 4, ref(k) = model_power(a, e, edges(k), edges(k + 1), 4); end
+    tc.verifyEqual([m.ulf m.vlf m.lf m.hf], ref, 'RelTol', 1e-5);
+    tc.verifyEqual(m.total_power, sum(ref), 'RelTol', 1e-5);
+    tc.verifyEqual(m.lf_hf, ref(3) / ref(4), 'RelTol', 1e-5);
+    % The frequency grid of info.psd does not enter the powers
+    p.fft_padding = 1;
+    q = hrv([0, cumsum(rr)], p);
+    tc.verifyEqual([q.hf, q.total_power], [m.hf, m.total_power]);
+end
+end
+
+function test_burg_power_of_a_periodic_series(tc)
+% One oscillation per 5 beats of 0.8 s (0.25 Hz), without jitter: the peak is a line; the power below 0.4 Hz
+% stays that of the interpolated series
+k = 0 : 500;
+m = hrv(k * 0.8 + 0.01 * sin(2 * pi * 0.2 * k), struct('method', 'burg'));
+amplitude = 20 * sin(pi * 0.2); % ms, of the NN intervals
+tc.verifyEqual(m.hf, amplitude^2 / 2 * (sin(0.2 * pi) / (0.2 * pi))^4, 'RelTol', 0.03);
+% A constant series has no power
+m = hrv((0 : 400) * 0.8, [], [], [], 0.001, [], struct('method', 'burg'));
+tc.verifyEqual([m.lf, m.hf, m.total_power], [0 0 0]);
 end
 
 function test_lomb_density_is_the_least_squares_fit(tc)

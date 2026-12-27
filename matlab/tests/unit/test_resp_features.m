@@ -1,7 +1,7 @@
 function tests = test_resp_features
 % Unit tests of resp_features (mirroring python/tests/unit/test_resp_features.py): the respiratory rate and the
 % breaths of a signal with a known rate, a drift and a spike, a changing rate, a pause, vectors of any
-% orientation, and input validation.
+% orientation, the default smoothing at low sampling rates (the 10 Hz of resp_est_ecg), and input validation.
 tests = functiontests(localfunctions);
 end
 
@@ -76,6 +76,26 @@ for rounds = [1 3]
     g = resp_features(x, fs, 1, [], [], [], [], [], rounds);
     tc.verifyEqual(median(g.rate), 18, 'AbsTol', 0.3);
 end
+end
+
+function test_default_smoothing_follows_the_sampling_rate(tc)
+% the smaller of 5 and 0.4 fs: the default output of resp_est_ecg (10 Hz) needs no other setting
+peaks = 51 : 100 : 12000;
+ecg = zeros(1, 12000);
+ecg(peaks) = 1 + 0.2*sin(2*pi*0.25*(peaks - 1)/100);
+resp = resp_est_ecg(ecg, 100, peaks);
+f = resp_features(resp, 10, 3);
+tc.verifyEqual(median(f.rate), 15, 'AbsTol', 0.3);
+g = resp_features(resp, 10, 3, [], [], 4);
+tc.verifyEqual(f.smoothed, g.smoothed);
+t = time_base();
+x = sin(2*pi*0.3*t);
+for fs = [12.5 100]
+    f = resp_features(x, fs, 1);
+    g = resp_features(x, fs, 1, [], [], 5);
+    tc.verifyEqual(f.smoothed, g.smoothed);
+end
+tc.verifyError(@() resp_features(resp, 10, 3, [], [], 5), 'resp_features:frequencies');
 end
 
 function test_bad_inputs(tc)

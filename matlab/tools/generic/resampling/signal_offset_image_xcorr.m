@@ -27,9 +27,9 @@ function [time_offset, amp_offset, amp_offset_mean] = signal_offset_image_xcorr(
 %       images, in pixels (samples and levels): the tolerance of the match
 %       to noise. Default 0.5; 0: no blur.
 %   amp_range (optional): Amplitude range [min max] of the levels, in the
-%       unit of the signals; the samples outside it are ignored. Default
-%       []: the range of both signals. [] takes the default of any
-%       optional input.
+%       unit of the signals; the samples outside it are ignored in the
+%       three outputs. Default []: the range of the finite samples of both
+%       signals. [] takes the default of any optional input.
 %
 % Outputs:
 %   time_offset: Delay of x relative to x_ref in samples:
@@ -37,8 +37,9 @@ function [time_offset, amp_offset, amp_offset_mean] = signal_offset_image_xcorr(
 %   amp_offset: Amplitude of x minus that of x_ref (unit of the signals),
 %       from the cross-correlation, a multiple of the level spacing.
 %   amp_offset_mean: The same offset as the mean difference of the
-%       overlapping samples after the time alignment: not quantized, but
-%       sensitive to outliers. NaN without overlap.
+%       overlapping samples after the time alignment, over the pairs whose
+%       two samples are inside the amplitude range: not quantized, but
+%       sensitive to the outliers inside the range. NaN without such a pair.
 %
 % Notes:
 %   - The images have num_levels rows and one column per sample, and the
@@ -49,13 +50,14 @@ function [time_offset, amp_offset, amp_offset_mean] = signal_offset_image_xcorr(
 %     (within a relative tolerance of 1e-9), the one with the smallest time
 %     offset, then the smallest amplitude offset, is returned.
 %   - Errors (identifier signal_offset_image_xcorr:<tag>): x_ref or x is
-%     not a vector (input) or has no valid sample (empty), num_levels
-%     (num_levels), sigma (sigma) or amp_range (amp_range) out of range.
+%     not a vector (input), or has no valid sample or no sample inside
+%     amp_range (empty); num_levels (num_levels), sigma (sigma) or
+%     amp_range (amp_range) out of range.
 %
 % Example:
-%   x_ref = sin(2*pi*(0 : 199)/40) + (0 : 199)/100;
+%   x_ref = sin(2*pi*(0 : 199).^2/8000);  % rising frequency: one alignment
 %   [time_offset, amp_offset, amp_offset_mean] = signal_offset_image_xcorr(x_ref, x_ref(31 : end) + 0.5)
-%   % time_offset = -30, amp_offset_mean = 0.5
+%   % time_offset = -30, amp_offset = 0.5 (within the level spacing), amp_offset_mean = 0.5
 %
 % Revision History:
 %   2024: First release (script for the comparison of digitized ECG images
@@ -64,6 +66,9 @@ function [time_offset, amp_offset, amp_offset_mean] = signal_offset_image_xcorr(
 %       samples are NaN (they were zeros, which were matched as part of the
 %       signal); the two signals can have different lengths; equal maxima
 %       of the correlation are resolved by the smallest offsets.
+%   2026 (v5.1.1): amp_range also applies to the mean offset; a signal
+%       without a sample inside it is an error; the default range is that of
+%       the finite samples.
 %
 % Authors:
 %   Reza Sameni, 2024-2026
@@ -89,8 +94,9 @@ if ~(any(isfinite(x_ref)) && any(isfinite(x)))
     error('signal_offset_image_xcorr:empty', 'x_ref and x must each have a valid sample');
 end
 if isempty(amp_range)
-    lo = min(min(x_ref), min(x));
-    hi = max(max(x_ref), max(x));
+    finite = [x_ref(isfinite(x_ref)) x(isfinite(x))];
+    lo = min(finite);
+    hi = max(finite);
 else
     if numel(amp_range) ~= 2
         error('signal_offset_image_xcorr:amp_range', 'amp_range must be [min, max]');
@@ -103,12 +109,19 @@ if ~(hi > lo)
 end
 step = (hi - lo)/(num_levels - 1);
 
+% Samples used by the images and by the mean difference: inside the range, not NaN
+in_ref = x_ref >= lo & x_ref <= hi;
+in_x = x >= lo & x <= hi;
+if ~(any(in_ref) && any(in_x))
+    error('signal_offset_image_xcorr:empty', 'x_ref and x must each have a sample inside amp_range');
+end
+
 % Joint search of the time and amplitude shifts: two-dimensional cross-correlation of the
 % images, by FFT; entry (i, j) is the lag i - 1 (levels) and j - 1 (samples), negative lags wrapped
 rows = 2*num_levels - 1;
 cols = numel(x) + numel(x_ref) - 1;
-c = real(ifft2(fft2(waveform_image(x, lo, hi, step, num_levels, sigma), rows, cols) ...
-    .*conj(fft2(waveform_image(x_ref, lo, hi, step, num_levels, sigma), rows, cols))));
+c = real(ifft2(fft2(waveform_image(x, in_x, lo, step, num_levels, sigma), rows, cols) ...
+    .*conj(fft2(waveform_image(x_ref, in_ref, lo, step, num_levels, sigma), rows, cols))));
 [i, j] = find(c >= max(c(:))*(1 - 1e-9));
 level_lag = i - 1;
 level_lag(level_lag >= num_levels) = level_lag(level_lag >= num_levels) - rows;
@@ -122,8 +135,8 @@ amp_offset = level_lag(order(1))*step;
 
 % Amplitude offset without quantization, over the aligned samples
 n = max(1, 1 - time_offset) : min(numel(x_ref), numel(x) - time_offset);
+n = n(in_x(n + time_offset) & in_ref(n));
 d = x(n + time_offset) - x_ref(n);
-d = d(isfinite(d));
 if isempty(d)
     amp_offset_mean = NaN;
 else
@@ -131,10 +144,10 @@ else
 end
 end
 
-function out = waveform_image(v, lo, hi, step, num_levels, sigma)
-% Binary image of a signal (level x sample), blurred by a separable Gaussian kernel
+function out = waveform_image(v, used, lo, step, num_levels, sigma)
+% Binary image of the samples of a signal selected by used (level x sample), blurred by a separable Gaussian kernel
 out = zeros(num_levels, numel(v));
-n = find(v >= lo & v <= hi);  % NaN samples leave an empty column
+n = find(used);  % the other samples leave an empty column
 out(sub2ind(size(out), floor((v(n) - lo)/step + 0.5) + 1, n)) = 1;
 if sigma > 0
     % Kernel of 2 ceil(2 sigma) + 1 samples, borders replicated

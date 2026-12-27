@@ -243,10 +243,12 @@ python devtools/run_notebooks.py <notebook> ...   # re-run the given notebooks a
   tests in both languages; snake_case names (most v4 names are kept as deprecated wrappers); unified
   sample datasets and benchmarks. The v4 code is on the branch
   [v4-archived](https://github.com/alphanumericslab/OSET/tree/v4-archived) (see [CHANGELOG.md](CHANGELOG.md))
-- Version 5.1.0 (December 2026): maintenance release of version 5. It addresses the issues identified in an
+- Version 5.1.0 (December 2026): maintenance release of version 5. It addresses issues identified in an
   independent function-by-function review of 5.0.0, adds heart rate variability analysis (`hrv`),
   changes six groups of defaults (the release notes list the settings that reproduce the previous
   behavior) and adds a technical report on the 12-lead delineator (see [CHANGELOG.md](CHANGELOG.md))
+- Version 5.1.1 (December 2026): bug fixes in functions added in 5.1.0, in both languages; the benchmarks are
+  unchanged (see [CHANGELOG.md](CHANGELOG.md))
 
 ## Citation
 

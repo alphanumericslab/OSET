@@ -62,6 +62,40 @@ tc.verifyGreaterThan(abs(amp_offset_mean - 0.3), 0.2);  % the mean difference is
 tc.verifyLessThan(abs(amp_offset - 0.3), 0.01);
 end
 
+function test_amp_range_applies_to_the_three_outputs(tc)
+% a sample outside the range does not enter the mean difference either
+[a, b, c] = signal_offset_image_xcorr([0 1 2], [0 1 1000], 3, 0, [0 2]);
+tc.verifyEqual([a b c], [0 0 0]);
+[a, b, c] = signal_offset_image_xcorr([0 1 1000], [0 1 2], 3, 0, [0 2]);
+tc.verifyEqual([a b c], [0 0 0]);
+ref = reference();
+x = shifted(ref, 25, 0.3);
+x(1 : 20 : end) = x(1 : 20 : end) + 5;
+[~, ~, c] = signal_offset_image_xcorr(ref, x, [], [], [-0.5 2]);
+tc.verifyLessThan(abs(c - 0.3), 0.002);
+% a range that holds all the samples of both signals changes nothing in the mean difference
+x = shifted(ref, 25, 0.3);
+[~, ~, c] = signal_offset_image_xcorr(ref, x, 512, 0.5, [-1 3]);
+[~, ~, d] = signal_offset_image_xcorr(ref, x);
+tc.verifyEqual(c, d);
+% no sample of one signal inside the range
+tc.verifyError(@() signal_offset_image_xcorr([0 1 2], [10 11 12], 3, 0, [0 2]), 'signal_offset_image_xcorr:empty');
+tc.verifyError(@() signal_offset_image_xcorr([10 11 12], [0 1 2], 3, 0, [0 2]), 'signal_offset_image_xcorr:empty');
+end
+
+function test_help_example(tc)
+% the example of the help, and the opposite direction
+x_ref = sin(2*pi*(0 : 199).^2/8000);
+[time_offset, amp_offset, amp_offset_mean] = signal_offset_image_xcorr(x_ref, x_ref(31 : end) + 0.5);
+tc.verifyEqual(time_offset, -30);
+tc.verifyEqual([amp_offset, amp_offset_mean], [0.5 0.5], 'AbsTol', 2.5/511);
+tc.verifyEqual(amp_offset_mean, 0.5, 'AbsTol', 1e-12);
+[time_offset, amp_offset, amp_offset_mean] = signal_offset_image_xcorr(x_ref(31 : end) + 0.5, x_ref);
+tc.verifyEqual(time_offset, 30);
+tc.verifyEqual(amp_offset, -0.5, 'AbsTol', 2.5/511);
+tc.verifyEqual(amp_offset_mean, -0.5, 'AbsTol', 1e-12);
+end
+
 function test_options(tc)
 ref = reference();
 x = shifted(ref, 40, -0.25);
@@ -104,4 +138,14 @@ tc.verifyError(@() signal_offset_image_xcorr(ref, nan(1, 10)), 'signal_offset_im
 tc.verifyError(@() signal_offset_image_xcorr(ones(1, 10), ones(1, 10)), 'signal_offset_image_xcorr:amp_range');
 tc.verifyError(@() signal_offset_image_xcorr(ref, ref, 64, 0.5, [1 1]), 'signal_offset_image_xcorr:amp_range');
 tc.verifyError(@() signal_offset_image_xcorr(ref, ref, 64, 0.5, [1 2 3]), 'signal_offset_image_xcorr:amp_range');
+end
+
+function test_infinite_samples_are_ignored_by_the_default_range(tc)
+x_ref = sin(2*pi*(0 : 199).^2/8000);
+x = x_ref(31 : end) + 0.5;
+x([21 91]) = [Inf -Inf];
+[time_offset, amp_offset, amp_offset_mean] = signal_offset_image_xcorr(x_ref, x);
+tc.verifyEqual(time_offset, -30);
+tc.verifyEqual(amp_offset, 0.5, 'AbsTol', 0.01);
+tc.verifyEqual(amp_offset_mean, 0.5, 'AbsTol', 1e-12);
 end

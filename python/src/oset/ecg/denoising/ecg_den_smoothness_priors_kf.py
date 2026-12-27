@@ -13,6 +13,8 @@ Revision History:
         smoother. Warning when the given Q or R is zero.
     2026: Help: an omitted Q takes the default of smoothness_prior_filter_kalman, now 1e-4*R
         (was 1e-6).
+    2026 (v5.1.1): Help and warning text of a zero Q or R corrected: with Q = 0 the measurements
+        still correct the initial uncertainty P0.
 
 Authors:
     Reza Sameni, 2015-2026
@@ -86,9 +88,10 @@ def ecg_den_smoothness_priors_kf(x, order, R, Q, gamma, Qadapt, q_adapt_wlen, *,
 
     Notes
     -----
-    A given Q or R of zero gives a UserWarning (not an error): Q = 0 trusts the model completely
-    (the measurements are ignored) and R = 0 trusts the measurements completely (the model is
-    ignored). The same warnings of smoothness_prior_filter_kalman are suppressed during the call.
+    A given Q or R of zero gives a UserWarning (not an error): with Q = 0 the states evolve
+    deterministically and the measurements only correct the initial uncertainty P0 (the gain tends
+    to zero, unless the model is unstable); with R = 0 the measurements are taken as exact. The
+    same warnings of smoothness_prior_filter_kalman are suppressed during the call.
 
     References
     ----------

@@ -25,7 +25,8 @@ In MATLAB, tests and development sessions put the toolbox on the path with `setu
 argument saves the MATLAB path (`savepath`), which is for users who install OSET, not for a development clone.
 The notebook tests (`python/tests/test_notebooks.py`) need the `dev` extra (nbformat, nbclient, ipykernel) and are
 skipped, with that reason, without it; set `OSET_REQUIRE_NOTEBOOKS=1` in a run that must execute the notebooks (a
-release run): missing packages, kernel or data are then failures, not skips.
+release run): missing packages (WFDB-x and the `third_party/` tools that a notebook uses included), kernel or data
+are then failures, not skips.
 
 ## What is tested
 

@@ -316,7 +316,10 @@ trend back and smooths the two envelopes with the same lowpass filter.
 \item[f\_trend] Cut-off frequency (Hz) of the trend and of the smoothing of the envelopes,
   below \code{f\_pulse}. Default 0.05.
 \item[valid\_range] Acceptable range of the waveform, $[\min, \max]$ in the unit of
-  \code{bp}; the time series are NaN where the waveform is outside it. Default: no range.
+  \code{bp}. The samples outside it (line flushes, disconnections) are not used in the
+  estimation: they are bridged linearly before the filters, and beats on or next to them are
+  left out; the time series are NaN there. Artifacts with values inside the range are not
+  detected. Default: no range.
 \end{params}
 \returns{\code{features}, a structure (MATLAB) or dict (Python): the time series \code{sbp}
 and \code{dbp} (systolic and diastolic pressures), \code{map} (the mean arterial pressure
@@ -396,7 +399,7 @@ features = resp_features(rsp, fs, spike_threshold, f_resp, f_trend, f_smooth, sp
 \end{lstlisting}
 \langlabel{Python}
 \begin{lstlisting}[language=Python,style=signature]
-resp_features(rsp, fs, spike_threshold, f_resp=0.25, f_trend=0.05, f_smooth=5.0, spike_wlen_s=0.016, k_sigma=6.0, num_rounds=2, min_height=0.0)
+resp_features(rsp, fs, spike_threshold, f_resp=0.25, f_trend=0.05, f_smooth=None, spike_wlen_s=0.016, k_sigma=6.0, num_rounds=2, min_height=0.0)
 \end{lstlisting}
 For a respiration signal of a belt, of the airflow, of the thoracic impedance or derived from
 another signal. Narrow spikes are replaced by the local median, the signal is smoothed, its
@@ -412,7 +415,7 @@ respiratory period, which is updated from the median breath interval at each rou
 \item[f\_resp] Initial respiratory rate (Hz). Default 0.25 (15 breaths per minute).
 \item[f\_trend] Cut-off frequency of the trend (Hz), below \code{f\_resp}. Default 0.05.
 \item[f\_smooth] Cut-off frequency of the smoothing (Hz), above \code{f\_resp} and below
-  \code{fs}/2. Default 5.
+  \code{fs}/2. Default: the smaller of 5 and 0.4\,\code{fs}.
 \item[spike\_wlen\_s] Window of the median filter (s), about twice the width of the spikes.
   Default 0.016; the window has an odd number of samples, at least 3.
 \item[k\_sigma] Saturation level, in standard deviations of the detrended signal. Default 6.
@@ -447,11 +450,12 @@ amplitude unit, baseline wander removed) at its R-peaks (\code{peak\_indexes}, a
 \code{resp\_band} (Hz, by default 0.1 to 0.5\,Hz, 6 to 30 breaths per minute; a zero-phase
 Butterworth filter of order \code{order}) and normalized.
 \returns{The respiration estimate (dimensionless: zero mean and unit variance between the
-first and last R-peaks; its sign depends on the lead) and the time of its samples (s, from
-the first ECG sample).}
+first and last R-peaks; its sign depends on the lead; all NaN, with a warning, when the R-peak
+amplitudes have no modulation in the band) and the time of its samples (s, from the first ECG
+sample).}
 \references{\cite{moody1985derivation,charlton2016assessment}}
-\raises{If the ECG is not a vector, fewer than two R-peaks are given or one is outside the
-ECG, or the band or a sampling frequency is out of range.}
+\raises{If the ECG is not a vector, fewer than two R-peaks are given, one is outside the ECG
+or is not a whole number, or the band or a sampling frequency is out of range.}
 
 The heart beats sample the respiration: a respiratory rate above half the heart rate is
 aliased and cannot be recovered.
@@ -472,7 +476,8 @@ standardized, and their first principal component is returned as the common resp
 \returns{The fused respiration (dimensionless, of unit variance; NaN at the samples where one
 of the channels used is missing); the fraction of the variance of the standardized channels
 that it explains; and the channels used, those with at least the fraction \code{min\_valid}
-of valid samples and a nonzero variance. The output correlates positively with the channel
+of valid samples and a nonzero variance, also over the samples at which all the channels used
+are valid. The output correlates positively with the channel
 \code{reference} (default, or when that channel is not used: the channel of largest absolute
 loading). The channel numbers are 1-based in MATLAB and 0-based in Python.}
 \references{\cite{jolliffe2002principal}}

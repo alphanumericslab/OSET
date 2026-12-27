@@ -49,9 +49,10 @@ function [y1, y2, Pbar, Phat, PSmoothed, Kgain] = notch_filter_kalman(x, f0, fs,
 %       smoothness_prior_filter_kalman); the first samples set the state.
 %       It does not depend on Q, so with Q = 0 the filter still adapts and
 %       the smoother is not singular; eps keeps it positive for a zero x.
-%   A given Q or R of zero gives a warning (not an error): Q = 0 trusts
-%   the model completely (the measurements are ignored) and R = 0 trusts
-%   the measurements completely (the model is ignored).
+%   A given Q or R of zero gives a warning (not an error): with Q = 0 the
+%   states evolve deterministically and the measurements only correct the
+%   initial uncertainty P0 (the gain tends to zero, unless the model is
+%   unstable); with R = 0 the measurements are taken as exact.
 %
 % Outputs:
 %   y1: Signal after the Kalman filter notch (causal), 1 x N (units of x).
@@ -124,6 +125,8 @@ function [y1, y2, Pbar, Phat, PSmoothed, Kgain] = notch_filter_kalman(x, f0, fs,
 %       offset-dominated x (the model has no DC mode); the remedy (note 5).
 %   2026 (v5.1.0): Help: the Q range is stated for a peak-normalized input; the
 %       Q, R and gamma ranges are starting values, with the check to tune them.
+%   2026 (v5.1.1): Help and warning text of a zero Q or R corrected: with Q
+%       = 0 the measurements still correct the initial uncertainty P0.
 %
 % Authors:
 %   Reza Sameni, 2008-2026
@@ -138,7 +141,7 @@ x = x(:)'; % row or column input; the outputs are rows
 if nargin > 4 && ~isempty(varargin{1})
     Q = varargin{1};
     if all(Q(:) == 0)
-        warning('notch_filter_kalman:zeroQ', 'notch_filter_kalman: Q (process noise) is zero, so the filter trusts the model completely and ignores the measurements; give Q > 0');
+        warning('notch_filter_kalman:zeroQ', 'notch_filter_kalman: Q (process noise) is zero, so the states evolve deterministically and the measurements only correct the initial uncertainty P0 (the gain tends to zero, unless the model is unstable); give Q > 0');
     end
 else
     % Default Q, a variance (units of x^2): Q_FACTOR times the squared peak of x. Q_FACTOR = 1e-4
@@ -151,7 +154,7 @@ end
 if nargin > 5 && ~isempty(varargin{2})
     R = varargin{2};
     if all(R(:) == 0)
-        warning('notch_filter_kalman:zeroR', 'notch_filter_kalman: R (observation noise) is zero, so the filter trusts the measurements completely and ignores the model; give R > 0');
+        warning('notch_filter_kalman:zeroR', 'notch_filter_kalman: R (observation noise) is zero, so the measurements are taken as exact; give R > 0');
     end
 else
     R = var(x);

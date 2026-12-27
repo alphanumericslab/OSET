@@ -7,6 +7,7 @@ notebook), matlab_requirements.py (a toolbox call without a row), codebase.py (t
 name), test_notebooks.py (the notebooks skipped without a word).
 """
 
+import re
 import shutil
 import subprocess
 import sys
@@ -304,6 +305,47 @@ def test_notebook_tests_fail_when_required_and_not_installed(monkeypatch):
         test_notebooks.notebook_tools(required=False)
     monkeypatch.undo()
     assert test_notebooks.notebook_tools(required=True)[0].__name__ == "nbformat"
+
+
+@pytest.mark.parametrize("required", [True, False])
+def test_optional_packages_do_not_skip_a_required_notebook(monkeypatch, tmp_path, required):
+    """A notebook that needs an optional package that is not installed fails when the notebooks must be executed, and
+    is skipped otherwise: when its code names WFDB-x, and when a cell reaches a tool of third_party/."""
+    nbformat = pytest.importorskip("nbformat")
+    pytest.importorskip("nbclient")
+    sys.path.insert(0, str(ROOT / "python" / "tests"))
+    import importlib.util
+
+    import optional_deps
+    import test_notebooks
+    path = tmp_path / "nb.ipynb"
+    nbformat.write(nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell("import wfdbx")]), path)
+    ran = []
+
+    class Client:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def execute(self):
+            ran.append(True)
+            raise CellError("ModuleNotFoundError: No module named 'oset_wavedet'")
+
+    class CellError(Exception):
+        pass
+
+    monkeypatch.setattr(test_notebooks, "REQUIRED", required)
+    monkeypatch.setattr(test_notebooks.nbclient, "NotebookClient", Client)
+    monkeypatch.setattr(test_notebooks.nbclient.exceptions, "CellExecutionError", CellError)
+    monkeypatch.setitem(sys.modules, "wfdbx", None)          # not installed (simulated)
+    real = importlib.util.find_spec
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name, *a: None if name == "oset_wavedet" else real(name, *a))
+    with pytest.raises(CellError if required else pytest.skip.Exception):
+        test_notebooks.test_notebook_runs(path)
+    assert bool(ran) == required                             # WFDB-x named: skipped before it runs, or executed
+    monkeypatch.setattr(optional_deps, "WFDB_USERS", re.compile("(?!)"))
+    with pytest.raises(CellError if required else pytest.skip.Exception):
+        test_notebooks.test_notebook_runs(path)
+    assert ran
 
 
 def test_dev_extra_declares_the_notebook_packages():

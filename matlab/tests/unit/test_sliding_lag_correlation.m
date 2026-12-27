@@ -56,6 +56,43 @@ r = corrcoef(x(1 : 61), y(1 : 61)); % truncated window
 tc.verifyEqual(c(11), r(1, 2), 'AbsTol', 1e-9);
 end
 
+function corr = two_pass(x, y, wlen, max_lag)
+% correlation of largest magnitude over the lags, with the mean of each segment removed explicitly
+n = numel(x); half = floor(wlen / 2);
+corr = zeros(1, n);
+for k = -max_lag : max_lag
+    shifted = zeros(1, n);
+    shifted(1 + max(0, -k) : n - max(0, k)) = y(1 + max(0, k) : n + min(0, k));
+    for i = 1 : n
+        m = max(1, i - half) : min(n, i + half);
+        a = x(m) - x(m(1)); a = a - mean(a);
+        b = shifted(m) - shifted(m(1)); b = b - mean(b);
+        r = (a * b') / sqrt((a * a') * (b * b'));
+        if abs(r) > abs(corr(i)), corr(i) = r; end
+    end
+end
+end
+
+function test_offsets_steps_and_drifts_keep_the_precision(tc)
+rs = RandStream('mt19937ar', 'Seed', 4);
+x = randn(rs, 1, 1000);
+t = 0 : 999;
+% a signal is fully correlated with itself at lag 0
+for base = {0, 1e7, 1e8, 1e8 * (t > 420), 1e5 * t}
+    tc.verifyGreaterThan(min(sliding_lag_correlation(x + base{1}, x + base{1}, 51, 0)), 1 - 1e-12);
+end
+% below the resolution of the samples (2 at 1e16, for a standard deviation of 1e-3), nothing is left to correlate
+tc.verifyFalse(any(sliding_lag_correlation(1e-3 * x + 1e16, 1e-3 * x + 1e16, 51, 0)));
+% against the explicit removal of the mean of each segment
+x = x(1 : 300); t = t(1 : 300);
+y = circshift(x, 3) + 0.3 * randn(rs, 1, 300);
+bases = {0, 0; 1e8, -1e7; 1e8 * (t > 120), 1e7 * (t > 200); 1e5 * t, -3e4 * t; 1e8 * (t == 150), 0};
+for i = 1 : size(bases, 1)
+    corr = sliding_lag_correlation(x + bases{i, 1}, y + bases{i, 2}, 41, 4);
+    tc.verifyEqual(corr, two_pass(x + bases{i, 1}, y + bases{i, 2}, 41, 4), 'AbsTol', 1e-10);
+end
+end
+
 function test_constant_segments_give_zero(tc)
 x = noise(2000);
 y = x; y(801 : 1200) = 3;

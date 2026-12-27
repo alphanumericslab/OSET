@@ -40,7 +40,7 @@ function setup_oset(varargin)
 % The Open-Source Electrophysiological Toolbox (OSET)
 % https://github.com/alphanumericslab/OSET
 
-OSET_VERSION = '5.1.0'; % the release of this source tree (python/pyproject.toml, CITATION.cff)
+OSET_VERSION = '5.1.1'; % the release of this source tree (python/pyproject.toml, CITATION.cff)
 mode = 'save';
 if nargin > 0
     mode = lower(varargin{1});

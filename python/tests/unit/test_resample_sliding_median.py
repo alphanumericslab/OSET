@@ -39,6 +39,25 @@ def test_grid():
     assert y.tolist() == [7.0] and ty.tolist() == [3.0] and count.tolist() == [1]
 
 
+def test_closed_window_at_any_time_origin():
+    # Decimal steps: the samples at exactly wlen / 2 are included whatever the origin of the times
+    x = np.arange(6.0)
+    for origin in (0, 1, 100, -100, 86400, 1.7e9):
+        y, ty, count = resample_sliding_median(x, origin + 0.1 * x, 0.1, 0.2)
+        assert y.tolist() == [0.5, 1.0, 2.0, 3.0, 4.0, 4.5] and count.tolist() == [2, 3, 3, 3, 3, 2], origin
+        assert ty.size == 6 and ty[0] == origin
+        # repeated observations at the edge of a window all count
+        _, _, count = resample_sliding_median(np.r_[x, 9.0], origin + 0.1 * np.r_[x, 3], 0.1, 0.2)
+        assert count.tolist() == [2, 3, 4, 4, 4, 2], origin
+        # a sample outside the window by more than the resolution of the times is not included
+        outside = 0.1 + 20 * np.spacing(max(abs(origin), 1.0))
+        _, _, count = resample_sliding_median([1.0, 2.0], [origin, origin + outside], 1.0, 0.2)
+        assert count.tolist() == [1], origin
+        # nor is an output time beyond the last sample
+        _, ty, _ = resample_sliding_median([1.0, 2.0], [origin, origin + 0.2 - (outside - 0.1)], 0.1, 0.2)
+        assert ty.size == 2, origin
+
+
 def test_outliers_and_gap():
     g = np.random.default_rng(9)
     tx = np.sort(g.uniform(0, 100, 2000))

@@ -121,6 +121,59 @@
       ],
       "expect_error": true,
       "error_match": "at least two valid channels"
+    },
+    {
+      "name": "rejected_after_intersection",
+      "args": [
+        {
+          "input": "edr_channels_rejected_5x6"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "pc1",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "explained",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "channels",
+          "compare": "index"
+        }
+      ]
+    },
+    {
+      "name": "min_valid_zero",
+      "args": [
+        {
+          "input": "edr_channels_rejected_5x6"
+        },
+        {
+          "value": 1,
+          "as_index": true
+        },
+        0
+      ],
+      "outputs": [
+        {
+          "name": "pc1",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "explained",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "channels",
+          "compare": "index"
+        }
+      ]
     }
   ]
 }

@@ -17,6 +17,8 @@ Revision History:
         when q or R is zero
     2026 (v5.1.0): Help and comments only (code unchanged): references to internal review records
         removed; the text states each change.
+    2026 (v5.1.1): Help and warning text of a zero q or R corrected: with q = 0 the measurements
+        still correct the initial uncertainty P0.
 
 Authors:
     Reza Sameni, 2006-2026
@@ -88,9 +90,10 @@ def tvar_identify_kalman(data, order, x0, q, R, p0, alpha):
 
     Notes
     -----
-    A q or R of zero gives a UserWarning (not an error): q = 0 trusts the model completely (the
-    measurements are ignored) and R = 0 trusts the measurements completely (the model is ignored).
-    The first ``order`` samples use a regressor padded with zeros.
+    A q or R of zero gives a UserWarning (not an error): with q = 0 the states evolve
+    deterministically and the measurements only correct the initial uncertainty P0 (the gain tends
+    to zero, unless the model is unstable); with R = 0 the measurements are taken as exact. The
+    first ``order`` samples use a regressor padded with zeros.
 
     Examples
     --------

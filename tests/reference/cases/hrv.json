@@ -513,6 +513,43 @@
       ],
       "expect_error": true,
       "error_match": "increasing"
+    },
+    {
+      "name": "burg_narrow_peak",
+      "args": [
+        {
+          "input": "hrv_synthetic_narrow_peak_times"
+        },
+        [],
+        [],
+        [],
+        [],
+        [],
+        {
+          "struct": {
+            "method": "burg",
+            "scales": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "compare": "close",
+          "rtol": 1e-09
+        },
+        {
+          "name": "info",
+          "compare": "close",
+          "rtol": 1e-09,
+          "fields": {
+            "windows": "cell"
+          }
+        }
+      ]
     }
   ]
 }

@@ -117,6 +117,92 @@
       ],
       "expect_error": true,
       "error_match": "x and tx should be non-empty vectors of the same length"
+    },
+    {
+      "name": "decimal_grid_closed_window",
+      "args": [
+        {
+          "value": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "value": [
+            0,
+            0.1,
+            0.2,
+            0.30000000000000004,
+            0.4,
+            0.5
+          ]
+        },
+        0.1,
+        0.2
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "ty",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "count",
+          "compare": "exact"
+        }
+      ]
+    },
+    {
+      "name": "large_time_origin",
+      "args": [
+        {
+          "value": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "value": [
+            86400,
+            86400.1,
+            86400.2,
+            86400.3,
+            86400.4,
+            86400.5
+          ]
+        },
+        0.1,
+        0.2
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "ty",
+          "compare": "close",
+          "rtol": 1e-12
+        },
+        {
+          "name": "count",
+          "compare": "exact"
+        }
+      ]
     }
   ]
 }

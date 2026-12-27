@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "oset"
-version = "5.1.0"
+version = "5.1.1"
 description = "The Open-Source Electrophysiological Toolbox (OSET): biosignal generation, modeling, processing and filtering"
 readme = "README.md"  # python/README.md
 license = "AGPL-3.0-or-later"

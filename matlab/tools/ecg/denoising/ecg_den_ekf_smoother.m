@@ -85,11 +85,12 @@ function [Xhat,Phat,X,PSmoothed,a] = ecg_den_ekf_smoother(Y,X0,P0,Q,R0,Wmean,Vme
 %       departs from the Gaussian kernel model or R(2,2) is underestimated.
 %
 % Notes:
-%   - A Q or R of zero (all entries) gives a warning (not an error): Q = 0
-%     trusts the model completely (the measurements are ignored) and R = 0
-%     trusts the measurements completely (the model is ignored). A partly
-%     zero Q (e.g. fixed kernel parameters) does not warn, and the adapted R
-%     may become zero internally without a warning.
+%   - A Q or R of zero (all entries) gives a warning (not an error): with
+%     Q = 0 the states evolve deterministically and the measurements only
+%     correct the initial uncertainty P0 (the gain tends to zero, unless the
+%     model is unstable); with R = 0 the measurements are taken as exact. A
+%     partly zero Q (e.g. fixed kernel parameters) does not warn, and the
+%     adapted R may become zero internally without a warning.
 %   - When the predicted and observed phases differ by more than pi (a
 %     wrap at the beat boundary), the predicted phase is reset to the
 %     observed one.
@@ -135,6 +136,8 @@ function [Xhat,Phat,X,PSmoothed,a] = ecg_den_ekf_smoother(Y,X0,P0,Q,R0,Wmean,Vme
 %   2026 (v5.1.0): Phase distance of the amplitude update taken at theta(k),
 %       matching the paper. X0, Wmean and Vmean are accepted as rows or
 %       columns (a row X0 gave a size error).
+%   2026 (v5.1.1): Help and warning text of a zero Q or R corrected: with Q
+%       = 0 the measurements still correct the initial uncertainty P0.
 %
 % Authors:
 %   Reza Sameni, 2006-2026
@@ -149,10 +152,10 @@ if nargin < 12 || isempty(r_adapt_wlen_s)
     error('ecg_den_ekf_smoother:r_adapt_wlen_s', 'r_adapt_wlen_s (the observation covariance adaptation window length, in seconds) is required');
 end
 if all(Q(:) == 0)
-    warning('ecg_den_ekf_smoother:zeroQ', 'ecg_den_ekf_smoother: Q (process noise) is zero, so the filter trusts the model completely and ignores the measurements; give Q > 0');
+    warning('ecg_den_ekf_smoother:zeroQ', 'ecg_den_ekf_smoother: Q (process noise) is zero, so the states evolve deterministically and the measurements only correct the initial uncertainty P0 (the gain tends to zero, unless the model is unstable); give Q > 0');
 end
 if all(R0(:) == 0)
-    warning('ecg_den_ekf_smoother:zeroR', 'ecg_den_ekf_smoother: R (observation noise) is zero, so the filter trusts the measurements completely and ignores the model; give R > 0');
+    warning('ecg_den_ekf_smoother:zeroR', 'ecg_den_ekf_smoother: R (observation noise) is zero, so the measurements are taken as exact; give R > 0');
 end
 % Optional progress bar
 plotflag = 0;

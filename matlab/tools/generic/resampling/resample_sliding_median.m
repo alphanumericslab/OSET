@@ -32,8 +32,12 @@ function [y, ty, count] = resample_sliding_median(x, tx, dt, wlen)
 %
 % Notes:
 %   - The window is closed: samples at exactly wlen / 2 from the output
-%     time are included. With an even number of samples in the window the
-%     median is the mean of the two middle ones.
+%     time are included. The times are compared as times elapsed since
+%     min(tx), with a tolerance equal to the rounding error of
+%     double-precision time stamps (4 eps times the largest time or the
+%     span, 9e-14 at 100 s), so that the windows do not depend on the origin
+%     of the times. With an even number of samples in the window the median
+%     is the mean of the two middle ones.
 %   - Errors: 'resample_sliding_median:size' (x and tx empty or of
 %     different lengths), 'resample_sliding_median:tx' (NaN or Inf),
 %     'resample_sliding_median:window' (dt or wlen not positive).
@@ -48,6 +52,9 @@ function [y, ty, count] = resample_sliding_median(x, tx, dt, wlen)
 %   2025: First release.
 %   2026 (v5.1.0): First version in OSET: unsorted and repeated sample
 %       times accepted; the number of samples of each window is an output.
+%   2026 (v5.1.1): Window edges compared as elapsed times, with the rounding
+%       error of the time stamps as tolerance: the samples of a window no
+%       longer depend on the origin of the times.
 %
 % Authors:
 %   Reza Sameni, 2025-2026
@@ -67,16 +74,21 @@ if ~(dt > 0) || ~(wlen > 0)
     error('resample_sliding_median:window', 'dt and wlen should be positive.');
 end
 
-% Uniform output grid over the span of the sample times; the tolerance keeps the last grid
-% point when the span is a multiple of dt up to rounding
+% Elapsed times from the first sample. Rounding error of the comparisons below: eps / 2 of the
+% largest time for each of the two stamps of a difference, and at most 2.5 eps of the span for
+% the subtractions, dt, wlen and the grid; 4 eps of the larger one bounds the sum
 t_first = min(tx);
-t_last = max(tx);
-ty = t_first + dt * (0 : floor((t_last - t_first) / dt * (1 + 4 * eps)));
+span = max(tx) - t_first;
+tol = 4 * eps * max(max(abs(tx)), span);
+
+% Uniform output grid over the span of the sample times
+elapsed = dt * (0 : floor((span + tol) / dt));
+ty = t_first + elapsed;
 
 % Valid samples in the order of their times
 keep = ~isnan(x);
 x = x(keep);
-tx = tx(keep);
+tx = tx(keep) - t_first;
 [tx, order] = sort(tx); % stable
 x = x(order);
 
@@ -85,14 +97,13 @@ y = nan(1, numel(ty));
 count = zeros(1, numel(ty));
 first = 1;
 stop = 1;
+reach = wlen / 2 + tol;
 for i = 1 : numel(ty)
-    lo = ty(i) - wlen / 2;
-    hi = ty(i) + wlen / 2;
-    while first <= numel(tx) && tx(first) < lo
+    while first <= numel(tx) && tx(first) - elapsed(i) < -reach
         first = first + 1;
     end
     stop = max(stop, first);
-    while stop <= numel(tx) && tx(stop) <= hi
+    while stop <= numel(tx) && tx(stop) - elapsed(i) <= reach
         stop = stop + 1;
     end
     count(i) = stop - first;

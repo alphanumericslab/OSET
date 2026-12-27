@@ -1,8 +1,8 @@
 function tests = test_kalman_zero_noise_and_initial_values
 % Kalman filters: warnings for a user-given zero Q or R, and the initial values X0 and P0.
 %
-% Maintainer's decisions (2026-12-21): a zero Q trusts the model completely and a zero R the
-% measurements completely, so a user-given all-zero Q or R warns (no error; a partly zero Q, the
+% Maintainer's decisions (2026-12-21): with a zero Q the measurements only correct the initial
+% uncertainty P0 and with a zero R they are taken as exact, so a user-given all-zero Q or R warns (no error; a partly zero Q, the
 % defaults and the internal adaptation do not); X0 and P0 are inputs of every Kalman filter, a
 % large P0 being only the default. Defaults of 2026-12-21 ("fix them all as suggested"): the default
 % P0 of the notch, tf and ARMA filters is 1e4 times the signal power per state, independent of Q;

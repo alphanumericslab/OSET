@@ -6,6 +6,8 @@ Revision History:
     2026 (v5.1.0): First version in OSET, in MATLAB and Python: missing samples are NaN (they
         were zeros, which were matched as part of the signal); the two signals can have
         different lengths; equal maxima of the correlation are resolved by the smallest offsets.
+    2026 (v5.1.1): amp_range also applies to the mean offset; a signal without a sample inside
+        it is an error; the default range is that of the finite samples.
 
 Authors:
     Reza Sameni, 2024-2026
@@ -46,7 +48,8 @@ def signal_offset_image_xcorr(x_ref, x, num_levels=512, sigma=0.5, amp_range=Non
         the tolerance of the match to noise. Default 0.5; 0: no blur.
     amp_range : (float, float), optional
         Amplitude range [min, max] of the levels, in the unit of the signals; the samples
-        outside it are ignored. Default (None): the range of both signals.
+        outside it are ignored in the three outputs. Default (None): the range of the finite
+        samples of both signals.
 
     Returns
     -------
@@ -58,13 +61,14 @@ def signal_offset_image_xcorr(x_ref, x, num_levels=512, sigma=0.5, amp_range=Non
         cross-correlation, a multiple of the level spacing.
     amp_offset_mean : float
         The same offset as the mean difference of the overlapping samples after the time
-        alignment: not quantized, but sensitive to outliers. NaN without overlap.
+        alignment, over the pairs whose two samples are inside the amplitude range: not
+        quantized, but sensitive to the outliers inside the range. NaN without such a pair.
 
     Raises
     ------
     ValueError
-        For inputs that are not vectors or have no valid sample, an empty amplitude range, and
-        an option out of range.
+        For inputs that are not vectors, a signal without a valid sample or without a sample
+        inside ``amp_range``, an empty amplitude range, and an option out of range.
 
     Notes
     -----
@@ -78,10 +82,10 @@ def signal_offset_image_xcorr(x_ref, x, num_levels=512, sigma=0.5, amp_range=Non
     Examples
     --------
     >>> import numpy as np
-    >>> x_ref = np.sin(2 * np.pi * np.arange(200) / 40) + np.arange(200) / 100
+    >>> x_ref = np.sin(2 * np.pi * np.arange(200) ** 2 / 8000)  # rising frequency: one alignment
     >>> time_offset, amp_offset, amp_offset_mean = signal_offset_image_xcorr(x_ref, x_ref[30:] + 0.5)
-    >>> time_offset, round(amp_offset_mean, 6)
-    (-30, 0.5)
+    >>> time_offset, round(amp_offset, 2), round(amp_offset_mean, 6)
+    (-30, 0.5, 0.5)
     """
     x_ref = np.asarray(x_ref, dtype=float)
     x = np.asarray(x, dtype=float)
@@ -97,8 +101,8 @@ def signal_offset_image_xcorr(x_ref, x, num_levels=512, sigma=0.5, amp_range=Non
     if not (np.any(np.isfinite(x_ref)) and np.any(np.isfinite(x))):
         raise ValueError("x_ref and x must each have a valid sample")
     if amp_range is None:
-        lo = min(np.nanmin(x_ref), np.nanmin(x))
-        hi = max(np.nanmax(x_ref), np.nanmax(x))
+        finite = np.concatenate([x_ref[np.isfinite(x_ref)], x[np.isfinite(x)]])
+        lo, hi = finite.min(), finite.max()
     else:
         if np.size(amp_range) != 2:
             raise ValueError("amp_range must be [min, max]")
@@ -107,10 +111,16 @@ def signal_offset_image_xcorr(x_ref, x, num_levels=512, sigma=0.5, amp_range=Non
         raise ValueError("the amplitude range is empty")
     step = (hi - lo) / (num_levels - 1)
 
-    def image(v):
+    # Samples used by the images and by the mean difference: inside the range, not NaN
+    with np.errstate(invalid="ignore"):
+        in_ref = (x_ref >= lo) & (x_ref <= hi)
+        in_x = (x >= lo) & (x <= hi)
+    if not (in_ref.any() and in_x.any()):
+        raise ValueError("x_ref and x must each have a sample inside amp_range")
+
+    def image(v, used):
         out = np.zeros((num_levels, v.size))
-        with np.errstate(invalid="ignore"):
-            n = np.flatnonzero((v >= lo) & (v <= hi))  # NaN samples leave an empty column
+        n = np.flatnonzero(used)  # the other samples leave an empty column
         out[np.floor((v[n] - lo) / step + 0.5).astype(int), n] = 1
         return imgaussfilt(out, sigma) if sigma > 0 else out
 
@@ -118,7 +128,8 @@ def signal_offset_image_xcorr(x_ref, x, num_levels=512, sigma=0.5, amp_range=Non
     # images, by FFT; entry (i, j) is the lag i (levels) and j (samples), negative lags wrapped
     rows = 2 * num_levels - 1
     cols = x.size + x_ref.size - 1
-    c = np.real(np.fft.ifft2(np.fft.fft2(image(x), s=(rows, cols)) * np.conj(np.fft.fft2(image(x_ref), s=(rows, cols)))))
+    c = np.real(np.fft.ifft2(np.fft.fft2(image(x, in_x), s=(rows, cols))
+                             * np.conj(np.fft.fft2(image(x_ref, in_ref), s=(rows, cols)))))
     i, j = np.nonzero(c >= c.max() * (1 - 1e-9))
     level_lag = np.where(i >= num_levels, i - rows, i)
     lag = np.where(j >= x.size, j - cols, j)
@@ -130,6 +141,6 @@ def signal_offset_image_xcorr(x_ref, x, num_levels=512, sigma=0.5, amp_range=Non
 
     # Amplitude offset without quantization, over the aligned samples
     n = np.arange(max(0, -lag), min(x_ref.size, x.size - lag))
+    n = n[in_x[n + lag] & in_ref[n]]
     diff = x[n + lag] - x_ref[n]
-    diff = diff[np.isfinite(diff)]
     return lag, amp_offset, float(diff.mean()) if diff.size else float("nan")

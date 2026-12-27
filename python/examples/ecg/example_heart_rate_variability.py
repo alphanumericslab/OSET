@@ -195,7 +195,7 @@ for _ in range(750):
                                         + a_hf * np.sin(2 * np.pi * f_hf * mid)) / 1000)
 print(f"expected: LF {a_lf ** 2 / 2:.0f}, HF {a_hf ** 2 / 2:.0f} ms^2")
 for method in ("fft", "welch", "burg", "lomb"):
-    # the peaks of an exact oscillation are very narrow for 'burg': a finer frequency grid
+    # the peaks of an exact oscillation are very narrow for 'burg': a finer frequency grid shows them
     m_syn, i_syn = hrv(beats, {"method": method, "fft_padding": 64})
     print(f"{method:5s}: LF {m_syn['lf']:5.1f}, HF {m_syn['hf']:4.1f} ms^2, LF/HF {m_syn['lf_hf']:.2f}")
 

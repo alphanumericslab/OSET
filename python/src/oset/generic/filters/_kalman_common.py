@@ -12,6 +12,8 @@ Revision History:
     2026: First release (shared code of the Python ports)
     2026: notch_filter_pass stores P0 * eye(2) as the first a priori covariance of a scalar P0
         (was P0 in every entry, a singular matrix)
+    2026 (v5.1.1): Text of the zero-noise warnings corrected: with Q = 0 the measurements still
+        correct the initial uncertainty P0.
 
 Authors:
     Reza Sameni, 2026
@@ -29,20 +31,20 @@ import warnings
 import numpy as np
 
 _ZERO_NOISE = {
-    "Q": "{fn}: {name} (process noise) is zero, so the filter trusts the model completely and "
-         "ignores the measurements; give {name} > 0",
-    "R": "{fn}: {name} (observation noise) is zero, so the filter trusts the measurements completely "
-         "and ignores the model; give {name} > 0",
+    "Q": "{fn}: {name} (process noise) is zero, so the states evolve deterministically and the measurements "
+         "only correct the initial uncertainty P0 (the gain tends to zero, unless the model is unstable); "
+         "give {name} > 0",
+    "R": "{fn}: {name} (observation noise) is zero, so the measurements are taken as exact; give {name} > 0",
 }
 
 
 def warn_zero_noise(fn, name, value, kind):
     """UserWarning when a user-given noise covariance is all zero (kind 'Q' or 'R').
 
-    A zero Q makes the filter trust the model completely (the measurements are ignored) and a
-    zero R makes it trust the measurements completely; both are legal but rarely intended. Same
-    text as the MATLAB warnings '<fn>:zeroQ' and '<fn>:zeroR'. None or empty (the default) and a
-    partly zero value do not warn.
+    With a zero Q the states evolve deterministically and the measurements only correct the initial
+    uncertainty P0; with a zero R the measurements are taken as exact. Both are legal but rarely
+    intended. Same text as the MATLAB warnings '<fn>:zeroQ' and '<fn>:zeroR'. None or empty (the
+    default) and a partly zero value do not warn.
 
     Parameters
     ----------
